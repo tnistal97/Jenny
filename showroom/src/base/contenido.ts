@@ -8,7 +8,7 @@ import indiceCompleto from '../../public/fotos/indice.json';
 // ───────────────────────── fotos ─────────────────────────
 
 export interface Tamano { ancho: number; alto: number; archivos: { webp: string } }
-export interface Vista { nombre: string; alt: string; ancho: number; alto: number; color: string; tamanos: Tamano[] }
+export interface Vista { nombre: string; alt: string; ancho: number; alto: number; color: string; recorte: [number, number, number, number]; tamanos: Tamano[] }
 export interface FotoIndice { foco: { x: number; y: number }; vistas: Record<string, Vista>; compartir: string | null }
 const indice = (indiceCompleto as unknown as { fotos: Record<string, FotoIndice> }).fotos;
 interface Ficha { id: string; ancho: number; mostrarHasta: number; recortes: Array<{ id: string; mostrarHasta: number }> }
@@ -34,6 +34,30 @@ export function anchoLegible(id: string, cual = 'completa'): number {
   const propio = cual === 'completa' ? ficha.mostrarHasta : ficha.recortes.find((r) => r.id === cual)?.mostrarHasta;
   return propio ?? Math.round(ficha.mostrarHasta * (v.ancho / ficha.ancho));
 }
+/** Un punto de la foto entera (fracciones de 0 a 1), ubicado en un encuadre. Nulo si queda afuera. */
+export function puntoEn(id: string, cual: string, [x, y]: readonly [number, number] | number[]): { x: number; y: number } | null {
+  const [cx, cy, cw, ch] = vista(id, cual).recorte;
+  const p = { x: ((x ?? 0) - cx) / cw, y: ((y ?? 0) - cy) / ch };
+  return p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1 ? p : null;
+}
+/** Altura de las cejas en un encuadre, de 0 (borde de arriba) a 1. Sale de la nota «Cejas» de cada trabajo. */
+export function altoDeCeja(id: string, cual = 'completa'): number | null {
+  for (const t of datos.proyectos) {
+    const nota = t.notas.find((n) => n.foto.toLowerCase() === id.toLowerCase() && n.rasgo === 'Cejas') ?? t.notas.find((n) => n.foto.toLowerCase() === id.toLowerCase() && n.rasgo.startsWith('Ojos'));
+    if (nota) return puntoEn(id, cual, nota.punto)?.y ?? null;
+  }
+  return null;
+}
+/** Lo que pide cada dirección de arte por trabajo: la palabra de B y la luz de D. */
+export const PALABRA: Record<string, string> = {
+  'sombra-lila-metalizada': 'Lila', 'cejas-a-contrapelo': 'Lápiz', 'labio-coral-a-pincel': 'Coral', 'piel-junto-al-ventanal': 'Ventana',
+  'labio-cacao-y-lentejuelas': 'Noche', 'labio-rosa-ladrillo': 'Rosa', 'rubor-alto-y-linea-corta': 'Trench', 'labio-durazno-y-terracota': 'Blanco', 'sombra-terracota-y-labio-rosa': 'Raya',
+};
+export type Luz = 'ventana' | 'sol' | 'flash' | 'espejo' | 'noche';
+export const LUZ: Record<string, Luz> = {
+  'sombra-lila-metalizada': 'flash', 'cejas-a-contrapelo': 'flash', 'labio-coral-a-pincel': 'espejo', 'piel-junto-al-ventanal': 'ventana',
+  'labio-cacao-y-lentejuelas': 'noche', 'labio-rosa-ladrillo': 'flash', 'rubor-alto-y-linea-corta': 'flash', 'labio-durazno-y-terracota': 'sol', 'sombra-terracota-y-labio-rosa': 'ventana',
+};
 export const srcFoto = (archivo: string) => `/fotos/${archivo}`;
 
 // ───────────────────────── trabajos ─────────────────────────
@@ -54,6 +78,12 @@ export const mesDe = (t: Trabajo) => (t.fecha ? new Intl.DateTimeFormat('es-AR',
 /** El siguiente en el orden del portfolio; del último se vuelve al primero. */
 export const siguiente = (t: Trabajo): Trabajo => trabajos[(trabajos.indexOf(t) + 1) % trabajos.length]!;
 export const relacionados = (t: Trabajo) => t.relacionados.flatMap((r) => { const x = trabajos.find((y) => y.slug === r.slug); return x ? [{ trabajo: x, motivo: r.motivo }] : []; });
+
+/** Los filtros del portfolio: por lo que se mira en la foto. Todos tienen tres trabajos o más. */
+export const categorias = [
+  { id: 'ojos', nombre: 'Ojos y cejas' }, { id: 'piel', nombre: 'Piel' }, { id: 'labios', nombre: 'Labios' },
+].map((c) => ({ ...c, trabajos: trabajos.filter((t) => (t.rasgos as string[]).includes(c.id)) }));
+export const tipoDe = (t: Trabajo) => datos.tipos.find((x) => x.id === t.tipo)?.nombre ?? '';
 
 /** Lo que se ve en cada trabajo y nadie confirmó todavía. En las propuestas se muestra como un renglón que falta, sin nombres. */
 export const creditosPendientes = (t: Trabajo) => t.creditos.filter((c) => !c.verificado && !/maquill/i.test(c.rol)).map((c) => c.rol);

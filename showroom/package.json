@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Showroom con las cuatro propuestas de diseño para Jenny Rojas. Independiente del sitio: no se publica con él.",
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "fotos": "node ../scripts/fotos/variantes.mjs --salida public/fotos --formatos webp",
     "dev": "astro dev --port 4400",
@@ -13,6 +15,7 @@
     "tipos": "astro check"
   },
   "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6.0.0",
     "astro": "^7.5.3",
     "sharp": "^0.35.6"
   },

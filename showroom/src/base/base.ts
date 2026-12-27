@@ -189,3 +189,23 @@ if (barra) {
   todos('[data-contacto], form.form').forEach((c) => mirar.observe(c));
 }
 iniciarVisor();
+
+// ───────────────────────── dentro del showroom ─────────────────────────
+
+// El showroom muestra las propuestas en marcos y las recorre juntas. Se hablan por mensajes: no hace falta que
+// compartan dirección. Fuera de un marco, nada de esto corre.
+if (window.parent !== window) {
+  const archivo = location.pathname.match(/\/[abcd]\/(.+)$/)?.[1] ?? '';
+  const avisar = (mensaje: Record<string, unknown>) => window.parent.postMessage(mensaje, '*');
+  avisar({ tipo: 'jenny:pagina', archivo });
+  let guiada = 0;
+  addEventListener('message', (e: MessageEvent<{ tipo?: string; avance?: number }>) => {
+    if (e.source !== window.parent || e.data?.tipo !== 'jenny:ir' || typeof e.data.avance !== 'number') return;
+    guiada = performance.now();
+    scrollTo({ top: e.data.avance * (raiz.scrollHeight - innerHeight), behavior: 'instant' });
+  });
+  addEventListener('scroll', () => {
+    if (performance.now() - guiada < 120) return;
+    avisar({ tipo: 'jenny:desplazamiento', avance: scrollY / Math.max(1, raiz.scrollHeight - innerHeight) });
+  }, { passive: true });
+}

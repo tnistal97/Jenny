@@ -15,9 +15,9 @@
   --a-texto:"Schibsted Grotesk Variable",system-ui,sans-serif;
 
   /* Escala fluida 390 → 1440 */
-  --a-t-titulo:clamp(4.25rem,2.33rem + 7.88vw,9.75rem);   /* 68 → 156 */
-  --a-t-seccion:clamp(3rem,1.9rem + 4.5vw,6rem);          /* 48 → 96 */
-  --a-t-obra:clamp(1.75rem,1.6rem + .61vw,2.25rem);       /* 28 → 36 */
+  --a-t-titulo:clamp(4.25rem,2.33rem + 7.88vw,9.75rem);   /* 68 → 151 */
+  --a-t-seccion:clamp(3rem,1.9rem + 4.5vw,6rem);          /* 48 → 95 */
+  --a-t-obra:clamp(1.75rem,1.6rem + .61vw,2.25rem);       /* 28 → 34 */
   --a-t-bajada:clamp(1.1875rem,1.12rem + .3vw,1.375rem);  /* 19 → 22 */
   --a-t-texto:1.0625rem;                                  /* 17 */
   --a-t-nota:.9375rem;                                    /* 15 */

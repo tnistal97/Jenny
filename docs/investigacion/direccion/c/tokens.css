@@ -22,7 +22,7 @@
   --c-t-menor:1.0625rem;                                  /* 17 */
 
   --c-trazo:1.5px;
-  --c-pincel:.154;              /* inclinación del pincel de F09 (dx/dy) = 8,7° */
+  --c-pincel:.154;              /* inclinación del pincel de F09 (dx/dy) = 8,8° */
   --c-margen:clamp(1.125rem,.5rem + 2.5vw,2.75rem);       /* 18 → 44 */
   --c-bloque:clamp(5rem,3.2rem + 7.6vw,10rem);
 

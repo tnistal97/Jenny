@@ -123,6 +123,8 @@ for (const foto of fotos) {
     const color = `#${[dominant.r, dominant.g, dominant.b].map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`;
     entrada.vistas[v.id] = {
       nombre: v.nombre, alt: v.alt, ancho: caja.width, alto: caja.height, color,
+      // Qué parte de la foto es, en fracciones: sirve para ubicar un punto (un ojo, una ceja) en este encuadre.
+      recorte: [caja.left / W, caja.top / H, caja.width / W, caja.height / H].map((n) => Math.round(n * 1e4) / 1e4),
       tamanos: lista.map((ancho) => {
         const alto = Math.round((caja.height * ancho) / caja.width);
         const archivos = Object.fromEntries(formatos.map((f) => [f, `${base}-${v.id}-${ancho}.${huella(deOrigen, foto.rotar ?? 0, caja, ancho, alto, f, AJUSTES[f])}.${f}`]));

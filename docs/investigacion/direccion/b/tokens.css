@@ -24,7 +24,7 @@
   --b-t-texto:1.0625rem;                                  /* 17 */
   --b-t-nota:.9375rem;                                    /* 15 */
 
-  --b-margen:clamp(.875rem,.4rem + 1.9vw,2.5rem);         /* 14 → 40 */
+  --b-margen:clamp(.875rem,.4rem + 1.9vw,2.5rem);         /* 14 → 34 */
   --b-calle:clamp(.375rem,.2rem + .7vw,.75rem);
   --b-bloque:clamp(4rem,2.5rem + 6.1vw,8rem);
 

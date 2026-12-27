@@ -30,13 +30,14 @@ em{font-style:italic}
 .lado p{font-size:clamp(1.875rem,2.85vw,2.75rem);line-height:1.12;font-weight:300;letter-spacing:-.01em;text-wrap:balance}
 .lado .boton{margin-top:28px}
 
-/* El pincel baja, escribe la jota y después aparece el resto del nombre */
+/* El asta baja desde la punta del pincel y después aparece el resto del nombre. Solo transform y opacity.
+   Para capturar la página completa hay que pedir movimiento reducido: si no, la entrada vuelve a empezar */
 @media (prefers-reduced-motion:no-preference){
-  .asta{animation:baja 700ms var(--c-curva) 200ms backwards}
-  .resto{animation:escribe 900ms var(--c-curva) 750ms backwards}
+  .asta{transform-box:fill-box;transform-origin:50% 0;animation:baja var(--c-dibujo) var(--c-curva) 200ms backwards}
+  .resto{animation:sigue 480ms var(--c-curva) 760ms backwards}
 }
-@keyframes baja{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
-@keyframes escribe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes baja{from{transform:scaleY(0)}}
+@keyframes sigue{from{opacity:0;transform:translateX(-14px)}}
 
 /* ---------- Trabajos: el título se escribe a la altura de lo que hay que mirar ---------- */
 .trabajos{padding-top:calc(var(--c-bloque)*.7);position:relative}
@@ -172,17 +173,17 @@ em{font-style:italic}
   </article>
   <article class="obra izq" style="--an:29;--desde:71;--sube:-20;--x:31;--y:71.6;--texto:37;--al:1.3343"><a href="#">
     <div class="conjunto"><div class="marco"><img src="../fotos/f06-entera.webp" alt="Mujer con brushing cobrizo y buzo marrón, frente a un espejo con luz"><i class="linea"></i><i class="anillo"></i></div><i class="baja cel"></i>
-    <div class="fuera"><h3><span class="tono" style="--t:#9a6a3f"></span>Cobrizo, frente al espejo</h3></div></div>
+    <div class="fuera"><h3><span class="tono" style="--t:#7f5a3d"></span>Cobrizo, frente al espejo</h3></div></div>
     <p class="pie">Pelo: falta el crédito</p></a>
   </article>
   <article class="obra der" style="--an:30;--desde:5;--sube:-7.4;--x:53.8;--y:31.6;--texto:33;--al:1.3333"><a href="#">
     <div class="conjunto"><div class="marco"><img src="../fotos/f02-entera.webp" alt="Mujer de blazer gris sonríe, con brillo en los labios"><i class="linea"></i><i class="anillo"></i></div><i class="baja cel"></i>
-    <div class="fuera"><h3><span class="tono" style="--t:#ae4c4b"></span>Labio con brillo</h3></div></div>
+    <div class="fuera"><h3><span class="tono" style="--t:#b05457"></span>Labio con brillo</h3></div></div>
     </a>
   </article>
   <article class="obra izq" style="--an:31;--desde:66;--sube:-22;--x:33;--y:27.6;--texto:28;--al:1.3333"><a href="#">
     <div class="conjunto"><div class="marco"><img src="../fotos/f10-entera.webp" alt="Mujer con delineado en punta y cejas marcadas se perfila los labios frente a un espejo de mano"><i class="linea"></i><i class="anillo"></i></div><i class="baja cel"></i>
-    <div class="fuera"><h3><span class="tono" style="--t:#2b2420"></span>Delineado y lápiz</h3></div></div>
+    <div class="fuera"><h3><span class="tono" style="--t:#493733"></span>Delineado y lápiz</h3></div></div>
     </a>
   </article>
 </section>
@@ -191,11 +192,11 @@ em{font-style:italic}
   <h2>Piel, luz de ventana</h2>
   <figure class="anotada">
     <img src="../fotos/f04-busto.webp" alt="Mujer de pelo castaño largo y musculosa negra mira hacia un ventanal">
-    <p class="nota i" style="--x:36;--y:23.7"><span><b class="tono" style="--t:#4a3226"></b>Ceja definida, con el pelo a la vista</span><i class="fin no-cel"></i></p>
-    <p class="nota i" style="--x:41;--y:32.6"><span><b class="tono" style="--t:#d3917a"></b>Brillo en el pómulo</span><i class="fin no-cel"></i></p>
-    <p class="nota i" style="--x:22;--y:77;--trazo:dashed;--sombra:transparent"><span><b class="tono" style="--t:#6b4a32"></b>Ondas sueltas en las puntas</span><i class="fin no-cel"></i></p>
-    <p class="nota d" style="--x:60.4;--y:26.9"><span><b class="tono" style="--t:#8d5b48"></b>Párpado limpio, delineado corto</span><i class="fin no-cel"></i></p>
-    <p class="nota d" style="--x:54.6;--y:39.6"><span><b class="tono" style="--t:#b5655c"></b>Labio rosado, satinado</span><i class="fin no-cel"></i></p>
+    <p class="nota i" style="--x:36;--y:23.7"><span><b class="tono" style="--t:#49312b"></b>Ceja definida, con el pelo a la vista</span><i class="fin no-cel"></i></p>
+    <p class="nota i" style="--x:41;--y:32.6"><span><b class="tono" style="--t:#e59b8a"></b>Brillo en el pómulo</span><i class="fin no-cel"></i></p>
+    <p class="nota i" style="--x:22;--y:77;--trazo:dashed;--sombra:transparent"><span><b class="tono" style="--t:#6a4f43"></b>Ondas sueltas en las puntas</span><i class="fin no-cel"></i></p>
+    <p class="nota d" style="--x:60.4;--y:26.9"><span><b class="tono" style="--t:#935b4a"></b>Párpado limpio, delineado corto</span><i class="fin no-cel"></i></p>
+    <p class="nota d" style="--x:54.6;--y:39.6"><span><b class="tono" style="--t:#b25758"></b>Labio rosado, satinado</span><i class="fin no-cel"></i></p>
   </figure>
   <dl class="quien">
     <div><dt><i></i>Makeup</dt><dd>Jenny Rojas</dd></div>
