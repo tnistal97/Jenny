@@ -1,0 +1,59 @@
+---
+// Tres acercamientos, cada uno con su frase. Los ojos y las cejas cuelgan de la línea; los labios, a la distancia que
+// de verdad tienen de las cejas en esa cara.
+import Foto from '@base/Foto.astro';
+import { paginas, rutas, trabajo } from '@base/contenido';
+import { ceja, proporcion, tope } from './cejas';
+import Titulo from './Titulo.astro';
+const r = rutas('a');
+const { filosofiaTitulo, filosofia } = paginas.inicio.fields;
+// El texto trae una frase por foto y una de cierre. Si cambia, cada foto lleva el título de su trabajo.
+const frases = filosofia.split(/(?<=\.)\s+/);
+const cierre = frases.at(-1)!;
+const partes = [
+  { id: 'f03', encuadre: 'detalle-ojos', slug: 'sombra-lila-metalizada', ancho: 0.45 },
+  { id: 'f10', encuadre: 'ojos-cejas', slug: 'cejas-hacia-arriba', ancho: 0.335 },
+  { id: 'f09', encuadre: 'labios-pincel', slug: 'labio-coral-a-pincel', ancho: 0.215 },
+].map((p, i) => ({ ...p, frase: frases.length === 4 ? frases[i]! : trabajo(p.slug).titulo, prop: proporcion(p.id, p.encuadre), ceja: ceja(p.id, p.encuadre), tope: tope(p.id, p.encuadre) }));
+const linea = Math.max(...partes.map((p) => p.ancho * p.prop * p.ceja));
+---
+<section class="cerca" aria-labelledby="cerca-t">
+  <h2 class="d" id="cerca-t"><Titulo texto={filosofiaTitulo} /></h2>
+  <ul style={`--k:${linea.toFixed(4)}`}>
+    {partes.map((p) => (
+      <li style={`--w:${p.ancho};--p:${p.prop.toFixed(4)};--c:${p.ceja.toFixed(4)};--t:${p.tope}px`}>
+        <Foto id={p.id} vista={p.encuadre} sizes={`(min-width: 900px) ${Math.round(p.ancho * 93)}vw, 100vw`} />
+        <p><a href={r.trabajo(p.slug)}>{p.frase}</a></p>
+      </li>
+    ))}
+  </ul>
+  <p class="cierre"><a class="trazo" href={`${r.portfolio}#ojos`}>{cierre}</a></p>
+</section>
+
+<style>
+  h2 { font-size: var(--t-titulo); padding: 0 var(--margen); }
+  ul { position: relative; isolation: isolate; margin: 0; list-style: none; }
+  li { position: relative; }
+  li :global(img) { width: 100%; }
+  li p { padding-top: 0.75rem; font-family: var(--display); font-size: var(--t-obra); font-weight: 370; line-height: 1.05; letter-spacing: -0.008em; text-wrap: balance; }
+  li a { text-decoration: none; }
+  li a::after { content: ''; position: absolute; inset: 0; }
+  li a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.14em; }
+  li a:focus-visible { outline: 0; }
+  li a:focus-visible::after { outline: 2px solid; outline-offset: -2px; }
+
+  @media (max-width: 899.98px) {
+    ul { margin-top: 1.5rem; padding: 0; display: grid; gap: 1.75rem; }
+    li { width: min(100%, var(--t)); }
+    li p { padding: 0.625rem var(--margen) 0; }
+    li:last-child { width: min(72vw, var(--t)); margin-left: var(--margen); }
+    li:last-child p { padding-left: 0; }
+    .cierre { padding: 1rem var(--margen) 0; }
+  }
+  @media (min-width: 900px) {
+    ul { --total: calc(100cqi - 2 * var(--margen) - 2 * var(--calle)); --linea: calc(var(--k) * var(--total)); display: flex; align-items: flex-start; gap: var(--calle); margin-top: 5.5vw; padding: 0 var(--margen); }
+    ul::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: var(--linea); height: 1px; background: currentColor; }
+    li { --an: min(calc(var(--w) * var(--total)), var(--t)); flex: none; width: var(--an); margin-top: calc(var(--linea) - var(--an) * var(--p) * var(--c)); }
+    .cierre { margin-top: 2.75rem; padding: 0 var(--margen); }
+  }
+</style>

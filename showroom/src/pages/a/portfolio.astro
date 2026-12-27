@@ -1,0 +1,38 @@
+---
+import { categorias, paginas, trabajos } from '@base/contenido';
+import Comparador from '../../propuestas/a/Comparador.astro';
+import Marco from '../../propuestas/a/Marco.astro';
+import { enRenglones } from '../../propuestas/a/pared';
+import Renglon from '../../propuestas/a/Renglon.astro';
+import Titulo from '../../propuestas/a/Titulo.astro';
+const p = paginas.portfolio;
+const [primero, ...resto] = enRenglones(trabajos);
+---
+<Marco titulo={p.seo.title} descripcion={p.seo.description} actual="portfolio">
+  <Renglon renglon={primero!} parte={0.6} prioridad resumen>
+    <div slot="antes" class="encabezado">
+      <h1 class="d"><Titulo texto={p.fields.titulo} linea /></h1>
+      <p>{p.fields.bajada}</p>
+      <ul>{categorias.map((c) => <li><a class="trazo" href={`#${c.id}`}>{c.nombre}</a></li>)}</ul>
+    </div>
+  </Renglon>
+  {resto.map((r, i) => <div class="siguiente"><Renglon renglon={r} resumen={i === 0} /></div>)}
+  <div class="aire"><Comparador /></div>
+</Marco>
+
+<style>
+  h1 { font-size: var(--t-titulo); }
+  ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; padding: 0; list-style: none; }
+  .aire { margin-top: var(--aire); }
+  @media (max-width: 899.98px) {
+    .encabezado { display: flex; flex-direction: column; }
+    .encabezado p { display: none; }
+    .encabezado ul { margin: 0.75rem 0 -0.75rem; }
+  }
+  @media (min-width: 900px) {
+    /* La ceja de la jota queda en la línea: 0,148 es lo que hay entre el borde del renglón de texto y la línea. */
+    h1 { font-size: 10.4vw; margin-top: calc(var(--linea) - 0.148em); }
+    .encabezado p { margin: 2.5rem 0 1.5rem; max-width: 17em; font-size: var(--t-bajada); line-height: 1.4; }
+    .siguiente { margin-top: 7vw; }
+  }
+</style>

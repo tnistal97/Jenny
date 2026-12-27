@@ -1,0 +1,85 @@
+---
+// La portada que aguanta cualquier foto: palabra y mirada, mirada y palabra. Son dos trabajos de dos mujeres distintas,
+// así que nadie confunde a ninguna con Jenny. Cada par comparte su línea de cejas. Para cambiar una foto alcanza con
+// nombrar otra: el encuadre `tapa-vertical` existe para todas.
+import Foto from '@base/Foto.astro';
+import { mensajeGeneral, rutas, trabajo } from '@base/contenido';
+import { ceja, proporcion } from './cejas';
+import { GRANDE, LINEA } from './nombre';
+import NombreEntero from './NombreEntero.astro';
+interface Props { trabajos?: [string, string] }
+const { trabajos = ['cejas-hacia-arriba', 'piel-satinada'] } = Astro.props;
+const r = rutas('a'), encuadre = 'tapa-vertical';
+const miradas = trabajos.map((slug) => { const t = trabajo(slug), id = t.portada.toLowerCase(); return { t, id, ceja: ceja(id, encuadre), prop: proporcion(id, encuadre) }; });
+const palabras = [
+  { d: GRANDE.jenny, ceja: GRANDE.cejaJenny, desde: GRANDE.puntaJenny, hasta: GRANDE.anchoJenny - 4 },
+  { d: GRANDE.rojas, ceja: GRANDE.cejaRojas, desde: 10, hasta: GRANDE.anchoRojas - 30 },
+];
+---
+<section class="portada saluda">
+  <h1>
+    <NombreEntero class="alto" margen={0.05} />
+    {palabras.map((p, i) => (
+      <svg class:list={['nombre', 'palabra', `palabra-${i + 1}`]} viewBox={`${p.desde} -850 ${p.hasta - p.desde} 1096`} aria-hidden={i ? 'true' : undefined} role={i ? undefined : 'img'} aria-label={i ? undefined : 'Jenny Rojas'}>
+        {i === 1 && <path class="linea" d={`M${GRANDE.puntaRojas} ${-LINEA}h9000`} />}
+        <path d={p.d} /><path class:list={['ceja', { 'ceja-alza': i === 1 }]} d={p.ceja} />
+      </svg>
+    ))}
+    <span class="oficio"><span>Makeup, hair &amp; brow artist</span> <span>en Buenos Aires</span></span>
+  </h1>
+  {miradas.map((f, i) => (
+    <figure class:list={['mirada', `mirada-${i + 1}`]} style={`--c:${f.ceja.toFixed(4)};--p:${f.prop.toFixed(4)}`}>
+      <div class="ventana"><Foto id={f.id} vista={encuadre} sizes="(min-width: 900px) 50vw, 100vw" prioridad /></div>
+      <figcaption><p><a href={r.trabajo(f.t.slug)}>{f.t.titulo}</a>. Maquillaje: Jenny Rojas. {f.t.aclaracion && <span class="aclaracion">{f.t.aclaracion}</span>}</p></figcaption>
+    </figure>
+  ))}
+  <p class="acciones" data-contacto>
+    <a class="boton" href={r.portfolio}>Ver trabajos</a>
+    <a class="trazo" href={r.contacto} data-wa={mensajeGeneral('inicio')}>Consultar por WhatsApp</a>
+  </p>
+</section>
+
+<style>
+  .portada { position: relative; }
+  h1 { font-size: inherit; font-weight: inherit; }
+  .oficio { font-family: var(--display); font-weight: 350; line-height: 1.04; letter-spacing: -0.01em; }
+  /* La ventana de la mirada: la foto entra a todo su ancho y se corre para que la ceja quede a la altura de la línea. */
+  .mirada { position: relative; }
+  .ventana { position: relative; overflow: hidden; height: var(--alto); }
+  .mirada :global(img) { position: absolute; left: 0; top: calc(var(--linea) - var(--ancho) * var(--p) * var(--c)); width: var(--ancho); max-width: none; }
+  figcaption { font-size: var(--t-nota); line-height: 1.4; }
+  figcaption a { text-underline-offset: 0.25em; }
+  figcaption a::after { content: ''; position: absolute; inset: 0; }
+  figcaption a:focus-visible { outline: 0; }
+  figcaption a:focus-visible::after { outline: 2px solid; outline-offset: -4px; }
+
+  @media (max-width: 899.98px) {
+    .oficio > span { display: block; }
+    .portada { display: flex; flex-direction: column; }
+    h1 { display: contents; }
+    .palabra { display: none; }
+    .portada :global(.alto) { order: -1; margin: 1.875rem 0 0.625rem; }
+    .mirada { --ancho: 100vw; --alto: 39.5vw; --linea: 13vw; }
+    .aclaracion { display: none; }
+    figcaption { padding: 0.375rem var(--margen) 0.5rem; }
+    .oficio { order: 2; padding: 0.375rem var(--margen) 0; font-size: clamp(1.625rem, 7.3vw, 3.25rem); }
+    .acciones { order: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(0.75rem, 3.6vw, 1.25rem); white-space: nowrap; font-size: clamp(1rem, 4.36vw, 1.0625rem); padding: 0.875rem var(--margen) 1rem; }
+    .acciones .boton { padding: 0.9375rem clamp(0.75rem, 4vw, 1.125rem); font-size: inherit; }
+  }
+  /* En tableta las franjas ceden lo justo para que el contacto entre en la primera pantalla. */
+  @media (min-width: 600px) and (max-width: 899.98px) { .mirada { --alto: clamp(26vw, (100svh - 24.2vw - 19.5rem) / 2, 42vw); } }
+  @media (min-width: 900px) {
+    .portada { --s: min(17.6vw, (100svh - 17rem) / 2.35); --alto: calc(var(--s) * 1.13); --linea: calc(var(--s) * 0.15); overflow-x: clip; min-height: min(100svh, 75vw); padding-top: 5.5rem; display: grid; grid-template-columns: 1fr 1fr; align-content: start; row-gap: 0.5rem; isolation: isolate; }
+    .portada :global(.alto) { display: none; }
+    h1 { display: contents; }
+    .palabra { grid-row: 1; height: calc(var(--s) * 1.096); width: auto; max-width: none; margin: 0; }
+    .palabra-2 { grid-area: 2 / 2; margin-left: calc(var(--s) * 0.12); }
+    .mirada { --ancho: 50vw; }
+    .mirada-1 { grid-area: 1 / 2; }
+    .mirada-1 figcaption { text-align: right; }
+    .mirada-2 { grid-area: 2 / 1; }
+    figcaption { padding: 0.5rem var(--margen) 0.625rem; }
+    .oficio { position: absolute; left: var(--margen); bottom: calc(var(--margen) + 0.1rem); font-size: clamp(1.625rem, 3.1vw, 4.25rem); }
+    .acciones { position: absolute; right: var(--margen); bottom: var(--margen); display: flex; align-items: center; gap: 2rem; }
+  }
+</style>

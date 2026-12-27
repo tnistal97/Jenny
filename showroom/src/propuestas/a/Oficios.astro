@@ -1,0 +1,55 @@
+---
+// Los tres oficios de su firma, en lila. «maquillaje» y «cejas» tienen jota y arrancan su línea; «peinado», no: tampoco
+// hay todavía un trabajo que lo respalde.
+import Foto from '@base/Foto.astro';
+import { rutas, servicios } from '@base/contenido';
+import { ceja, proporcion, tope } from './cejas';
+import Titulo from './Titulo.astro';
+interface Props { /** En la página de Maquillaje van solo los otros dos, con de qué depende el valor. */ otros?: boolean }
+const { otros = false } = Astro.props;
+const r = rutas('a');
+const lista = otros ? servicios.filter((s) => s.key !== 'maquillaje') : servicios;
+const foto = { id: 'f10', encuadre: 'ojos-cejas' };
+const destino = (key: string) => (key === 'maquillaje' ? r.servicio('maquillaje') : `${r.servicio('maquillaje')}#${key}`);
+---
+<ul class="oficios">
+  {lista.map((s) => (
+    <li id={otros ? s.key : undefined}>
+      <h2 class="d palabra">{otros ? <Titulo texto={s.name} linea /> : <a href={destino(s.key)}><Titulo texto={s.name} linea /></a>}</h2>
+      {otros && s.key === 'cejas' && (
+        <div class="foto" style={`--p:${proporcion(foto.id, foto.encuadre).toFixed(4)};--c:${ceja(foto.id, foto.encuadre).toFixed(4)};--t:${tope(foto.id, foto.encuadre)}px`}><Foto id={foto.id} vista={foto.encuadre} sizes="(min-width: 900px) 27vw, 100vw" /></div>
+      )}
+      <div class="texto">
+        <p>{s.lead}</p>
+        {otros && <p>{s.priceText}</p>}
+        <p><a class="trazo" href={r.contacto} data-wa={s.whatsapp} data-contacto>Consultar</a></p>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .oficios { padding: clamp(3.5rem, 7vw, 8rem) var(--margen) clamp(3rem, 6vw, 7rem); margin: 0; list-style: none; background: var(--lila); position: relative; isolation: isolate; overflow-x: clip; }
+  .palabra { font-size: var(--t-titulo); font-weight: 330; }
+  .palabra a { display: block; width: fit-content; text-decoration: none; }
+  .palabra a :global(.jota) { transition: font-variation-settings var(--alza) var(--curva); }
+  .palabra a:hover :global(.jota), .palabra a:focus-visible :global(.jota) { font-variation-settings: 'CEJA' 100; }
+  li { scroll-margin-top: 2rem; }
+  .texto > p:first-child { font-size: var(--t-bajada); line-height: 1.4; max-width: 22em; }
+  .texto > p + p { margin-top: 0.75rem; }
+  .foto :global(img) { width: 100%; }
+  .trazo { margin-top: 0.375rem; }
+  @media (max-width: 899.98px) {
+    li + li { margin-top: 2.25rem; }
+    .texto { margin-top: 1rem; }
+    .foto { width: min(100cqi, var(--t)); margin: 1.25rem calc(var(--margen) * -1) 0; }
+  }
+  @media (min-width: 900px) {
+    li { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--calle); align-items: start; }
+    li + li { margin-top: 2.6vw; }
+    .palabra { grid-column: 1 / 8; grid-row: 1; font-size: 11.4vw; }
+    .foto { grid-column: 4 / 8; grid-row: 1; justify-self: end; width: min(26vw, var(--t)); margin-top: calc(11.4vw * 0.148 - min(26vw, var(--t)) * var(--p) * var(--c)); }
+    /* El texto cuelga de la línea, un poco más abajo. */
+    .texto { grid-column: 8 / 13; grid-row: 1; padding-top: calc(11.4vw * 0.148 + 1.25rem); }
+  }
+</style>

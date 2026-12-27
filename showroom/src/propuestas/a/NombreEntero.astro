@@ -1,0 +1,16 @@
+---
+// El nombre de borde a borde: la cola de la primera ceja entra por la izquierda y la de la segunda sale por la derecha.
+import { GRANDE, LINEA } from './nombre';
+interface Props { class?: string; /** Margen a la derecha, como parte del ancho. */ margen?: number }
+const { class: clase, margen = 0.033 } = Astro.props;
+const x = GRANDE.anchoJenny + 185, de = GRANDE.puntaJenny, ancho = (x + GRANDE.anchoRojas - 30 - de) / (1 - margen);
+---
+<svg class:list={['nombre', clase]} viewBox={`${de} -850 ${ancho} 1096`} role="img" aria-label="Jenny Rojas">
+  <path class="linea" d={`M${x + GRANDE.puntaRojas} ${-LINEA}H${de + ancho}`} />
+  <path d={GRANDE.jenny} /><path class="ceja" d={GRANDE.cejaJenny} />
+  <g transform={`translate(${x})`}><path d={GRANDE.rojas} /><path class="ceja ceja-alza" d={GRANDE.cejaRojas} /></g>
+</svg>
+
+<style>
+  svg { width: 100%; }
+</style>

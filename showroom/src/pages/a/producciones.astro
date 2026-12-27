@@ -1,0 +1,70 @@
+---
+import Pedido from '@base/Pedido.astro';
+import { mensajeProduccion, paginas, parrafos, preguntas, rutas, trabajo } from '@base/contenido';
+import CabezaProducciones from '../../propuestas/a/CabezaProducciones.astro';
+import Marco from '../../propuestas/a/Marco.astro';
+import { aMano } from '../../propuestas/a/pared';
+import Preguntas from '../../propuestas/a/Preguntas.astro';
+import Titulo from '../../propuestas/a/Titulo.astro';
+import Tira from '../../propuestas/a/Tira.astro';
+const p = paginas.producciones, r = rutas('a');
+const fila = aMano(['piel-satinada', 'rubor-alto-y-linea-corta', 'labio-cacao-de-noche'].map(trabajo), [
+  ['tapa-vertical', 0.33, 'tapa-vertical', 0.62], ['completa', 0.23, 'completa', 0.46], ['tapa-horizontal', 0.44, 'tapa-horizontal', 0.86],
+]);
+---
+<Marco titulo={p.seo.title} descripcion={p.seo.description} actual="producciones" mensaje={mensajeProduccion} accion="Escribir por una producción" cierre={false}>
+  <CabezaProducciones />
+
+  <section class="entrada">
+    <p class="bajada">{p.fields.bajada}</p>
+    <div>
+      {parrafos(p.fields.como).map((x) => <p>{x}</p>)}
+      <h2>{p.fields.presupuestoTitulo}</h2>
+      <p>{p.fields.presupuesto}</p>
+      <p class="acciones" data-contacto>
+        <a class="boton" href="#pedido">{p.fields.pedidoTitulo}</a>
+        <a class="trazo" href={r.contacto} data-wa={mensajeProduccion}>Consultar por WhatsApp</a>
+      </p>
+    </div>
+  </section>
+
+  <div class="aire"><Tira renglon={fila} nombre="Algunos trabajos" /></div>
+  <p class="todos"><a class="trazo" href={r.portfolio}>Ver todos los trabajos</a></p>
+
+  <section class="pedido aire" aria-labelledby="pedido-t">
+    <div class="pedido-texto">
+      <h2 class="d" id="pedido-t"><Titulo texto={p.fields.pedidoTitulo} /></h2>
+      <p>{p.fields.pedido}</p>
+    </div>
+    <Pedido />
+  </section>
+
+  <div class="aire"><Preguntas lista={preguntas.filter((q) => q.scope === 'producciones')} /></div>
+</Marco>
+
+<style>
+  .aire { margin-top: var(--aire); }
+  .entrada { padding: clamp(2.5rem, 6vw, 7rem) var(--margen) 0; }
+  .bajada { font-family: var(--display); font-weight: 350; font-size: var(--t-frase); line-height: 1.02; letter-spacing: -0.012em; text-wrap: balance; }
+  .entrada div p { max-width: 34em; }
+  .entrada div p + p { margin-top: 0.875rem; }
+  .entrada h2 { margin-top: 1.75rem; font: 500 var(--t-texto) / 1.4 var(--texto); }
+  .entrada h2 + p { margin-top: 0.25rem; }
+  .entrada .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 2rem; margin-top: 1.75rem; }
+  .todos { padding: 1.5rem var(--margen) 0; }
+  .pedido { padding: clamp(3rem, 6.5vw, 8rem) var(--margen); background: var(--lila); }
+  .pedido-texto h2 { font-size: var(--t-titulo); }
+  .pedido-texto p { margin-top: 1.25rem; font-size: var(--t-bajada); line-height: 1.4; }
+  .pedido :global(.form) { gap: 4rem; }
+  @media (max-width: 899.98px) {
+    .entrada > div { margin-top: 1.75rem; }
+    .pedido :global(.form) { margin-top: 3rem; }
+  }
+  @media (min-width: 900px) {
+    .entrada { display: grid; grid-template-columns: 7fr 5fr; column-gap: 8.5cqi; }
+    .pedido { display: grid; grid-template-columns: 5fr 7fr; column-gap: var(--calle); align-items: start; }
+    .pedido-texto { position: sticky; top: 3rem; }
+    .pedido-texto h2 { font-size: 7.8vw; }
+    .pedido-texto p { margin-top: 2.25rem; }
+  }
+</style>

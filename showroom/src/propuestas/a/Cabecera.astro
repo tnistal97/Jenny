@@ -1,0 +1,63 @@
+---
+// En escritorio los enlaces flanquean el nombre, como el nombre flanquea la cara. En celular, el nombre y «Menú».
+import { rutas } from '@base/contenido';
+import { derecha, izquierda, todo } from './menu';
+import Nombre from './Nombre.astro';
+import Titulo from './Titulo.astro';
+interface Props { actual?: string; portada?: boolean; /** Sin el nombre chico, donde la página ya lo dice en grande. */ sinMarca?: boolean }
+const { actual, portada = false, sinMarca = portada } = Astro.props;
+const r = rutas('a');
+const marca = (id: string) => (id === actual ? 'page' : undefined);
+---
+<header class:list={['cabecera', { portada }]}>
+  <nav class="fija" aria-label="Principal">
+    <ul class="lado">{izquierda.map((x) => <li><a href={x.href} aria-current={marca(x.id)}>{x.nombre}</a></li>)}</ul>
+    {!sinMarca && <a class="marca" href={r.inicio} aria-label="Jenny Rojas, inicio"><Nombre chico /></a>}
+    <ul class="lado">{derecha.map((x) => <li><a href={x.href} aria-current={marca(x.id)}>{x.nombre}</a></li>)}</ul>
+  </nav>
+  <div class="movil">
+    {!sinMarca && <a class="marca" href={r.inicio} aria-label="Jenny Rojas, inicio"><Nombre chico /></a>}
+    <a class="abrir" href="#pie" data-abre="menu" aria-haspopup="dialog">Menú</a>
+  </div>
+</header>
+
+<dialog id="menu" class="menu" aria-label="Menú">
+  <div class="menu-arriba">
+    <a class="marca" href={r.inicio} aria-label="Jenny Rojas, inicio"><Nombre chico /></a>
+    <button type="button" data-cierra>Cerrar</button>
+  </div>
+  <ul class="d menu-lista">{todo.map((x) => <li><a href={x.href} aria-current={marca(x.id)}><Titulo texto={x.nombre} /></a></li>)}</ul>
+  <p class="menu-pie"><a href={r.instagram}>Instagram</a></p>
+</dialog>
+
+<style>
+  .cabecera.portada { position: absolute; inset: 0 0 auto; z-index: 2; }
+  .fija { display: none; }
+  .movil { display: flex; justify-content: flex-end; align-items: center; min-height: 3.25rem; padding: 0 var(--margen); }
+  .movil .marca { margin-right: auto; }
+  .marca { display: block; padding: 0.75rem 0; }
+  .marca :global(.nombre) { width: 7.75rem; }
+  .abrir, .menu button { display: flex; align-items: center; min-height: 2.75rem; padding: 0 0.875rem; margin-right: -0.875rem; border: 0; background: none; font-weight: 500; text-decoration: none; }
+
+  .portada .movil { min-height: 2.75rem; }
+
+  @media (min-width: 900px) {
+    .movil { display: none; }
+    .fija { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 5.5rem; padding: 0 var(--margen); font-weight: 500; }
+    .lado { display: flex; gap: clamp(1rem, 2vw, 2.25rem); padding: 0; margin: 0; list-style: none; }
+    .lado:last-child { justify-content: flex-end; grid-column: 3; }
+    .lado a { position: relative; display: block; padding: 0.625rem 0; text-decoration: none; }
+    /* La página donde estás tiene la ceja puesta. En las demás se levanta al pasar. */
+    .lado a::before { content: ''; position: absolute; left: 50%; top: 0; width: 2.25rem; height: 0.625rem; margin-left: -0.75rem; background: currentColor; mask: var(--ceja) center / contain no-repeat; opacity: 0; translate: 0 0.5rem; transition: translate var(--alza) var(--curva), opacity var(--alza); }
+    .lado a:hover::before, .lado a:focus-visible::before, .lado a[aria-current]::before { opacity: 1; translate: 0 -0.0625rem; }
+    .marca :global(.nombre) { width: clamp(8.5rem, 11vw, 12rem); }
+  }
+
+  .menu { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0 var(--margen) 1.5rem; border: 0; background: var(--papel); color: var(--tinta); overflow-y: auto; }
+  .menu[open] { display: flex; flex-direction: column; }
+  .menu-arriba { display: flex; justify-content: space-between; align-items: center; min-height: 3.25rem; }
+  .menu-lista { flex: 1; display: grid; align-content: center; padding: 0; margin: 0; list-style: none; font-size: clamp(2.75rem, 8.4svh, 4rem); line-height: 1; }
+  .menu-lista a { display: block; padding: 0.06em 0 0.1em; text-decoration: none; }
+  .menu-lista a[aria-current] { color: var(--tinta-media); }
+  .menu-pie a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+</style>

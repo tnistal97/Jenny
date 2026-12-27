@@ -1,0 +1,42 @@
+---
+import Base from '@base/Base.astro';
+import { mensajeGeneral, rutas } from '@base/contenido';
+import Cabecera from './Cabecera.astro';
+import icono from './icono.svg?url';
+import cejas from './jenny-cejas.woff2?url';
+import Pie from './Pie.astro';
+import './a.css';
+interface Props {
+  titulo: string; descripcion: string;
+  /** La página del menú donde estamos. */
+  actual?: string;
+  portada?: boolean;
+  sinMarca?: boolean;
+  /** Mensaje de la acción fija en celular. Nulo: no hay barra. */
+  mensaje?: string | null;
+  accion?: string;
+  /** Con la invitación a escribir en el pie. */
+  cierre?: boolean;
+}
+const { titulo, descripcion, actual, portada, sinMarca, mensaje = mensajeGeneral(actual ?? 'inicio'), accion = 'Escribirle a Jenny', cierre = true } = Astro.props;
+const r = rutas('a');
+---
+<Base propuesta="a" titulo={titulo} descripcion={descripcion} color="#b7bdc6" precargar={[cejas]}>
+  <link slot="cabeza" rel="icon" type="image/svg+xml" href={icono} />
+  <Cabecera actual={actual} portada={portada} sinMarca={sinMarca} />
+  <main id="contenido"><slot /></main>
+  <Pie pagina={actual ?? 'inicio'} mensaje={mensaje ?? undefined} cierre={cierre} />
+  {mensaje && (
+    <p class="barra" data-barra>
+      <a href={r.contacto} data-wa={mensaje}>{accion}</a>
+      <a href={r.portfolio}>Trabajos</a>
+    </p>
+  )}
+  <script>
+    // En escritorio las filas entran enteras: que no reciban foco si no hay nada que deslizar.
+    const filas = [...document.querySelectorAll<HTMLElement>('[data-desliza]')];
+    const ajustar = () => filas.forEach((f) => { f.tabIndex = f.scrollWidth > f.clientWidth + 1 ? 0 : -1; });
+    ajustar();
+    addEventListener('resize', ajustar);
+  </script>
+</Base>

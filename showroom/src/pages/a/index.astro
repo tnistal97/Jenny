@@ -1,0 +1,37 @@
+---
+import { paginas, rutas, trabajo } from '@base/contenido';
+import Apertura from '../../propuestas/a/Apertura.astro';
+import DeCerca from '../../propuestas/a/DeCerca.astro';
+import Marco from '../../propuestas/a/Marco.astro';
+import Oficios from '../../propuestas/a/Oficios.astro';
+import { aMano } from '../../propuestas/a/pared';
+import ParaProducciones from '../../propuestas/a/ParaProducciones.astro';
+import Portada from '../../propuestas/a/Portada.astro';
+import Preguntas from '../../propuestas/a/Preguntas.astro';
+import Tira from '../../propuestas/a/Tira.astro';
+const p = paginas.inicio, r = rutas('a');
+const fila = aMano(['labio-coral-a-pincel', 'labio-cacao-de-noche', 'labio-rosa-ladrillo'].map(trabajo), [
+  ['tapa-horizontal', 0.47, 'tapa-vertical', 0.62], ['completa', 0.25, 'completa', 0.44], ['tapa-vertical', 0.28, 'tapa-vertical', 0.56],
+]);
+---
+<Marco titulo={p.seo.title} descripcion={p.seo.description} portada>
+  <Portada />
+
+  <section class="trabajos" id="trabajos">
+    <Apertura titulo={p.fields.trabajosTitulo} t={trabajo('sombra-lila-metalizada')} />
+    <div class="fila"><Tira renglon={fila} nombre="Más trabajos" /></div>
+    <p class="todos"><a class="trazo" href={r.portfolio}>Ver todos los trabajos</a></p>
+  </section>
+
+  <div class="aire"><DeCerca /></div>
+  <div class="aire"><Oficios /></div>
+  <ParaProducciones />
+  <div class="aire"><Preguntas /></div>
+</Marco>
+
+<style>
+  .aire { margin-top: var(--aire); }
+  .trabajos { margin-top: clamp(3rem, 5vw, 6rem); }
+  .fila { margin-top: clamp(3rem, 7vw, 9rem); }
+  .todos { padding: 1.5rem var(--margen) 0; }
+</style>

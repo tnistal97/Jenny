@@ -1,0 +1,24 @@
+---
+import { paginas, parrafos } from '@base/contenido';
+import Marco from '../../propuestas/a/Marco.astro';
+import Titulo from '../../propuestas/a/Titulo.astro';
+const p = paginas.privacidad;
+// Cada párrafo empieza con una frase corta que dice de qué habla: va como título.
+const partes = parrafos(p.fields.texto).map((x) => { const i = x.indexOf('. ') + 1; return { titulo: x.slice(0, i - 1), texto: x.slice(i + 1) }; });
+---
+<Marco titulo={p.seo.title} descripcion={p.seo.description} actual="privacidad" mensaje={null}>
+  <article>
+    <h1 class="d"><Titulo texto={p.fields.titulo} /></h1>
+    <dl>{partes.map((x) => <div><dt>{x.titulo}</dt><dd>{x.texto}</dd></div>)}</dl>
+  </article>
+</Marco>
+
+<style>
+  article { padding: clamp(1rem, 3vw, 4rem) var(--margen) 0; }
+  h1 { font-size: var(--t-titulo); }
+  dl { margin: clamp(2rem, 4vw, 5rem) 0 0; }
+  dl > div { padding: 1rem 0 1.25rem; border-top: 1px solid; }
+  dt { font-weight: 500; }
+  dd { max-width: 38em; }
+  @media (min-width: 900px) { dl > div { display: grid; grid-template-columns: 5fr 7fr; column-gap: var(--calle); } }
+</style>

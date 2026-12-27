@@ -1,0 +1,112 @@
+/* A · La línea de cejas. Los colores salen de una foto: el papel es el fondo de F03; la tinta, su abrigo; el lila, su sombra. */
+@font-face { font-family: 'Jenny Cejas'; src: url('./jenny-cejas.woff2') format('woff2'); font-weight: 300 500; font-display: swap; }
+@font-face { font-family: 'Schibsted Grotesk'; src: url('/tipografias/schibsted-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+
+:root {
+  --papel: #b7bdc6;
+  --campo: #d2ced9;
+  --lila: #b6b1bf;
+  --tinta: #0c1012;
+  --tinta-media: #2c3038;
+
+  --display: 'Jenny Cejas', 'Noto Serif Display', Georgia, serif;
+  --texto: 'Schibsted Grotesk', system-ui, sans-serif;
+
+  --t-nota: clamp(0.9375rem, 0.8rem + 0.15vw, 1.0625rem);
+  --t-texto: clamp(1.0625rem, 0.84rem + 0.25vw, 1.25rem);
+  --t-bajada: clamp(1.1875rem, 1.11rem + 0.33vw, 1.5rem);
+  --t-obra: clamp(1.625rem, 1.45rem + 0.8vw, 2.5rem);
+  --t-frase: clamp(2.25rem, 1.6rem + 2.8vw, 4.75rem);
+  --t-titulo: clamp(4.25rem, 1.6rem + 10.6vw, 14rem);
+
+  --margen: clamp(1.125rem, 3.333vw, 4.5rem);
+  --calle: clamp(0.5rem, 1.25vw, 1.5rem);
+  --aire: clamp(5rem, 2.6rem + 9.6vw, 13rem);
+
+  --curva: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --alza: 180ms;
+
+  /* La misma ceja de la fuente, para marcar la página en el menú. */
+  --ceja: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='66 -846 836 226'%3E%3Cpath d='M84-622C68-668 80-738 112-774 214-794 312-842 408-844 528-844 624-736 900-703V-697C650-706 540-772 410-768 318-762 204-698 84-622Z'/%3E%3C/svg%3E");
+
+  --visor-fondo: var(--papel);
+  --visor-tinta: var(--tinta);
+  --visor-tenue: var(--tinta-media);
+  --hoja-fondo: var(--campo);
+  --hoja-tinta: var(--tinta);
+  --hoja-mensaje: var(--papel);
+}
+
+html { background: var(--papel); }
+body { font: 400 var(--t-texto) / 1.5 var(--texto); color: var(--tinta); background: var(--papel); overflow-x: clip; }
+::selection { background: var(--tinta); color: var(--papel); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+/* Títulos: minúsculas, condensada. */
+.d { font-family: var(--display); font-weight: 340; line-height: 0.92; letter-spacing: -0.012em; text-transform: lowercase; font-variation-settings: 'CEJA' 0; }
+
+/* La línea nace en la jota: ss01 le cambia el punto por una ceja, y la cola sigue de largo hasta el borde de la página.
+   La fuente mide 1,069 de ascendente y la línea pasa 0,700 por encima de la base: de ahí el 0,369. */
+.jota { position: relative; font-feature-settings: 'ss01'; }
+.jota::after { content: ''; position: absolute; left: 0.898em; top: calc(0.369em - 0.5px); z-index: -1; width: 200vw; height: 1px; background: currentColor; }
+
+/* El nombre como trazado. Al pasar por encima se levanta una sola ceja. */
+.nombre { display: block; fill: currentColor; overflow: visible; }
+.nombre .linea { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
+/* Gira sobre la punta de la cola: la cabeza sube y la cola no se despega de la línea. */
+.nombre .ceja { transform-box: fill-box; transform-origin: 100% 65%; transition: transform var(--alza) var(--curva); }
+/* El único gesto del sitio. En la portada pasa una vez, sola, un segundo después de abrir. */
+@keyframes alzar { 0%, 100% { transform: none; } 22%, 70% { transform: rotate(7deg); } }
+.saluda .ceja-alza { animation: alzar 820ms var(--curva) 1s 1 both; }
+a:hover > .nombre .ceja-alza, a:focus-visible > .nombre .ceja-alza, .nombre:hover .ceja-alza { transform: rotate(7deg); }
+
+/* Enlace: el subrayado se afina como el final de un delineado. */
+.trazo { display: inline-block; padding: 0.625rem 0 0.75rem; font-weight: 500; text-decoration: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M0 .8C30 .4 70 1.4 100 3.6C70 3.4 30 4.8 0 5.6Z' fill='%230c1012'/%3E%3C/svg%3E") 0 calc(100% - 0.4375rem) / 100% 5px no-repeat; }
+.trazo:hover { background-size: 100% 8px; }
+.trazo.claro { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M0 .8C30 .4 70 1.4 100 3.6C70 3.4 30 4.8 0 5.6Z' fill='%23b7bdc6'/%3E%3C/svg%3E"); }
+.boton { display: inline-block; padding: 1.0625rem 1.5rem; border: 0; border-radius: 0; background: var(--tinta); color: var(--papel); font: 500 var(--t-texto) / 1.2 var(--texto); text-decoration: none; text-align: left; }
+.boton:hover { background: var(--tinta-media); }
+
+/* La acción fija, solo en celular y tableta. */
+.barra { display: none; }
+@media (max-width: 899.98px) {
+  .barra { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-template-columns: 1fr auto; padding-bottom: env(safe-area-inset-bottom); background: var(--tinta); color: var(--papel); visibility: hidden; }
+  .barra.visible { visibility: visible; }
+  .barra a { display: flex; align-items: center; min-height: 3.5rem; padding: 0 var(--margen); font-weight: 500; text-decoration: none; }
+  .barra a + a { border-left: 1px solid #b7bdc64d; }
+}
+
+/* Los renglones se miden contra la página sin la barra de desplazamiento, y la línea se corta en el borde. */
+main { container-type: inline-size; overflow-x: hidden; overflow-x: clip; }
+
+/* Formularios del kit: campos llenos con la línea abajo; las opciones marcadas, en tinta. */
+.form { gap: 2rem; }
+.form label, .form legend { font-weight: 500; }
+.form .ayuda { color: var(--tinta-media); line-height: 1.4; }
+.form .campo { gap: 0.5rem; }
+.form .campo input:not([type='checkbox'], [type='radio']), .form .campo textarea { min-height: 3.375rem; padding: 0.75rem 0.875rem; font-size: 1.125rem; line-height: 1.35; background: var(--campo); border: 0; border-bottom: 2px solid var(--tinta); appearance: none; }
+.form .campo [aria-invalid] { border-bottom-width: 5px !important; }
+.form input:focus-visible, .form textarea:focus-visible { outline-offset: 0; }
+.form .opciones { gap: 0.375rem; }
+.form .opcion { min-height: 3rem; padding: 0.375rem 1rem 0.375rem 0.75rem; background: var(--campo); }
+.form .opcion:has(:checked) { background: var(--tinta); color: var(--papel); }
+.form .opcion:has(:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 3px; }
+.form .opcion input:focus-visible { outline: 0; }
+.form .opcion-suelta { justify-self: start; }
+.form .marca { color: var(--tinta-media); font-size: var(--t-nota); }
+.form .error, .form .aviso { font-weight: 500; }
+.form .grupo { gap: 2rem; }
+.form .campo-opciones { gap: 0; }
+.form .campo-opciones .ayuda { margin-top: 0.375rem; }
+.form .campo-opciones .opciones { margin-top: 0.625rem; }
+.form .grupo-titulo { font-family: var(--display); font-weight: 360 !important; font-size: var(--t-frase); line-height: 1; letter-spacing: -0.012em; text-transform: lowercase; padding-bottom: 1.5rem; }
+.form .form-errores { padding: 1.25rem; background: var(--tinta); color: var(--papel); }
+.form .form-errores ul { margin: 0.5rem 0 0; padding-left: 1.1rem; }
+.form .form-errores a { display: inline-block; padding: 0.375rem 0; }
+.form .form-listo h2 { font-family: var(--display); font-weight: 340; font-size: var(--t-frase); line-height: 1; }
+.form .form-listo dt { color: var(--tinta-media); }
+.hoja h2 { font-family: var(--display); font-weight: 360; font-size: 2.25rem; line-height: 1; }
+.hoja-acciones [data-cierra] { padding: 0 1rem; border: 0; background: none; font-weight: 500; }
+
+/* Un título que es enlace mide 44 px o más, sin separar la foto del texto. */
+.tocar { display: inline-block; padding: 0.375rem 0; margin: -0.375rem 0; min-height: 2.75rem; }

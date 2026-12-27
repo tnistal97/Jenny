@@ -1,0 +1,87 @@
+---
+// El mismo rasgo, a la misma escala, en trabajos distintos. En el renglón de los ojos la línea pasa por cinco pares de
+// cejas: es la idea de la propuesta en su forma más simple.
+import { anchoLegible, categorias, matriz, paginas, rutas, trabajo } from '@base/contenido';
+import { ceja, proporcion } from './cejas';
+import Encuadre from './Encuadre.astro';
+import Titulo from './Titulo.astro';
+interface Props { /** Solo el renglón de las miradas, con este título. */ miradas?: string }
+const { miradas } = Astro.props;
+const r = rutas('a');
+const { comparadorTitulo, comparador } = paginas.portfolio.fields;
+const columnas = matriz.trabajos.map((m) => ({ id: m.foto.toLowerCase(), t: trabajo(m.slug) }));
+// La celda no pasa del ancho nítido de la foto más chica. Los ojos ocupan más cara que la piel y los labios: su celda es más
+// ancha en la misma medida, y así la escala es una sola en los tres renglones.
+const filas = categorias.map((c) => {
+  const encuadre = `rasgo-${c.id}`;
+  const tope = Math.floor(Math.min(...columnas.map((x) => anchoLegible(x.id, encuadre))) * 1.35);
+  const cejas = columnas.map((x) => ceja(x.id, encuadre));
+  return { ...c, encuadre, tope, linea: c.id === 'ojos' ? Math.min(...cejas) : 0, celdas: columnas.map((x, i) => ({ ...x, prop: proporcion(x.id, encuadre), ceja: cejas[i]! })) };
+});
+const mayor = Math.max(...filas.map((f) => f.tope));
+const Nivel = miradas ? 'h2' : 'h3';
+const visibles = miradas ? filas.filter((f) => f.id === 'ojos').map((f) => ({ ...f, nombre: miradas })) : filas;
+---
+<section class="comparador">
+  {!miradas && (
+    <header>
+      <h2 class="d"><Titulo texto={comparadorTitulo} /></h2>
+      <p>{comparador}</p>
+    </header>
+  )}
+  {visibles.map((f) => (
+    <div class:list={['fila', f.id]} id={miradas ? undefined : f.id} style={`--tope:${f.tope}px;--col:${mayor}px;--linea:${f.linea.toFixed(4)};--parte:${(f.tope / mayor).toFixed(4)}`}>
+      <div class="cabeza">
+        <Nivel class="d etiqueta"><Titulo texto={f.nombre} linea={f.id === 'ojos'} /></Nivel>
+        {miradas && <p>Maquillaje: Jenny Rojas.</p>}
+      </div>
+      <div class="tira" data-desliza tabindex="0" role="region" aria-label={`${f.nombre}, en cinco trabajos`}><ul>
+        {f.celdas.map((c) => (
+          <li>
+            <div class="celda" style={`--p:${c.prop.toFixed(4)};--sube:${(f.id === 'ojos' ? (c.ceja - f.linea) * c.prop : 0).toFixed(4)}`}><Encuadre id={c.id} grande={f.encuadre} sizes={`${f.tope}px`} enFila /></div>
+            <a href={r.trabajo(c.t.slug)}>{c.t.titulo}</a>
+          </li>
+        ))}
+      </ul></div>
+    </div>
+  ))}
+</section>
+
+<style>
+  .comparador { padding: 0 var(--margen); }
+  header p { font-size: var(--t-bajada); line-height: 1.4; max-width: 24em; }
+  header h2 { font-size: var(--t-titulo); }
+  .etiqueta { font-size: var(--t-frase); }
+  .cabeza p { margin-top: 1rem; font-size: var(--t-nota); }
+  ul { display: flex; margin: 0; padding: 0; list-style: none; }
+  .celda { overflow: hidden; aspect-ratio: calc(1 / 0.62); }
+  .celda :global(img) { width: 100%; margin-top: calc(var(--sube) * -100%); }
+  .fila { scroll-margin-top: 2rem; }
+  li a { display: block; padding: 0.5rem 0 0.625rem; font-size: var(--t-nota); line-height: 1.35; text-decoration: none; }
+  li a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+
+  @media (max-width: 899.98px) {
+    header p { margin-top: 1.25rem; }
+    .fila { position: relative; isolation: isolate; margin-top: 2.5rem; }
+    .tira { margin: 1rem calc(var(--margen) * -1) 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+    .tira::-webkit-scrollbar { display: none; }
+    .tira:focus-visible { outline-offset: -2px; }
+    ul { --c: min(var(--col), 46vw); gap: var(--calle); width: max-content; padding: 0 var(--margen); }
+    li { position: relative; flex: none; width: calc(var(--c) * var(--parte)); }
+    .ojos li::before { content: ''; position: absolute; left: -100vw; top: calc(var(--linea) * 0.667 * var(--c)); z-index: -1; width: 200vw; height: 1px; background: currentColor; }
+    li a { min-height: 2.75rem; }
+  }
+  @media (min-width: 900px) {
+    header { display: grid; grid-template-columns: 7fr 5fr; column-gap: var(--calle); align-items: end; }
+    header p { margin-bottom: 0.6rem; }
+    /* La etiqueta cuelga de la línea; las celdas, a la derecha, todas a la misma escala. */
+    .fila { --celdas: min(calc(5 * var(--col) + 4 * var(--calle)), 74cqi); --c: calc((var(--celdas) - 4 * var(--calle)) / 5); position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr var(--celdas); margin-top: 3.5rem; }
+    .comparador header + .fila { margin-top: 5vw; }
+    .fila:first-child { margin-top: 0; }
+    ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--calle); }
+    .celda { width: calc(100% * var(--parte)); }
+    .etiqueta { padding-right: 1.5rem; }
+    .fila.ojos .etiqueta { font-size: min(4.4vw, 4.75rem); margin-top: calc(var(--linea) * 0.667 * var(--c) - 0.148em); }
+    .fila:not(.ojos) .etiqueta { margin-top: -0.14em; }
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+// Una foto con un encuadre para escritorio y otro para celular. Igual que Foto.astro, pero con <picture>.
+import { anchoLegible, srcFoto, vista } from '@base/contenido';
+interface Props { id: string; grande: string; movil?: string; sizes: string; prioridad?: boolean; /** Dentro de una fila que se desliza: el navegador no adelanta las diferidas y quedaría un hueco. */ enFila?: boolean; alt?: string }
+const { id, grande, movil = grande, sizes, prioridad = false, enFila = false, alt } = Astro.props;
+const g = vista(id, grande), m = vista(id, movil);
+const srcset = (v: typeof g) => v.tamanos.map((t) => `${srcFoto(t.archivos.webp)} ${t.ancho}w`).join(', ');
+const mayor = m.tamanos.at(-1)!;
+---
+<picture>
+  {movil !== grande && <source media="(min-width: 900px)" srcset={srcset(g)} sizes={sizes} width={g.ancho} height={g.alto} />}
+  <img src={srcFoto(mayor.archivos.webp)} srcset={srcset(m)} sizes={sizes} width={mayor.ancho} height={mayor.alto} alt={alt ?? g.alt} loading={prioridad || enFila ? 'eager' : 'lazy'} fetchpriority={prioridad ? 'high' : enFila ? 'low' : undefined} decoding={prioridad ? 'sync' : 'async'} style={`background-color:${g.color}`} data-hasta={Math.max(anchoLegible(id, grande), anchoLegible(id, movil))} />
+</picture>
+
+<style>
+  img { object-fit: cover; }
+</style>

@@ -1,0 +1,20 @@
+---
+// Quién hizo qué, por rol. Lo que nadie confirmó se dice así, sin nombres.
+import { creditosPendientes, mesDe, oficiosDe, type Trabajo } from '@base/contenido';
+interface Props { t: Trabajo }
+const { t } = Astro.props;
+const mes = mesDe(t);
+const filas: Array<[string, string]> = [
+  ...oficiosDe(t).map((o): [string, string] => [o, 'Jenny Rojas']),
+  ...creditosPendientes(t).map((rol): [string, string] => [rol, rol === 'Peinado' && t.aclaracion ? 'de otra persona del equipo' : 'a confirmar']),
+  ...(mes ? [['Publicado', mes] as [string, string]] : []),
+];
+---
+<dl class="creditos">{filas.map(([rol, quien]) => <div><dt>{rol}</dt><dd>{quien}</dd></div>)}</dl>
+
+<style>
+  .creditos { margin: 0; border-bottom: 1px solid; }
+  div { display: grid; grid-template-columns: 8.25rem 1fr; gap: 1rem; padding: 0.625rem 0 0.6875rem; border-top: 1px solid; }
+  dt { color: var(--tinta-media); }
+  dd { font-weight: 500; }
+</style>

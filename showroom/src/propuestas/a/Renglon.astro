@@ -1,0 +1,58 @@
+---
+// Un renglón: fotos de tamaños distintos colgadas de una línea a la altura de las cejas. Los bordes quedan desparejos a
+// propósito. En el lugar `antes` puede ir un título, que cuelga de la misma línea por la ceja de su jota.
+import { rutas } from '@base/contenido';
+import type { Renglon } from './pared';
+import Encuadre from './Encuadre.astro';
+import Titulo from './Titulo.astro';
+interface Props { renglon: Renglon; /** Fracción del ancho que ocupan las fotos en escritorio. */ parte?: number; resumen?: boolean; prioridad?: boolean; nivel?: 'h2' | 'h3' }
+const { renglon, parte = 1, resumen = false, prioridad = false, nivel: Nivel = 'h2' } = Astro.props;
+const r = rutas('a');
+const hay = Astro.slots.has('antes');
+const n = renglon.piezas.length;
+---
+<div class:list={['renglon', { 'con-titulo': hay }]} style={`--parte:${parte};--huecos:${n - 1};--k:${renglon.linea.toFixed(4)}`}>
+  {hay && <div class="antes"><slot name="antes" /></div>}
+  {renglon.pares.map((par) => (
+    <div class="par" style={`--km:${par.linea.toFixed(4)};--hm:${par.piezas.length - 1}`}>
+      {par.piezas.map(({ t, id, grande: g, movil: m }) => (
+        <figure class="obra" id={t.slug} style={`--w:${g.ancho.toFixed(4)};--p:${g.prop.toFixed(4)};--c:${g.ceja.toFixed(4)};--t:${g.tope}px;--wm:${m.ancho};--pm:${m.prop.toFixed(4)};--cm:${m.ceja.toFixed(4)};--tm:${m.tope}px`}>
+          <Encuadre id={id} grande={g.encuadre} movil={m.encuadre} prioridad={prioridad} sizes={`(min-width: 900px) ${Math.round(g.ancho * parte * 93)}vw, ${Math.round(m.ancho * 92)}vw`} />
+          <figcaption>
+            <Nivel class="d"><a class="tocar" href={r.trabajo(t.slug)}><Titulo texto={t.titulo} /></a></Nivel>
+            {resumen && <p>{t.resumen}</p>}
+            {t.aclaracion && <p class="nota">{t.aclaracion}</p>}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  ))}
+</div>
+
+<style>
+  .renglon { position: relative; isolation: isolate; container-type: inline-size; margin: 0 var(--margen); }
+  .obra { position: relative; flex: none; scroll-margin-top: 1.5rem; }
+  .obra :global(img) { width: 100%; }
+  figcaption { padding-top: 0.75rem; }
+  .d { font-size: var(--t-obra); font-weight: 370; line-height: 1; letter-spacing: -0.008em; }
+  .d a { text-decoration: none; }
+  .d a::after { content: ''; position: absolute; inset: 0; }
+  .d a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.14em; }
+  .d a:focus-visible { outline: 0; }
+  .d a:focus-visible::after { outline: 2px solid; outline-offset: 4px; }
+  figcaption p { margin-top: 0.5rem; max-width: 30em; line-height: 1.4; }
+  .nota { font-size: var(--t-nota); }
+
+  @media (max-width: 899.98px) {
+    .par { --total: calc(100cqi - var(--hm) * var(--calle)); --linea: calc(var(--km) * var(--total)); position: relative; display: flex; align-items: flex-start; gap: var(--calle); margin-top: clamp(2.25rem, 9vw, 4.5rem); }
+    .par::before { content: ''; position: absolute; z-index: -1; left: -50vw; top: var(--linea); width: 200vw; height: 1px; background: currentColor; }
+    .obra { --an: min(calc(var(--wm) * var(--total)), var(--tm)); width: var(--an); margin-top: calc(var(--linea) - var(--an) * var(--pm) * var(--cm)); }
+  }
+  @media (min-width: 900px) {
+    .par { display: contents; }
+    .renglon { container-type: normal; --total: calc((100cqi - 2 * var(--margen)) * var(--parte) - var(--huecos) * var(--calle)); --linea: calc(var(--k) * var(--total)); display: flex; align-items: flex-start; gap: var(--calle); }
+    .renglon:not(.con-titulo)::before { content: ''; position: absolute; z-index: -1; left: -50vw; top: var(--linea); width: 200vw; height: 1px; background: currentColor; }
+    .obra { --an: min(calc(var(--w) * var(--total)), var(--t)); width: var(--an); margin-top: calc(var(--linea) - var(--an) * var(--p) * var(--c)); }
+    .antes { flex: 1; min-width: 0; }
+  }
+</style>
