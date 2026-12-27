@@ -6,8 +6,10 @@
 // trabajo en contenido/proyectos.json. Los originales no se tocan, nunca se agranda una foto y no se aplica
 // ningún filtro: solo se corta, se achica y se comprime.
 //
-// Deja un índice (indice.json) con medidas, archivos, texto alternativo y un color de espera por imagen. Si no
-// cambió nada desde la última corrida, no hace nada.
+// El nombre de cada archivo lleva la huella de lo que lo produce (original, encuadre, ancho y compresión): si ya
+// existe, no se vuelve a hacer. Los resultados se guardan en el repositorio, así que publicar el sitio no
+// tiene que comprimir nada. Deja un índice (indice.json) con medidas, archivos, texto alternativo y un color
+// de espera por imagen.
 
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -28,30 +30,21 @@ const salida = resolve(process.cwd(), opcion('salida', 'public/fotos'));
 const formatos = opcion('formatos', 'avif,webp').split(',');
 const anchos = opcion('anchos', '480,800,1200,1800').split(',').map(Number);
 
-const CODIFICAR = {
-  // 4:4:4: el submuestreo de color ensucia el borde de los labios y las sombras saturadas.
-  avif: (s) => s.avif({ quality: 60, effort: 4, chromaSubsampling: '4:4:4' }),
-  webp: (s) => s.webp({ quality: 84, effort: 5, smartSubsample: true }),
-  jpg: (s) => s.jpeg({ quality: 84, mozjpeg: true, chromaSubsampling: '4:4:4' }),
+// 4:4:4: el submuestreo de color ensucia el borde de los labios y las sombras saturadas. En AVIF, el esfuerzo 3
+// pesa casi lo mismo que el 4 y tarda la quinta parte.
+const AJUSTES = {
+  avif: { quality: 60, effort: 3, chromaSubsampling: '4:4:4' },
+  webp: { quality: 84, effort: 5, smartSubsample: true },
+  jpg: { quality: 84, mozjpeg: true },
 };
+const CODIFICAR = { avif: (s) => s.avif(AJUSTES.avif), webp: (s) => s.webp(AJUSTES.webp), jpg: (s) => s.jpeg(AJUSTES.jpg) };
 
 const leer = (ruta) => readFile(join(RAIZ, ruta), 'utf8');
-const [textoCatalogo, textoProyectos, esteArchivo] = await Promise.all([leer('contenido/fotos/catalogo.json'), leer('contenido/proyectos.json'), readFile(fileURLToPath(import.meta.url), 'utf8')]);
-const catalogo = JSON.parse(textoCatalogo);
-const { proyectos, matriz, fotos: fichas } = JSON.parse(textoProyectos);
-const fotos = (Array.isArray(catalogo) ? catalogo : catalogo.fotos).filter((f) => f.autorizacion !== 'no-usar');
-
-const clave = createHash('sha256').update([textoCatalogo, textoProyectos, esteArchivo, formatos.join(), anchos.join(), sharp.versions.vips].join('\0')).digest('hex').slice(0, 16);
+const catalogo = JSON.parse(await leer('contenido/fotos/catalogo.json'));
+const { proyectos, matriz, fotos: fichas } = JSON.parse(await leer('contenido/proyectos.json'));
+const fotos = catalogo.filter((f) => f.autorizacion !== 'no-usar');
 await mkdir(salida, { recursive: true });
-const anterior = await readFile(join(salida, 'indice.json'), 'utf8').then(JSON.parse).catch(() => null);
-if (anterior?.clave === clave) {
-  const presentes = new Set(await readdir(salida));
-  const completos = Object.values(anterior.fotos).every((f) => Object.values(f.vistas).every((v) => v.tamanos.every((t) => Object.values(t.archivos).every((a) => presentes.has(a)))));
-  if (completos) {
-    console.log('[fotos] Sin cambios.');
-    process.exit(0);
-  }
-}
+const existentes = new Set(await readdir(salida));
 
 /** De fracciones de 0 a 1 a píxeles de la foto derecha. */
 const enPixeles = ([x, y, ancho, alto], foto) => ({ x: x * foto.ancho, y: y * foto.alto, ancho: ancho * foto.ancho, alto: alto * foto.alto });
@@ -86,67 +79,74 @@ async function enTandas(tareas, limite) {
   await Promise.all(Array.from({ length: limite }, async () => { while (cola.length) await cola.shift()(); }));
 }
 
+/** Dirección con sentido para Google Imágenes: el trabajo, la firma y el encuadre. */
+const nombreDe = (id) => {
+  const p = proyectos.find((x) => x.fotos.some((f) => f.id.toLowerCase() === id));
+  const n = p ? p.fotos.findIndex((f) => f.id.toLowerCase() === id) + 1 : 1;
+  return p ? `${p.slug}-jenny-rojas-${n}` : id;
+};
+const huella = (...partes) => createHash('sha256').update(partes.map((x) => (Buffer.isBuffer(x) ? x : JSON.stringify(x))).join('|')).digest('hex').slice(0, 8);
+
 const indice = {};
 const usados = new Set(['indice.json']);
 const tareas = [];
-const huella = (datos) => createHash('sha256').update(datos).digest('hex').slice(0, 8);
+let hechos = 0;
+const guardar = (nombre, producir) => {
+  usados.add(nombre);
+  if (existentes.has(nombre)) return;
+  tareas.push(async () => { await writeFile(join(salida, nombre), await producir()); hechos += 1; });
+};
 
 for (const foto of fotos) {
   const original = await readFile(join(RAIZ, 'contenido/fotos/originales', foto.archivo));
-  const derecha = await sharp(original).rotate(foto.rotar ?? 0).toColourspace('srgb').png({ compressionLevel: 1 }).toBuffer({ resolveWithObject: true });
-  const { width: W, height: H } = derecha.info;
-  if (W !== foto.ancho || H !== foto.alto) throw new Error(`${foto.id}: el catálogo dice ${foto.ancho}×${foto.alto} y la foto derecha mide ${W}×${H}`);
-  const entrada = (indice[foto.id] = { foco: foto.foco, vistas: {}, compartir: null });
+  const deOrigen = huella(original);
+  const base = nombreDe(foto.id);
+  // La foto derecha se decodifica una sola vez, y solo si falta algún archivo.
+  let derecha;
+  const pixeles = () => (derecha ??= sharp(original).rotate(foto.rotar ?? 0).toColourspace('srgb').raw().toBuffer({ resolveWithObject: true }).then((r) => {
+    if (r.info.width !== foto.ancho || r.info.height !== foto.alto) throw new Error(`${foto.id}: el catálogo dice ${foto.ancho}×${foto.alto} y la foto derecha mide ${r.info.width}×${r.info.height}`);
+    return r;
+  }));
+  const cortar = async (caja) => { const { data, info } = await pixeles(); return sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } }).extract(caja); };
+  const [W, H] = [foto.ancho, foto.alto];
+  const entrada = (indice[foto.id] = { foco: foto.foco, compartir: null, vistas: {} });
 
   for (const v of vistasDe(foto)) {
     const left = Math.max(0, Math.round(v.x));
     const top = Math.max(0, Math.round(v.y));
     const caja = { left, top, width: Math.min(W - left, Math.round(v.ancho)), height: Math.min(H - top, Math.round(v.alto)) };
     if (caja.width < 40 || caja.height < 40) throw new Error(`${foto.id}/${v.id}: el recorte queda fuera de la foto`);
-    const pixeles = await sharp(derecha.data).extract(caja).png({ compressionLevel: 1 }).toBuffer();
     // Más ancho que el detalle real de la foto es peso sin información.
-    const tope = Math.min(caja.width, Math.round((foto.anchoMaximo ?? W) * (caja.width / W) * 1.0001) || caja.width, anchos.at(-1) * 1.12);
-    const lista = [...new Set([...anchos.filter((a) => a < tope * 0.9), Math.round(tope)])];
-    const { dominant } = await sharp(await sharp(pixeles).resize(48).png().toBuffer()).stats();
+    const tope = Math.round(Math.min(caja.width, (foto.anchoMaximo ?? W) * (caja.width / W), anchos.at(-1) * 1.12));
+    const lista = [...new Set([...anchos.filter((a) => a < tope * 0.9), tope])];
+    const { dominant } = await sharp(await (await cortar(caja)).resize(48).png().toBuffer()).stats();
     const color = `#${[dominant.r, dominant.g, dominant.b].map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`;
-    const vista = (entrada.vistas[v.id] = { nombre: v.nombre, alt: v.alt, ancho: caja.width, alto: caja.height, color, tamanos: [] });
-    for (const ancho of lista) {
-      const alto = Math.round((caja.height * ancho) / caja.width);
-      const archivos = {};
-      vista.tamanos.push({ ancho, alto, archivos });
-      for (const formato of formatos) {
-        tareas.push(async () => {
-          const datos = await CODIFICAR[formato](sharp(pixeles).resize(ancho, alto, { kernel: 'lanczos3', fit: 'fill' })).toBuffer();
-          const nombre = `${foto.id}-${v.id}-${ancho}.${huella(datos)}.${formato}`;
-          archivos[formato] = nombre;
-          usados.add(nombre);
-          await writeFile(join(salida, nombre), datos);
-        });
-      }
-    }
+    entrada.vistas[v.id] = {
+      nombre: v.nombre, alt: v.alt, ancho: caja.width, alto: caja.height, color,
+      tamanos: lista.map((ancho) => {
+        const alto = Math.round((caja.height * ancho) / caja.width);
+        const archivos = Object.fromEntries(formatos.map((f) => [f, `${base}-${v.id}-${ancho}.${huella(deOrigen, foto.rotar ?? 0, caja, ancho, alto, f, AJUSTES[f])}.${f}`]));
+        for (const f of formatos) guardar(archivos[f], async () => CODIFICAR[f]((await cortar(caja)).resize(ancho, alto, { kernel: 'lanczos3', fit: 'fill' })).toBuffer());
+        return { ancho, alto, archivos };
+      }),
+    };
   }
 
-  // Imagen para compartir: 1200 × 630 alrededor del punto de interés, sin agrandar la foto.
-  tareas.push(async () => {
-    const tapa = fichas?.[foto.id.toUpperCase()]?.tapas?.compartir;
-    const preparada = tapa ? enPixeles(tapa, foto) : foto.recortes?.find((r) => r.id === 'compartir');
-    const razon = 1200 / 630;
-    const w = preparada ? Math.round(preparada.ancho) : Math.min(W, Math.round(H * razon));
-    const h = Math.round(w / razon);
-    const left = preparada ? Math.round(preparada.x) : Math.round(Math.min(W - w, Math.max(0, (foto.foco.x / 100) * W - w / 2)));
-    const top = preparada ? Math.round(preparada.y) : Math.round(Math.min(H - h, Math.max(0, (foto.foco.y / 100) * H - h * 0.45)));
-    const datos = await sharp(derecha.data).extract({ left, top, width: Math.min(w, W - left), height: Math.min(h, H - top) }).resize(Math.min(1200, w), Math.round(Math.min(1200, w) / razon), { fit: 'fill' }).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
-    const nombre = `${foto.id}-compartir.${huella(datos)}.jpg`;
-    entrada.compartir = nombre;
-    usados.add(nombre);
-    await writeFile(join(salida, nombre), datos);
-  });
+  // Imagen para compartir: 1200 × 630 alrededor de la cara, sin agrandar la foto.
+  const tapa = fichas?.[foto.id.toUpperCase()]?.tapas?.compartir;
+  const pedida = tapa ? enPixeles(tapa, foto) : { x: 0, y: 0, ancho: W, alto: 0 };
+  const razon = 1200 / 630;
+  const w = Math.min(W, Math.round(pedida.ancho));
+  const h = Math.min(H, Math.round(w / razon));
+  const caja = { left: Math.min(W - w, Math.max(0, Math.round(pedida.x))), top: Math.min(H - h, Math.max(0, Math.round(pedida.y))), width: w, height: h };
+  const ancho = Math.min(1200, w);
+  entrada.compartir = `${base}-compartir.${huella(deOrigen, caja, ancho, AJUSTES.jpg)}.jpg`;
+  guardar(entrada.compartir, async () => CODIFICAR.jpg((await cortar(caja)).resize(ancho, Math.round(ancho / razon), { fit: 'fill' })).toBuffer());
 }
 
 await enTandas(tareas, Math.max(2, Math.min(6, availableParallelism())));
-await writeFile(join(salida, 'indice.json'), JSON.stringify({ clave, fotos: indice }));
+await writeFile(join(salida, 'indice.json'), `${JSON.stringify({ fotos: indice })}\n`);
 // Se retiran las variantes de una corrida anterior que ya no corresponden a nada.
-for (const viejo of await readdir(salida)) if (!usados.has(viejo)) await rm(join(salida, viejo));
-
-const vistas = Object.values(indice).reduce((n, f) => n + Object.keys(f.vistas).length, 0);
-console.log(`[fotos] ${fotos.length} fotos, ${vistas} encuadres y ${usados.size - 1} archivos en ${salida}`);
+const sobran = [...existentes].filter((n) => !usados.has(n));
+await Promise.all(sobran.map((n) => rm(join(salida, n))));
+console.log(`[fotos] ${fotos.length} fotos, ${usados.size - 1} archivos: ${hechos} nuevos, ${sobran.length} retirados.`);
