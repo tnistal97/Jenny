@@ -1,27 +1,29 @@
-# Configuración de deploy para Netlify (sitio Next.js exportado de forma estática)
+# Next.js en Netlify: páginas estáticas que se renuevan al publicar desde el panel, y funciones para el panel,
+# las consultas y las fotos. Guía completa: docs/tecnica/publicacion.md
+
 [build]
   command = "npm run build"
-  publish = "out"
+  publish = ".next"
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "24"
 
-# Headers de seguridad y performance básicos
+# Solo producción puede tener base. Primero se controla que se pueda publicar (permisos de las fotos y una forma de
+# contacto); después, las migraciones, con la conexión directa; al final, la compilación. Si algo falta, corta y
+# sigue en línea la versión anterior.
+[context.production]
+  command = "npm run fotos && npm run listo && if [ \"$CONTENIDO\" = base ]; then DATABASE_URL=\"$DATABASE_URL_DIRECTA\" npm run db:migrate; fi && npm run build"
+
+# Vale para los archivos estáticos. Las cabeceras de las páginas están en next.config.ts.
+# El nombre de cada foto incluye su huella: nunca cambia de contenido.
 [[headers]]
-  for = "/*"
+  for = "/fotos/*"
   [headers.values]
-    X-Frame-Options = "SAMEORIGIN"
+    Cache-Control = "public, max-age=31536000, immutable"
     X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-
-# Cache largo para assets estáticos
-[[headers]]
-  for = "/images/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
 
 [[headers]]
-  for = "/_next/static/*"
+  for = "/tipografias/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+    X-Content-Type-Options = "nosniff"

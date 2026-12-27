@@ -1,40 +1,28 @@
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
-
-# next.js
-/.next/
-/out/
+node_modules/
+# Los prepara `npm run fotos`
+.fotos/
+public/fotos/
+src/content/fotos.generado.json
+.next*/
+out/
+.data/
+.uploads/
+.uploads-e2e/
+respaldos/
+.netlify/
+.playwright/
+test-results/
+playwright-report/
+coverage/
 next-env.d.ts
-
-# production
-/build
-
-# misc
+*.tsbuildinfo
 .DS_Store
-*.pem
-Thumbs.db
 
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
 
-# local env files / secrets
+# Claves: nunca en el repositorio
 .env
 .env.*
-.env*.local
 !.env.example
-
-# typescript
-*.tsbuildinfo
-
-# netlify
-.netlify
-
-# local tooling (Claude Code preview config)
+*.pem
 .claude/
-
-# reference images (no forman parte del sitio)
-WhatsApp Image*.jpeg
+test-results-*/
