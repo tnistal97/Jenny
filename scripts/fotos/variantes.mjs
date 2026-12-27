@@ -164,7 +164,8 @@ for (const foto of fotos) {
   const h = Math.min(H, Math.round(w / razon));
   const caja = { left: Math.min(W - w, Math.max(0, Math.round(pedida.x))), top: Math.min(H - h, Math.max(0, Math.round(pedida.y))), width: w, height: h };
   const ancho = Math.min(1200, w);
-  entrada.compartir = `${base}-compartir.${huella(deOrigen, caja, ancho, AJUSTES.jpg)}.jpg`;
+  // El ancho va en el nombre: así se declara el tamaño verdadero al compartir (src/lib/seo.ts).
+  entrada.compartir = `${base}-compartir-${ancho}.${huella(deOrigen, caja, ancho, AJUSTES.jpg)}.jpg`;
   guardar(entrada.compartir, async () => CODIFICAR.jpg((await cortar(caja)).resize(ancho, Math.round(ancho / razon), { fit: 'fill' })).toBuffer());
 }
 
@@ -180,10 +181,14 @@ if (publicar) {
   // En producción, una foto sin permiso no llega a tener dirección. Cuando el contenido vive en la base, ninguna.
   const produccion = process.env.CONTEXT ? process.env.CONTEXT === 'production' : process.env.APP_ENV === 'produccion';
   const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
-  // El plazo provisorio vale solo para lo que ya se veía en el sitio anterior.
-  const permitida = ({ permiso: p, autorizacion }) => !!p && p.persona !== 'rechazada' && p.autor !== 'rechazada'
-    && ((['autorizada', 'no_aparece'].includes(p.persona) && ['autorizada', 'propia'].includes(p.autor)) || (autorizacion === 'publicada-antes' && (p.hasta ?? '') >= hoy));
-  const van = process.env.CONTENIDO === 'base' ? [] : fotos.filter((f) => !produccion || permitida(f));
+  // Un «no» vale en todos lados. El plazo provisorio, solo para lo que ya se veía en el sitio anterior y nunca en el sitio
+  // publicado sin panel: nadie lo haría cumplir.
+  const dijoQueNo = ({ permiso: p }) => p?.persona === 'rechazada' || p?.autor === 'rechazada';
+  const permitida = ({ permiso: p, autorizacion }) => !!p
+    && ((['autorizada', 'no_aparece'].includes(p.persona) && ['autorizada', 'propia'].includes(p.autor)) || (!produccion && autorizacion === 'publicada-antes' && (p.hasta ?? '') >= hoy));
+  // Una vista previa en internet la abre cualquiera que tenga la dirección: ahí no se estrena ninguna foto.
+  const enInternet = !!process.env.NETLIFY;
+  const van = process.env.CONTENIDO === 'base' ? [] : fotos.filter((f) => !dijoQueNo(f)).filter((f) => permitida(f) || (!produccion && (!enInternet || f.autorizacion === 'publicada-antes')));
   const nombres = van.flatMap((f) => [indice[f.id].compartir, ...Object.values(indice[f.id].vistas).flatMap((v) => v.tamanos.flatMap((t) => Object.values(t.archivos)))]);
   await espejar(salida, publicar, [...new Set(nombres)]);
   publicadas = ` Publicadas: ${van.length}.`;
