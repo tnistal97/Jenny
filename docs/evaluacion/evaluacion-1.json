@@ -1,0 +1,407 @@
+{
+  "evaluador": 1,
+  "orden_forzado": {
+    "portfolio": [
+      "a",
+      "b",
+      "d",
+      "c"
+    ],
+    "impacto": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "identidad": [
+      "b",
+      "a",
+      "d",
+      "c"
+    ]
+  },
+  "niveles": {
+    "a": {
+      "portfolio": {
+        "nivel": 4,
+        "razon": "Las siete fotos cuelgan de una misma línea a la altura de las cejas y parecen una muestra elegida, no una lista corta. En la ficha, un primer plano explica cejas, ojos, piel y labios sin pisar la cara, y cada trabajo termina en otro que se le parece."
+      },
+      "impacto": {
+        "nivel": 4,
+        "razon": "Es la que le puso cejas a las jotas de su nombre: se cuenta en una frase y habla de lo que hace Jenny. Producciones, con la cara partiendo «maquillaje» y «para producciones», es la mejor primera pantalla de las doce que miré."
+      },
+      "identidad": {
+        "nivel": 3,
+        "razon": "La ceja y la línea están en el menú, los títulos, las fotos, las preguntas y el cierre. En los formularios desaparecen, y esa letra fina de mucho contraste es habitual en moda y belleza."
+      },
+      "claridad": {
+        "nivel": 3,
+        "razon": "Los dos encargos se cumplen sin decir quién es una. En el celular, Maquillaje y Producciones están detrás del menú y el pedido arranca a 3,4 pantallas."
+      },
+      "contacto": {
+        "nivel": 3,
+        "razon": "Los mensajes cambian según el servicio o el trabajo y la barra no molesta. En Producciones la barra abre un WhatsApp que dice «para esta semana» en vez de llevar al pedido, y el formulario es correcto pero común."
+      },
+      "celular": {
+        "nivel": 3,
+        "razon": "Inicio abre con dos franjas de ojos recortadas para el teléfono, y las tres páginas muestran un trabajo de entrada. No llega a 4 porque en Contacto, a 360 px, el título se parte: «produccione / s»."
+      },
+      "crecer": {
+        "nivel": 3,
+        "razon": "Con treinta trabajos arma sola filas de distinto tamaño sobre la línea y no pierde nada. La ficha con ocho fotos se vuelve una columna larga de más de diez pantallas en escritorio."
+      },
+      "accesibilidad": {
+        "nivel": 3,
+        "razon": "Los errores se resumen, reciben el foco y llevan a cada campo, y el visor anuncia «1 de 5». En el listado, solo tres de los siete trabajos cuentan el maquillaje en palabras."
+      },
+      "rendimiento": {
+        "nivel": 2,
+        "razon": "La foto principal aparece a los 3,5 s en la prueba de celular: es la más lenta de las cuatro."
+      }
+    },
+    "b": {
+      "portfolio": {
+        "nivel": 3,
+        "razon": "En una sola pantalla de celular están los siete trabajos con filtro por ojos, piel o labios, y debajo un cartel por trabajo con créditos por rol. Tres carteles repiten la misma foto en dos tamaños y «A CONFIRMAR» sale siete veces en letra grande."
+      },
+      "impacto": {
+        "nivel": 3,
+        "razon": "La portada se recuerda entera: una cara enorme, «MAQUILLAJE» en blanco y «JENNY ROJAS» en rojo. Pero se cuenta como «la del afiche», más por la letra que por el maquillaje, y Trabajos abre con miniaturas sobre mucho negro."
+      },
+      "identidad": {
+        "nivel": 4,
+        "razon": "El afiche llega hasta el menú con forma de créditos, la «Hoja de producción», los casilleros que se ponen negros cuando falta algo y el recibo final. No se parece a Ana ni al sitio actual y no usa nada típico de belleza."
+      },
+      "claridad": {
+        "nivel": 4,
+        "razon": "La primera pantalla del celular ya dice «para vos: Maquillaje» y «para marcas y equipos: Producciones», sin abrir ningún menú. El pedido se llama «Hoja de producción» y se ve apenas se entra."
+      },
+      "contacto": {
+        "nivel": 4,
+        "razon": "El botón acompaña a cada página: «Escribile a Jenny», «Quiero uno como este», «Completá la hoja». El pedido, sus errores y el recibo están tan diseñados como los trabajos."
+      },
+      "celular": {
+        "nivel": 4,
+        "razon": "El afiche, la tira de siete caras y la hoja están rearmados para 360 px, no achicados. Foto, nombre, oficio, caminos y WhatsApp entran en la primera pantalla."
+      },
+      "crecer": {
+        "nivel": 1,
+        "razon": "El índice aguanta treinta trabajos, pero la ficha con ocho fotos muestra una sola y otras tres pierden la segunda. Donde no hay créditos escribe «A CONFIRMAR»."
+      },
+      "accesibilidad": {
+        "nivel": 3,
+        "razon": "El filtro dice qué opción está puesta, cada error queda unido a su casillero y el salto al contenido mueve el foco. En el listado, el maquillaje se cuenta en palabras recién al elegir un rasgo."
+      },
+      "rendimiento": {
+        "nivel": 3,
+        "razon": "La foto principal aparece a los 2,5 s, justo en el límite del nivel."
+      }
+    },
+    "c": {
+      "portfolio": {
+        "nivel": 3,
+        "razon": "Una línea va de cada foto al nombre del maquillaje y la ficha es una lámina anotada, con punteado para lo que hizo otra persona. Las líneas cruzan la cara en Trabajos y en la ficha de escritorio, y las fotos alternadas con tanto aire hacen que siete parezcan pocas."
+      },
+      "impacto": {
+        "nivel": 3,
+        "razon": "El pincel de la foto sigue de largo y se convierte en la jota de «Jenny»: esa imagen queda. Trabajos y Producciones son claras, pero mucho más calladas."
+      },
+      "identidad": {
+        "nivel": 3,
+        "razon": "Las líneas con punto y la consulta escrita como carta se reconocen enseguida. El verde salvia es de cosmética natural y, con la itálica y el botón rojizo, es la más cercana a la de Ana."
+      },
+      "claridad": {
+        "nivel": 3,
+        "razon": "«Producciones» está en la primera pantalla del celular y el pedido queda a dos toques. Para cejas hay que bajar cinco pantallas en Inicio o pasar por el menú."
+      },
+      "contacto": {
+        "nivel": 2,
+        "razon": "La consulta en forma de carta es la más linda de las cuatro. Pero en el celular, Trabajos (6,6 pantallas) y Sobre Jenny no tienen ningún botón para escribir: solo quedan el menú y el pie."
+      },
+      "celular": {
+        "nivel": 3,
+        "razon": "Las tres páginas abren con un trabajo y las líneas se redibujan para la pantalla angosta. Las fichas se estiran a siete u ocho pantallas."
+      },
+      "crecer": {
+        "nivel": 2,
+        "razon": "No se rompe ni pierde fotos, pero treinta trabajos son 26 pantallas de celular con la misma alternancia de foto y texto."
+      },
+      "accesibilidad": {
+        "nivel": 3,
+        "razon": "Es la que mejor cuenta los siete trabajos en palabras, y los errores se anuncian. No avisa qué filtro está puesto."
+      },
+      "rendimiento": {
+        "nivel": 3,
+        "razon": "La foto principal aparece a los 2,3 s: es la más rápida."
+      }
+    },
+    "d": {
+      "portfolio": {
+        "nivel": 3,
+        "razon": "El mosaico va de borde a borde, con un color por trabajo y sus créditos, y siete parecen muchos más. Las franjas se llevan hasta casi un tercio de cada placa, y ordenar por luz no ayuda a quien busca un tipo de maquillaje."
+      },
+      "impacto": {
+        "nivel": 2,
+        "razon": "La portada es un panel celeste con letra fina, la foto más neutra y una barra que parece de reservas: prolija, pero no queda. Lo que se recuerda son las franjas, que son el efecto."
+      },
+      "identidad": {
+        "nivel": 3,
+        "razon": "Franjas y bloques de color están en fotos, botones, preguntas y formularios. El tono es más de marca de cosmética que de artista, y las placas con etiqueta de color recuerdan a una de las opciones de Ana."
+      },
+      "claridad": {
+        "nivel": 3,
+        "razon": "Se llega a las dos cosas sin perderse. La portada le habla solo a quien se va a maquillar, y en el celular Producciones está detrás del menú."
+      },
+      "contacto": {
+        "nivel": 3,
+        "razon": "Preguntar «¿Para qué día?» en la barra es una buena forma de empezar, y en Producciones cambia a «Pedí presupuesto». Las opciones son una rayita vertical que no parece tocable."
+      },
+      "celular": {
+        "nivel": 3,
+        "razon": "Las tres páginas abren con un trabajo y la barra queda cómoda para el pulgar. La primera pantalla de Inicio junta demasiado: pregunta, foto, crédito en vertical, cuatro luces y fecha."
+      },
+      "crecer": {
+        "nivel": 4,
+        "razon": "Con treinta trabajos se compacta sola en 6,8 pantallas de celular y gana fuerza como muestrario; las ocho fotos de una ficha entran en una grilla. En ese modo las placas pierden los créditos, que hay que recuperar."
+      },
+      "accesibilidad": {
+        "nivel": 3,
+        "razon": "Los errores y el visor se anuncian, y «Todas juntas» dice si está activa. En el listado, el maquillaje solo se cuenta en la descripción de cada foto."
+      },
+      "rendimiento": {
+        "nivel": 2,
+        "razon": "La foto principal aparece a los 3,0 s."
+      }
+    }
+  },
+  "encargos": {
+    "a": {
+      "cejas": "Un toque bajando casi seis pantallas en Inicio: «Consultar», debajo de Cejas, abre el mensaje justo. Por el menú son tres toques y casi cuatro pantallas de recorrido. El botón dice solo «Consultar», igual que el de peinado.",
+      "campana": "Tres toques (Menú, Producciones, «Pedí presupuesto») y más de una pantalla de recorrido. Hay un tropiezo: el botón que se ve de entrada, «Escribir por una producción», abre un WhatsApp que dice «para esta semana»."
+    },
+    "b": {
+      "cejas": "Dos toques desde la primera pantalla: «Maquillaje» y «Consultar por cejas», con tres pantallas de recorrido. Bajando en Inicio también son dos, y «Cejas» cae justo en su bloque.",
+      "campana": "Un toque: «para marcas y equipos, Producciones» está en la primera pantalla y abre la página con el título de la hoja a la vista. Fue la más rápida."
+    },
+    "c": {
+      "cejas": "Dos toques bajando cinco pantallas en Inicio; por el menú, tres. El botón es un texto subrayado, pero dice bien lo que hace: «Consultar por cejas».",
+      "campana": "Dos toques sin bajar: «Producciones» está arriba en Inicio y «Pedí presupuesto» es el primer botón de la página."
+    },
+    "d": {
+      "cejas": "Dos toques bajando cinco pantallas en Inicio; por el menú, tres y otras cuatro pantallas. La portada ofrece luces (Día, Flash, Espejo, Noche), que no ayudan a quien busca cejas.",
+      "campana": "Tres toques por el menú, casi sin bajar: «Pedí presupuesto» está en la primera pantalla de Producciones. En el celular la portada no da ninguna señal de que Jenny trabaje para marcas."
+    }
+  },
+  "preferida": "b",
+  "por_que": "Está empatada con A (83,25 contra 82,75), así que la última palabra es de Jenny. Elijo B porque en la primera pantalla del celular ya se sabe qué hace, cómo se llama y por dónde entra cada una: es la que menos vueltas da para escribir. A la productora le habla en su idioma con la hoja de producción, y el nombre en rojo es lo que se va a acordar cuando arme la lista. A tiene la mejor idea y el mejor portfolio; si Jenny se reconoce más ahí, es una elección igual de buena, siempre que tome los caminos y los botones de B.",
+  "lo_peor_de_la_preferida": [
+    "Grita todo el tiempo: negro, rojo y mayúsculas angostas. Una clienta que quiere algo natural para un casamiento puede sentir que no es para ella.",
+    "En cada ficha lo más grande es el nombre de Jenny y no el maquillaje: la cara queda chica en una foto abierta y, en el celular, el nombre del trabajo aparece recién al bajar.",
+    "La idea vive de los créditos y hoy faltan casi todos: «A CONFIRMAR» en letra de afiche hace que parezca sin terminar.",
+    "Pierde fotos: una ficha con ocho muestra una sola, y nadie se entera.",
+    "Repite la misma foto en dos tamaños dentro de un mismo cartel; una productora se da cuenta de que hay poco material."
+  ],
+  "prestamos": [
+    {
+      "de": "a",
+      "que": "La apertura de la ficha: un primer plano con cejas, ojos, delineado, piel y labios explicados al lado, sin pisar la foto. Muestra el oficio, que es lo que a B le falta en la primera pantalla de cada trabajo."
+    },
+    {
+      "de": "a",
+      "que": "«A la misma distancia»: el mismo rasgo de varios trabajos a la misma escala. Le da sentido a repetir fotos y deja comparar de un vistazo."
+    },
+    {
+      "de": "c",
+      "que": "La consulta escrita como carta («Hola Jenny, soy… Te consulto por…»): da ganas de completarla, muestra el mensaje antes de mandarlo y suaviza el tono para la clienta."
+    },
+    {
+      "de": "d",
+      "que": "La grilla que se compacta sola cuando hay muchas fotos o muchos trabajos: resuelve la falla más seria de B."
+    }
+  ],
+  "condiciones": [
+    "La ficha tiene que mostrar todas las fotos cargadas, tenga dos o doce.",
+    "«A CONFIRMAR» no puede salir publicado: se completa el crédito o no se muestra, como ya hace en Inicio. Lo mismo con la nota de Sobre Jenny.",
+    "En la ficha, el maquillaje primero: abrir con el primer plano y achicar el nombre de Jenny.",
+    "Sin JavaScript, los formularios no pueden dejar datos personales en la dirección de la página ni perder el pedido en silencio.",
+    "Agregar la vista previa con foto para compartir y, en los trabajos editoriales, el botón para pedir presupuesto con esa referencia.",
+    "Sumar en Producciones la salida para lo urgente y acomodar el menú a 1024 px.",
+    "Mostrarle la portada a cinco clientas. Si sienten que no es para ellas, bajar el volumen en Maquillaje y Contacto antes de publicar."
+  ],
+  "fallas_encontradas": [
+    {
+      "propuesta": "a",
+      "pagina": "contacto.html",
+      "que": "En celulares de 360 px o menos el título se parte en «produccione / s», y es lo primero que se ve de la página.",
+      "gravedad": "alta"
+    },
+    {
+      "propuesta": "a",
+      "pagina": "producciones.html",
+      "que": "La barra fija y «Consultar por WhatsApp» mandan un mensaje que dice «para esta semana» aunque la campaña sea en abril, y nada lo avisa antes.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "a",
+      "pagina": "producciones.html",
+      "que": "A 320 px también se parte «presupuesto».",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "a",
+      "pagina": "portfolio.html",
+      "que": "«Ojos y cejas», «Piel» y «Labios» llevan a una tabla de cinco trabajos: faltan dos de siete, y con treinta faltan veinticinco.",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "b",
+      "pagina": "portfolio/labio-cacao-de-noche-11.html (copia con treinta)",
+      "que": "De ocho fotos cargadas muestra una; el visor dice «1 de 2» y la segunda es un recorte de la misma. Otras tres fichas pierden su segunda foto.",
+      "gravedad": "alta"
+    },
+    {
+      "propuesta": "b",
+      "pagina": "portfolio.html y fichas",
+      "que": "«A CONFIRMAR» en letra de afiche: siete veces en Trabajos y una en cada ficha. En la copia con treinta aparece también en un trabajo que no tiene créditos cargados.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "b",
+      "pagina": "producciones.html",
+      "que": "Falta la salida para lo urgente («¿Es para esta semana?») que C y D sí tienen.",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "b",
+      "pagina": "portfolio.html y producciones.html",
+      "que": "A 1024 px de ancho el menú se cae a dos renglones.",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "c",
+      "pagina": "portfolio.html y sobre-jenny.html",
+      "que": "En el celular no hay ningún botón para escribir en toda la página, justo después de mirar los trabajos. En escritorio pasa lo mismo.",
+      "gravedad": "alta"
+    },
+    {
+      "propuesta": "c",
+      "pagina": "portfolio.html, y fichas en escritorio",
+      "que": "Las líneas cruzan la cara en la foto principal: pisan el maquillaje e intervienen la foto de otra persona, y a quien la sacó le puede molestar.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "c",
+      "pagina": "producciones.html",
+      "que": "La barra fija manda un mensaje que dice «para esta semana» aunque el botón rojo de la página sea «Pedí presupuesto».",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "c",
+      "pagina": "portfolio.html",
+      "que": "Al cambiar de filtro, un lector de pantalla no se entera de cuál quedó puesto.",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "d",
+      "pagina": "contacto.html",
+      "que": "Suma «¿Con qué luz te van a ver?», un campo que las otras no tienen y que cambia el mensaje. No cumple la condición de entrada 5, mismos campos y mensajes en las cuatro.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "d",
+      "pagina": "portfolio.html y fichas",
+      "que": "Afirma con qué luz se hizo cada foto («Con flash», «Frente al espejo»). Es una deducción: lo tiene que confirmar Jenny.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "d",
+      "pagina": "contacto.html y producciones.html",
+      "que": "Las opciones para marcar son una rayita vertical: no parecen casillas hasta que se tocan.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "d",
+      "pagina": "portfolio.html",
+      "que": "Con «Todas juntas», y siempre que hay muchos trabajos, las placas dejan de mostrar los créditos.",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "d",
+      "pagina": "index.html",
+      "que": "«Un maquillaje de día no se arma igual que uno de noche» habla de cómo trabaja Jenny sin que ella lo haya dicho.",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "a",
+      "pagina": "contacto.html y producciones.html",
+      "que": "Sin JavaScript, el formulario se puede enviar igual: el nombre, el contacto y el resto quedan escritos en la dirección de la página y el pedido se pierde sin aviso. Pasa en las cuatro.",
+      "gravedad": "alta"
+    },
+    {
+      "propuesta": "b",
+      "pagina": "contacto.html y producciones.html",
+      "que": "Sin JavaScript, el formulario se puede enviar igual: el nombre, el contacto y el resto quedan escritos en la dirección de la página y el pedido se pierde sin aviso. Pasa en las cuatro.",
+      "gravedad": "alta"
+    },
+    {
+      "propuesta": "c",
+      "pagina": "contacto.html y producciones.html",
+      "que": "Sin JavaScript, el formulario se puede enviar igual: el nombre, el contacto y el resto quedan escritos en la dirección de la página y el pedido se pierde sin aviso. Pasa en las cuatro.",
+      "gravedad": "alta"
+    },
+    {
+      "propuesta": "d",
+      "pagina": "contacto.html y producciones.html",
+      "que": "Sin JavaScript, el formulario se puede enviar igual: el nombre, el contacto y el resto quedan escritos en la dirección de la página y el pedido se pierde sin aviso. Pasa en las cuatro.",
+      "gravedad": "alta"
+    },
+    {
+      "propuesta": "a",
+      "pagina": "portfolio/*.html",
+      "que": "Faltan las etiquetas de vista previa: un trabajo reenviado por WhatsApp llega sin su foto. Pasa en las cuatro.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "b",
+      "pagina": "portfolio/*.html",
+      "que": "Faltan las etiquetas de vista previa: un trabajo reenviado por WhatsApp llega sin su foto. Pasa en las cuatro.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "c",
+      "pagina": "portfolio/*.html",
+      "que": "Faltan las etiquetas de vista previa: un trabajo reenviado por WhatsApp llega sin su foto. Pasa en las cuatro.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "d",
+      "pagina": "portfolio/*.html",
+      "que": "Faltan las etiquetas de vista previa: un trabajo reenviado por WhatsApp llega sin su foto. Pasa en las cuatro.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "a",
+      "pagina": "portfolio/sombra-lila-metalizada.html",
+      "que": "El trabajo más editorial invita solo con un mensaje de clienta: en la ficha no hay un camino a pedir presupuesto. Pasa en las cuatro.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "b",
+      "pagina": "portfolio/sombra-lila-metalizada.html",
+      "que": "El trabajo más editorial invita solo con un mensaje de clienta: en la ficha no hay un camino a pedir presupuesto. Pasa en las cuatro.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "c",
+      "pagina": "portfolio/sombra-lila-metalizada.html",
+      "que": "El trabajo más editorial invita solo con un mensaje de clienta: en la ficha no hay un camino a pedir presupuesto. Pasa en las cuatro.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "d",
+      "pagina": "portfolio/sombra-lila-metalizada.html",
+      "que": "El trabajo más editorial invita solo con un mensaje de clienta: en la ficha no hay un camino a pedir presupuesto. Pasa en las cuatro.",
+      "gravedad": "media"
+    }
+  ]
+}

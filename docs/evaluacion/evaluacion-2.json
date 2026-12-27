@@ -1,0 +1,322 @@
+{
+  "evaluador": 2,
+  "orden_forzado": {
+    "portfolio": ["c", "b", "a", "d"],
+    "impacto": ["c", "b", "a", "d"],
+    "identidad": ["b", "d", "a", "c"]
+  },
+  "niveles": {
+    "a": {
+      "portfolio": {
+        "nivel": 3,
+        "razon": "Cada trabajo abre con la foto grande, la lista de cejas, ojos, piel y labios al lado, detalles y créditos por rol. A 360 px, la página Trabajos pasa seis de las siete fotos a dos columnas de 126 a 190 px: las caras quedan chicas."
+      },
+      "impacto": {
+        "nivel": 3,
+        "razon": "Producciones tiene la primera pantalla más de campaña de las cuatro, con la cara enorme y el título a los dos lados, y del nombre se recuerdan las cejas sobre las jotas. La frase que queda habla del logo y la encasilla en cejas."
+      },
+      "identidad": {
+        "nivel": 3,
+        "razon": "La ceja aparece en el menú, los títulos y las preguntas de todas las páginas. Le baja la letra fina de revista de belleza sobre gris, que es un clásico del rubro, y un formulario que podría ser de cualquiera."
+      },
+      "claridad": {
+        "nivel": 3,
+        "razon": "Los dos encargos llegan bien, pero la primera pantalla del celular no tiene nada para marcas: son tres toques por el menú, o bajar casi siete pantallas."
+      },
+      "contacto": {
+        "nivel": 3,
+        "razon": "Hay por dónde escribir en todas las páginas, el mensaje cambia según dónde estés y la barra no tapa nada. El formulario es correcto y sin gracia, y a 360 px el título de Contacto se parte: «produccione / s»."
+      },
+      "celular": {
+        "nivel": 3,
+        "razon": "Inicio, la ficha y Producciones muestran una cara en la primera pantalla. Después, la ficha son dos pantallas seguidas de texto, sin un recorte que acompañe."
+      },
+      "crecer": {
+        "nivel": 3,
+        "razon": "Con treinta trabajos sigue ordenada y con ritmo: tamaños distintos, colgados de una misma línea. La sesión de ocho fotos sale completa, pero en una pila larga con la mitad izquierda vacía."
+      },
+      "accesibilidad": {
+        "nivel": 3,
+        "razon": "El teclado llega a todo, el foco se ve y los cinco errores del pedido se anuncian y llevan a su campo. En Trabajos, solo tres de los siete cuentan qué se hizo."
+      },
+      "rendimiento": {
+        "nivel": 2,
+        "razon": "La foto principal aparece a los 3,5 segundos en la prueba de celular: la más lenta de las cuatro."
+      }
+    },
+    "b": {
+      "portfolio": {
+        "nivel": 3,
+        "razon": "En Trabajos se ven las siete caras en la primera pantalla y cada una sigue con foto entera, detalle y créditos por rol. En la ficha, «Maquillaje Jenny Rojas» en letras gigantes se lleva el lugar y lo que se hizo en la cara queda más abajo."
+      },
+      "impacto": {
+        "nivel": 3,
+        "razon": "Es la que más pega a primera vista: el nombre en rojo, de arriba abajo, al lado de una cara que se delinea el labio. Lo que una cuenta después es el afiche negro, más que el maquillaje."
+      },
+      "identidad": {
+        "nivel": 4,
+        "razon": "Con el nombre tapado se reconoce en cualquier página y hasta en el pedido, que es una hoja de producción con casilleros y número. No se parece a Ana ni al sitio actual y no tiene nada de lo típico del rubro."
+      },
+      "claridad": {
+        "nivel": 4,
+        "razon": "La portada ya separa «para vos» y «para marcas y equipos»: cejas en dos toques y el pedido de una campaña en uno. «Hoja de producción» es como lo llamamos en el trabajo."
+      },
+      "contacto": {
+        "nivel": 4,
+        "razon": "El botón cambia con la página («Quiero uno como este», «Completá la hoja»), y la hoja, sus errores y la confirmación están tan cuidados como las fotos. Le falta un WhatsApp para la producción urgente."
+      },
+      "celular": {
+        "nivel": 3,
+        "razon": "Los accesos de la portada quedan al alcance del pulgar y las fotos de los trabajos van de borde a borde. En la portada, en cambio, la foto ocupa menos de la mitad del ancho y la cara queda cortada al borde."
+      },
+      "crecer": {
+        "nivel": 1,
+        "razon": "La tira de caras aguanta muy bien treinta trabajos, pero la sesión de ocho fotos muestra una sola, y otra de dos fotos repite la primera. Para quien va a subir campañas, eso es romperse."
+      },
+      "accesibilidad": {
+        "nivel": 4,
+        "razon": "El filtro dice cuál está elegido y, al cambiarlo, cada enlace cuenta qué se hizo en los ojos, la piel o los labios: se entiende sin ver las fotos. Los errores se anuncian y el teclado llega a todo."
+      },
+      "rendimiento": {
+        "nivel": 3,
+        "razon": "La foto principal aparece a los 2,5 segundos en la prueba de celular."
+      }
+    },
+    "c": {
+      "portfolio": {
+        "nivel": 4,
+        "razon": "La ficha une con líneas cada parte de la cara con lo que se hizo ahí, y marca con línea cortada lo que hizo otra persona. «Para comparar» y «El siguiente» llevan de un trabajo a otro con un motivo, y así los siete parecen elegidos."
+      },
+      "impacto": {
+        "nivel": 4,
+        "razon": "El pincel que pinta la boca en la foto sigue hacia abajo y se convierte en la jota de Jenny: se cuenta en una frase y habla de maquillar. En escritorio pega menos fuerte que B a primera vista."
+      },
+      "identidad": {
+        "nivel": 3,
+        "razon": "El verde, la letra y las líneas se reconocen en todo el sitio, y la consulta es una carta para completar. Es la que más se acerca a la Ana elegida, por la itálica grande, el tono de charla y el botón rojo."
+      },
+      "claridad": {
+        "nivel": 3,
+        "razon": "«Producciones» está a la vista en la portada del celular y el pedido queda a dos toques. Para cejas son tres por el menú, o dos si bajás cinco pantallas y media."
+      },
+      "contacto": {
+        "nivel": 2,
+        "razon": "La carta «Hola Jenny, soy…» es la mejor consulta de las cuatro, pero Trabajos y Sobre Jenny terminan sin ningún botón para escribir: hay que volver al menú o ir al pie."
+      },
+      "celular": {
+        "nivel": 4,
+        "razon": "La foto va de borde a borde, el nombre y WhatsApp entran en la primera pantalla, y las líneas de la ficha se vuelven recortes de ojo, ceja y boca con su nota. Está pensada para el celular, no achicada."
+      },
+      "crecer": {
+        "nivel": 2,
+        "razon": "No se rompe, y los filtros por ojos, piel y labios ayudan, pero treinta trabajos son 26 pantallas de celular todas parecidas. La sesión de ocho fotos es una columna pareja."
+      },
+      "accesibilidad": {
+        "nivel": 3,
+        "razon": "Errores, visor y confirmación se anuncian, y en Trabajos los siete dicen en una línea qué se hizo. El filtro elegido se ve, pero no se anuncia."
+      },
+      "rendimiento": {
+        "nivel": 3,
+        "razon": "La foto principal aparece a los 2,3 segundos en la prueba de celular: la más rápida."
+      }
+    },
+    "d": {
+      "portfolio": {
+        "nivel": 3,
+        "razon": "Cada trabajo tiene apertura, detalles, créditos por rol y la luz en que se hizo. Las franjas y el fondo del color del labio compiten con la cara, y a 360 px el coral abre con dos fotos de 167 px."
+      },
+      "impacto": {
+        "nivel": 2,
+        "razon": "«¿Con qué luz te van a ver?» es la mejor frase de las cuatro: en un set se pregunta siempre. Pero la pantalla queda prolija y fría, con franjas celestes que nadie entiende en cinco segundos."
+      },
+      "identidad": {
+        "nivel": 3,
+        "razon": "Las franjas y los bloques de color están en todas las páginas, hasta en el formulario, y no hay lugares comunes. Como el color cambia en cada trabajo, se recuerda el sistema y no a Jenny."
+      },
+      "claridad": {
+        "nivel": 3,
+        "razon": "Se llega sin vueltas, y Producciones explica en tres columnas qué hace falta y cómo se presupuesta. En la primera pantalla del celular todo le habla a la clienta: para una campaña son tres toques por el menú."
+      },
+      "contacto": {
+        "nivel": 3,
+        "razon": "La barra pide primero el día, el mensaje nombra el trabajo que estás mirando y en Producciones pasa a «Pedí presupuesto». Las opciones del formulario son palabras con una rayita: no parece que se puedan marcar."
+      },
+      "celular": {
+        "nivel": 3,
+        "razon": "Las tres páginas muestran una cara en la primera pantalla y la barra queda al pulgar. La portada va muy cargada: título, foto, cuatro luces y la barra."
+      },
+      "crecer": {
+        "nivel": 4,
+        "razon": "Es la única que mejora con más: con treinta trabajos se ordena sola de la mañana a la noche, pasa a una grilla compacta y toma el color de cada foto. La sesión de ocho fotos sale completa."
+      },
+      "accesibilidad": {
+        "nivel": 3,
+        "razon": "Errores, estados y confirmación se anuncian, y el teclado y el visor andan bien. Sin ver las fotos, Trabajos dice la luz y los créditos, pero no el maquillaje."
+      },
+      "rendimiento": {
+        "nivel": 2,
+        "razon": "La foto principal aparece a los 3,0 segundos en la prueba de celular."
+      }
+    }
+  },
+  "encargos": {
+    "a": {
+      "cejas": "3 toques por el menú (Menú, Maquillaje, Consultar), bajando casi cuatro pantallas dentro de Maquillaje. Hay un atajo de 1 toque en la portada, casi seis pantallas más abajo. El mensaje ya dice «te consulto por mis cejas».",
+      "campana": "3 toques por el menú (Menú, Producciones, Pedí presupuesto), o 1 si bajás casi siete pantallas de la portada. Pedido con tres modelos enviado sin problemas; vacío, avisa los cinco datos que faltan y te lleva a cada uno."
+    },
+    "b": {
+      "cejas": "2 toques (Maquillaje, a la vista en la portada, y Consultar por cejas), bajando tres pantallas. El mensaje ya nombra las cejas.",
+      "campana": "1 toque: Producciones está en la portada con «para marcas y equipos», y la hoja empieza en esa misma pantalla. Enviada sin problemas con tres modelos; lo que falta se pone en negro y se entiende enseguida."
+    },
+    "c": {
+      "cejas": "3 toques por el menú (Menú, Maquillaje, Consultar por cejas), bajando casi cuatro pantallas dentro de Maquillaje; o 2 desde la portada, cinco pantallas y media más abajo. El mensaje ya nombra las cejas.",
+      "campana": "2 toques (Producciones, arriba a la derecha en la portada, y Pedí presupuesto). Enviado sin problemas con tres modelos. Dudé en «¿Qué necesitás?»: los círculos hacen pensar que se elige una sola cosa."
+    },
+    "d": {
+      "cejas": "3 toques por el menú (Menú, Maquillaje, Consultar por cejas), bajando cuatro pantallas y media dentro de Maquillaje; o 2 desde la portada, casi seis pantallas más abajo. El mensaje ya nombra las cejas.",
+      "campana": "3 toques por el menú (Menú, Producciones, Pedí presupuesto), o 2 si bajás casi seis pantallas de la portada. Enviado sin problemas con tres modelos. La barra de la portada pide el día y abre WhatsApp, que no es el camino para un presupuesto."
+    }
+  },
+  "preferida": "c",
+  "por_que": "En puntos empata con B (81,25 contra 81,75), así que elijo por oficio. C es la que mejor muestra para qué la contrataría: en cada cara leo qué hizo en las cejas, los ojos, la piel y los labios, y qué hizo otra persona. A la clienta que llega de Instagram le muestra una boca a medio pintar y una carta ya empezada para escribir. B tiene más fuerza y habla mejor mi idioma, pero pone el cartel por delante del maquillaje y pierde fotos cuando la sesión tiene varias.",
+  "lo_peor_de_la_preferida": [
+    "Trabajos y Sobre Jenny terminan sin un botón para escribir: justo cuando la clienta ya se decidió, tiene que buscar el menú o el pie.",
+    "El verde con itálica tira a cosmética natural. Al lado de B se ve menos de agencia, y es la que más se acerca a la Ana elegida.",
+    "Las líneas cruzan la cara y el pelo: más de un fotógrafo se va a quejar de que le dibujen arriba de la foto.",
+    "Con mucho material se hace larguísima: treinta trabajos son 26 pantallas de celular, y ocho fotos, una columna pareja.",
+    "En escritorio le sobra vacío, y Sobre Jenny no tiene ni una foto.",
+    "En los formularios, lo que se puede marcar varias veces tiene círculos, y parece que hay que elegir una sola cosa."
+  ],
+  "prestamos": [
+    {
+      "de": "b",
+      "que": "La «hoja de producción» con casilleros y número, y que se empiece a completar en la primera pantalla de Producciones. Es lo que más me haría mandar un pedido."
+    },
+    {
+      "de": "b",
+      "que": "Las dos puertas en la portada, «para vos» y «para marcas y equipos», y la tira con las siete caras arriba de Trabajos, que termina en «Y vos» y lleva a escribir. De paso le da a Trabajos la salida que le falta."
+    },
+    {
+      "de": "d",
+      "que": "La pregunta «¿Con qué luz te van a ver?», si Jenny la siente suya: sirve para abrir Maquillaje y es lo que se habla en un set. También pedir el día en la barra y mostrarlo escrito, «Sáb 13 de marzo»."
+    },
+    {
+      "de": "d",
+      "que": "La vista compacta que se activa sola cuando hay muchos trabajos, porque la lista de C se vuelve eterna."
+    },
+    {
+      "de": "a",
+      "que": "La primera pantalla de Producciones, con la cara enorme y el título a los dos lados, y los tamaños de foto distintos colgados de una misma línea, para que la lista larga tenga ritmo."
+    }
+  ],
+  "condiciones": [
+    "Poner una forma de escribir al final de Trabajos y de Sobre Jenny, y sumar la barra de abajo en esas dos páginas del celular.",
+    "En Producciones, que la barra del celular lleve al pedido de presupuesto y que WhatsApp quede para lo urgente.",
+    "Usar casilleros cuadrados donde se puede marcar más de una opción.",
+    "En Contacto, separar el título «Para una producción» del renglón de abajo: en escritorio el subrayado lo pisa.",
+    "Resolver el portfolio grande: una vista compacta para treinta trabajos y fotos de más de un tamaño para una sesión de ocho.",
+    "Que cada foto con líneas se pueda ver también limpia, y tener el permiso de quienes sacaron las fotos.",
+    "Alejarla de la Ana elegida: revisar la itálica grande y el rojo del botón, y ponerle una foto a Sobre Jenny.",
+    "Que el filtro elegido en Trabajos también se anuncie al lector de pantalla.",
+    "Completar con Jenny lo que falta: su historia, su WhatsApp y los nombres de quienes peinaron y fotografiaron. Una productora no quiere leer «a confirmar» en cada ficha.",
+    "Conectar el pedido de verdad y probarlo, y mirar el sitio en un iPhone y dentro del navegador de Instagram."
+  ],
+  "fallas_encontradas": [
+    {
+      "propuesta": "d",
+      "pagina": "contacto.html, maquillaje.html e index.html",
+      "que": "Posible falla de entrada (condición 5, mismos campos y mensajes): la consulta tiene un campo que las otras no tienen, «¿Con qué luz te van a ver?», y agrega al mensaje «Me van a ver de noche». O se suma en las cuatro o se saca.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "d",
+      "pagina": "portfolio.html y las siete fichas",
+      "que": "Cada trabajo figura con un dato de luz («Con flash», «De día») que las otras no dan. Si Jenny no lo confirmó, es un dato sin verificar (condición 1).",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "a",
+      "pagina": "contacto.html",
+      "que": "A 360 px el título se parte en «consultas y produccione / s». A 320 px también se parte «presupuesto» en Producciones.",
+      "gravedad": "alta"
+    },
+    {
+      "propuesta": "b",
+      "pagina": "portfolio/labio-cacao-de-noche-11.html, en la carga de treinta",
+      "que": "De una sesión de ocho fotos muestra una sola y un recorte de esa misma; el visor dice «1 de 2». Las otras tres propuestas muestran todas.",
+      "gravedad": "alta"
+    },
+    {
+      "propuesta": "b",
+      "pagina": "portfolio/labio-coral-a-pincel-9.html, en la carga de treinta",
+      "que": "Repite la primera foto en lugar de mostrar la segunda, mientras el texto dice «Dos fotos de la misma sesión».",
+      "gravedad": "alta"
+    },
+    {
+      "propuesta": "b",
+      "pagina": "producciones.html",
+      "que": "«Escribile», arriba y en el pie, manda «quiero consultarte por un maquillaje» aunque estés en Producciones. Y no hay un WhatsApp para una producción de esta semana, que las otras tres sí tienen.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "c",
+      "pagina": "portfolio.html y sobre-jenny.html",
+      "que": "No hay ningún botón para escribir ni barra en el celular: solo quedan el menú y el pie.",
+      "gravedad": "alta"
+    },
+    {
+      "propuesta": "c",
+      "pagina": "contacto.html",
+      "que": "A 1440 px, el subrayado de «Para una producción» pisa el renglón de abajo.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "c",
+      "pagina": "producciones.html y contacto.html",
+      "que": "Las preguntas donde se puede marcar más de una opción usan círculos, que se leen como «elegí una sola».",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "c",
+      "pagina": "portfolio.html",
+      "que": "El filtro elegido se ve subrayado, pero no se anuncia al lector de pantalla (aria-current está vacío).",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "d",
+      "pagina": "contacto.html y producciones.html",
+      "que": "Las opciones son palabras con una rayita al costado: no se nota que se pueden marcar hasta que tocás una.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "d",
+      "pagina": "todas, en escritorio",
+      "que": "El menú de arriba no tiene Contacto: solo aparece en el pie.",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "d",
+      "pagina": "portfolio/labio-coral-a-pincel.html",
+      "que": "A 360 px abre con dos fotos de 167 px de ancho, una al lado de la otra: el labio, que es el tema, casi no se ve.",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "a",
+      "pagina": "index.html",
+      "que": "A 360 px, «Menú» queda pegado a la ceja del apellido, a unos 3 px.",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "a",
+      "pagina": "portfolio.html",
+      "que": "A 360 px las notas de dos trabajos van en columnas muy angostas («de un / lado el coral / llega al borde»), y la barra ofrece «Trabajos» cuando ya estás en Trabajos.",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "b",
+      "pagina": "producciones.html",
+      "que": "La respuesta a «¿Qué mando si es para una producción?» dice «En Producciones hay un pedido para completar» cuando ya estás en Producciones. En A pasa lo mismo.",
+      "gravedad": "baja"
+    }
+  ]
+}
