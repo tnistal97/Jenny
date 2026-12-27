@@ -12,20 +12,36 @@ Para Jenny. Se usa desde el teléfono: entrás en `tu-sitio/panel/`, y la primer
 
 ## Publicar un trabajo
 
-1. Tocá **«Nuevo trabajo»**, el botón del medio, y elegí las fotos. Mientras suben, completá lo demás.
+1. Tocá el **«+»**, el botón del medio, y elegí las fotos. Mientras suben, completá lo demás.
+   En cada foto, **marcá la cara**: tocá la nariz y agrandá el círculo hasta las mejillas. El sitio recorta a su alrededor, y ahí mismo ves cómo queda.
 2. **¿Qué hiciste vos?** Marcá maquillaje, peinado o cejas. De ahí sale tu crédito: si el pelo lo hizo otra persona, no lo marques.
-3. Poné un **título** que cuente lo que se ve, sin nombres: «Lila metalizado».
-4. **¿Quién más trabajó?** Un nombre se muestra recién cuando confirmás que está bien.
-5. **Permisos.** Son dos: el de quien aparece y el de quien sacó la foto. «Pedir permiso por WhatsApp» te arma el mensaje para mandar. Anotá quién dijo que sí, por dónde y cuándo.
-6. Tocá **«Ver cómo queda»** y después **«Publicar»**.
+3. **¿Qué hay que mirar primero?** Los ojos, la piel o los labios. Con eso el sitio elige qué mostrar de cerca.
+4. Poné un **título** que cuente lo que se ve, sin nombres: «Lila metalizado».
+5. **¿Quién más trabajó?** Un nombre se muestra recién cuando confirmás que está bien.
+6. **Permisos.** Son dos: el de quien aparece y el de quien sacó la foto. «Pedir permiso por WhatsApp» te arma el mensaje para mandar. Anotá quién dijo que sí, por dónde y cuándo: hasta que no lo anotes, el permiso no se guarda.
+7. Tocá **«Ver cómo queda»** y después **«Publicar»**.
 
-Si te falta algo, el panel te dice qué. Todo se guarda solo como borrador: podés dejarlo y seguir otro día.
+Si te falta algo, el panel te dice qué. Lo que escribís se guarda solo como borrador: podés dejarlo y seguir otro día. Un trabajo nuevo queda último: en Trabajos → «Ordenar», «Poner primero» lo sube de un toque.
 
 **Lo que más suma,** cuando tengas dos minutos: «Contalo con tus palabras». Es lo único que la foto no puede decir, y lo que hace que ese trabajo aparezca en Google. Podés dictarlo.
+
+## Cambiar lo que ya está
+
+| Qué | Dónde |
+|---|---|
+| Un texto del sitio | Más → «Textos» |
+| Una pregunta y su respuesta | Más → «Preguntas» |
+| La foto grande de Inicio | Más → «Textos» → Inicio → «Foto de portada» |
+| El orden de los trabajos | Trabajos → «Ordenar» |
+| Tu WhatsApp, tu mail o tu zona | Más → «Ajustes» |
+
+Los cambios se ven en el sitio cuando tocás **«Publicar»**.
 
 ## Si alguien te pide que saques una foto
 
 **Más → Fotos → la foto → «Retirar ya».** Sale en el momento, y el panel comprueba que su dirección ya no abra. El original queda guardado sin que nadie lo vea. Si también está en Instagram, hay que borrarla allá.
+
+«Sacarla de este trabajo» no alcanza: la foto se sigue viendo hasta que publiques el cambio, y su dirección sigue abriendo.
 
 ## Consultas
 
@@ -35,7 +51,7 @@ Las clientas que tocan «Escribile por WhatsApp» te escriben directo al chat: e
 
 ## Lo que viene apagado
 
-Se prende en Más → «Ajustes», cuando lo necesites.
+Se prende en Más → «Ajustes» → «Qué está prendido», cuando lo necesites.
 
 | Qué | Cuándo conviene |
 |---|---|

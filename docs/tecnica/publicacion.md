@@ -20,6 +20,7 @@ Todo esto lo hace Tomás, una sola vez.
 2. Cargar en el repositorio:
    - `contenido/textos.json` → «ajustes»: WhatsApp, mail, zona, y `"indexable": true` cuando esté todo listo.
    - `contenido/fotos/catalogo.json` → «permiso» de cada foto autorizada: `"persona": "autorizada"`, `"autor": "autorizada"` y la constancia (quién, por dónde, cuándo). Si alguien dice que no, `"rechazada"`: esa foto no sale en ningún lado, tampoco en una vista previa ni al pasar al panel.
+   - `contenido/proyectos.json` → `"notasAprobadas": true` en cada trabajo cuyas notas haya leído Jenny. Sin eso, la ficha sale sin lo que se hizo en ojos, piel y labios ni los colores: en la vista previa se ven, en el sitio publicado no.
 3. Controlar qué falta:
 
    ```bash

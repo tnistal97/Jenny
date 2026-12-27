@@ -32,17 +32,19 @@ El sitio público es estático en los dos casos. Con base, publicar desde el pan
 
 La identidad es «El crédito es el titular»: **de noche se mira y en papel se escribe**. Negro para los trabajos y las producciones; papel para todo lugar donde alguien consulta. El rojo es uno solo, el nombre de Jenny.
 
-Nadie compone nada a mano. Cada trabajo es una fila con un plano general, su palabra y algo que se vea de cerca, todo del mismo alto:
+Nadie compone nada a mano. Cada trabajo es una fila con un plano general, su palabra y el maquillaje de cerca. Manda la foto:
 
-- **La palabra** la elige Jenny en el panel, o sale del título. `letra.ts` conoce la métrica de la tipografía, así que cada palabra entra en la cuenta de la fila como si fuera una foto más, sin medir nada en el navegador. Nunca pesa más de la mitad que las fotos.
-- **Las fotos** se recortan alrededor de la cara (`encuadre.ts`), nunca más allá del ancho en que se ven nítidas. Sirve igual para una foto recién subida, sin recortes preparados. Si el primer plano no muestra nada distinto, no se repite.
+- **La palabra** la elige Jenny en el panel, o sale del título. `letra.ts` conoce la métrica de la tipografía, así que cada palabra entra en la cuenta de la fila como si fuera una foto más, sin medir nada en el navegador. Mide dos tercios del alto de las fotos y nunca ocupa más de un tercio de su superficie.
+- **Las fotos** se recortan alrededor de la cara (`encuadre.ts`), como mucho un tercio más grandes de lo que se ven nítidas. Jenny la marca en el panel con un toque y ve ahí mismo los recortes, hechos con las mismas cuentas. Sin marcar también sirve: recorta con más aire. El primer plano muestra el rasgo que manda en ese trabajo; si no enseña nada distinto, no va.
 - **Con más de nueve trabajos**, cinco van en grande y el resto en una plancha de caras. Las fotos de una ficha se reparten solas en filas (`cartel.ts`).
+- **Al entrar a un trabajo,** la foto crece de la fila a la ficha (`@view-transition`, solo CSS). Cada foto grande lleva el nombre de su trabajo, y ese nombre va una sola vez por página: repetido, el navegador cancela la transición.
 - **La portada** usa la foto elegida en Inicio si tiene los dos permisos; si no, la mejor de los trabajos que sí los tengan; y si no hay ninguna, el nombre solo, a todo el ancho.
 
 Los iconos y la imagen para compartir se generan con `node scripts/identidad.mjs`; las tipografías recortadas, con `python3 scripts/tipografias.py`. Solo hace falta correrlos si cambia la identidad.
 
 ## Las reglas que no dependen de acordarse
 
+- **Las notas de cada maquillaje** (ojos, piel, labios, y sus colores) no salen al público hasta que Jenny las lea. Con el panel las aprueba en cada trabajo; sin él, se anota `notasAprobadas` en `contenido/proyectos.json`.
 - **Una foto sin los dos permisos no se publica.** En producción sus archivos ni siquiera se copian; con base, la vista `publishable_photos` es la única puerta de lectura.
 - **«Retirar ya»** borra los archivos públicos, purga la red y deja la dirección en 404. Queda la foto base, privada.
 - **Un crédito sin confirmar no sale del panel.** `buildSite()` arma lo que ve el público: lo que no entra ahí no puede salir.
