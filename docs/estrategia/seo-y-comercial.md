@@ -8,7 +8,7 @@ Versión vigente al 27/12/2026, con [las decisiones del equipo](../debate/02-dec
 
 1. **El sitio publicado le informa mal a Google:** declara 12 reseñas que no existen y dice que el original es otro dominio. El arreglo está listo y espera el sí de Tomás.
 2. **Siete trabajos, cada uno con su dirección.** Hoy ninguno la tiene: el portfolio publicado le muestra a Google cinco portadas de categoría y nada más.
-3. **Páginas:** Inicio, Portfolio, Servicios, Maquillaje, Producciones, Sobre Jenny, Contacto, Preguntas y Privacidad. Peinado y Cejas van dentro de Servicios; su página aparece sola, con tres trabajos que las respalden.
+3. **Páginas:** Inicio, Portfolio, Servicios, Maquillaje, Producciones, Sobre Jenny, Contacto y Privacidad. Las preguntas van dentro de Inicio. Peinado y Cejas van dentro de Servicios; su página aparece sola, con tres trabajos que las respalden.
 4. **Un trabajo entra a Google cuando Jenny contó algo** que la foto no dice. Hoy, ninguno.
 5. **Zona:** «Buenos Aires» hasta que confirme. Después, «Palermo» en los títulos y «Las Cañitas» en el texto.
 6. **Su firma va solo donde hay crédito,** también en el nombre de cada archivo de foto.
@@ -48,7 +48,7 @@ Versión vigente al 27/12/2026, con [las decisiones del equipo](../debate/02-dec
 | `/sobre-jenny/` | Quiere saber quién es | jenny rojas maquilladora | brow artist buenos aires | — | Cuando estén sus palabras |
 | `/contacto/` | Va a escribir | jenny rojas contacto | whatsapp, mail | — | Sí |
 
-Preguntas y Privacidad no se muestran en Google. **Peinado y Cejas** son un párrafo en `/servicios/`. `/peinado/` y `/cejas/` aparecen solas con tres trabajos publicados que acrediten ese oficio a Jenny; hoy hay cero. Mostrarlas en Google se prende aparte. **No se crean** hasta que confirme: novias, clases, eventos, contenido para redes e inglés, aunque a las productoras de afuera hoy les responde [un servicio estadounidense](https://assignmentdesk.com/services/makeup-artists/buenos-aires-argentina-video-production-camera-crew). Los filtros del portfolio esperan doce trabajos. **Nunca una página por barrio:** Google las trata como [páginas puerta](https://developers.google.com/search/docs/essentials/spam-policies).
+Privacidad no se muestra en Google. **Peinado y Cejas** son un párrafo en `/servicios/`. `/peinado/` y `/cejas/` aparecen solas con tres trabajos publicados que acrediten ese oficio a Jenny; hoy hay cero. Mostrarlas en Google se prende aparte. **No se crean** hasta que confirme: novias, clases, eventos, contenido para redes e inglés, aunque a las productoras de afuera hoy les responde [un servicio estadounidense](https://assignmentdesk.com/services/makeup-artists/buenos-aires-argentina-video-production-camera-crew). Los filtros del portfolio esperan doce trabajos. **Nunca una página por barrio:** Google las trata como [páginas puerta](https://developers.google.com/search/docs/essentials/spam-policies).
 
 **Textos vigentes,** copiados de `contenido/textos.json`, donde ya están escritos también los de Peinado y Cejas. Ningún título pasa los 60 caracteres ni ninguna descripción los 155.
 
@@ -61,7 +61,6 @@ Preguntas y Privacidad no se muestran en Google. **Peinado y Cejas** son un pár
 | Producciones | Maquilladora para producciones en Buenos Aires \| Jenny Rojas | Maquillaje para fotografía, moda, video y contenido para redes. Mandá fecha, locación y cantidad de personas, y pedí presupuesto. | Maquillaje para producciones |
 | Sobre Jenny | Quién es Jenny Rojas, maquilladora en Buenos Aires | Jenny Rojas es makeup, hair & brow artist en Buenos Aires. Mirá sus trabajos y escribile para tu fecha o tu producción. | Jenny Rojas |
 | Contacto | Contacto \| Jenny Rojas Makeup, Buenos Aires | Escribile a Jenny por WhatsApp para maquillaje, peinado o cejas. Si es una producción, mandá fecha, locación y cantidad de personas. | Consultas y producciones |
-| Preguntas | Preguntas frecuentes \| Jenny Rojas Makeup | Cómo consultar una fecha, de qué depende el valor y qué mandar si es para una producción con Jenny Rojas, en Buenos Aires. | Preguntas |
 | Privacidad | Privacidad \| Jenny Rojas Makeup | Qué datos guarda el sitio de Jenny Rojas cuando consultás, para qué se usan y cómo pedir que se borren. | Privacidad |
 
 **Los siete trabajos,** copiados de `contenido/proyectos.json`. En pantalla va el título corto, con la frase descriptiva debajo.
@@ -123,7 +122,7 @@ El caso más delicado es un trabajo con créditos. Así saldría de `src/lib/seo
 |---|---|---|---|
 | Lugar propio, con cartel y horario | Dirección a la vista | `BeautySalon` | Dirección, horarios y cómo llegar |
 | Su casa o un lugar sin cartel | [Dirección oculta](https://support.google.com/business/answer/9157481): Google pide [cartel permanente](https://support.google.com/business/answer/2853879) para mostrarla | `Person` y `Service` | «Las Cañitas, con turno. La dirección se pasa al confirmar» |
-| A domicilio o en locación | Hasta 20 zonas por nombre de barrio o localidad, nunca un radio | `Person` y `Service` con `areaServed`, que falta programar | Zonas y traslado |
+| A domicilio o en locación | Hasta 20 zonas por nombre de barrio o localidad, nunca un radio | `Person` y `Service` con `areaServed`: sale solo al cargar la zona y cómo atiende | Zonas y traslado |
 | Espacio de otra persona | Dirección oculta. Una oficina compartida [exige cartel y personal propios](https://support.google.com/business/answer/3038177) | `Person` y `Service` | No se nombra el lugar sin permiso |
 
 - **Cómo se crea.** Con la cuenta de Google de Jenny y el nombre con el que firma, sin agregar barrio ni palabras clave. Categoría: la que ofrezca el editor al escribir «maquill»; no pude confirmar cómo figura en castellano. Enlace: `https://DOMINIO/?utm_source=google&utm_medium=organic&utm_campaign=perfil`. Se verifica [con un video](https://support.google.com/business/answer/14271705) de sus herramientas y la calle, sin caras ajenas. Sirve para clientas: una productora no contrata por el mapa.
@@ -139,7 +138,7 @@ El caso más delicado es un trabajo con créditos. Así saldría de `src/lib/seo
 |---|---|---|
 | `/`, `/portfolio/` y sus anclas de sección y de categoría | Quedan igual, con barra final | Programado |
 | `/portfolio/#proj-…` | Su trabajo, según la tabla de la sección 2 | Programado en el navegador, porque el `#` no llega al servidor. Sin JavaScript se ve el portfolio completo |
-| 30 direcciones de `/images/…jpg` | La página de su trabajo. Tres, de F01 y F12, a `/portfolio/` | Programado, con código 308, que para Google [equivale al 301](https://developers.google.com/search/docs/crawling-indexing/301-redirects). **Falta un caso:** si ese trabajo todavía no tiene permiso, su página no existe y la foto vieja termina en un 404. Hasta entonces, a `/portfolio/` |
+| 30 direcciones de `/images/…jpg` | La página de su trabajo. Tres, de F01 y F12, a `/portfolio/` | Programado, con código 308, que para Google [equivale al 301](https://developers.google.com/search/docs/crawling-indexing/301-redirects). Mientras ese trabajo no tenga permiso, a `/portfolio/` |
 | Las dos de F08 y los `mk-*.svg` | Nada: 404 | Programado. Si aparecen en Google, se pide la baja en Search Console |
 | `/admin/` | Nada: 404 | Programado. Antes, exportar lo que alguien haya guardado en ese panel |
 | `portafoliojenny.netlify.app/…` | `https://jennyrojas.com.ar/…`, misma página | **Falta:** 301 forzado en `netlify.toml`, el día que se conecte el dominio |
@@ -172,11 +171,7 @@ Las redirecciones se mantienen [un año como mínimo](https://developers.google.
 
 **Orden:** (1) hoy, Instagram como [propiedad de Search Console](https://support.google.com/webmasters/answer/17148418), desde el usuario de Jenny, porque [no recupera datos anteriores](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms); (2) el sitio actual, como «prefijo de URL»; (3) con el dominio, propiedad por DNS y mapa del sitio; (4) la base de datos, y desde ese día 60 de registro; (5) Analytics; (6) anuncios, con aprobación escrita, importando los estados por [Data Manager](https://developers.google.com/ads/blog/posts/2026/05/changes-to-offline-click-conversion). Las cuentas son de Jenny; Tomás tiene acceso.
 
-**Lo que hay que corregir en el sitio nuevo,** además de los dos faltantes de la sección 6:
-- `semilla.ts` deja todos los trabajos con `index: false`: sin panel, uno con `relato` igual no se abre a Google.
-- `robots.ts` prohíbe todo mientras `indexable` está apagado. Es el error de la fila 8: Google no puede leer el `noindex` ni seguir las redirecciones. Alcanza con el `noindex`.
-- `seo.ts` le mandaría a Google el nombre de quien posa apenas se verifique ese crédito, contra su propia regla. Y declara 1200 × 630 para todas las imágenes de compartir, cuando dos miden menos.
-- Ninguna página está conectada todavía a la medición: falta la marca `data-medicion` y montar `<Medicion>` al pasar el diseño elegido.
+**En el sitio nuevo ya está programado** lo que esta sección pedía, y la auditoría final lo comprobó: un trabajo se abre a Google apenas tiene relato, una vista previa pide no aparecer sin bloquear la lectura, el nombre de quien posa no se declara nunca, las imágenes para compartir dicen su tamaño verdadero y cada página avisa los contactos cuando hay base de datos.
 
 ## 8. Google Ads: diseñado y apagado
 
