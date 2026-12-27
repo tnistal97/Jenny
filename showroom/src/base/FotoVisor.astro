@@ -1,0 +1,30 @@
+---
+// Una foto que se abre a pantalla completa. Es un enlace al archivo grande: sin JavaScript también abre.
+// Las que comparten `serie` se recorren juntas en el visor.
+import { srcFoto, vista } from './contenido';
+import Foto from './Foto.astro';
+
+interface Props {
+  id: string; vista?: string; sizes: string; serie: string;
+  epigrafe?: string; credito?: string; prioridad?: boolean; cubrir?: boolean; class?: string;
+  /** Encuadre que se abre en grande, si no es el mismo. */
+  abre?: string;
+}
+const { id, vista: cual = 'completa', sizes, serie, epigrafe = '', credito = '', prioridad, cubrir, class: clase, abre } = Astro.props;
+const grande = vista(id, abre ?? cual);
+const mayor = grande.tamanos.at(-1)!;
+---
+<a
+  href={srcFoto(mayor.archivos.webp)}
+  class:list={['foto-visor', clase]}
+  data-visor={serie}
+  data-srcset={grande.tamanos.map((t) => `${srcFoto(t.archivos.webp)} ${t.ancho}w`).join(', ')}
+  data-ancho={mayor.ancho}
+  data-alto={mayor.alto}
+  data-alt={grande.alt}
+  data-epigrafe={epigrafe}
+  data-credito={credito}
+>
+  <Foto id={id} vista={cual} sizes={sizes} prioridad={prioridad} cubrir={cubrir} />
+  <span class="oculto">Ver a pantalla completa</span>
+</a>

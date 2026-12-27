@@ -19,6 +19,9 @@ export default defineConfig({
   build: { format: 'preserve', inlineStylesheets: 'never', assets: 'recursos' },
   devToolbar: { enabled: false },
   vite: {
+    // El contenido común vive en la carpeta de al lado.
+    server: { fs: { allow: ['..'] } },
+    resolve: { alias: { '@base': new URL('./src/base', import.meta.url).pathname, '@contenido': new URL('../contenido', import.meta.url).pathname } },
     plugins: [extensionHtmlEnDesarrollo],
     build: {
       assetsInlineLimit: 0,

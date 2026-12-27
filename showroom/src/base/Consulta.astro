@@ -1,0 +1,41 @@
+---
+// Consulta de una clienta. Ningún dato es obligatorio: lo que queda vacío no aparece en el mensaje.
+// Los campos, las ayudas y los avisos son iguales en las cuatro propuestas; el aspecto es de cada una.
+interface Props { pagina: string; servicio?: string; referencia?: string; class?: string; id?: string }
+const { pagina, servicio = '', referencia = '', class: clase, id = 'consulta' } = Astro.props;
+const opciones = ['Maquillaje', 'Peinado', 'Cejas'];
+---
+<form class:list={['form', 'form-consulta', clase]} id={id} data-form="consulta" data-pagina={pagina} data-referencia={referencia} novalidate>
+  {referencia && <p class="form-referencia">Referencia: <strong>{referencia}</strong></p>}
+  <fieldset class="campo campo-opciones">
+    <legend>¿Qué necesitás?</legend>
+    <p class="ayuda" id={`${id}-que`}>Podés marcar más de una.</p>
+    <div class="opciones">
+      {opciones.map((o) => <label class="opcion"><input type="checkbox" name="servicio" value={o} checked={o.toLowerCase() === servicio.toLowerCase()} /><span>{o}</span></label>)}
+    </div>
+  </fieldset>
+  <div class="campo">
+    <label for={`${id}-fecha`}>¿Para cuándo?</label>
+    <p class="ayuda" id={`${id}-fecha-ayuda`}>Si todavía no hay fecha, dejalo vacío.</p>
+    <input id={`${id}-fecha`} name="fecha" type="date" aria-describedby={`${id}-fecha-ayuda ${id}-fecha-aviso`} />
+    <p class="aviso" id={`${id}-fecha-aviso`} role="status"></p>
+  </div>
+  <div class="campo">
+    <label for={`${id}-zona`}>¿En qué zona sería?</label>
+    <p class="ayuda" id={`${id}-zona-ayuda`}>Barrio o localidad, sin la dirección.</p>
+    <input id={`${id}-zona`} name="zona" type="text" maxlength="80" autocomplete="off" aria-describedby={`${id}-zona-ayuda`} />
+  </div>
+  <div class="campo">
+    <label for={`${id}-detalle`}>¿Algo más?</label>
+    <p class="ayuda" id={`${id}-detalle-ayuda`}>A qué hora tiene que estar terminado, cuántas personas son o una referencia que te guste.</p>
+    <textarea id={`${id}-detalle`} name="detalle" rows="3" maxlength="500" aria-describedby={`${id}-detalle-ayuda`}></textarea>
+  </div>
+  <div class="campo">
+    <label for={`${id}-nombre`}>Tu nombre</label>
+    <input id={`${id}-nombre`} name="nombre" type="text" maxlength="60" autocomplete="given-name" />
+  </div>
+  <div class="form-cierre">
+    <button type="submit" class="boton">Abrir WhatsApp con mi consulta</button>
+    <p class="ayuda">Se abre el chat con el mensaje escrito. Lo podés cambiar antes de enviarlo.</p>
+  </div>
+</form>

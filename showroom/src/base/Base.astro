@@ -1,0 +1,38 @@
+---
+// El documento común: cabeza, enlace para saltar al contenido y comportamiento. Cada propuesta pone el resto.
+import './base.css';
+import './visor.css';
+import type { Letra } from './contenido';
+
+interface Props {
+  propuesta: Letra;
+  titulo: string;
+  descripcion: string;
+  /** Tipografías que se usan arriba de todo: /tipografias/… */
+  precargar?: string[];
+  /** Color de la barra del navegador. */
+  color: string;
+  clase?: string;
+}
+const { propuesta, titulo, descripcion, precargar = [], color, clase } = Astro.props;
+---
+<!doctype html>
+<html lang="es-AR" data-propuesta={propuesta}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content={color} />
+    {precargar.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
+    <slot name="cabeza" />
+  </head>
+  <body class={clase}>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <slot />
+    <script>
+      import './base';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,90 @@
+---
+// Pedido de presupuesto para una producción. En una sola página, con cinco respuestas obligatorias.
+import { DURACIONES, TIPOS_DE_PRODUCCION } from './mensajes';
+interface Props { referencia?: string; class?: string; id?: string }
+const { referencia = '', class: clase, id = 'pedido' } = Astro.props;
+---
+<form class:list={['form', 'form-pedido', clase]} id={id} data-form="pedido" data-referencia={referencia} novalidate>
+  <div class="form-errores" role="alert" tabindex="-1" hidden></div>
+  <fieldset class="grupo">
+    <legend class="grupo-titulo">La producción</legend>
+    <fieldset class="campo campo-opciones" data-obligatorio="Elegí el tipo de producción. Si no está en la lista, marcá Otra.">
+      <legend>Tipo de producción <span class="marca">obligatorio</span></legend>
+      <div class="opciones">
+        {TIPOS_DE_PRODUCCION.map((t) => <label class="opcion"><input type="radio" name="tipo" value={t.id} /><span>{t.nombre}</span></label>)}
+      </div>
+      <p class="error" id={`${id}-tipo-error`}></p>
+    </fieldset>
+    <fieldset class="campo campo-opciones" data-obligatorio="Marcá al menos un servicio.">
+      <legend>¿Qué necesitás? <span class="marca">obligatorio</span></legend>
+      <p class="ayuda">Si del pelo se ocupa otra persona, no lo marques.</p>
+      <div class="opciones">
+        {['Maquillaje', 'Peinado', 'Cejas', 'Retoques durante la jornada'].map((o) => <label class="opcion"><input type="checkbox" name="servicio" value={o} /><span>{o}</span></label>)}
+      </div>
+      <p class="error" id={`${id}-servicio-error`}></p>
+    </fieldset>
+    <div class="campo campo-corto">
+      <label for={`${id}-personas`}>¿Cuántas personas se preparan?</label>
+      <p class="ayuda" id={`${id}-personas-ayuda`}>Modelos, talentos o invitados. Un número aproximado sirve.</p>
+      <input id={`${id}-personas`} name="personas" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-describedby={`${id}-personas-ayuda ${id}-personas-error`} />
+      <p class="error" id={`${id}-personas-error`}></p>
+    </div>
+  </fieldset>
+  <fieldset class="grupo">
+    <legend class="grupo-titulo">Cuándo y dónde</legend>
+    <div class="campo" data-fecha>
+      <label for={`${id}-fecha`}>Fecha <span class="marca">obligatorio</span></label>
+      <p class="ayuda" id={`${id}-fecha-ayuda`}>Si son varios días, poné el primero.</p>
+      <input id={`${id}-fecha`} name="fecha" type="date" aria-describedby={`${id}-fecha-ayuda ${id}-fecha-error`} />
+      <label class="opcion opcion-suelta"><input type="checkbox" name="adefinir" value="si" /><span>Todavía no está definida</span></label>
+      <p class="error" id={`${id}-fecha-error`}></p>
+    </div>
+    <fieldset class="campo campo-opciones">
+      <legend>Duración estimada</legend>
+      <p class="ayuda">Desde que empieza el maquillaje.</p>
+      <div class="opciones">
+        {DURACIONES.map((d) => <label class="opcion"><input type="radio" name="duracion" value={d} checked={d === 'Todavía no sé'} /><span>{d}</span></label>)}
+      </div>
+    </fieldset>
+    <div class="campo">
+      <label for={`${id}-lugar`}>Ubicación</label>
+      <p class="ayuda" id={`${id}-lugar-ayuda`}>Estudio, locación o barrio.</p>
+      <input id={`${id}-lugar`} name="lugar" type="text" maxlength="120" aria-describedby={`${id}-lugar-ayuda`} />
+    </div>
+  </fieldset>
+  <fieldset class="grupo">
+    <legend class="grupo-titulo">Por dónde te responde</legend>
+    <div class="campo">
+      <label for={`${id}-nombre`}>Tu nombre <span class="marca">obligatorio</span></label>
+      <input id={`${id}-nombre`} name="nombre" type="text" maxlength="80" autocomplete="name" aria-describedby={`${id}-nombre-error`} />
+      <p class="error" id={`${id}-nombre-error`}></p>
+    </div>
+    <div class="campo">
+      <label for={`${id}-empresa`}>Marca, estudio o medio</label>
+      <p class="ayuda" id={`${id}-empresa-ayuda`}>Si es un proyecto propio, dejalo vacío.</p>
+      <input id={`${id}-empresa`} name="empresa" type="text" maxlength="100" autocomplete="organization" aria-describedby={`${id}-empresa-ayuda`} />
+    </div>
+    <div class="campo-doble">
+      <div class="campo">
+        <label for={`${id}-email`}>Email <span class="marca">uno de los dos</span></label>
+        <input id={`${id}-email`} name="email" type="email" maxlength="160" autocomplete="email" aria-describedby={`${id}-email-error`} />
+        <p class="error" id={`${id}-email-error`}></p>
+      </div>
+      <div class="campo">
+        <label for={`${id}-whatsapp`}>WhatsApp <span class="marca">uno de los dos</span></label>
+        <input id={`${id}-whatsapp`} name="whatsapp" type="tel" maxlength="30" autocomplete="tel" aria-describedby={`${id}-whatsapp-error`} />
+        <p class="error" id={`${id}-whatsapp-error`}></p>
+      </div>
+    </div>
+    <div class="campo">
+      <label for={`${id}-detalle`}>Información adicional</label>
+      <p class="ayuda" id={`${id}-detalle-ayuda`}>Idea, referencias, hora de citación, cambios de look, uso de las imágenes. Si ya tenés el brief, pegalo acá y completá solo lo obligatorio.</p>
+      <textarea id={`${id}-detalle`} name="detalle" rows="5" maxlength="2000" aria-describedby={`${id}-detalle-ayuda`}></textarea>
+    </div>
+  </fieldset>
+  <div class="form-cierre">
+    <button type="submit" class="boton">Enviar pedido</button>
+    <p class="ayuda">Le llega a Jenny con un número de pedido. La fecha queda tomada recién cuando ella te la confirme. Usa estos datos solo para responderte.</p>
+  </div>
+  <div class="form-listo" tabindex="-1" hidden></div>
+</form>
