@@ -11,6 +11,7 @@
 //   4. Baja la foto en ropa interior, que no tiene crédito ni permiso.
 //   5. Quita el panel de /admin/, que tenía la contraseña a la vista de cualquiera.
 //   6. La dirección que se le informa a Google es la verdadera, no un dominio sin confirmar.
+//   7. Los mensajes saludan a Jenny, no a «Jennifer», y una foto deja de decir que es ella: nadie lo confirmó.
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 if (!existsSync('src/lib/content.ts') || !existsSync('src/app/admin')) {
@@ -55,6 +56,10 @@ cambiar('src/lib/content.ts', [
   ["siteUrl: 'https://jennyrojas.com.ar'", "siteUrl: 'https://portafoliojenny.netlify.app'"],
 ]);
 for (const f of ['public/images/portfolio/caro-calvagni/caro-3.jpg', 'public/images/portfolio/editorial/editorial-glow.jpg']) if (existsSync(f)) rmSync(f);
+
+// 7. Su nombre es Jenny, y no consta quién aparece en esa foto
+cambiar('src/components/sections/About.tsx', [['alt="Jennifer, maquilladora profesional, trabajando con sus brochas en CABA"', 'alt="Mujer de traje blanco con un ramo de flores, ondas oscuras y maquillaje de tonos cálidos"']]);
+for (const f of ['src/components/sections/Bridal.tsx', 'src/components/sections/Contact.tsx', 'src/components/sections/Packages.tsx', 'src/components/portfolio/PortfolioExperience.tsx']) cambiar(f, [[/Hola Jennifer!/g, '¡Hola Jenny!']]);
 
 // 5. Panel viejo
 for (const f of ['src/app/admin', 'src/components/admin']) rmSync(f, { recursive: true });

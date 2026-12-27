@@ -4,13 +4,14 @@ Sin estas respuestas el sitio nuevo no se publica: la compilación de producció
 
 ## 1. El mensaje para mandarle hoy
 
-> Jenny, estamos rehaciendo tu web y me faltan cinco cosas que solo sabés vos:
+> Jenny, estamos rehaciendo tu web y me faltan seis cosas que solo sabés vos:
 >
 > 1. ¿Cuál es el WhatsApp para consultas de trabajo? El que figura hoy en la web es falso, así que no te está llegando nada. Si podés, que sea una línea aparte de la personal.
 > 2. Te mando diez fotos. De cada una decime: ¿la maquillaste vos?, ¿quién peinó?, ¿quién sacó la foto?
 > 3. En la del pincel sobre los labios, ¿la mano es tuya?
 > 4. ¿Hacés peinados y diseño de cejas como servicio, o solo como parte del maquillaje? ¿Atendés en un lugar tuyo o vas a domicilio? ¿En qué zona?
-> 5. Mandame un audio de dos minutos contando qué hacés primero cuando maquillás y por qué. De ahí sale tu página, con tus palabras.
+> 5. ¿Qué trabajos querés tomar? Eventos, producciones de fotos, marcas, contenido para redes, novias: decime cuáles sí y cuáles no.
+> 6. Mandame un audio de dos minutos contando qué hacés primero cuando maquillás y por qué. De ahí sale tu página, con tus palabras.
 >
 > Y si tenés los originales de esas fotos en el celular o te los pueden pasar, mejor: las que hay son de Instagram y pierden detalle.
 
@@ -37,6 +38,7 @@ Cada foto necesita **dos permisos por escrito**: el de la persona que aparece y 
 |---|---|---|
 | Email de trabajo | Las productoras y agencias contratan por mail | No se muestra |
 | Barrio y modalidad | Google, Servicios y el Perfil de Negocio | Dice solo «Buenos Aires» |
+| Si el lugar tiene cartel y horario, y si quiere publicar la dirección | Google la muestra en el mapa solo con esas dos cosas | Aparece como profesional, sin dirección |
 | En cuánto tiempo contesta | Las confirmaciones | No se promete nada |
 | Si factura, y con qué categoría | Una marca lo pide antes de confirmar | Se pregunta por mensaje |
 | Precios o «desde», si los quiere mostrar | Menos consultas que no avanzan | «Depende de lo que necesites» |
