@@ -1,4 +1,4 @@
-// El contenido común de las cuatro propuestas: el mismo que usa el sitio definitivo.
+// El contenido común de las cuatro propuestas: una copia del que usa el sitio definitivo, congelada al evaluarlas.
 // Nada privado sale de acá: los créditos sin verificar, los pendientes y los permisos quedan afuera.
 import catalogo from '@contenido/fotos/catalogo.json';
 import datos from '@contenido/proyectos.json';

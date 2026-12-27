@@ -188,7 +188,10 @@ if (barra) {
     for (const x of entradas) if (x.isIntersecting) aLaVista.add(x.target); else aLaVista.delete(x.target);
     barra.classList.toggle('visible', aLaVista.size === 0);
   }, { rootMargin: '0px 0px -8px 0px' });
-  todos('[data-contacto], form.form').forEach((c) => mirar.observe(c));
+  const contactos = todos('[data-contacto], form.form');
+  // Donde no hay ninguno, como en un portfolio, la acción está siempre.
+  barra.classList.toggle('visible', contactos.length === 0);
+  contactos.forEach((c) => mirar.observe(c));
 }
 iniciarVisor();
 

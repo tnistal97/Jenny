@@ -1,0 +1,632 @@
+{
+  "version": 1,
+  "actualizado": "2026-12-27",
+  "reglas": [
+    "Va junto con contenido/fotos/catalogo.json: ahí están los archivos, los permisos, el foco y el ancho máximo de cada foto. Acá, los trabajos y lo que el catálogo no tiene.",
+    "Las cuatro propuestas usan los siete trabajos acreditados a Jenny, sin cambiar los textos: los dos con «respaldo: ninguno» no se muestran. En el sitio público ninguno pasa de borrador hasta cerrar sus pendientes.",
+    "Privado, nunca en el HTML: respaldo, estado, pendientes y todo crédito con «verificado: false», salvo Maquillaje. El enlace de Instagram lleva a una publicación donde se nombra a la persona: también espera la verificación.",
+    "«respaldo» dice de dónde sale que Jenny maquilló: «publicacion» (crédito con enlace), «web-actual» (solo lo dice la web) o «ninguno» (sin crédito escrito: por eso oficios y créditos van vacíos).",
+    "«rasgos» arma las categorías que se ven hoy: hasta dos por trabajo, qué mirar primero. «tipo» es provisorio mientras sea borrador, va como etiqueta y se vuelve categoría con tres trabajos publicados.",
+    "«aclaracion» se muestra siempre que exista, aunque falte el nombre. «relato» lo escribe Jenny, dos o tres frases: qué le pidieron y cómo lo resolvió. Vacío, no se muestra.",
+    "El encabezado de cada trabajo lleva el título y, debajo, seo.titulo sin « | Jenny Rojas». «fecha» es la de la publicación: mostrar mes y año, o nada.",
+    "Las coordenadas son fracciones de 0 a 1 sobre la foto ya girada: [x, y, ancho, alto] en recortes y tapas, [x, y] en puntos, [centro x, centro y, ancho] en cara. Ninguna foto ni recorte se amplía.",
+    "Los números de las notas no van encima de la cara, porque tapan lo que señalan: afuera y con una línea. En celular, cada nota va junto a su recorte.",
+    "«tono» es el color medido en el archivo: muestra la foto, no el producto. En F05 la noche lo oscurece todo. «ancho_min» es el ancho mínimo en pantalla de la tapa vertical para que el maquillaje se vea.",
+    "F08 no figura y no se usa. F12 es un recorte de F01."
+  ],
+  "rasgos": [
+    { "id": "ojos", "nombre": "Ojos y cejas", "descripcion": "Sombra, línea, pestañas y cejas, de cerca." },
+    { "id": "piel", "nombre": "Piel", "descripcion": "Acabado, rubor y luz, con la textura a la vista." },
+    { "id": "labios", "nombre": "Labios", "descripcion": "El borde, el centro y el brillo: coral, cacao, rosa ladrillo." }
+  ],
+  "tipos": [
+    { "id": "beauty", "nombre": "Beauty", "definicion": "El maquillaje es el tema de la foto.", "exige": "Nada más: es el tipo por defecto.", "filtro": false },
+    {
+      "id": "social",
+      "nombre": "Eventos",
+      "definicion": "Se hizo para ir a algún lado: una fiesta, un civil, una gala.",
+      "exige": "Que Jenny confirme la ocasión.",
+      "filtro": false
+    },
+    {
+      "id": "editorial",
+      "nombre": "Editorial",
+      "definicion": "Imagen hecha en equipo para un medio o una serie de autor.",
+      "exige": "Crédito de fotografía y el medio, o «serie propia».",
+      "filtro": false
+    },
+    {
+      "id": "produccion",
+      "nombre": "Marcas",
+      "definicion": "La encargó una marca, una productora o una agencia.",
+      "exige": "Quién la encargó, confirmado.",
+      "filtro": false
+    },
+    {
+      "id": "novias",
+      "nombre": "Novias",
+      "definicion": "Maquillaje para una novia, el día del casamiento o del civil.",
+      "exige": "Que Jenny confirme que ofrece novias.",
+      "filtro": false
+    }
+  ],
+  "oficios": [{"id": "makeup", "nombre": "Maquillaje"}, {"id": "hair", "nombre": "Peinado"}, {"id": "brows", "nombre": "Cejas"}],
+  "matriz": {
+    "titulo": "A la misma distancia",
+    "bajada": "Cinco trabajos, tres rasgos y la misma escala.",
+    "celda_max": 220,
+    "rasgos": ["ojos", "piel", "labios"],
+    "trabajos": [
+      {
+        "slug": "cejas-hacia-arriba",
+        "foto": "F10",
+        "apaisado": { "ojos": [0.2832, 0.1906, 0.3536, 0.1768], "piel": [0.2483, 0.2812, 0.2754, 0.1377], "labios": [0.3563, 0.3572, 0.2754, 0.1377] },
+        "cuadrado": { "ojos": [0.2784, 0.161, 0.3332, 0.2499], "piel": [0.2646, 0.2689, 0.2108, 0.1581], "labios": [0.375, 0.3368, 0.238, 0.1785] }
+      },
+      {
+        "slug": "sombra-lila-metalizada",
+        "foto": "F03",
+        "apaisado": { "ojos": [0.4288, 0.2598, 0.1685, 0.1685], "piel": [0.4044, 0.3584, 0.1312, 0.1312], "labios": [0.4464, 0.4214, 0.1312, 0.1312] },
+        "cuadrado": { "ojos": [0.4336, 0.2289, 0.1588, 0.2381], "piel": [0.4158, 0.3447, 0.1004, 0.1507], "labios": [0.4553, 0.402, 0.1134, 0.1701] }
+      },
+      {
+        "slug": "piel-satinada",
+        "foto": "F04",
+        "apaisado": { "ojos": [0.4416, 0.2588, 0.1248, 0.0624], "piel": [0.4254, 0.3047, 0.0972, 0.0486], "labios": [0.4554, 0.3277, 0.0972, 0.0486] },
+        "cuadrado": { "ojos": [0.4452, 0.2489, 0.1176, 0.0882], "piel": [0.4328, 0.3001, 0.0744, 0.0558], "labios": [0.462, 0.3205, 0.084, 0.063] }
+      },
+      {
+        "slug": "labio-coral-a-pincel",
+        "foto": "F09",
+        "apaisado": { "ojos": [0.4243, 0.1331, 0.1914, 0.1698], "piel": [0.4975, 0.2519, 0.149, 0.1323], "labios": [0.4315, 0.3399, 0.149, 0.1323] },
+        "cuadrado": { "ojos": [0.4298, 0.106, 0.1803, 0.2401], "piel": [0.519, 0.2361, 0.1141, 0.1519], "labios": [0.4416, 0.3203, 0.1288, 0.1715] }
+      },
+      {
+        "slug": "labio-rosa-ladrillo",
+        "foto": "F02",
+        "apaisado": { "ojos": [0.3716, 0.1618, 0.2288, 0.1144], "piel": [0.4569, 0.2245, 0.1782, 0.0891], "labios": [0.3999, 0.2745, 0.1782, 0.0891] },
+        "cuadrado": { "ojos": [0.3782, 0.1411, 0.2156, 0.1617], "piel": [0.4818, 0.2148, 0.1364, 0.1023], "labios": [0.412, 0.2612, 0.154, 0.1155] }
+      }
+    ]
+  },
+  "fotos": {
+    "F01": {
+      "alt": "Retrato de medio cuerpo a la luz del día: ondas castañas oscuras, labio durazno mate, traje blanco sin mangas y un ramo de flores claras con eucalipto.",
+      "luz": "De día, sin sol directo en la cara",
+      "momento": "terminado",
+      "cara": [0.52, 0.32, 0.16],
+      "ancho_min": 258,
+      "tapas": { "vertical": [0.03, 0.135, 0.86, 0.8643], "horizontal": [0.0, 0.135, 0.95, 0.5092], "compartir": [0.04, 0.145, 0.9, 0.3789] }
+    },
+    "F02": {
+      "alt": "Retrato con sonrisa amplia: labio rosa ladrillo con brillo, pestañas largas, pelo oscuro y largo con ondas y saco gris, contra una puerta blanca con molduras.",
+      "luz": "Interior, luz de frente",
+      "momento": "terminado",
+      "cara": [0.488, 0.25, 0.22],
+      "ancho_min": 123,
+      "tapas": { "vertical": [0.255, 0.045, 0.437, 0.41], "horizontal": [0.05, 0.045, 0.82, 0.41], "compartir": [0.02, 0.05, 0.96, 0.378] },
+      "publicable": [0.05, 0.045, 0.82, 0.41]
+    },
+    "F03": {
+      "alt": "Retrato de frente sobre fondo gris: sombra lila metalizada, cejas peinadas hacia arriba, labio rosado con borde marrón, ondas negras y abrigo negro.",
+      "luz": "Luz de frente sobre fondo gris",
+      "momento": "terminado",
+      "cara": [0.512, 0.375, 0.162],
+      "ancho_min": 107,
+      "tapas": { "vertical": [0.33, 0.04, 0.36, 0.675], "horizontal": [0.0, 0.0, 1.0, 1.0], "compartir": [0.0, 0.02, 1.0, 0.7853] }
+    },
+    "F04": {
+      "alt": "Retrato junto a un ventanal en un día nublado: piel satinada, labio rosa viejo, pelo castaño largo y musculosa negra.",
+      "luz": "Interior, junto a un ventanal, con el día nublado",
+      "momento": "terminado",
+      "cara": [0.504, 0.31, 0.12],
+      "ancho_min": 160,
+      "tapas": { "vertical": [0.304, 0.156, 0.4, 0.375], "horizontal": [0.08, 0.18, 0.9, 0.45], "compartir": [0.1, 0.186, 0.88, 0.3455] }
+    },
+    "F05": {
+      "alt": "Retrato de noche en un balcón: pelo rubio largo con ondas, labio cacao, vestido negro de encaje y lentejuelas y guantes de encaje.",
+      "luz": "De noche, una sola luz de frente",
+      "momento": "terminado",
+      "cara": [0.466, 0.173, 0.16],
+      "ancho_min": 300,
+      "tapas": { "vertical": [0.2, 0.015, 0.54, 0.5062], "horizontal": [0.0, 0.03, 0.92, 0.46], "compartir": [0.04, 0.034, 0.88, 0.3455] }
+    },
+    "F06": {
+      "alt": "Retrato con una mano en la frente: labio coral, rubor durazno, pelo castaño cobrizo con las puntas dobladas y buzo marrón; detrás, un espejo iluminado.",
+      "luz": "Interior, luz de frente",
+      "momento": "terminado",
+      "cara": [0.48, 0.48, 0.152],
+      "ancho_min": 196,
+      "tapas": { "vertical": [0.19, 0.21, 0.62, 0.5808], "horizontal": [0.0, 0.28, 1.0, 0.4997], "compartir": [0.04, 0.3, 0.96, 0.3767] }
+    },
+    "F07": {
+      "alt": "Trench beige y cola alta tirante con un mechón suelto sobre la cara; al lado, un espejo devuelve la imagen de espaldas y de perfil.",
+      "luz": "Interior, luz de frente con sombra marcada en la pared",
+      "momento": "terminado",
+      "cara": [0.41, 0.35, 0.14],
+      "ancho_min": 285,
+      "tapas": { "vertical": [0.12, 0.17, 0.83, 0.7781], "horizontal": [0.0, 0.2, 1.0, 0.5], "compartir": [0.04, 0.21, 0.96, 0.377] }
+    },
+    "F09": {
+      "alt": "Una mano pinta con pincel el labio de abajo en coral; a la derecha del pincel el color todavía no llega al borde. Pelo castaño largo y buzo marrón.",
+      "luz": "Interior, luz de frente",
+      "momento": "proceso",
+      "cara": [0.522, 0.28, 0.184],
+      "ancho_min": 135,
+      "tapas": { "vertical": [0.27, 0.0, 0.517, 0.8603], "horizontal": [0.06, 0.0, 0.94, 0.8342], "compartir": [0.08, 0.0, 0.92, 0.6412] }
+    },
+    "F10": {
+      "alt": "Primer plano de una mujer que se delinea el labio: cejas tupidas peinadas hacia arriba, delineado negro en punta, rubor coral y ondas castañas.",
+      "luz": "Interior, luz de frente",
+      "momento": "proceso",
+      "cara": [0.435, 0.33, 0.34],
+      "ancho_min": 101,
+      "tapas": { "vertical": [0.03, 0.045, 0.71, 0.6656], "horizontal": [0.04, 0.12, 0.7, 0.35], "compartir": [0.08, 0.17, 0.66, 0.2592] },
+      "publicable": [0.0, 0.02, 0.742, 0.7]
+    },
+    "F11": {
+      "alt": "Retrato en un balcón, de día: pelo tirante en una cola baja con un mechón sobre la frente, labio rosa y saco marrón oscuro de rayas finas.",
+      "luz": "Exterior, de día",
+      "momento": "terminado",
+      "cara": [0.49, 0.305, 0.244],
+      "ancho_min": 138,
+      "tapas": { "vertical": [0.17, 0.11, 0.7, 0.6564], "horizontal": [0.06, 0.11, 0.9, 0.4501], "compartir": [0.08, 0.115, 0.88, 0.3456] }
+    }
+  },
+  "proyectos": [
+    {
+      "slug": "sombra-lila-metalizada",
+      "titulo": "Lila metalizado",
+      "resumen": "Un lila casi plata que rodea el ojo, delineado negro y un labio con más borde que color.",
+      "descripcion": "El lila cubre el párpado hasta el pliegue y vuelve a aparecer debajo del ojo, pegado a las pestañas. El delineado negro lo corta con una línea que se ensancha hacia afuera. La piel queda pareja y casi sin brillo, con rubor rosa en lo alto del pómulo; el labio se marca en marrón rosado y se aclara en el centro.",
+      "rasgos": ["ojos", "labios"],
+      "tipo": "editorial",
+      "oficios": ["makeup"],
+      "audiencia": "produccion",
+      "respaldo": "publicacion",
+      "fecha": "2026-06-23",
+      "fotos": [{"id": "F03", "orden": 1}],
+      "portada": "F03",
+      "detalles": [
+        { "foto": "F03", "rasgo": "ojos", "recorte": [0.404, 0.284, 0.208, 0.132], "px": [568, 240], "epigrafe": "El mismo lila, arriba y abajo del ojo" },
+        { "foto": "F03", "rasgo": "labios", "recorte": [0.452, 0.416, 0.12, 0.144], "px": [328, 262], "epigrafe": "Más oscuro en el borde, con brillo en el centro" },
+        { "foto": "F03", "rasgo": "rostro", "recorte": [0.396, 0.146, 0.232, 0.434], "px": [633, 790], "epigrafe": "La luz entra de frente: casi no hay sombra en la cara" }
+      ],
+      "notas": [
+        {
+          "rasgo": "Ojos",
+          "texto": "Lila metalizado en todo el párpado y también debajo de las pestañas de abajo.",
+          "foto": "F03",
+          "punto": [0.552, 0.346],
+          "tono": "#9f98a4"
+        },
+        { "rasgo": "Delineado", "texto": "Negro, fino cerca del lagrimal y más ancho hacia afuera.", "foto": "F03", "punto": [0.454, 0.354], "tono": null },
+        { "rasgo": "Cejas", "texto": "Oscuras, peinadas hacia arriba, con el pelo a la vista.", "foto": "F03", "punto": [0.462, 0.323], "tono": null },
+        { "rasgo": "Piel", "texto": "Pareja y casi mate, con rubor rosa alto en la mejilla.", "foto": "F03", "punto": [0.457, 0.409], "tono": "#c39290" },
+        { "rasgo": "Labios", "texto": "Borde marrón rosado; el centro, más claro y con brillo.", "foto": "F03", "punto": [0.512, 0.492], "tono": "#be7577" }
+      ],
+      "aclaracion": "El peinado es de otra persona del equipo.",
+      "relato": null,
+      "creditos": [
+        { "rol": "Maquillaje", "nombre": "Jenny Rojas", "cuenta": "@jennyrojas.makeup", "verificado": false },
+        { "rol": "Peinado", "nombre": null, "cuenta": "@mauromaxdebrito", "verificado": false },
+        { "rol": "En la foto", "nombre": "Sofi Fernández", "cuenta": "@sofifernandez", "verificado": false },
+        { "rol": "Fotografía", "nombre": null, "cuenta": null, "verificado": false }
+      ],
+      "instagram": "https://www.instagram.com/p/DZ8WoezCRbu/",
+      "destacado": true,
+      "orden": 1,
+      "relacionados": [{"slug": "cejas-hacia-arriba", "motivo": "Otras cejas peinadas hacia arriba"}, {"slug": "labio-cacao-de-noche", "motivo": "También con una sola luz, de frente"}],
+      "seo": {
+        "titulo": "Maquillaje con sombra lila metalizada | Jenny Rojas",
+        "descripcion": "Sombra lila metalizada alrededor del ojo, delineado negro y labio con borde marrón. Un trabajo de Jenny Rojas, maquilladora de Buenos Aires."
+      },
+      "estado": "borrador",
+      "pendientes": [
+        "Quién sacó la foto y su permiso: sin eso no se publica.",
+        "Permiso de la persona retratada.",
+        "Confirmar en la publicación el crédito de peinado.",
+        "¿Para qué fue: un medio, una marca, una serie propia? De eso depende que diga «Editorial».",
+        "¿Hay más tomas de esta sesión? Con dos más, este trabajo cambia de nivel."
+      ]
+    },
+    {
+      "slug": "cejas-hacia-arriba",
+      "titulo": "Cejas hacia arriba",
+      "resumen": "Cejas peinadas hacia arriba hasta separar cada pelo, brillo fino en el lagrimal y rubor coral que llega a la sien.",
+      "descripcion": "Un primer plano a mitad de camino: todavía hay pinzas en el pelo y el labio está a medio delinear. El delineado negro termina en punta y el párpado lleva un brillo fino, como polvo, que se junta en el lagrimal. Con la luz encima del pómulo, la textura de la piel se sigue viendo.",
+      "rasgos": ["ojos", "piel"],
+      "tipo": "beauty",
+      "oficios": ["makeup"],
+      "audiencia": "clienta",
+      "respaldo": "publicacion",
+      "fecha": "2026-04-18",
+      "fotos": [{"id": "F10", "orden": 1}],
+      "portada": "F10",
+      "detalles": [
+        { "foto": "F10", "rasgo": "cejas", "recorte": [0.226, 0.208, 0.404, 0.142], "px": [582, 273], "epigrafe": "Cada pelo, separado y hacia arriba" },
+        { "foto": "F10", "rasgo": "piel", "recorte": [0.246, 0.28, 0.3, 0.18], "px": [432, 346], "epigrafe": "El rubor sube hasta la sien" },
+        { "foto": "F10", "rasgo": "labios", "recorte": [0.41, 0.372, 0.24, 0.135], "px": [346, 259], "epigrafe": "El lápiz marca primero el borde" }
+      ],
+      "notas": [
+        { "rasgo": "Cejas", "texto": "Tupidas, peinadas hacia arriba y abiertas hacia la punta.", "foto": "F10", "punto": [0.425, 0.256], "tono": null },
+        { "rasgo": "Ojos", "texto": "Brillo fino en el párpado y en el lagrimal.", "foto": "F10", "punto": [0.458, 0.288], "tono": null },
+        { "rasgo": "Delineado", "texto": "Negro, también debajo del ojo, y terminado en punta.", "foto": "F10", "punto": [0.364, 0.299], "tono": null },
+        { "rasgo": "Piel", "texto": "Rubor coral hasta la sien; luz en el pómulo, con la textura a la vista.", "foto": "F10", "punto": [0.382, 0.34], "tono": "#c97b6b" },
+        { "rasgo": "Labios", "texto": "Contorno marrón malva; el centro, todavía sin cubrir.", "foto": "F10", "punto": [0.48, 0.422], "tono": "#834b47" }
+      ],
+      "aclaracion": null,
+      "relato": null,
+      "creditos": [
+        { "rol": "Maquillaje", "nombre": "Jenny Rojas", "cuenta": "@jennyrojas.makeup", "verificado": false },
+        { "rol": "En la foto", "nombre": "Cami Mayan", "cuenta": "@camimayan", "verificado": false },
+        { "rol": "Peinado", "nombre": null, "cuenta": null, "verificado": false },
+        { "rol": "Fotografía", "nombre": null, "cuenta": null, "verificado": false }
+      ],
+      "instagram": "https://www.instagram.com/p/DXSTujlltiP/",
+      "destacado": true,
+      "orden": 2,
+      "relacionados": [
+        { "slug": "sombra-lila-metalizada", "motivo": "Otras cejas peinadas hacia arriba" },
+        { "slug": "labio-coral-a-pincel", "motivo": "También a mitad de camino" },
+        { "slug": "labio-rosa-ladrillo", "motivo": "Cejas en arco, con otra luz" }
+      ],
+      "seo": {
+        "titulo": "Cejas peinadas y delineado en punta | Jenny Rojas",
+        "descripcion": "Cejas peinadas hacia arriba, delineado negro en punta, brillo fino en el lagrimal y rubor coral, en primer plano. Maquillaje de Jenny Rojas, Buenos Aires."
+      },
+      "estado": "borrador",
+      "pendientes": [
+        "Permiso de la persona retratada. Hay una marca a la vista y ella tendría la suya: preguntarle antes.",
+        "¿Quién sacó la foto?",
+        "¿Las cejas llevan un trabajo aparte (diseño, laminado) o son parte del maquillaje? Si lo hiciste vos, suma el oficio Cejas.",
+        "¿Quién la estaba peinando? Se ven las pinzas."
+      ]
+    },
+    {
+      "slug": "labio-coral-a-pincel",
+      "titulo": "Coral a medio pintar",
+      "resumen": "El pincel va por la mitad del labio: de un lado el coral llega al borde; del otro, todavía no.",
+      "descripcion": "Dos fotos de la misma sesión: el gesto y el final. En la primera, un pincel fino lleva el color hasta el borde, con los dedos apoyados en el mentón; en la segunda, el labio ya está entero. El coral se repite, más tenue, en el rubor, y la sombra es de un rosa apagado.",
+      "rasgos": ["labios"],
+      "tipo": "beauty",
+      "oficios": ["makeup"],
+      "audiencia": "clienta",
+      "respaldo": "web-actual",
+      "fecha": null,
+      "fotos": [{"id": "F09", "orden": 1}, {"id": "F06", "orden": 2}],
+      "portada": "F09",
+      "detalles": [
+        { "foto": "F09", "rasgo": "labios", "recorte": [0.378, 0.3, 0.33, 0.44], "px": [633, 634], "epigrafe": "De un lado, terminado; del otro, no" },
+        { "foto": "F09", "rasgo": "ojos", "recorte": [0.425, 0.145, 0.205, 0.14], "px": [393, 202], "epigrafe": "Rosa en el párpado, casi mate" },
+        { "foto": "F06", "rasgo": "rostro", "recorte": [0.36, 0.33, 0.34, 0.318], "px": [367, 458], "epigrafe": "El labio, ya entero" }
+      ],
+      "notas": [
+        { "rasgo": "Labios", "texto": "Coral puesto a pincel. A la derecha falta llegar al borde.", "foto": "F09", "punto": [0.486, 0.416], "tono": "#c9524e" },
+        { "rasgo": "Ojos", "texto": "Sombra rosada, casi mate, y una línea suave en las pestañas.", "foto": "F09", "punto": [0.562, 0.226], "tono": "#ad776a" },
+        { "rasgo": "Cejas", "texto": "Rellenas, de borde limpio y arco suave.", "foto": "F09", "punto": [0.564, 0.19], "tono": null },
+        { "rasgo": "Piel", "texto": "Rubor durazno, en la misma familia que el labio.", "foto": "F09", "punto": [0.592, 0.304], "tono": "#dc8f79" },
+        { "rasgo": "Labios, al final", "texto": "El mismo coral, parejo en todo el labio.", "foto": "F06", "punto": [0.49, 0.549], "tono": "#dc716c" }
+      ],
+      "aclaracion": null,
+      "relato": null,
+      "creditos": [
+        { "rol": "Maquillaje", "nombre": "Jenny Rojas", "cuenta": "@jennyrojas.makeup", "verificado": false },
+        { "rol": "Peinado", "nombre": null, "cuenta": null, "verificado": false },
+        { "rol": "Fotografía", "nombre": null, "cuenta": null, "verificado": false }
+      ],
+      "instagram": null,
+      "destacado": true,
+      "orden": 3,
+      "relacionados": [
+        { "slug": "cejas-hacia-arriba", "motivo": "También a mitad de camino" },
+        { "slug": "labio-durazno-y-terracota", "motivo": "Otro labio en tono cálido" },
+        { "slug": "labio-rosa-ladrillo", "motivo": "Otro labio que manda" }
+      ],
+      "seo": {
+        "titulo": "Labio coral aplicado con pincel | Jenny Rojas",
+        "descripcion": "Un labio coral a medio pintar y el mismo labio terminado: dos fotos de una sesión de maquillaje de Jenny Rojas, maquilladora de Buenos Aires."
+      },
+      "estado": "borrador",
+      "pendientes": [
+        "¿La mano del pincel es tuya? Si lo es, esta foto va también en Sobre Jenny.",
+        "¿El brushing es tuyo? Es la mejor foto de pelo que hay: si lo es, suma el oficio Peinado.",
+        "Permiso de la persona retratada. En la web figuraba con dos nombres distintos: vale el que confirmes vos.",
+        "¿Es tu estudio el que se ve atrás?",
+        "¿Está publicada en tu Instagram? Pasanos el enlace."
+      ]
+    },
+    {
+      "slug": "piel-satinada",
+      "titulo": "Piel satinada",
+      "resumen": "Brillo en la frente y el pómulo, párpado casi desnudo y labio rosa viejo.",
+      "descripcion": "El brillo aparece en la frente, el pómulo y el mentón. El párpado lleva apenas una línea corta en la punta; la ceja va definida, de arco bajo. El labio, rosa viejo y satinado, deja a la vista sus líneas. Es luz de ventana, en un día nublado.",
+      "rasgos": ["piel"],
+      "tipo": "beauty",
+      "oficios": ["makeup"],
+      "audiencia": "clienta",
+      "respaldo": "publicacion",
+      "fecha": "2026-05-27",
+      "fotos": [{"id": "F04", "orden": 1}],
+      "portada": "F04",
+      "detalles": [
+        { "foto": "F04", "rasgo": "piel", "recorte": [0.41, 0.216, 0.186, 0.174], "px": [571, 713], "epigrafe": "Luz en la frente, el pómulo y el mentón" },
+        { "foto": "F04", "rasgo": "ojos", "recorte": [0.434, 0.26, 0.144, 0.06], "px": [442, 246], "epigrafe": "Una línea corta, solo en la punta" },
+        { "foto": "F04", "rasgo": "labios", "recorte": [0.454, 0.318, 0.11, 0.064], "px": [338, 262], "epigrafe": "Rosa viejo, con textura" }
+      ],
+      "notas": [
+        { "rasgo": "Piel", "texto": "Satinada, con luz en la frente, el pómulo y el mentón.", "foto": "F04", "punto": [0.496, 0.254], "tono": "#bc745f" },
+        { "rasgo": "Ojos", "texto": "Párpado casi desnudo; una línea corta, solo en la punta.", "foto": "F04", "punto": [0.456, 0.295], "tono": "#ae6f60" },
+        { "rasgo": "Cejas", "texto": "Definidas, de arco bajo y borde limpio.", "foto": "F04", "punto": [0.474, 0.278], "tono": null },
+        { "rasgo": "Rubor", "texto": "Durazno, sin borde que se note.", "foto": "F04", "punto": [0.458, 0.328], "tono": "#cd7b65" },
+        { "rasgo": "Labios", "texto": "Rosa viejo satinado; se ven las líneas del labio.", "foto": "F04", "punto": [0.504, 0.36], "tono": "#b75e5e" }
+      ],
+      "aclaracion": "El peinado es de otra persona del equipo.",
+      "relato": null,
+      "creditos": [
+        { "rol": "Maquillaje", "nombre": "Jenny Rojas", "cuenta": "@jennyrojas.makeup", "verificado": false },
+        { "rol": "Peinado", "nombre": null, "cuenta": "@celerobledo.hs", "verificado": false },
+        { "rol": "En la foto", "nombre": "Caro Calvagni", "cuenta": "@carocalvagni", "verificado": false },
+        { "rol": "Fotografía", "nombre": null, "cuenta": null, "verificado": false }
+      ],
+      "instagram": "https://www.instagram.com/p/DY3Ob8GDvbW/",
+      "destacado": true,
+      "orden": 4,
+      "relacionados": [{"slug": "sombra-terracota-y-labio-rosa", "motivo": "También de día"}, {"slug": "rubor-alto-y-linea-corta", "motivo": "También con una línea corta en el ojo"}],
+      "seo": {
+        "titulo": "Maquillaje de día con piel satinada | Jenny Rojas",
+        "descripcion": "Piel satinada, párpado casi desnudo, ceja definida y labio rosa viejo. Un maquillaje de día de Jenny Rojas, maquilladora de Buenos Aires."
+      },
+      "estado": "borrador",
+      "pendientes": [
+        "Permiso de la persona retratada.",
+        "Permiso y nombre de quien sacó la foto.",
+        "Confirmar en la publicación el crédito de peinado: la web actual mostraba este peinado como si fuera tuyo.",
+        "¿Se puede mostrar la casa que se ve atrás?",
+        "¿Para qué fue el trabajo?"
+      ]
+    },
+    {
+      "slug": "labio-cacao-de-noche",
+      "titulo": "Labio cacao, de noche",
+      "resumen": "Punto claro en el lagrimal, línea oscura difuminada y labio cacao casi sin brillo.",
+      "descripcion": "La calle queda a oscuras y la luz llega de frente. El ojo se oscurece en la línea de las pestañas y se abre con un punto claro en el lagrimal; la ceja va más oscura que el pelo. El labio, cacao y casi sin brillo, acompaña un vestido de encaje y lentejuelas.",
+      "rasgos": ["labios"],
+      "tipo": "social",
+      "oficios": ["makeup"],
+      "audiencia": "clienta",
+      "respaldo": "publicacion",
+      "fecha": "2026-04-18",
+      "fotos": [{"id": "F05", "orden": 1}],
+      "portada": "F05",
+      "detalles": [
+        { "foto": "F05", "rasgo": "rostro", "recorte": [0.3, 0.034, 0.36, 0.338], "px": [518, 649], "epigrafe": "Punto claro en el lagrimal, labio casi sin brillo" }
+      ],
+      "notas": [
+        { "rasgo": "Ojos", "texto": "Línea oscura difuminada y un punto claro en el lagrimal.", "foto": "F05", "punto": [0.469, 0.16], "tono": "#78564c" },
+        { "rasgo": "Cejas", "texto": "Más oscuras que el pelo, de borde marcado.", "foto": "F05", "punto": [0.476, 0.138], "tono": null },
+        { "rasgo": "Piel", "texto": "Rubor rosado y una luz suave en el pómulo.", "foto": "F05", "punto": [0.498, 0.184], "tono": "#845644" },
+        { "rasgo": "Labios", "texto": "Cacao, con el borde apenas más oscuro y casi sin brillo.", "foto": "F05", "punto": [0.464, 0.218], "tono": "#663932" }
+      ],
+      "aclaracion": null,
+      "relato": null,
+      "creditos": [
+        { "rol": "Maquillaje", "nombre": "Jenny Rojas", "cuenta": "@jennyrojas.makeup", "verificado": false },
+        { "rol": "En la foto", "nombre": "China Dominicci", "cuenta": "@chinadominicci", "verificado": false },
+        { "rol": "Peinado", "nombre": null, "cuenta": null, "verificado": false },
+        { "rol": "Fotografía", "nombre": null, "cuenta": null, "verificado": false }
+      ],
+      "instagram": "https://www.instagram.com/p/DXSuApNDldf/",
+      "destacado": true,
+      "orden": 5,
+      "relacionados": [
+        { "slug": "sombra-lila-metalizada", "motivo": "También con una sola luz, de frente" },
+        { "slug": "labio-durazno-y-terracota", "motivo": "Otra ocasión, de día" },
+        { "slug": "labio-rosa-ladrillo", "motivo": "Otro rubor cálido, con más luz" }
+      ],
+      "seo": {
+        "titulo": "Maquillaje de noche con labio cacao | Jenny Rojas",
+        "descripcion": "Ojo oscurecido en las pestañas, punto claro en el lagrimal y labio cacao, de noche. Un maquillaje de Jenny Rojas, maquilladora de Buenos Aires."
+      },
+      "estado": "borrador",
+      "pendientes": [
+        "Permiso de la persona retratada. La misma foto estaba también en una carpeta con otro nombre: vale el de la publicación.",
+        "¿Quién peinó?",
+        "¿Quién sacó la foto?",
+        "¿Qué ocasión era?",
+        "Pedir el original: este archivo pesa 127 KB y pierde detalle en las sombras."
+      ]
+    },
+    {
+      "slug": "labio-rosa-ladrillo",
+      "titulo": "Rosa ladrillo",
+      "resumen": "Labio rosa ladrillo con gloss, pestañas largas y rubor cálido.",
+      "descripcion": "El labio, rosa ladrillo, lleva una capa de gloss que junta la luz en el centro. El rubor cálido sube por el pómulo hasta encontrarse con un punto de luz, y el párpado champán queda apenas más claro que la piel. Las cejas van en arco, peinadas hacia arriba, y se distingue cada trazo.",
+      "rasgos": ["labios", "ojos"],
+      "tipo": "beauty",
+      "oficios": ["makeup"],
+      "audiencia": "clienta",
+      "respaldo": "web-actual",
+      "fecha": null,
+      "fotos": [{"id": "F02", "orden": 1}],
+      "portada": "F02",
+      "detalles": [
+        { "foto": "F02", "rasgo": "rostro", "recorte": [0.326, 0.104, 0.33, 0.31], "px": [475, 595], "epigrafe": "Con la sonrisa, el rubor sube" },
+        { "foto": "F02", "rasgo": "ojos", "recorte": [0.366, 0.176, 0.244, 0.076], "px": [351, 146], "epigrafe": "Pestañas separadas, párpado champán" },
+        { "foto": "F02", "rasgo": "labios", "recorte": [0.4, 0.266, 0.2, 0.114], "px": [288, 219], "epigrafe": "El gloss junta la luz en el centro" }
+      ],
+      "notas": [
+        { "rasgo": "Labios", "texto": "Rosa ladrillo, con gloss en el centro del labio de abajo.", "foto": "F02", "punto": [0.49, 0.338], "tono": "#b14b4c" },
+        { "rasgo": "Ojos", "texto": "Párpado champán y delineado oscuro, difuminado hacia afuera.", "foto": "F02", "punto": [0.43, 0.225], "tono": "#a57f6f" },
+        { "rasgo": "Pestañas", "texto": "Largas y separadas, más cargadas hacia afuera.", "foto": "F02", "punto": [0.558, 0.218], "tono": null },
+        { "rasgo": "Cejas", "texto": "En arco, peinadas hacia arriba; se distingue cada trazo.", "foto": "F02", "punto": [0.534, 0.199], "tono": null },
+        { "rasgo": "Piel", "texto": "Rubor cálido y un punto de luz en el pómulo.", "foto": "F02", "punto": [0.542, 0.264], "tono": "#dc8d75" }
+      ],
+      "aclaracion": null,
+      "relato": null,
+      "creditos": [
+        { "rol": "Maquillaje", "nombre": "Jenny Rojas", "cuenta": "@jennyrojas.makeup", "verificado": false },
+        { "rol": "Peinado", "nombre": null, "cuenta": null, "verificado": false },
+        { "rol": "Fotografía", "nombre": null, "cuenta": null, "verificado": false }
+      ],
+      "instagram": null,
+      "destacado": true,
+      "orden": 6,
+      "relacionados": [{"slug": "labio-coral-a-pincel", "motivo": "Otro labio que manda"}, {"slug": "cejas-hacia-arriba", "motivo": "Otras cejas para mirar de cerca"}],
+      "seo": {
+        "titulo": "Labio rosa ladrillo con gloss | Jenny Rojas",
+        "descripcion": "Labio rosa ladrillo con gloss, pestañas largas, párpado champán y rubor cálido. Un maquillaje de Jenny Rojas, maquilladora de Buenos Aires."
+      },
+      "estado": "borrador",
+      "pendientes": [
+        "Permiso de la persona retratada. En la web figuraba con un nombre en la carpeta y sin nombre en la página.",
+        "¿Quién peinó?",
+        "¿Quién sacó la foto?",
+        "¿Está en tu Instagram? Pasanos el enlace.",
+        "¿Para qué fue el trabajo?"
+      ]
+    },
+    {
+      "slug": "rubor-alto-y-linea-corta",
+      "titulo": "Línea corta y rubor alto",
+      "resumen": "Línea corta en el ojo, rubor alto y labio rosa tostado, de frente y en el espejo.",
+      "descripcion": "Con el pelo hacia atrás la cara queda despejada y se nota todo lo que está puesto: una línea corta en el ojo, pestañas que se abren en la punta, rubor rosado en lo alto del pómulo. El labio va en rosa tostado, con el contorno apenas marcado.",
+      "rasgos": ["piel"],
+      "tipo": "beauty",
+      "oficios": ["makeup"],
+      "audiencia": "clienta",
+      "respaldo": "web-actual",
+      "fecha": null,
+      "fotos": [{"id": "F07", "orden": 1}],
+      "portada": "F07",
+      "detalles": [
+        { "foto": "F07", "rasgo": "perfil", "recorte": [0.636, 0.27, 0.29, 0.33], "px": [313, 475], "epigrafe": "El perfil, en el espejo" },
+        { "foto": "F07", "rasgo": "rostro", "recorte": [0.23, 0.226, 0.28, 0.263], "px": [302, 379], "epigrafe": "Rubor alto y línea corta" }
+      ],
+      "notas": [
+        { "rasgo": "Ojos", "texto": "Línea corta y pestañas abiertas en la punta: se leen de costado.", "foto": "F07", "punto": [0.478, 0.342], "tono": "#936455" },
+        { "rasgo": "Cejas", "texto": "Definidas, más finas hacia la punta.", "foto": "F07", "punto": [0.418, 0.323], "tono": null },
+        { "rasgo": "Piel", "texto": "Rubor rosado en lo alto del pómulo; brillo en la frente y la nariz.", "foto": "F07", "punto": [0.404, 0.368], "tono": "#c1887f" },
+        { "rasgo": "Labios", "texto": "Rosa tostado, con el contorno apenas más oscuro.", "foto": "F07", "punto": [0.438, 0.404], "tono": "#a95b59" }
+      ],
+      "aclaracion": null,
+      "relato": null,
+      "creditos": [
+        { "rol": "Maquillaje", "nombre": "Jenny Rojas", "cuenta": "@jennyrojas.makeup", "verificado": false },
+        { "rol": "Peinado", "nombre": null, "cuenta": null, "verificado": false },
+        { "rol": "Fotografía", "nombre": null, "cuenta": null, "verificado": false }
+      ],
+      "instagram": null,
+      "destacado": false,
+      "orden": 7,
+      "relacionados": [
+        { "slug": "sombra-terracota-y-labio-rosa", "motivo": "También pelo tirante y un mechón suelto" },
+        { "slug": "piel-satinada", "motivo": "También con una línea corta en el ojo" }
+      ],
+      "seo": {
+        "titulo": "Rubor alto y línea corta, de frente y perfil | Jenny Rojas",
+        "descripcion": "Línea corta en el ojo, rubor alto y labio rosa tostado, de frente y en el espejo. Un maquillaje de Jenny Rojas, maquilladora de Buenos Aires."
+      },
+      "estado": "borrador",
+      "pendientes": [
+        "Permiso de la persona retratada. En la web figuraba con un nombre en la carpeta y sin nombre en la página.",
+        "¿La cola es tuya? Si lo es, suma el oficio Peinado.",
+        "¿Quién sacó la foto?",
+        "Pedir el original: es la foto más blanda y una de las mejores composiciones."
+      ]
+    },
+    {
+      "slug": "labio-durazno-y-terracota",
+      "titulo": "Durazno y terracota",
+      "resumen": "Terracota en el pliegue, línea negra y labio durazno mate.",
+      "descripcion": "Es luz de día, sin sol directo en la cara. El párpado lleva terracota en el pliegue y una línea negra que se engrosa hacia afuera; el labio, durazno mate, tiene el borde apenas más oscuro. El rubor, tostado, va del pómulo hacia la sien.",
+      "rasgos": ["ojos"],
+      "tipo": "social",
+      "oficios": [],
+      "audiencia": "clienta",
+      "respaldo": "ninguno",
+      "fecha": null,
+      "fotos": [{"id": "F01", "orden": 1}],
+      "portada": "F01",
+      "detalles": [
+        { "foto": "F01", "rasgo": "ramo", "recorte": [0.0, 0.49, 0.6, 0.482], "px": [864, 863], "epigrafe": "Flores claras, eucalipto y el blanco del traje" },
+        { "foto": "F01", "rasgo": "rostro", "recorte": [0.394, 0.164, 0.286, 0.287], "px": [412, 514], "epigrafe": "Terracota y durazno, en la misma familia" }
+      ],
+      "notas": [
+        { "rasgo": "Ojos", "texto": "Terracota en el pliegue y línea negra pegada a las pestañas.", "foto": "F01", "punto": [0.54, 0.285], "tono": "#673d33" },
+        { "rasgo": "Cejas", "texto": "Anchas y oscuras, con el arranque peinado hacia arriba.", "foto": "F01", "punto": [0.524, 0.274], "tono": null },
+        { "rasgo": "Piel", "texto": "Rubor durazno tostado, del pómulo hacia la sien.", "foto": "F01", "punto": [0.578, 0.328], "tono": "#bd7659" },
+        { "rasgo": "Labios", "texto": "Durazno mate, con el borde apenas más oscuro.", "foto": "F01", "punto": [0.504, 0.372], "tono": "#d27e72" }
+      ],
+      "aclaracion": null,
+      "relato": null,
+      "creditos": [],
+      "instagram": null,
+      "destacado": false,
+      "orden": 8,
+      "relacionados": [
+        { "slug": "labio-cacao-de-noche", "motivo": "Otra ocasión, de noche" },
+        { "slug": "sombra-terracota-y-labio-rosa", "motivo": "También terracota en el ojo" },
+        { "slug": "labio-coral-a-pincel", "motivo": "Otro labio en tono cálido" }
+      ],
+      "seo": {
+        "titulo": "Maquillaje de día en durazno y terracota | Jenny Rojas",
+        "descripcion": "Terracota en el ojo, labio durazno mate y rubor tostado, con traje blanco y ramo. Un maquillaje de día, en el portfolio de Jenny Rojas, Buenos Aires."
+      },
+      "estado": "borrador",
+      "pendientes": [
+        "No tiene ningún crédito escrito. ¿Lo maquillaste vos? Sin eso no se publica.",
+        "¿Sos vos o es una clienta? La web la mostraba como tu retrato.",
+        "¿Quién peinó y quién sacó la foto?",
+        "Permiso de la persona retratada.",
+        "¿Qué ocasión era? El ramo no alcanza para decir «novia»."
+      ]
+    },
+    {
+      "slug": "sombra-terracota-y-labio-rosa",
+      "titulo": "Terracota y rosa",
+      "resumen": "Terracota difuminada en el ojo, labio rosa y un mechón ancho que cruza la frente.",
+      "descripcion": "Un saco de raya fina, el pelo tirante con las marcas del peine y un solo mechón suelto. El ojo se estira con terracota difuminada hacia afuera, arriba y abajo, más una línea corta. El rubor rosado queda sobre el pómulo y el labio, rosa, se aclara en el centro.",
+      "rasgos": ["ojos"],
+      "tipo": "beauty",
+      "oficios": [],
+      "audiencia": "clienta",
+      "respaldo": "ninguno",
+      "fecha": null,
+      "fotos": [{"id": "F11", "orden": 1}],
+      "portada": "F11",
+      "detalles": [
+        { "foto": "F11", "rasgo": "rostro", "recorte": [0.3, 0.124, 0.36, 0.338], "px": [341, 426], "epigrafe": "Terracota hacia afuera, labio rosa" }
+      ],
+      "notas": [
+        { "rasgo": "Ojos", "texto": "Terracota difuminada hacia afuera, también debajo del ojo.", "foto": "F11", "punto": [0.57, 0.274], "tono": "#b07264" },
+        { "rasgo": "Cejas", "texto": "En arco, de borde suave.", "foto": "F11", "punto": [0.554, 0.256], "tono": null },
+        { "rasgo": "Piel", "texto": "Rubor rosado, sobre el pómulo.", "foto": "F11", "punto": [0.424, 0.336], "tono": "#bc7d72" },
+        { "rasgo": "Labios", "texto": "Rosa, más claro y con luz en el centro.", "foto": "F11", "punto": [0.5, 0.388], "tono": "#b55c64" }
+      ],
+      "aclaracion": null,
+      "relato": null,
+      "creditos": [],
+      "instagram": null,
+      "destacado": false,
+      "orden": 9,
+      "relacionados": [
+        { "slug": "rubor-alto-y-linea-corta", "motivo": "También pelo tirante y un mechón suelto" },
+        { "slug": "labio-durazno-y-terracota", "motivo": "También terracota en el ojo" },
+        { "slug": "piel-satinada", "motivo": "También de día" }
+      ],
+      "seo": {
+        "titulo": "Maquillaje de día en terracota y rosa | Jenny Rojas",
+        "descripcion": "Terracota difuminada en el ojo, rubor rosado y labio rosa, con saco de raya fina. Un maquillaje de día, en el portfolio de Jenny Rojas, Buenos Aires."
+      },
+      "estado": "borrador",
+      "pendientes": [
+        "No tiene ningún crédito escrito. ¿Lo maquillaste vos? Sin eso no se publica.",
+        "Pedir el original: es el archivo más chico.",
+        "Permiso de la persona retratada.",
+        "¿Quién peinó y quién sacó la foto?",
+        "El fondo permite ubicar la esquina: recortar o elegir otra toma."
+      ]
+    }
+  ]
+}

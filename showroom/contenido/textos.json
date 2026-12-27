@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "actualizado": "2026-12-27",
+  "reglas": [
+    "Textos propuestos por el equipo. Jenny tiene que leerlos antes de publicar.",
+    "Nadie habla en su nombre: van en tercera persona hasta tener sus palabras (un audio de dos minutos alcanza).",
+    "Describen lo que se ve en las fotos. No afirman precios, plazos, métodos, experiencia ni zonas que ella no haya confirmado.",
+    "Las propuestas y el sitio usan estos mismos textos: se pueden elegir y ordenar, no reescribir."
+  ],
+  "ajustes": {
+    "contacto": { "whatsapp": null, "email": null, "emailVisible": false, "instagram": "jennyrojas.makeup", "tiktok": null, "links": [], "responseTime": null },
+    "zona": { "city": "Buenos Aires", "neighborhood": null, "mode": null, "address": null },
+    "modulos": { "agenda": false, "calendarioPublico": false, "testimonios": false, "instagram": false },
+    "medicion": {},
+    "calendario": {},
+    "sitio": { "indexable": false, "notice": null }
+  },
+  "servicios": [
+    {
+      "key": "maquillaje",
+      "name": "Maquillaje",
+      "craft": "makeup",
+      "heading": "Maquillaje en Buenos Aires",
+      "lead": "Maquillaje para un evento, una sesión de fotos o una grabación.",
+      "blocks": [
+        { "title": "Una referencia ayuda", "text": "Si tenés una foto, mandala. También podés elegir un trabajo de este sitio: el mensaje ya lo nombra." },
+        {
+          "title": "Cómo consultar",
+          "text": "Contale a Jenny para qué día es, a qué hora tenés que estar lista y en qué barrio. Es lo primero que necesita para responderte."
+        }
+      ],
+      "priceText": "Depende de lo que necesites, de la fecha y del lugar.",
+      "photo": { "photoId": "f04", "view": "horizontal" },
+      "whatsapp": "Hola Jenny, quiero maquillarme para un evento y encontré tu web. ¿Cómo trabajás y cuánto sale? (web: maquillaje)",
+      "inMenu": true,
+      "seo": {
+        "title": "Maquillaje profesional en Buenos Aires | Jenny Rojas",
+        "description": "Maquillaje para eventos, sesiones de fotos y grabaciones. Mirá trabajos reales de cerca y contale a Jenny qué necesitás y para qué día.",
+        "index": true
+      }
+    },
+    {
+      "key": "peinado",
+      "name": "Peinado",
+      "craft": "hair",
+      "heading": "Peinado en Buenos Aires",
+      "lead": "Contale qué peinado buscás, para qué día y si va junto con el maquillaje.",
+      "blocks": [],
+      "priceText": "Depende del peinado, de la fecha y del lugar.",
+      "photo": null,
+      "whatsapp": "Hola Jenny, te consulto por un peinado. ¿Lo hacés solo o va junto con el maquillaje? (web: peinado)",
+      "inMenu": false,
+      "seo": {
+        "title": "Peinado en Buenos Aires | Jenny Rojas",
+        "description": "Consultale a Jenny Rojas por un peinado, solo o junto con el maquillaje, para tu evento o tu producción en Buenos Aires.",
+        "index": false
+      }
+    },
+    {
+      "key": "cejas",
+      "name": "Cejas",
+      "craft": "brows",
+      "heading": "Cejas en Buenos Aires",
+      "lead": "Cejas peinadas y definidas, como parte del maquillaje. Si buscás diseño o laminado, preguntale.",
+      "blocks": [],
+      "priceText": "Depende de lo que haya que hacer.",
+      "photo": { "photoId": "f10", "view": "ojos-cejas" },
+      "whatsapp": "Hola Jenny, te consulto por mis cejas. ¿Qué hacés y cómo se pide un turno? (web: cejas)",
+      "inMenu": false,
+      "seo": {
+        "title": "Cejas en Buenos Aires | Jenny Rojas",
+        "description": "Cejas peinadas y definidas como parte del maquillaje. Mirá primeros planos reales y consultale a Jenny Rojas por las tuyas.",
+        "index": false
+      }
+    }
+  ],
+  "paginas": {
+    "inicio": {
+      "fields": {
+        "titulo": "Makeup, hair & brow artist en Buenos Aires",
+        "frase": "Mirá los trabajos de cerca: ojos, piel y labios.",
+        "trabajosTitulo": "Trabajos",
+        "filosofiaTitulo": "Para mirar de cerca",
+        "filosofia": "Un lila metalizado que rodea el ojo. Cejas peinadas hasta separar cada pelo. Un coral puesto a pincel. Cada trabajo se puede ver entero o por partes.",
+        "produccionesTitulo": "Para una producción",
+        "producciones": "Fotografía, moda, video y contenido para redes. Pedí presupuesto con la fecha, el lugar y la cantidad de personas.",
+        "cierreTitulo": "Escribile a Jenny",
+        "cierre": "Con el día, el barrio y una foto de referencia, si tenés."
+      },
+      "photos": { "portada": {"photoId": "f03", "view": "completa"}, "portadaCelular": {"photoId": "f03", "view": "vertical"}, "filosofiaFoto": null },
+      "seo": {
+        "title": "Jenny Rojas Makeup | Maquilladora en Buenos Aires",
+        "description": "Maquillaje para eventos, producciones y contenido en Buenos Aires. Mirá los trabajos de Jenny Rojas de cerca y consultale por WhatsApp.",
+        "index": true
+      }
+    },
+    "portfolio": {
+      "fields": {
+        "titulo": "Trabajos",
+        "bajada": "Cada uno cuenta qué se hizo en los ojos, la piel y los labios.",
+        "comparadorTitulo": "A la misma distancia",
+        "comparador": "El mismo rasgo, a la misma escala, en trabajos distintos."
+      },
+      "photos": {},
+      "seo": {
+        "title": "Portfolio de maquillaje | Jenny Rojas, Buenos Aires",
+        "description": "Trabajos de maquillaje de Jenny Rojas: sombras de color, cejas peinadas, labios y un look de noche, con acercamientos de ojos, piel y labios.",
+        "index": true
+      }
+    },
+    "servicios": {
+      "fields": { "titulo": "Servicios", "bajada": "Maquillaje, peinado y cejas, para una fecha tuya o para una producción." },
+      "photos": {},
+      "seo": {
+        "title": "Maquillaje, peinado y cejas en Buenos Aires | Jenny Rojas",
+        "description": "Qué hace Jenny Rojas en maquillaje, peinado y cejas, de qué depende el valor y cómo consultarle, en Buenos Aires.",
+        "index": true
+      }
+    },
+    "producciones": {
+      "fields": {
+        "titulo": "Maquillaje para producciones",
+        "bajada": "Fotografía, moda, video y contenido para redes, en Buenos Aires.",
+        "como": "Para armar un presupuesto hacen falta la fecha, el lugar, cuántas personas se preparan y cuánto dura la jornada. Si ya sabés los looks y la hora de citación, sumalos en la información adicional.\n\nSi algo todavía no está definido, mandalo igual.",
+        "presupuestoTitulo": "Cómo se presupuesta",
+        "presupuesto": "Depende de la cantidad de personas, la duración y el lugar.",
+        "pedidoTitulo": "Pedí presupuesto",
+        "pedido": "Cinco datos obligatorios. Si ya tenés el brief, pegalo al final."
+      },
+      "photos": { "foto": {"photoId": "f03", "view": "panoramica"} },
+      "seo": {
+        "title": "Maquilladora para producciones en Buenos Aires | Jenny Rojas",
+        "description": "Maquillaje para fotografía, moda, video y contenido para redes. Mandá fecha, locación y cantidad de personas, y pedí presupuesto.",
+        "index": true
+      }
+    },
+    "sobre-jenny": {
+      "fields": {
+        "titulo": "Jenny Rojas",
+        "texto": "Jenny Rojas es makeup, hair & brow artist y trabaja en Buenos Aires, para producciones, para creadoras de contenido y para clientas particulares.\n\nEn producciones, muchas veces trabaja con peinadores y fotógrafos: por eso en este sitio cada trabajo aclara cuándo el pelo lo hizo otra persona.",
+        "maneraTitulo": "",
+        "manera": ""
+      },
+      "photos": { "foto": null, "fotoTrabajo": null },
+      "seo": {
+        "title": "Quién es Jenny Rojas, maquilladora en Buenos Aires",
+        "description": "Jenny Rojas es makeup, hair & brow artist en Buenos Aires. Mirá sus trabajos y escribile para tu fecha o tu producción.",
+        "index": false
+      }
+    },
+    "contacto": {
+      "fields": { "titulo": "Consultas y producciones", "bajada": "Para maquillaje, peinado o cejas, escribile directo. Para una producción, mandá el pedido con los datos." },
+      "photos": { "foto": {"photoId": "f04", "view": "ojos"} },
+      "seo": {
+        "title": "Contacto | Jenny Rojas Makeup, Buenos Aires",
+        "description": "Escribile a Jenny por WhatsApp para maquillaje, peinado o cejas. Si es una producción, mandá fecha, locación y cantidad de personas.",
+        "index": true
+      }
+    },
+    "preguntas": {
+      "fields": { "titulo": "Preguntas", "bajada": "" },
+      "photos": {},
+      "seo": {
+        "title": "Preguntas frecuentes | Jenny Rojas Makeup",
+        "description": "Cómo consultar una fecha, de qué depende el valor y qué mandar si es para una producción con Jenny Rojas, en Buenos Aires.",
+        "index": false
+      }
+    },
+    "privacidad": {
+      "fields": {
+        "titulo": "Privacidad",
+        "texto": "Quién usa tus datos. Jenny Rojas, makeup, hair & brow artist de Buenos Aires.\n\nEste sitio no guarda datos tuyos. No usa cookies ni contadores de visitas.\n\nSi consultás por WhatsApp. La conversación queda en WhatsApp. El mensaje lleva escrito desde qué página salió, para que Jenny sepa qué estabas mirando.\n\nSi mandás un pedido desde el sitio. Se arma un mensaje con lo que completaste y lo enviás vos, o le llega a Jenny por mail. Lo usa solo para responderte y organizar el trabajo.\n\nTus derechos. Podés pedir que te digan qué tiene Jenny sobre vos, que se corrija o que se borre, por el mismo medio por el que escribiste. La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, atiende las denuncias y los reclamos de quienes vean afectados sus derechos.\n\nFotos. Quien aparece en una foto de este sitio, o quien la sacó, puede pedir en cualquier momento que se retire.",
+        "textoConPanel": "Quién usa tus datos. Jenny Rojas, makeup, hair & brow artist de Buenos Aires.\n\nSi consultás por WhatsApp. La conversación queda en WhatsApp. El sitio anota que alguien abrió el chat, desde qué página y un código corto que viaja en el mensaje. No guarda tu nombre, tu número ni lo que escribiste.\n\nSi mandás un pedido desde el sitio. Se guarda lo que completaste: nombre, un modo de contacto, fecha, lugar y los detalles del trabajo.\n\nPara qué. Solo para responderte y organizar el trabajo. No se venden ni se comparten para publicidad.\n\nCookies. Una sola, propia, que dura noventa días y recuerda desde dónde llegaste: por ejemplo, Instagram o un anuncio. No dice quién sos.\n\nDónde y cuánto tiempo. Los datos se guardan en servidores de Estados Unidos. Si la consulta no avanza, lo que te identifica se borra a los doce meses.\n\nTus derechos. Podés pedir que te digan qué hay guardado sobre vos, que se corrija o que se borre, por el mismo medio por el que escribiste. La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, atiende las denuncias y los reclamos de quienes vean afectados sus derechos.\n\nFotos. Quien aparece en una foto de este sitio, o quien la sacó, puede pedir en cualquier momento que se retire."
+      },
+      "photos": {},
+      "seo": {
+        "title": "Privacidad | Jenny Rojas Makeup",
+        "description": "Qué datos guarda el sitio de Jenny Rojas cuando consultás, para qué se usan y cómo pedir que se borren.",
+        "index": false
+      }
+    }
+  },
+  "preguntas": [
+    {
+      "scope": "general",
+      "question": "¿Cómo consulto por una fecha?",
+      "answer": "Escribile a Jenny con el día, la hora a la que tenés que estar lista y el barrio. Hasta que ella te diga que sí, la fecha sigue libre."
+    },
+    {
+      "scope": "general",
+      "question": "¿Cuánto sale?",
+      "answer": "Depende de qué necesitás, de la fecha y del lugar. Es lo primero que Jenny necesita saber para responderte."
+    },
+    { "scope": "general", "question": "¿Puedo mandar una referencia?", "answer": "Sí. También podés elegir un trabajo de este sitio: el mensaje ya lo nombra." },
+    {
+      "scope": "producciones",
+      "question": "¿Qué mando si es para una producción?",
+      "answer": "Fecha, lugar, cantidad de personas, qué necesitás y cuánto dura. En Producciones hay un pedido para completar; si ya tenés el brief, lo podés pegar entero."
+    }
+  ],
+  "mensajes": {
+    "general": "Hola Jenny, estuve viendo tus trabajos en la web y quiero consultarte por un maquillaje. ¿Qué necesitás saber? (web: {pagina})",
+    "proyecto": "Hola Jenny, vi «{titulo}» en tu web y me gustaría un maquillaje en esa línea. ¿Qué necesitás saber? (web: {clave})",
+    "produccion": "Hola Jenny, estoy armando una producción para esta semana y necesito maquillaje. ¿Tenés algún día libre? Te paso fecha, lugar y cantidad de personas. (web: producciones)"
+  }
+}

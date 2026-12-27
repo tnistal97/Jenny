@@ -19,9 +19,9 @@ export default defineConfig({
   build: { format: 'preserve', inlineStylesheets: 'never', assets: 'recursos' },
   devToolbar: { enabled: false },
   vite: {
-    // El contenido común vive en la carpeta de al lado.
+    // Una copia del contenido con el que se evaluaron: si después cambian los textos o las fotos del sitio, el showroom queda como estaba.
     server: { fs: { allow: ['..'] } },
-    resolve: { alias: { '@base': new URL('./src/base', import.meta.url).pathname, '@contenido': new URL('../contenido', import.meta.url).pathname } },
+    resolve: { alias: { '@base': new URL('./src/base', import.meta.url).pathname, '@contenido': new URL('./contenido', import.meta.url).pathname } },
     plugins: [extensionHtmlEnDesarrollo],
     build: {
       assetsInlineLimit: 0,

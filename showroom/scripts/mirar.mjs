@@ -25,7 +25,7 @@ const pantallas = arg('pantallas', 'escritorio,iphone').split(',');
 const escala = Number(arg('escala', '1'));
 const axe = readFileSync(join(aqui, '../node_modules/axe-core/axe.min.js'), 'utf8');
 // Nadie confirmó estos créditos: no pueden aparecer en ninguna propuesta.
-const proyectos = JSON.parse(readFileSync(join(aqui, '../../contenido/proyectos.json'), 'utf8')).proyectos;
+const proyectos = JSON.parse(readFileSync(join(aqui, '../contenido/proyectos.json'), 'utf8')).proyectos;
 const nombres = [...new Set(proyectos.flatMap((p) => p.creditos).filter((c) => !c.verificado && c.nombre !== 'Jenny Rojas').flatMap((c) => [c.nombre, c.cuenta?.replace('@', '')]).filter(Boolean))];
 
 mkdirSync(salida, { recursive: true });

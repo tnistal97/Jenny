@@ -20,6 +20,7 @@ dialog { color: inherit; }
 .saltar:focus { top: 1rem; }
 .foto-visor { display: block; cursor: zoom-in; }
 html.con-capa { overflow: hidden; }
+[hidden] { display: none !important; }
 
 /* Formularios: estructura mínima. */
 .form { display: grid; gap: 1.5rem; }
