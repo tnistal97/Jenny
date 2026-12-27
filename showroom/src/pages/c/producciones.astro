@@ -6,7 +6,7 @@ import { ESCRIBIR, r } from '../../propuestas/c/navegacion';
 import QuienHizoQue from '../../propuestas/c/QuienHizoQue.astro';
 const { fields, seo } = paginas.producciones;
 ---
-<Marco titulo={seo.title} descripcion={seo.description} pagina="producciones" mensaje={mensajeProduccion}>
+<Marco titulo={seo.title} descripcion={seo.description} pagina="producciones" accion={{ nombre: fields.pedidoTitulo, href: '#pedido' }}>
   <header class="produccion-titulo">
     <h1 class="titulo">{fields.titulo}</h1>
     <div>

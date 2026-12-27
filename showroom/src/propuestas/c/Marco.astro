@@ -13,12 +13,14 @@ interface Props {
   pagina: string;
   /** Mensaje de la acción fija, si la página tiene uno propio. */
   mensaje?: string;
+  /** Otra acción fija, cuando lo que conviene no es escribir: pedir presupuesto. */
+  accion?: { nombre: string; href: string };
   /** En Inicio firma la portada: la cabecera queda en el menú, al costado de la foto. El número es el ancho de la foto,
    *  en las unidades de la portada. */
   portada?: boolean | number;
   clase?: string;
 }
-const { titulo, descripcion, pagina, mensaje = mensajeGeneral(pagina), portada = false, clase } = Astro.props;
+const { titulo, descripcion, pagina, mensaje = mensajeGeneral(pagina), accion, portada = false, clase } = Astro.props;
 const aca = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '');
 const actual = (href: string) => (href.replace(/\.html$/, '').replace(/\/index$/, '') === aca ? 'page' : undefined);
 const icono = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><rect width="1000" height="1000" fill="#d5dece"/><path fill="none" stroke="#131315" stroke-width="92" d="M662 -40L566 583C540 742 458 818 318 858"/></svg>')}`;
@@ -64,8 +66,8 @@ const icono = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w
   </dialog>
 
   <div class="barra" data-barra>
-    <a class="barra-escribir" href={r.contacto} data-wa={mensaje}>{ESCRIBIR}</a>
-    <a class="barra-trabajos" href={r.portfolio}>Trabajos</a>
+    {accion ? <a class="barra-escribir" href={accion.href}>{accion.nombre}</a> : <a class="barra-escribir" href={r.contacto} data-wa={mensaje}>{ESCRIBIR}</a>}
+    {actual(r.portfolio) !== 'page' && <a class="barra-trabajos" href={r.portfolio}>Trabajos</a>}
   </div>
 </Base>
 

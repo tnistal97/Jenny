@@ -1,12 +1,13 @@
 ---
 // La ficha: la cara con sus notas, quién hizo qué, la foto entera y los detalles.
-import { encuadres, mensajeTrabajo, mesDe, relacionados, siguiente, trabajos, vista } from '@base/contenido';
+import { encuadres, esDeProduccion, mensajeTrabajo, mesDe, paginas, relacionados, siguiente, trabajos, vista } from '@base/contenido';
 import FotoVisor from '@base/FotoVisor.astro';
 import Carta from '../../../propuestas/c/Carta.astro';
 import Creditos from '../../../propuestas/c/Creditos.astro';
 import { carta, notaQueMuestra, obras, tope } from '../../../propuestas/c/dibujo';
 import Marco from '../../../propuestas/c/Marco.astro';
 import Mensaje from '../../../propuestas/c/Mensaje.astro';
+import { r } from '../../../propuestas/c/navegacion';
 import Obra from '../../../propuestas/c/Obra.astro';
 import Renglon from '../../../propuestas/c/Renglon.astro';
 export const getStaticPaths = () => trabajos.map((t) => ({ params: { slug: t.slug }, props: { t } }));
@@ -19,11 +20,13 @@ const echada = vista(t.portada, entera).ancho > vista(t.portada, entera).alto;
 const detalles = t.detalles.filter((d) => d.foto === t.portada && d.rasgo !== 'rostro' && encuadres(d.foto).includes(`detalle-${d.rasgo}`));
 // Con uno o ningún detalle, el texto acompaña a la foto entera en lugar de ir antes.
 const juntos = detalles.length < 2 && t.fotos.length === 1;
+// A quien busca una producción le sirve más pedir presupuesto con este trabajo como referencia.
+const accion = esDeProduccion(t) ? { nombre: paginas.producciones.fields.pedidoTitulo, href: r.pedido(t) } : undefined;
 const mes = mesDe(t);
 const parecidos = relacionados(t).filter((x) => x.trabajo !== siguiente(t));
 const [proximo] = obras([siguiente(t)], 'd');
 ---
-<Marco titulo={t.seo.titulo} descripcion={t.seo.descripcion} pagina={t.slug} mensaje={mensajeTrabajo(t)}>
+<Marco titulo={t.seo.titulo} descripcion={t.seo.descripcion} pagina={t.slug} mensaje={mensajeTrabajo(t)} accion={accion}>
   <article class="ficha" style={`--tope:${carta(t, t.portada).tope}px`}>
     <header class="ficha-titulo">
       <h1 class="titulo">{t.titulo}</h1>
@@ -34,7 +37,7 @@ const [proximo] = obras([siguiente(t)], 'd');
     <div class:list={['ficha-cuerpo', juntos && 'juntos', echada ? 'echada' : 'parada']} style={`--tope-entera:${tope(t.portada, entera)}px`}>
       <div class="ficha-datos">
         <div>
-          <Creditos t={t} />
+          <Creditos t={t} faltan />
           <p class="menor ficha-clave">Los colores están medidos en la foto, en el punto marcado.</p>
         </div>
         <div class="prosa ficha-texto">
@@ -64,7 +67,7 @@ const [proximo] = obras([siguiente(t)], 'd');
     </div>
   </article>
 
-  <Mensaje mensaje={mensajeTrabajo(t)} />
+  <Mensaje mensaje={mensajeTrabajo(t)} pedido={accion && t} />
 
   {parecidos.length > 0 && (
     <section class="parecidos" aria-labelledby="parecidos">
@@ -95,7 +98,6 @@ const [proximo] = obras([siguiente(t)], 'd');
   .ficha-detalles :global(.foto-visor) { max-width: var(--tope); }
   .ficha-detalles p { margin-top: .7rem; font-style: italic; line-height: 1.34; }
 
-  .ficha + :global(.mensaje) { margin-top: var(--bloque); }
   .parecidos { padding: var(--bloque) var(--margen) 0; }
   .parecidos > div { display: grid; gap: 2rem 3rem; margin-top: 2rem; }
   .proximo { padding-top: var(--bloque); }

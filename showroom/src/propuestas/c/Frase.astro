@@ -1,12 +1,13 @@
 ---
 // La consulta es una frase para completar: el mensaje que le llega a Jenny, escrito con sus huecos. Los nombres de los
 // campos son los de Consulta.astro, así que se arma y se manda igual. Nada es obligatorio.
+import SinJavaScript from '@base/SinJavaScript.astro';
 import { ESCRIBIR } from './navegacion';
 interface Props { pagina: string; servicio?: string; id?: string; titulo: string; bajada?: string; nivel?: 'h1' | 'h2'; class?: string }
 const { pagina, servicio = '', id = 'consulta', titulo, bajada, nivel: Titulo = 'h2', class: clase } = Astro.props;
 const opciones = ['Maquillaje', 'Peinado', 'Cejas'];
 ---
-<form class:list={['frase', clase]} id={id} data-form="consulta" data-pagina={pagina} data-contacto novalidate>
+<form class:list={['frase', clase]} id={id} data-form="consulta" data-pagina={pagina} data-contacto method="dialog" novalidate>
   <div class="frase-titulo">
     <Titulo>{titulo}</Titulo>
     {bajada && <p>{bajada}</p>}
@@ -20,6 +21,7 @@ const opciones = ['Maquillaje', 'Peinado', 'Cejas'];
     <span class="frase-cierre">¿Cómo trabajás y cuánto sale?</span>
   </p>
   <p class="aviso" id={`${id}-aviso`} role="status"></p>
+  <SinJavaScript />
   <div class="frase-pie">
     <button type="submit" class="boton">{ESCRIBIR}</button>
     <p class="menor">Lo que quede vacío no aparece. Se abre el chat con el mensaje escrito y lo podés cambiar antes de enviarlo.</p>
@@ -71,11 +73,12 @@ const opciones = ['Maquillaje', 'Peinado', 'Cejas'];
   :global(html.js) .dia input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
   .dia:not(.vacio) .pista, .dia:focus-within .pista { display: none; }
   :global(html:not(.js)) .pista { display: none; }
+  :global(html:not(.js)) .dia input { width: 8em; }
 
-  /* Las opciones son palabras de la frase con el anillo de las fotos: vacío o lleno. */
+  /* Las opciones son palabras de la frase. Llevan cuadrado y no anillo: se puede marcar más de una. */
   .elige { display: inline-flex; align-items: baseline; gap: .2em; margin-left: .22em; cursor: pointer; }
-  .elige input { flex: none; align-self: center; width: max(1.125rem, .5em); height: max(1.125rem, .5em); margin: .08em 0 0; border: 2px solid var(--tinta); border-radius: 50%; background: none; appearance: none; cursor: pointer; }
-  .elige input:checked { background: radial-gradient(circle, var(--tinta) 0 46%, transparent 48%); }
+  .elige input { flex: none; align-self: center; width: max(1.125rem, .5em); height: max(1.125rem, .5em); margin: .08em 0 0; border: 2px solid var(--tinta); border-radius: 0; background: none; appearance: none; cursor: pointer; }
+  .elige input:checked { background: var(--tilde); }
   .elige span { border-bottom: 2px solid transparent; font-style: italic; font-weight: 400; line-height: 1.25; }
   .elige:hover span { border-color: rgb(19 19 21 / .35); }
   .elige input:checked + span { border-color: var(--tinta); }

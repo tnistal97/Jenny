@@ -1,7 +1,7 @@
 ---
 // Un trabajo en la lectura lenta: la foto entra desde un costado y su línea cruza el borde y subraya el nombre.
 import Foto from '@base/Foto.astro';
-import type { Obra } from './dibujo';
+import { trazoDe, type Obra } from './dibujo';
 import { r } from './navegacion';
 interface Props { o: Obra; /** La anterior en la lista: dice cuánto puede subir esta. */ antes?: Obra; prioridad?: boolean; nivel?: 'h2' | 'h3' }
 const { o, antes, prioridad = false, nivel: Titulo = 'h2' } = Astro.props;
@@ -16,7 +16,7 @@ const estilo = [
   <a class="obra-foto" href={href} tabindex="-1">
     <Foto id={o.foto} vista={o.vista} sizes={`(min-width: 48rem) min(${o.ancho}vw, ${o.tope}px), calc(100vw - 56px)`} prioridad={prioridad} />
     <svg viewBox={`0 0 100 ${n(o.p * 100)}`} preserveAspectRatio="none" aria-hidden="true">
-      {['borde', ''].map((c) => <path class={c} d={`M${n(o.x)} ${n(o.y * o.p)}L${o.entra === 'i' ? 100 : 0} ${n(o.sale * o.p)}`} />)}
+      {['borde', ''].map((c) => <path class={c} d={trazoDe(o, o.entra === 'i' ? 'd' : 'i', o.p)} />)}
     </svg>
     <i class="anillo" style={`left:${n(o.x)}%;top:${n(o.y)}%`}></i>
   </a>
@@ -31,7 +31,7 @@ const estilo = [
   .obra { position: relative; }
   .obra-foto { position: relative; display: block; }
   .obra-foto img { width: 100%; }
-  .obra-foto svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 1.5px; pointer-events: none; }
+  .obra-foto svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 1.5px; stroke-linejoin: round; pointer-events: none; }
   .obra-foto path { vector-effect: non-scaling-stroke; }
   .obra-foto .borde { stroke: rgb(19 19 21 / .38); stroke-width: 3px; }
   .obra-nombre { font-size: var(--t-nombre); }

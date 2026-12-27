@@ -26,6 +26,9 @@
   --margen: clamp(1.125rem, .5rem + 2.5vw, 2.75rem);
   --bloque: clamp(4rem, 2rem + 8vw, 9.5rem);
 
+  /* La marca de una casilla: el mismo trazo de las líneas. */
+  --tilde: center / 78% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.6 6.4 13 14 3.4' fill='none' stroke='%23131315' stroke-width='2.4'/%3E%3C/svg%3E");
+
   --visor-fondo: var(--espejo);
   --visor-tinta: var(--tinta);
   --visor-tenue: var(--tinta-media);
@@ -73,7 +76,8 @@ strong { font-weight: 620; }
 .hoja [data-cierra] { padding: 0 .75rem; border: 0; background: none; text-decoration: underline; text-decoration-thickness: var(--trazo); text-underline-offset: .3em; }
 .visor button, .visor-cuenta, .visor figcaption { font-size: var(--t-menor); }
 
-/* Formularios del kit con la misma mano que la frase: renglones para escribir y anillos para elegir. */
+/* Formularios del kit con la misma mano que la frase: renglones para escribir, anillo para elegir una y cuadrado para
+   marcar varias. */
 .form-pedido { gap: 3rem; max-width: 46rem; }
 .form-pedido .grupo { gap: 2rem; }
 .form-pedido .grupo-titulo { margin-bottom: 1.5rem; font-size: var(--t-rasgo); font-weight: 300; line-height: 1.1; letter-spacing: -.01em; }
@@ -89,6 +93,8 @@ strong { font-weight: 620; }
 .form-pedido .opcion { gap: .625rem; }
 .form-pedido .opcion input { flex: none; width: 1.25rem; height: 1.25rem; border: 2px solid var(--tinta); border-radius: 50%; background: none; appearance: none; cursor: pointer; }
 .form-pedido .opcion input:checked { background: radial-gradient(circle, var(--tinta) 0 46%, transparent 48%); }
+.form-pedido .opcion input[type='checkbox'] { border-radius: 0; }
+.form-pedido .opcion input[type='checkbox']:checked { background: var(--tilde); }
 .form-pedido .opcion span { border-bottom: 2px solid transparent; }
 .form-pedido .opcion:hover span { border-color: rgb(19 19 21 / .35); }
 .form-pedido .opcion input:checked + span { border-color: var(--tinta); }
@@ -98,5 +104,9 @@ strong { font-weight: 620; }
 .form-pedido .form-errores a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .form-pedido .form-errores ul { margin: .5rem 0 0; padding-left: 1.25rem; }
 .form-pedido .form-cierre .ayuda { max-width: 32em; }
+/* De qué trabajo viene el pedido: su nombre, subrayado como en la lista. */
+.form-referencia { width: fit-content; padding-bottom: .4rem; border-bottom: var(--trazo) solid var(--tinta); font-size: var(--t-rasgo); font-weight: 300; line-height: 1.15; letter-spacing: -.01em; }
+.sin-js { max-width: 32em; margin: 1.5rem 0 0; padding: 1rem 1.25rem; border: 2px solid var(--tinta); font-size: var(--t-texto); line-height: 1.4; }
+.form-pedido .sin-js { margin: 0; }
 .form-pedido .form-listo h2 { font-size: var(--t-nombre); }
 .form-pedido .form-listo dt { color: var(--tinta-media); }

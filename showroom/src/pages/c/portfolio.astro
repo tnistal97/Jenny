@@ -2,10 +2,11 @@
 // Dos lecturas de lo mismo. La lenta: cada foto entera, de a una. La rápida: un rasgo de cerca por trabajo, todos los
 // ojos juntos, todas las bocas juntas. Cambian con un ancla, así que cada una tiene su dirección, Atrás funciona y no
 // hace falta JavaScript.
-import { categorias, paginas, trabajos } from '@base/contenido';
+import { categorias, mensajeGeneral, paginas, trabajos } from '@base/contenido';
 import datos from '@contenido/proyectos.json';
 import { notaPrincipal, notasDe, obras, rasgoDe } from '../../propuestas/c/dibujo';
 import Marco from '../../propuestas/c/Marco.astro';
+import Mensaje from '../../propuestas/c/Mensaje.astro';
 import Obra from '../../propuestas/c/Obra.astro';
 import Renglon from '../../propuestas/c/Renglon.astro';
 const { fields, seo } = paginas.portfolio;
@@ -26,9 +27,10 @@ const partes = categorias.map((c) => ({
     <h1 class="titulo">{fields.titulo}</h1>
     <p class="menor">{fields.bajada}</p>
     <nav class="vistas" aria-label="Cómo mirarlos">
-      <a href="#enteros">Enteros</a>
+      <a href="#enteros" aria-current="true">Enteros</a>
       {partes.map((p) => <a href={`#${p.id}`}>{p.nombre}</a>)}
     </nav>
+    <p class="oculto" role="status" data-vista></p>
   </header>
 
   <section id="enteros" class="vista obras" aria-label="Enteros">
@@ -42,14 +44,23 @@ const partes = categorias.map((c) => ({
       <div class="parte-filas">{p.filas.map((f) => <Renglon t={f.t} nota={f.nota} />)}</div>
     </section>
   ))}
+
+  <Mensaje mensaje={mensajeGeneral('portfolio')} />
 </Marco>
 
 <script>
-  // El ancla ya cambió la vista: esto solo lo cuenta a los lectores de pantalla.
+  // El ancla ya cambió la vista: esto solo lo cuenta a los lectores de pantalla, cuál quedó puesta y cuántos trabajos tiene.
   const enlaces = [...document.querySelectorAll<HTMLAnchorElement>('.vistas a')];
-  const marcar = () => { const ver = enlaces.some((a) => a.hash === location.hash) ? location.hash : '#enteros'; for (const a of enlaces) a.toggleAttribute('aria-current', a.hash === ver); };
+  const marcar = () => {
+    const puesta = enlaces.find((a) => a.hash === location.hash) ?? enlaces[0]!;
+    for (const a of enlaces) if (a === puesta) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    return puesta;
+  };
   marcar();
-  addEventListener('hashchange', marcar);
+  addEventListener('hashchange', () => {
+    const puesta = marcar();
+    document.querySelector('[data-vista]')!.textContent = `${puesta.textContent}: ${document.querySelectorAll(`${puesta.hash} article`).length} trabajos`;
+  });
 </script>
 
 <style>

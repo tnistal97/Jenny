@@ -1,8 +1,9 @@
 ---
 // Sin retrato: no hay ninguna foto confirmada de Jenny. La página es su firma, que cuelga del borde de la ventana.
-import { FALTA_JENNY, paginas, parrafos } from '@base/contenido';
+import { FALTA_JENNY, mensajeGeneral, paginas, parrafos } from '@base/contenido';
 import Firma from '../../propuestas/c/Firma.astro';
 import Marco from '../../propuestas/c/Marco.astro';
+import Mensaje from '../../propuestas/c/Mensaje.astro';
 import { r } from '../../propuestas/c/navegacion';
 const { fields, seo } = paginas['sobre-jenny'];
 ---
@@ -16,6 +17,7 @@ const { fields, seo } = paginas['sobre-jenny'];
     </aside>
     <p class="sobre-salidas"><a class="enlace" href={r.portfolio}>Ver los trabajos</a><a class="enlace" href={r.producciones}>Para una producción</a></p>
   </div>
+  <Mensaje mensaje={mensajeGeneral('sobre-jenny')} />
 </Marco>
 
 <style>
