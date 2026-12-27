@@ -1,0 +1,390 @@
+[
+  {
+    "id": "f01",
+    "archivo": "f01-traje-blanco-ramo.jpg",
+    "sesion": "s01",
+    "rotar": 0,
+    "ancho": 1440,
+    "alto": 1791,
+    "alt": "Mujer de traje blanco sin mangas con un ramo de flores blancas; lleva ondas oscuras, sombra cálida, cejas definidas y labios nude",
+    "foco": {"x": 51, "y": 28},
+    "anchoMaximo": 1440,
+    "mostrarHasta": 1020,
+    "recortes": [
+      {"id": "horizontal", "nombre": "Horizontal con aire a la izquierda", "x": 0, "y": 240, "ancho": 1440, "alto": 960, "anchoMaximo": 1440, "mostrarHasta": 1020, "alt": "Mujer de ondas oscuras y traje blanco que mira hacia un costado, con una pared de cemento clara a la izquierda"},
+      {"id": "retrato", "nombre": "Retrato", "x": 470, "y": 250, "ancho": 720, "alto": 900, "anchoMaximo": 720, "mostrarHasta": 510, "alt": "Retrato de una mujer con ondas oscuras hacia un costado, sombra cálida, cejas definidas y labios nude"},
+      {"id": "cara", "nombre": "Cara", "x": 545, "y": 290, "ancho": 460, "alto": 575, "anchoMaximo": 460, "mostrarHasta": 330, "alt": "Primer plano de un maquillaje de sombra cálida, delineado fino, cejas definidas, rubor durazno y labios nude"},
+      {"id": "ondas", "nombre": "Ondas", "x": 860, "y": 640, "ancho": 340, "alto": 510, "anchoMaximo": 340, "mostrarHasta": 240, "alt": "Detalle de ondas oscuras sueltas sobre un traje blanco", "condicion": "Usar solo si Jenny confirma que el peinado es suyo"}
+    ],
+    "categorias": ["beauty"],
+    "serviciosDeJenny": [],
+    "creditos": [],
+    "publicacion": null,
+    "autorizacion": "publicada-antes",
+    "uso": ["proyecto"],
+    "calidad": "Nítida, luz de sol pareja, color natural. Compresión de Instagram (calidad 72), apenas visible en la pared.",
+    "preguntar": [
+      "¿Sos vos o es una clienta?",
+      "¿Quién hizo el maquillaje y quién el peinado?",
+      "¿Qué ocasión era? El ramo no alcanza para decir «novia»",
+      "¿Quién sacó la foto?"
+    ],
+    "notas": "La web la usó como portada y como retrato de Jenny sin que nadie lo haya confirmado. No presentarla como Jenny. No tiene ningún crédito."
+  },
+  {
+    "id": "f02",
+    "archivo": "f02-blazer-gris.jpg",
+    "sesion": "s02",
+    "rotar": 0,
+    "ancho": 1440,
+    "alto": 1920,
+    "alt": "Mujer que sonríe con blazer gris y pelo largo oscuro con ondas; lleva piel luminosa, cejas peinadas y labios rosados con brillo",
+    "foco": {"x": 49, "y": 12},
+    "anchoMaximo": 1200,
+    "mostrarHasta": 860,
+    "recortes": [
+      {"id": "retrato", "nombre": "Retrato sin marcas a la vista", "x": 390, "y": 90, "ancho": 624, "alto": 780, "anchoMaximo": 520, "mostrarHasta": 370, "alt": "Retrato de una mujer que sonríe y mira hacia un costado, con piel luminosa, pestañas marcadas y labios con brillo"},
+      {"id": "cara", "nombre": "Cara", "x": 430, "y": 215, "ancho": 560, "alto": 560, "anchoMaximo": 467, "mostrarHasta": 340, "alt": "Primer plano de una sonrisa con piel luminosa, cejas peinadas hacia arriba, pestañas marcadas y labios rosados con brillo"},
+      {"id": "sonrisa", "nombre": "Labios y mejillas", "x": 530, "y": 482, "ancho": 390, "alto": 290, "anchoMaximo": 325, "mostrarHasta": 230, "alt": "Detalle de labios rosados con brillo y luz en las mejillas"}
+    ],
+    "categorias": ["beauty"],
+    "serviciosDeJenny": ["maquillaje"],
+    "creditos": [
+      {"rol": "maquillaje", "nombre": "Jenny Rojas", "cuenta": "@jennyrojas.makeup", "verificado": false, "fuente": "web actual (src/lib/content.ts:188), sin enlace que lo respalde"}
+    ],
+    "publicacion": null,
+    "autorizacion": "publicada-antes",
+    "uso": ["portada", "proyecto", "servicio"],
+    "calidad": "Buena luz y color. Procesado de teléfono: la piel ya viene algo suavizada y el detalle real ronda los 1.100 px.",
+    "preguntar": [
+      "¿Quién es y está de acuerdo?",
+      "¿El peinado es tuyo?",
+      "¿Hay enlace a la publicación?",
+      "¿Quién sacó la foto?"
+    ],
+    "notas": "La foto entera muestra el logo de una marca de ropa y un nombre escrito en el collar: usar los recortes, que los dejan afuera. No es una colaboración con esa marca. El repositorio también la guardaba como caro-1.jpg."
+  },
+  {
+    "id": "f03",
+    "archivo": "f03-sombra-lila.jpg",
+    "sesion": "s03",
+    "rotar": 0,
+    "ancho": 2730,
+    "alto": 1820,
+    "alt": "Mujer de pelo negro ondulado y abrigo negro, con sombra lila metalizada, cejas peinadas hacia arriba y labios delineados, sobre fondo gris claro",
+    "foco": {"x": 51, "y": 34},
+    "anchoMaximo": 2730,
+    "mostrarHasta": 2100,
+    "recortes": [
+      {"id": "panoramica", "nombre": "Panorámica para portada", "x": 0, "y": 110, "ancho": 2730, "alto": 1170, "anchoMaximo": 2730, "mostrarHasta": 2100, "alt": "Mujer de pelo negro ondulado y sombra lila metalizada mira a cámara, con fondo gris liso a los dos lados"},
+      {"id": "compartir", "nombre": "Imagen para compartir", "x": 247, "y": 100, "ancho": 2236, "alto": 1171, "anchoMaximo": 2236, "mostrarHasta": 1720, "alt": "Mujer de pelo negro ondulado con sombra lila metalizada, sobre fondo gris claro"},
+      {"id": "vertical", "nombre": "Vertical para celular", "x": 780, "y": 90, "ancho": 1230, "alto": 1640, "anchoMaximo": 1230, "mostrarHasta": 950, "alt": "Mujer de pelo negro ondulado, abrigo negro con los hombros descubiertos y sombra lila metalizada"},
+      {"id": "retrato", "nombre": "Retrato", "x": 940, "y": 130, "ancho": 920, "alto": 1150, "anchoMaximo": 920, "mostrarHasta": 710, "alt": "Retrato de frente con sombra lila metalizada, rubor rosado y labios delineados, con ondas negras"},
+      {"id": "cara", "nombre": "Cara", "x": 1070, "y": 390, "ancho": 650, "alto": 650, "anchoMaximo": 650, "mostrarHasta": 500, "alt": "Primer plano de una cara con sombra lila metalizada, delineado fino, rubor rosado y labios en degradé"},
+      {"id": "ojos", "nombre": "Ojos y cejas", "x": 1060, "y": 505, "ancho": 670, "alto": 270, "anchoMaximo": 670, "mostrarHasta": 520, "alt": "Primer plano de dos ojos con sombra lila metalizada, delineado fino y cejas peinadas hacia arriba"},
+      {"id": "labios", "nombre": "Labios", "x": 1235, "y": 834, "ancho": 330, "alto": 220, "anchoMaximo": 330, "mostrarHasta": 250, "alt": "Detalle de labios delineados en marrón con centro rosado y brillo"}
+    ],
+    "categorias": ["editorial"],
+    "serviciosDeJenny": ["maquillaje"],
+    "creditos": [
+      {"rol": "maquillaje", "nombre": "Jenny Rojas", "cuenta": "@jennyrojas.makeup", "verificado": false, "fuente": "web actual (src/lib/content.ts:146), con enlace a la publicación"},
+      {"rol": "peinado", "nombre": "Mauro Brito", "cuenta": "@mauromaxdebrito", "verificado": false, "fuente": "web actual (src/lib/content.ts:146), con enlace a la publicación"},
+      {"rol": "retratada", "nombre": "Sofi Fernández", "cuenta": "@sofifernandez", "verificado": false, "fuente": "web actual (src/lib/content.ts:146), con enlace a la publicación"}
+    ],
+    "publicacion": {"url": "https://www.instagram.com/sofifernandez/p/DZ8WoezCRbu/", "fecha": "2026-06-23", "cuenta": "@sofifernandez"},
+    "autorizacion": "publicada-antes",
+    "uso": ["portada", "proyecto", "producciones", "compartir"],
+    "calidad": "La mejor: cámara de estudio, foco en los ojos, grano fino natural. Aguanta pantalla completa en escritorio.",
+    "preguntar": [
+      "¿Quién sacó la foto? Sin ese crédito no va a portada",
+      "¿Para qué producción o medio era?",
+      "¿Está de acuerdo la retratada?",
+      "¿Hubo estilismo o marca de ropa para acreditar?"
+    ],
+    "notas": "El peinado es de otra persona: nunca ilustra peinado como servicio de Jenny. El repositorio también la guardaba como caro-4.jpg. Tiene un tatuaje con números en el cuello; los recortes cara, ojos y labios no lo muestran."
+  },
+  {
+    "id": "f04",
+    "archivo": "f04-piel-ventanal.jpg",
+    "sesion": "s04",
+    "rotar": 0,
+    "ancho": 3072,
+    "alto": 4096,
+    "alt": "Mujer de pelo largo castaño y musculosa negra junto a un ventanal; lleva piel luminosa en tonos naturales, delineado fino y labios rosados",
+    "foco": {"x": 51, "y": 27},
+    "anchoMaximo": 2600,
+    "mostrarHasta": 2010,
+    "recortes": [
+      {"id": "horizontal", "nombre": "Horizontal para portada", "x": 0, "y": 640, "ancho": 3072, "alto": 2048, "anchoMaximo": 2600, "mostrarHasta": 2010, "alt": "Mujer de pelo largo castaño junto a un ventanal con cortina clara de un lado y jardín con agua del otro"},
+      {"id": "compartir", "nombre": "Imagen para compartir", "x": 0, "y": 690, "ancho": 3072, "alto": 1608, "anchoMaximo": 2600, "mostrarHasta": 2010, "alt": "Mujer de pelo largo castaño con maquillaje natural junto a un ventanal"},
+      {"id": "retrato", "nombre": "Retrato", "x": 1000, "y": 780, "ancho": 1080, "alto": 1350, "anchoMaximo": 914, "mostrarHasta": 710, "alt": "Retrato de una mujer que mira hacia la luz, con piel luminosa, cejas definidas y labios rosados"},
+      {"id": "cara", "nombre": "Cara", "x": 1230, "y": 825, "ancho": 660, "alto": 825, "anchoMaximo": 559, "mostrarHasta": 430, "alt": "Primer plano de un maquillaje en tonos piel con delineado fino, cejas definidas y labios rosados"},
+      {"id": "ojos", "nombre": "Ojos y cejas", "x": 1320, "y": 1090, "ancho": 480, "alto": 240, "anchoMaximo": 406, "mostrarHasta": 310, "alt": "Primer plano de dos ojos con sombra en tono piel, delineado fino y cejas definidas"},
+      {"id": "piel", "nombre": "Piel y labios", "x": 1330, "y": 1262, "ancho": 430, "alto": 358, "anchoMaximo": 364, "mostrarHasta": 280, "alt": "Detalle de piel con luz natural en las mejillas y labios rosados"},
+      {"id": "pelo", "nombre": "Largo del pelo", "x": 620, "y": 1420, "ancho": 740, "alto": 1110, "anchoMaximo": 626, "mostrarHasta": 480, "alt": "Detalle de pelo largo castaño con puntas onduladas", "condicion": "Usar solo con el crédito de peinado a @celerobledo.hs"}
+    ],
+    "categorias": ["beauty"],
+    "serviciosDeJenny": ["maquillaje"],
+    "creditos": [
+      {"rol": "maquillaje", "nombre": "Jenny Rojas", "cuenta": "@jennyrojas.makeup", "verificado": false, "fuente": "web actual (src/lib/content.ts:132), con enlace a la publicación"},
+      {"rol": "peinado", "nombre": "Cele Robledo", "cuenta": "@celerobledo.hs", "verificado": false, "fuente": "web actual (src/lib/content.ts:132), con enlace a la publicación"},
+      {"rol": "retratada", "nombre": "Caro Calvagni", "cuenta": "@carocalvagni", "verificado": false, "fuente": "web actual (src/lib/content.ts:132), con enlace a la publicación"}
+    ],
+    "publicacion": {"url": "https://www.instagram.com/jennyrojas.makeup/p/DY3Ob8GDvbW/", "fecha": "2026-05-27", "cuenta": "@jennyrojas.makeup"},
+    "autorizacion": "publicada-antes",
+    "uso": ["portada", "proyecto", "servicio", "compartir"],
+    "calidad": "La de mayor resolución: archivo de teléfono de 12 MP con reducción de ruido. Muy buena luz natural; de cerca la piel se ve algo pintada.",
+    "preguntar": [
+      "¿Está de acuerdo la retratada?",
+      "¿Quién sacó la foto?",
+      "¿Se puede mostrar la casa que se ve atrás?"
+    ],
+    "notas": "La web la mostraba en la categoría Hair, pero el crédito dice que el peinado es de otra persona. Solo respalda maquillaje. Se refleja una luz en el vidrio, a la derecha."
+  },
+  {
+    "id": "f05",
+    "archivo": "f05-noche-lentejuelas.jpg",
+    "sesion": "s05",
+    "rotar": 0,
+    "ancho": 1440,
+    "alto": 1920,
+    "alt": "Mujer de pelo rubio con ondas y vestido negro de encaje y lentejuelas, de noche en un balcón de hierro; lleva sombra clara y labios marrón rosado",
+    "foco": {"x": 47, "y": 6},
+    "anchoMaximo": 1200,
+    "mostrarHasta": 920,
+    "recortes": [
+      {"id": "horizontal", "nombre": "Horizontal con fondo negro", "x": 0, "y": 40, "ancho": 1290, "alto": 860, "anchoMaximo": 1075, "mostrarHasta": 820, "alt": "Mujer de ondas rubias y vestido negro de encaje, con luces de la ciudad desenfocadas a la izquierda"},
+      {"id": "retrato", "nombre": "Retrato", "x": 420, "y": 60, "ancho": 640, "alto": 800, "anchoMaximo": 533, "mostrarHasta": 410, "alt": "Retrato de noche de una mujer de ondas rubias, con sombra clara, cejas definidas y labios marrón rosado"},
+      {"id": "cara", "nombre": "Cara", "x": 485, "y": 85, "ancho": 440, "alto": 440, "anchoMaximo": 367, "mostrarHasta": 280, "alt": "Primer plano de un maquillaje de noche con luz en el lagrimal, delineado y labios marrón rosado"}
+    ],
+    "categorias": ["social"],
+    "serviciosDeJenny": ["maquillaje"],
+    "creditos": [
+      {"rol": "maquillaje", "nombre": "Jenny Rojas", "cuenta": "@jennyrojas.makeup", "verificado": false, "fuente": "web actual (src/lib/content.ts:174), con enlace a la publicación"},
+      {"rol": "retratada", "nombre": "China Dominicci", "cuenta": "@chinadominicci", "verificado": false, "fuente": "web actual (src/lib/content.ts:174), con enlace a la publicación"}
+    ],
+    "publicacion": {"url": "https://www.instagram.com/chinadominicci/p/DXSuApNDldf/", "fecha": "2026-04-18", "cuenta": "@chinadominicci"},
+    "autorizacion": "publicada-antes",
+    "uso": ["proyecto", "servicio"],
+    "calidad": "Muy oscura: la cara promedia 28 % de luz. Compresión alta (calidad 72) y poco detalle fino. Sobre fondo negro funciona; sobre blanco se empasta.",
+    "preguntar": [
+      "¿De quién es la foto? La web da dos nombres",
+      "¿Está de acuerdo?",
+      "¿El peinado es tuyo?",
+      "¿Hay un archivo original con más luz?"
+    ],
+    "notas": "Atribución contradictoria: la web la acredita a China Dominicci con enlace, y el repositorio la guardaba también como flor-sosa/flor-1.jpg. El enlace pesa más, pero no se pudo abrir."
+  },
+  {
+    "id": "f06",
+    "archivo": "f06-brushing-cobrizo.jpg",
+    "sesion": "s06",
+    "rotar": 0,
+    "ancho": 1080,
+    "alto": 1441,
+    "alt": "Mujer de buzo marrón que se toca el pelo cobrizo con las puntas hacia afuera; lleva rubor suave y labios coral, frente a un espejo iluminado",
+    "foco": {"x": 47, "y": 44},
+    "anchoMaximo": 1080,
+    "mostrarHasta": 810,
+    "recortes": [
+      {"id": "cuadrado", "nombre": "Cuadrado sin la frase del buzo", "x": 130, "y": 400, "ancho": 800, "alto": 800, "anchoMaximo": 800, "mostrarHasta": 600, "alt": "Mujer de pelo cobrizo con puntas hacia afuera que se toca el pelo, con rubor suave y labios coral"},
+      {"id": "retrato", "nombre": "Retrato", "x": 200, "y": 425, "ancho": 640, "alto": 800, "anchoMaximo": 640, "mostrarHasta": 480, "alt": "Retrato de una mujer de pelo cobrizo con volumen, sombra rosada suave, rubor y labios coral"},
+      {"id": "cara", "nombre": "Cara", "x": 330, "y": 440, "ancho": 400, "alto": 460, "anchoMaximo": 400, "mostrarHasta": 300, "alt": "Primer plano de un maquillaje de sombra rosada suave, cejas definidas y labios coral"},
+      {"id": "pelo", "nombre": "Puntas del brushing", "x": 240, "y": 870, "ancho": 540, "alto": 360, "anchoMaximo": 540, "mostrarHasta": 400, "alt": "Detalle de un brushing cobrizo con las puntas hacia afuera", "condicion": "Usar solo si Jenny confirma que el peinado es suyo"}
+    ],
+    "categorias": ["beauty"],
+    "serviciosDeJenny": ["maquillaje"],
+    "creditos": [
+      {"rol": "maquillaje", "nombre": "Jenny Rojas", "cuenta": "@jennyrojas.makeup", "verificado": false, "fuente": "web actual (src/lib/content.ts:214), sin enlace que lo respalde"}
+    ],
+    "publicacion": null,
+    "autorizacion": "publicada-antes",
+    "uso": ["proyecto", "servicio"],
+    "calidad": "Nítida para su tamaño, buen brillo de pelo. Flash directo con fondo oscuro. 1.080 px de ancho: no agrandar.",
+    "preguntar": [
+      "¿El brushing es tuyo o de una colega?",
+      "¿Quién es y está de acuerdo?",
+      "¿El espacio es tu estudio?",
+      "¿Hay enlace a la publicación?"
+    ],
+    "notas": "Misma sesión que f09 (misma ropa y mismo lugar), pero la web las repartía entre dos nombres: caro-2.jpg y flor-2.jpg. Es la mejor foto de pelo: si el brushing es de Jenny, resuelve el servicio de peinado."
+  },
+  {
+    "id": "f07",
+    "archivo": "f07-trench-espejo.jpg",
+    "sesion": "s07",
+    "rotar": 0,
+    "ancho": 1080,
+    "alto": 1440,
+    "alt": "Mujer de trench beige y cola tirante con un mechón suelto; un espejo de borde curvo refleja su perfil",
+    "foco": {"x": 42, "y": 33},
+    "anchoMaximo": 800,
+    "mostrarHasta": 540,
+    "recortes": [
+      {"id": "doble", "nombre": "Figura y reflejo", "x": 200, "y": 320, "ancho": 810, "alto": 540, "anchoMaximo": 600, "mostrarHasta": 400, "alt": "Mujer de trench beige y cola tirante junto al espejo que refleja su perfil"},
+      {"id": "retrato", "nombre": "Retrato", "x": 230, "y": 320, "ancho": 420, "alto": 525, "anchoMaximo": 311, "mostrarHasta": 210, "alt": "Retrato de tres cuartos con cola tirante, un mechón suelto, piel luminosa y labios rosados"}
+    ],
+    "categorias": ["beauty"],
+    "serviciosDeJenny": ["maquillaje"],
+    "creditos": [
+      {"rol": "maquillaje", "nombre": "Jenny Rojas", "cuenta": "@jennyrojas.makeup", "verificado": false, "fuente": "web actual (src/lib/content.ts:227), sin enlace que lo respalde"}
+    ],
+    "publicacion": null,
+    "autorizacion": "publicada-antes",
+    "uso": ["proyecto"],
+    "calidad": "Composición muy buena, foco blando: el detalle real ronda los 700 px. Flash con sombra dura en la pared.",
+    "preguntar": [
+      "¿Quién es y está de acuerdo?",
+      "¿El peinado es tuyo?",
+      "¿Hay original más nítido?",
+      "¿Hay enlace a la publicación?"
+    ],
+    "notas": "El repositorio también la guardaba como caro-5.jpg. No ampliar la cara: se nota blanda. Funciona entera o con el recorte doble, en tamaño medio."
+  },
+  {
+    "id": "f08",
+    "archivo": "f08-encaje-negro.jpg",
+    "sesion": "s08",
+    "rotar": 0,
+    "ancho": 1440,
+    "alto": 1800,
+    "alt": "Mujer de pelo largo castaño con sombra oscura difuminada y labios rosados, frente a un espejo iluminado",
+    "foco": {"x": 51, "y": 20},
+    "anchoMaximo": 1440,
+    "mostrarHasta": 930,
+    "recortes": [],
+    "categorias": [],
+    "serviciosDeJenny": [],
+    "creditos": [
+      {"rol": "maquillaje", "nombre": "Jenny Rojas", "cuenta": "@jennyrojas.makeup", "verificado": false, "fuente": "web actual (src/lib/content.ts:201), sin enlace que lo respalde"}
+    ],
+    "publicacion": null,
+    "autorizacion": "no-usar",
+    "uso": [],
+    "calidad": "Textura artificial en pelo y fondo, como de ampliación automática. Está espejada: la etiqueta de la ropa se lee al revés.",
+    "preguntar": [
+      "¿Quién es? ¿Aceptaría por escrito aparecer en esta foto puntual?",
+      "¿Era una producción? ¿Con quién?"
+    ],
+    "notas": "No usar. Es en ropa interior y no hay crédito ni permiso. Sacarla del sitio publicado ya, sin esperar al rediseño. El repositorio también la guardaba como caro-3.jpg."
+  },
+  {
+    "id": "f09",
+    "archivo": "f09-pincel-labios.jpg",
+    "sesion": "s06",
+    "rotar": 90,
+    "ancho": 1917,
+    "alto": 1440,
+    "alt": "Una mano con un pincel fino pinta los labios de una mujer de pelo castaño y buzo marrón que mira a cámara",
+    "foco": {"x": 50, "y": 20},
+    "anchoMaximo": 1200,
+    "mostrarHasta": 830,
+    "recortes": [
+      {"id": "horizontal", "nombre": "Horizontal sin la mano del borde", "x": 60, "y": 0, "ancho": 1800, "alto": 1200, "anchoMaximo": 1127, "mostrarHasta": 780, "alt": "Una mano con un pincel pinta los labios de una mujer en un estudio con espejos iluminados"},
+      {"id": "proceso", "nombre": "Proceso, vertical", "x": 590, "y": 0, "ancho": 880, "alto": 1100, "anchoMaximo": 551, "mostrarHasta": 380, "alt": "Una mano con un pincel fino pinta los labios de una mujer de pelo castaño"},
+      {"id": "manos", "nombre": "Manos trabajando", "x": 560, "y": 506, "ancho": 680, "alto": 680, "anchoMaximo": 426, "mostrarHasta": 290, "alt": "Detalle de una mano que sostiene un pincel sobre los labios de una mujer"},
+      {"id": "labios-pincel", "nombre": "Labios y pincel", "x": 770, "y": 506, "ancho": 480, "alto": 320, "anchoMaximo": 300, "mostrarHasta": 210, "alt": "Detalle de un pincel fino que aplica color coral en los labios"}
+    ],
+    "categorias": ["proceso"],
+    "serviciosDeJenny": [],
+    "creditos": [],
+    "publicacion": null,
+    "autorizacion": "publicada-antes",
+    "uso": ["servicio", "sobre-jenny"],
+    "calidad": "Blanda: es un archivo ampliado, el detalle real ronda los 1.070 px de 1.917. Flash directo, fondo oscuro.",
+    "preguntar": [
+      "¿La mano con el pincel es la tuya?",
+      "¿Quién es la mujer y está de acuerdo?",
+      "¿Quién sacó la foto? Se ve un reflejo en el espejo",
+      "¿El espacio es tu estudio?"
+    ],
+    "notas": "Única foto con alguien maquillando. No decir que la mano es de Jenny hasta que lo confirme. Estaba en la carpeta pública sin aparecer en ninguna página. A la izquierda asoma otra mano: los recortes la sacan."
+  },
+  {
+    "id": "f10",
+    "archivo": "f10-labial-espejo.jpg",
+    "sesion": "s10",
+    "rotar": 0,
+    "ancho": 1440,
+    "alto": 1920,
+    "alt": "Mujer de pelo oscuro con ondas y pinzas que se delinea los labios frente a un espejo de mano; lleva delineado negro, cejas peinadas y rubor intenso",
+    "foco": {"x": 48, "y": 28},
+    "anchoMaximo": 1440,
+    "mostrarHasta": 1020,
+    "recortes": [
+      {"id": "retrato", "nombre": "Retrato sin el estuche", "x": 130, "y": 110, "ancho": 880, "alto": 1100, "anchoMaximo": 880, "mostrarHasta": 620, "alt": "Mujer de pelo oscuro con pinzas que se delinea los labios, con delineado negro, cejas peinadas y rubor intenso"},
+      {"id": "cara", "nombre": "Cara", "x": 345, "y": 330, "ancho": 690, "alto": 690, "anchoMaximo": 690, "mostrarHasta": 490, "alt": "Primer plano de un maquillaje con delineado negro, brillo en el lagrimal, cejas peinadas y rubor intenso"},
+      {"id": "ojos-cejas", "nombre": "Ojos y cejas", "x": 430, "y": 430, "ancho": 500, "alto": 220, "anchoMaximo": 500, "mostrarHasta": 350, "alt": "Primer plano de cejas peinadas pelo por pelo, delineado negro y brillo en el lagrimal"},
+      {"id": "labios-lapiz", "nombre": "Labios y lápiz", "x": 575, "y": 738, "ancho": 350, "alto": 262, "anchoMaximo": 350, "mostrarHasta": 250, "alt": "Detalle de un lápiz marrón que delinea los labios"}
+    ],
+    "categorias": ["beauty", "cejas"],
+    "serviciosDeJenny": ["maquillaje"],
+    "creditos": [
+      {"rol": "maquillaje", "nombre": "Jenny Rojas", "cuenta": "@jennyrojas.makeup", "verificado": false, "fuente": "web actual (src/lib/content.ts:160), con enlace a la publicación"},
+      {"rol": "retratada", "nombre": "Cami Mayan", "cuenta": "@camimayan", "verificado": false, "fuente": "web actual (src/lib/content.ts:160), con enlace a la publicación"}
+    ],
+    "publicacion": {"url": "https://www.instagram.com/jennyrojas.makeup/p/DXSTujlltiP/", "fecha": "2026-04-18", "cuenta": "@jennyrojas.makeup"},
+    "autorizacion": "publicada-antes",
+    "uso": ["proyecto", "servicio"],
+    "calidad": "Excelente detalle en cejas, pestañas y piel. Procesado de teléfono marcado (contraste local alto). Color cálido.",
+    "preguntar": [
+      "¿Está de acuerdo la retratada? Según el crédito, tiene marca de maquillaje propia y acá se ve otra",
+      "¿El diseño de cejas también es tuyo?",
+      "¿Quién peinó? ¿Quién sacó la foto?"
+    ],
+    "notas": "Los labios se los pinta la retratada: no es Jenny maquillando. En la foto entera se ve el estuche de una marca de cosmética: usar los recortes. El crédito escrito dice maquillaje, no cejas."
+  },
+  {
+    "id": "f11",
+    "archivo": "f11-sastre-balcon.jpg",
+    "sesion": "s11",
+    "rotar": 0,
+    "ancho": 946,
+    "alto": 1261,
+    "alt": "Mujer con saco oscuro a rayas y cola baja con un mechón al costado, en un balcón frente a un parque; lleva cejas definidas y labios rosados",
+    "foco": {"x": 50, "y": 20},
+    "anchoMaximo": 946,
+    "mostrarHasta": 710,
+    "recortes": [
+      {"id": "cuadrado", "nombre": "Cuadrado", "x": 120, "y": 130, "ancho": 720, "alto": 720, "anchoMaximo": 720, "mostrarHasta": 540, "alt": "Mujer con saco oscuro a rayas y cola baja, con un parque desenfocado detrás"},
+      {"id": "retrato", "nombre": "Retrato", "x": 190, "y": 130, "ancho": 540, "alto": 675, "anchoMaximo": 540, "mostrarHasta": 400, "alt": "Retrato de una mujer con cola baja y un mechón al costado, rubor suave y labios rosados"},
+      {"id": "cara", "nombre": "Cara", "x": 290, "y": 160, "ancho": 360, "alto": 440, "anchoMaximo": 360, "mostrarHasta": 270, "alt": "Primer plano de un maquillaje natural con cejas definidas, rubor suave y labios rosados"}
+    ],
+    "categorias": ["beauty"],
+    "serviciosDeJenny": [],
+    "creditos": [],
+    "publicacion": null,
+    "autorizacion": "publicada-antes",
+    "uso": ["proyecto"],
+    "calidad": "Luz de día suave, buen detalle en la piel. Archivo chico: 946 px de ancho.",
+    "preguntar": [
+      "¿Es un trabajo tuyo?",
+      "¿Quién es y está de acuerdo?",
+      "¿Quién hizo la cola?",
+      "¿El balcón es el de tu estudio? Se reconoce la esquina"
+    ],
+    "notas": "Fue portada diez minutos el 25/06/2026 y hoy no está en la web: necesita confirmación como si fuera nueva. No tiene ningún crédito. El fondo tiene un cartel y un monumento reconocibles; el recorte cara casi no los muestra."
+  },
+  {
+    "id": "f12",
+    "archivo": "f12-recorte-traje-blanco.jpg",
+    "sesion": "s01",
+    "rotar": 0,
+    "ancho": 640,
+    "alto": 640,
+    "alt": "Mujer de ondas oscuras y traje blanco frente a una pared de cemento",
+    "foco": {"x": 54, "y": 66},
+    "anchoMaximo": 640,
+    "mostrarHasta": 470,
+    "recortes": [],
+    "categorias": [],
+    "serviciosDeJenny": [],
+    "creditos": [],
+    "publicacion": null,
+    "autorizacion": "no-usar",
+    "uso": [],
+    "calidad": "Recorte cuadrado de f01 a 640 px, más comprimido (calidad 61).",
+    "preguntar": [],
+    "notas": "Solo respaldo: todo lo que muestra está en f01 con más calidad."
+  }
+]

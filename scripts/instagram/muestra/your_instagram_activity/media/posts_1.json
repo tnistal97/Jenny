@@ -1,0 +1,38 @@
+[
+  {
+    "media": [
+      {
+        "uri": "media/posts/202604/17900000000000001.jpg",
+        "creation_timestamp": 1776560105,
+        "title": ""
+      },
+      {
+        "uri": "media/posts/202604/17900000000000002.jpg",
+        "creation_timestamp": 1776560105,
+        "title": ""
+      }
+    ],
+    "title": "Publicaci\u00c3\u00b3n inventada para la prueba: piel con luz y labios en tono ladrillo, para una noche de oto\u00c3\u00b1o \u00e2\u009c\u00a8\n\nMaquillaje: @cuenta.de.muestra\nPelo: @peinado_de_muestra\n\u00f0\u009f\u0093\u00b8 @foto.de.muestra\n\n#piel #maquillajedenoche",
+    "creation_timestamp": 1776560105
+  },
+  {
+    "media": [
+      {
+        "uri": "media/posts/202603/17900000000000003.jpg",
+        "creation_timestamp": 1773505800,
+        "media_metadata": {
+          "photo_metadata": {
+            "exif_data": [
+              {
+                "latitude": -12.345678,
+                "longitude": -98.765432,
+                "device_id": "telefono-inventado"
+              }
+            ]
+          }
+        },
+        "title": "Cejas peinadas hacia arriba. Texto inventado, con acentos y e\u00c3\u00b1e: ma\u00c3\u00b1ana, coraz\u00c3\u00b3n."
+      }
+    ]
+  }
+]
