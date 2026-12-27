@@ -1,0 +1,243 @@
+{
+ "criterios": [
+  {
+   "id": "portfolio",
+   "nombre": "Portfolio",
+   "peso": 20
+  },
+  {
+   "id": "impacto",
+   "nombre": "Impacto visual",
+   "peso": 15
+  },
+  {
+   "id": "identidad",
+   "nombre": "Identidad",
+   "peso": 15
+  },
+  {
+   "id": "claridad",
+   "nombre": "Claridad para los dos públicos",
+   "peso": 12
+  },
+  {
+   "id": "contacto",
+   "nombre": "Contacto",
+   "peso": 12
+  },
+  {
+   "id": "celular",
+   "nombre": "Celular",
+   "peso": 10
+  },
+  {
+   "id": "crecer",
+   "nombre": "Crecer con contenido real",
+   "peso": 8
+  },
+  {
+   "id": "accesibilidad",
+   "nombre": "Accesibilidad",
+   "peso": 4
+  },
+  {
+   "id": "rendimiento",
+   "nombre": "Rendimiento",
+   "peso": 4
+  }
+ ],
+ "niveles": {
+  "a": {
+   "portfolio": {
+    "nivel": 3.7,
+    "razon": "Todas las fotos cuelgan de una línea a la altura de las cejas y los siete parecen elegidos. En celular, varias caras quedan chicas."
+   },
+   "impacto": {
+    "nivel": 3.7,
+    "razon": "La jota de Jenny lleva una ceja en lugar del punto: se cuenta en una frase. Para uno de los tres, la encasilla en cejas."
+   },
+   "identidad": {
+    "nivel": 3,
+    "razon": "La ceja está en el nombre, los títulos y el menú, pero se pierde en los formularios. La letra fina ya se vio mucho en el rubro."
+   },
+   "claridad": {
+    "nivel": 3,
+    "razon": "Se llega bien a las dos cosas. En el celular, Producciones está guardada en el menú."
+   },
+   "contacto": {
+    "nivel": 3,
+    "razon": "El mensaje cambia con la página y la barra no tapa nada. El formulario es correcto y común."
+   },
+   "celular": {
+    "nivel": 3,
+    "razon": "Abre con caras grandes en las tres páginas. Los recortes de la portada cortan la boca."
+   },
+   "crecer": {
+    "nivel": 3,
+    "razon": "Con treinta trabajos la pared conserva el ritmo. Una ficha con ocho fotos se hace larguísima."
+   },
+   "accesibilidad": {
+    "nivel": 3,
+    "razon": "Los errores se resumen y llevan a cada campo. En celular, casi ningún trabajo cuenta el maquillaje en palabras."
+   },
+   "rendimiento": {
+    "nivel": 2,
+    "razon": "La foto principal aparece a los 3,5 segundos en la prueba de celular."
+   }
+  },
+  "b": {
+   "portfolio": {
+    "nivel": 3,
+    "razon": "Las siete caras juntas, y se puede pasar a ojos, piel o labios. Las palabras gigantes pesan más que el maquillaje."
+   },
+   "impacto": {
+    "nivel": 3,
+    "razon": "El afiche con el nombre en rojo no se olvida. La frase que queda habla del crédito más que de lo que ella hace."
+   },
+   "identidad": {
+    "nivel": 4,
+    "razon": "Con el nombre tapado se reconoce en cualquier página, hasta en la hoja de producción. Es la más lejana a Ana."
+   },
+   "claridad": {
+    "nivel": 4,
+    "razon": "La primera pantalla ya dice «para vos» y «para marcas y equipos». Una campaña es un toque."
+   },
+   "contacto": {
+    "nivel": 3.7,
+    "razon": "El botón cambia de verdad con cada página, y la hoja y su recibo están tan cuidados como las fotos."
+   },
+   "celular": {
+    "nivel": 3.3,
+    "razon": "La portada, la tira de caras y la hoja están rearmadas para el teléfono. En cuatro páginas el título tapaba el menú."
+   },
+   "crecer": {
+    "nivel": 3.3,
+    "razon": "Las caras arman una plancha que gana con cada trabajo nuevo, y una ficha con ocho fotos se acomoda sola."
+   },
+   "accesibilidad": {
+    "nivel": 3,
+    "razon": "Es la que mejor une cada error con su campo. La cabecera tapada le bajó la nota."
+   },
+   "rendimiento": {
+    "nivel": 3,
+    "razon": "La foto principal aparece a los 2,5 segundos en la prueba de celular."
+   }
+  },
+  "c": {
+   "portfolio": {
+    "nivel": 3.3,
+    "razon": "Una línea une cada parte de la cara con lo que se hizo ahí. Los huecos entre fotos hacen notar que son siete."
+   },
+   "impacto": {
+    "nivel": 3.3,
+    "razon": "El pincel que pinta el labio baja y escribe la jota de Jenny. Trabajos y Producciones son mucho más calladas."
+   },
+   "identidad": {
+    "nivel": 3,
+    "razon": "Las líneas y la carta se reconocen enseguida. Dos de los tres la señalaron como la más cercana a la de Ana."
+   },
+   "claridad": {
+    "nivel": 3,
+    "razon": "Producciones está a la vista en la portada. Para las cejas hay que bajar bastante."
+   },
+   "contacto": {
+    "nivel": 3.3,
+    "razon": "La consulta escrita como carta es la mejor de las cuatro. El pedido de producción es más común."
+   },
+   "celular": {
+    "nivel": 3.7,
+    "razon": "Está pensada para el teléfono: las líneas se redibujan y las notas se vuelven recortes de ojo, ceja y boca."
+   },
+   "crecer": {
+    "nivel": 2,
+    "razon": "Aguanta treinta trabajos sin romperse, pero son 27 pantallas de celular, de a uno por renglón."
+   },
+   "accesibilidad": {
+    "nivel": 3.7,
+    "razon": "Se entiende sin ver las fotos: cada trabajo dice qué se hizo."
+   },
+   "rendimiento": {
+    "nivel": 3,
+    "razon": "La foto principal aparece a los 2,4 segundos: es la más rápida."
+   }
+  },
+  "d": {
+   "portfolio": {
+    "nivel": 3,
+    "razon": "Ordena los trabajos por la luz en que se ven. Las franjas de color les comen ancho a las fotos."
+   },
+   "impacto": {
+    "nivel": 2,
+    "razon": "«¿Con qué luz te van a ver?» es la mejor pregunta de las cuatro, pero no queda una imagen."
+   },
+   "identidad": {
+    "nivel": 2.7,
+    "razon": "Las franjas están en todos lados, pero el color cambia en cada página. Se recuerda el sistema y no a Jenny."
+   },
+   "claridad": {
+    "nivel": 3,
+    "razon": "Se llega sin perderse, y explica bien cómo se presupuesta. En el celular, la portada solo le habla a la clienta."
+   },
+   "contacto": {
+    "nivel": 3,
+    "razon": "La barra pregunta primero el día y lo recuerda entre páginas. Los formularios se sienten como sacar un turno."
+   },
+   "celular": {
+    "nivel": 3,
+    "razon": "Las tres páginas abren con un trabajo. La portada va muy cargada."
+   },
+   "crecer": {
+    "nivel": 3.7,
+    "razon": "Con treinta trabajos se agrupa y se compacta sola."
+   },
+   "accesibilidad": {
+    "nivel": 3,
+    "razon": "Errores y estados se anuncian. El listado dice la luz, pero no el maquillaje."
+   },
+   "rendimiento": {
+    "nivel": 2,
+    "razon": "La foto principal aparece a los 2,6 segundos."
+   }
+  }
+ },
+ "totales": {
+  "a": 79.8,
+  "b": 85.2,
+  "c": 79.2,
+  "d": 70.3
+ },
+ "orden": [
+  "b",
+  "a",
+  "c",
+  "d"
+ ],
+ "lectura": "Tres evaluadores que no construyeron nada, con una rúbrica escrita antes. Cada nivel es el promedio de los tres, de 0 a 4. Con menos de cinco puntos de diferencia se considera empate.",
+ "decision": {
+  "letra": "b",
+  "titulo": "Recomendamos la B, con lo mejor de las otras tres",
+  "razones": [
+   "Es la identidad más propia y la más lejana a la de Ana: el máximo de los tres evaluadores.",
+   "Es la más clara para los dos públicos: la primera pantalla del celular ya separa «para vos» de «para marcas y equipos».",
+   "Habla el idioma de un equipo: quién maquilla, quién peina, quién fotografía, y una hoja de producción que ya conocen.",
+   "Sacó 85,3 puntos: 5,4 sobre A y 6 sobre C. En portfolio, impacto e identidad quedó siempre primera o segunda."
+  ],
+  "prestamos": [
+   "De A, abrir cada trabajo con un primer plano y lo que se hizo en cejas, ojos, piel y labios.",
+   "De C, la consulta escrita como una carta y los colores medidos en la foto.",
+   "De D, la grilla que se compacta sola cuando hay muchos trabajos."
+  ],
+  "condiciones": [
+   "Los permisos de las fotos. Sin eso el sitio publicado muestra solo letra.",
+   "Los nombres de quienes peinaron y fotografiaron, con su acuerdo.",
+   "Que mire la portada y diga si es ella, y mostrársela a cinco clientas.",
+   "Un trabajo de día, natural, para que la piel pese tanto como el labio y la ceja."
+  ],
+  "desacuerdos": [
+   "Cada evaluador prefirió una distinta: B, C y A. La última palabra es de Jenny.",
+   "El tercero cree que la letra pesa más que la piel y que eso es la idea misma de B.",
+   "El segundo sigue pensando que C muestra mejor el oficio.",
+   "Los evaluadores son agentes de inteligencia artificial: falta mostrarla a personas de verdad y probarla en un iPhone."
+  ]
+ }
+}
