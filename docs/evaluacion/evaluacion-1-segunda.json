@@ -1,0 +1,139 @@
+{
+  "evaluador": 1,
+  "revisados": {
+    "a": {
+      "claridad": {
+        "antes": 3,
+        "ahora": 3,
+        "razon": "En Producciones, el botón que se ve de entrada ya lleva al pedido: la campaña son tres toques sin bajar y sin tropiezo. Los caminos siguen detrás del menú, y B la resuelve en un toque."
+      },
+      "contacto": {
+        "antes": 3,
+        "ahora": 3,
+        "razon": "La barra de Producciones ahora abre el pedido y WhatsApp quedó junto a «¿Es para esta semana?». Sigue en 3 porque el formulario y el recibo son correctos, pero comunes al lado de los de B."
+      },
+      "celular": {
+        "antes": 3,
+        "ahora": 3,
+        "razon": "El título de Contacto entra entero desde 280 px, así que ya cumple lo que describe el nivel 4. Hay un solo 4 y sigue siendo de B, que además muestra todos los caminos en la primera pantalla."
+      },
+      "accesibilidad": {
+        "antes": 3,
+        "ahora": 3,
+        "razon": "El filtro de Trabajos ahora dice cuál está puesto. En el celular se sacaron las notas de las parejas, y solo uno de los siete trabajos cuenta el maquillaje en palabras; antes eran tres."
+      }
+    },
+    "b": {
+      "portfolio": {
+        "antes": 3,
+        "ahora": 3,
+        "razon": "«A confirmar» salió del listado y en la ficha aparece una sola vez, en letra chica: ya no parece sin terminar. Sigue en 3 porque tres carteles repiten la misma foto en dos tamaños y, en la ficha de escritorio, el nombre de Jenny pesa más que el maquillaje."
+      },
+      "crecer": {
+        "antes": 1,
+        "ahora": 3,
+        "razon": "La ficha con ocho fotos las muestra todas, en un mosaico de seis pantallas de escritorio, y el visor llega hasta la última. Con treinta trabajos el índice se ordena solo; el 4 sigue siendo de D, que gana más con más material."
+      }
+    },
+    "c": {
+      "portfolio": {
+        "antes": 3,
+        "ahora": 3,
+        "razon": "Las líneas ahora llegan a cada punto sin pisar ojos, cejas ni boca, y la ficha de escritorio se lee como una lámina de oficio: por eso pasa al tercer lugar. El listado sigue con mucho aire y siete parecen pocas."
+      },
+      "contacto": {
+        "antes": 2,
+        "ahora": 3,
+        "razon": "En el celular, Trabajos y Sobre Jenny tienen la barra durante todo el recorrido y, al final, el mensaje ya escrito con su botón. No es 4 porque el pedido y el recibo son más sencillos que la consulta en forma de carta."
+      },
+      "accesibilidad": {
+        "antes": 3,
+        "ahora": 4,
+        "razon": "Los siete trabajos se cuentan en palabras en el listado, también al filtrar, y ahora avisa «Ojos y cejas: 7 trabajos». Es la única donde Trabajos se entiende sin ver las fotos."
+      }
+    },
+    "d": {
+      "contacto": {
+        "antes": 3,
+        "ahora": 3,
+        "razon": "Las opciones ahora se ven como casillas, redondas si se elige una y cuadradas si se eligen varias, y la consulta tiene los mismos campos que las demás. Queda en 3: el recibo es correcto, no tan cuidado como el mosaico."
+      },
+      "crecer": {
+        "antes": 4,
+        "ahora": 4,
+        "razon": "Con treinta trabajos, las treinta placas ahora muestran los créditos, y en el celular la página pasó apenas de 6,8 a 7,9 pantallas. Sigue siendo la que más gana con más material."
+      },
+      "rendimiento": {
+        "antes": 2,
+        "ahora": 2,
+        "razon": "La foto principal bajó de 3,0 a 2,6 s, pero el nivel 3 pide hasta 2,5 s: queda en 2 por una décima."
+      }
+    }
+  },
+  "orden_forzado": {
+    "portfolio": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "impacto": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "identidad": [
+      "b",
+      "a",
+      "d",
+      "c"
+    ]
+  },
+  "preferida": "b",
+  "por_que": "No cambió. Lo que más me hacía dudar de B era que la ficha perdía fotos y que «A confirmar» la hacía parecer sin terminar, y las dos cosas se ven resueltas. Pasa a 87,25 contra 82,75 de A, pero por la regla de los cinco puntos sigue siendo empate y elige Jenny.",
+  "fallas_que_siguen": [
+    {
+      "propuesta": "a",
+      "pagina": "index.html",
+      "que": "La foto principal aparece a los 3,5 s en la prueba de celular: sigue siendo la más lenta.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "a",
+      "pagina": "portfolio.html",
+      "que": "«Ojos y cejas» muestra tres trabajos y deja afuera «Línea corta y rubor alto», que es de delineado. B y C muestran los siete.",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "a",
+      "pagina": "portfolio.html",
+      "que": "En el celular, solo el primer trabajo dice qué se hizo: las notas de los otros se sacaron al corregir las columnas angostas.",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "b",
+      "pagina": "portfolio/*.html",
+      "que": "En escritorio, la ficha abre con una foto abierta que deja la cara chica, y el nombre de Jenny pesa más que el maquillaje.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "b",
+      "pagina": "portfolio.html",
+      "que": "Los carteles de Lila, Cejas y Piel repiten la misma foto en dos tamaños.",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "c",
+      "pagina": "portfolio.html (copia con treinta)",
+      "que": "Sigue estirándose: casi 27 pantallas de celular con treinta trabajos.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "d",
+      "pagina": "index.html",
+      "que": "La portada le habla solo a quien se va a maquillar: en el celular no hay señal de producciones hasta abrir el menú o bajar varias pantallas.",
+      "gravedad": "media"
+    }
+  ]
+}

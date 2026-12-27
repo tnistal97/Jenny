@@ -1,0 +1,146 @@
+{
+  "evaluador": 2,
+  "revisados": {
+    "a": {
+      "contacto": {
+        "antes": 3,
+        "ahora": 3,
+        "razon": "El título de Contacto ya entra entero de 280 a 1440 px y en Producciones la barra lleva al pedido. El formulario sigue correcto y sin gracia al lado del portfolio, y eso es lo que le falta para subir."
+      },
+      "accesibilidad": {
+        "antes": 3,
+        "ahora": 3,
+        "razon": "El filtro elegido ya se anuncia. Pero al sacar las notas angostas, en el celular solo uno de los siete trabajos cuenta qué se hizo; antes eran tres."
+      }
+    },
+    "b": {
+      "contacto": {
+        "antes": 4,
+        "ahora": 4,
+        "razon": "Se corrigió lo que le faltaba: en Producciones, «¿Es para esta semana?» abre WhatsApp y «Escribile» ya manda el mensaje de una producción. La hoja y su confirmación siguen siendo las más cuidadas."
+      },
+      "crecer": {
+        "antes": 1,
+        "ahora": 3,
+        "razon": "La sesión de ocho fotos ahora las muestra todas, en un armado de tamaños distintos, y el visor las recorre; la de dos muestra las dos. Con treinta trabajos, la tira de caras sigue ordenada."
+      }
+    },
+    "c": {
+      "portfolio": {
+        "antes": 4,
+        "ahora": 4,
+        "razon": "Miré las siete fichas: las líneas ya no pasan por encima de un ojo, una ceja o una boca ajenos, y se lee mejor qué se hizo en cada parte de la cara. Sigue siendo la que mejor lleva de un trabajo a otro."
+      },
+      "contacto": {
+        "antes": 2,
+        "ahora": 3,
+        "razon": "Trabajos y Sobre Jenny ya tienen por dónde escribir: la barra en el celular y un cierre con botón en escritorio. En Producciones la barra pasa a «Pedí presupuesto»; el pedido es claro, pero más común que la hoja de B."
+      },
+      "accesibilidad": {
+        "antes": 3,
+        "ahora": 3,
+        "razon": "El filtro elegido ya se anuncia y los siete trabajos dicen qué se hizo. Quedó a la altura de B, que no se revisa en este punto y conserva el único 4."
+      },
+      "rendimiento": {
+        "antes": 3,
+        "ahora": 3,
+        "razon": "La foto principal aparece a los 2,4 segundos en la prueba de celular: antes eran 2,3, y sigue siendo la más rápida."
+      }
+    },
+    "d": {
+      "portfolio": {
+        "antes": 3,
+        "ahora": 3,
+        "razon": "A 360 px el coral ya abre con una foto grande del labio a medio pintar, y la luz se cuenta como lo que se ve. Las franjas y el fondo de color le siguen compitiendo a la cara."
+      },
+      "contacto": {
+        "antes": 3,
+        "ahora": 3,
+        "razon": "Las opciones ya parecen casillas, con círculo para una sola y cuadrado para varias, y la consulta pide lo mismo que las otras. Quedó clara, sin llegar al cuidado de la hoja de B."
+      },
+      "rendimiento": {
+        "antes": 2,
+        "ahora": 2,
+        "razon": "Bajó de 3,0 a 2,6 segundos, una mejora real, pero el 3 pide hasta 2,5."
+      }
+    }
+  },
+  "orden_forzado": {
+    "portfolio": [
+      "c",
+      "b",
+      "a",
+      "d"
+    ],
+    "impacto": [
+      "c",
+      "b",
+      "a",
+      "d"
+    ],
+    "identidad": [
+      "b",
+      "d",
+      "a",
+      "c"
+    ]
+  },
+  "preferida": "c",
+  "por_que": "No cambió: C sigue siendo la que mejor muestra el oficio, y ya no deja a nadie sin saber por dónde escribir. Pero B quedó más cerca, porque dejó de perder fotos y ya habla bien con una producción: en puntos siguen empatadas (B 85,75, C 84,25). Si Jenny quiere buscar primero marcas y productoras, B es una elección igual de buena.",
+  "fallas_que_siguen": [
+    {
+      "propuesta": "c",
+      "pagina": "portfolio.html, en la carga de treinta",
+      "que": "Treinta trabajos son casi 27 pantallas de celular, todas parecidas. No se tocó.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "c",
+      "pagina": "portfolio/labio-cacao-de-noche-11.html, en la carga de treinta",
+      "que": "La sesión de ocho fotos sigue siendo una columna de fotos casi iguales en el medio, con vacío a los dos lados en escritorio.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "c",
+      "pagina": "sobre-jenny.html",
+      "que": "No tiene ni una foto.",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "a",
+      "pagina": "portfolio.html",
+      "que": "A 360 px, seis de las siete fotos siguen teniendo entre 126 y 190 px de ancho: las caras quedan chicas.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "a",
+      "pagina": "portfolio.html",
+      "que": "Empeoró con la corrección: en el celular, «Cejas hacia arriba» y «Coral a medio pintar» perdieron la nota que contaba qué se hizo. Arriba dice «Cada uno cuenta qué se hizo» y ahora lo cumple uno solo.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "a",
+      "pagina": "index.html",
+      "que": "La foto principal sigue apareciendo a los 3,5 segundos en la prueba de celular.",
+      "gravedad": "media"
+    },
+    {
+      "propuesta": "b",
+      "pagina": "producciones.html",
+      "que": "«Escribile», arriba y en el pie, siempre dice «para esta semana», aunque la producción sea para dentro de un mes.",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "b",
+      "pagina": "index.html",
+      "que": "A 360 px la foto de la portada ocupa menos de la mitad del ancho y la cara queda cortada en el borde.",
+      "gravedad": "baja"
+    },
+    {
+      "propuesta": "d",
+      "pagina": "portfolio.html",
+      "que": "En el celular, «Cejas hacia arriba» y «Rosa ladrillo» no dicen con qué luz se ven, aunque la portada invita a mirar los trabajos por luz. En escritorio sí. Ya era así antes.",
+      "gravedad": "baja"
+    }
+  ]
+}
