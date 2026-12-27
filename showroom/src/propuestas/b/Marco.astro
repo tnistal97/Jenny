@@ -3,6 +3,7 @@ import Base from '@base/Base.astro';
 import { rutas } from '@base/contenido';
 import './b.css';
 import Cartel from './Cartel.astro';
+import { conTilde } from './letra';
 import { alPie, cartel, escribile } from './menu';
 import Nombre from './Nombre.astro';
 interface Props {
@@ -34,7 +35,7 @@ const fija = accion ?? { texto: 'Escribile a Jenny', href: e.href, mensaje: e.me
     <nav aria-label="Pie"><Cartel pagina={pagina} actual={actual} completo /></nav>
     <p>Jenny Rojas, makeup, hair &amp; brow artist en Buenos Aires</p>
   </footer>
-  <a class="barra alta" data-barra href={fija.href} data-wa={fija.mensaje}>{fija.texto}</a>
+  <a class:list={['barra alta', conTilde(fija.texto)]} data-barra href={fija.href} data-wa={fija.mensaje}>{fija.texto}</a>
   {!conPortada && (
     <dialog class="menu" id="menu" aria-label="Menú">
       <div class="cabecera">

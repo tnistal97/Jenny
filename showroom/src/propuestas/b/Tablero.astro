@@ -3,8 +3,8 @@
 import { cifra } from './letra';
 import { sumar, type Pieza } from './fila';
 import Obra from './Obra.astro';
-interface Props { filas: Pieza[][]; nivel?: 2 | 3; prioridad?: boolean; breve?: boolean }
-const { filas, nivel, prioridad = false, breve } = Astro.props;
+interface Props { filas: Pieza[][]; nivel?: 2 | 3; prioridad?: boolean }
+const { filas, nivel, prioridad = false } = Astro.props;
 const MEDIO = 0.2; // aire entre los dos trabajos, en altos de fila
 const medidas = filas.map((fila) => {
   const cuentas = fila.map((pieza) => sumar(pieza));
@@ -18,7 +18,7 @@ const medidas = filas.map((fila) => {
 <div class="tablero">
   {medidas.map(({ estilo, mitades }, i) => (
     <div class:list={['fila', estilo && 'de-a-dos']} style={estilo}>
-      {mitades.map(({ pieza, parte }) => <Obra pieza={pieza} parte={parte} nivel={nivel} prioridad={prioridad && i === 0} breve={breve} />)}
+      {mitades.map(({ pieza, parte }) => <Obra pieza={pieza} parte={parte} nivel={nivel} prioridad={prioridad && i === 0} />)}
     </div>
   ))}
 </div>

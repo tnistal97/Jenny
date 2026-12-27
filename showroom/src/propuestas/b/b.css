@@ -104,7 +104,7 @@ h1, h2, h3 { font-weight: 500; }
   .logo svg { height: 2.375rem; }
   .solo-grande { display: block; }
   .menu-abrir { display: none; }
-  .cabecera .cartel { gap: 0 1.5rem; }
+  .cabecera .cartel { flex-wrap: nowrap; justify-content: flex-end; gap: 0 clamp(0.625rem, 13vw - 7.4375rem, 1.5rem); } /* entra en un renglón desde 992 px */
   .cabecera .cartel-accion a { padding-inline: 0.22em; }
   .cabecera .cartel-accion .nexo { color: var(--gris); }
   .pie { padding-block: 3rem 2rem; }
@@ -276,14 +276,25 @@ h1, h2, h3 { font-weight: 500; }
 .ficha-dos { display: grid; gap: 2.75rem; }
 .ficha-texto { display: grid; gap: 0.75rem; align-content: start; }
 .ficha-texto h1 { font-size: clamp(4rem, 3rem + 4.6vw, 7.5rem); line-height: 0.92; white-space: normal; }
+.ficha-texto h1.con-tilde { margin-top: -0.15em; line-height: 1.2; }
 .ficha-texto p { max-width: 38em; }
 .ficha-texto .boton { margin-top: 0.625rem; }
 
-/* Los créditos del final: un eje, el rol a la izquierda y lo que se sabe a la derecha. Lo que falta va junto. */
+/* Los créditos del final: un eje, el rol a la izquierda y lo que se sabe a la derecha. Lo que falta va junto y en chico. */
 .creditos { display: grid; gap: 0.875rem; align-content: start; }
 .creditos > div { display: grid; grid-template-columns: 5.25rem 1fr; align-items: center; gap: 0.875rem; }
 .creditos dt { display: grid; justify-items: end; text-align: right; line-height: 1.2; color: var(--gris); }
 .creditos dd { font-size: clamp(3.25rem, 1.9rem + 4.5vw, 6.25rem); line-height: 0.9; white-space: normal; text-wrap: balance; }
+.creditos .falta dd { font-size: var(--t-texto); line-height: 1.2; }
+
+/* Las demás fotos, enteras. Cada una crece según su proporción: la fila se justifica sola y todas quedan del mismo alto.
+   En el celular cada fila se parte en otras más cortas, de borde a borde. */
+.tira { --junta: 0.375rem; margin-top: var(--bloque); }
+.tira, .tramo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--junta); }
+.parte-tira { display: flex; gap: var(--junta); width: 100%; max-width: calc(min(var(--tope), 88svh) * var(--suma)); margin: 0 auto; }
+.tira a { flex: calc(var(--r) * 9) 1 0; min-width: 0; aspect-ratio: var(--r); }
+.tira picture { display: contents; }
+.tira img { width: 100%; height: 100%; object-fit: cover; }
 
 .cerca { display: grid; gap: 1.75rem; margin: var(--bloque) var(--margen) 0; }
 .cerca figure { width: min(100%, var(--ancho)); }
@@ -296,7 +307,7 @@ h1, h2, h3 { font-weight: 500; }
 .notas dt { justify-self: end; font-size: 3rem; line-height: 0.92; }
 .notas dd { line-height: 1.35; }
 
-.siguiente { display: grid; gap: 1rem; margin: var(--bloque) var(--margen) 0; }
+.siguiente { --entre: 2.5rem; display: grid; gap: 1rem; margin: var(--bloque) var(--margen) 0; } /* menos aire arriba que en el tablero: la tilde de «Línea» no toca el rótulo */
 .siguiente > p { color: var(--gris); }
 .siguiente .cartel { margin-top: 2.5rem; }
 .nexo-largo { display: block; max-width: 9em; white-space: normal; }
@@ -313,6 +324,9 @@ h1, h2, h3 { font-weight: 500; }
   .ficha-datos { flex: 1 1 26rem; width: auto; margin: 0; }
   .notas > div { grid-template-columns: 8.5rem 1fr; gap: 1.25rem; }
   .notas dt { font-size: 3.75rem; }
+  .tira { --junta: 0.75rem; width: calc(100% - var(--margen) * 2); max-width: min(var(--ancho), 88svh * var(--suma)); margin-inline: auto; }
+  .tramo { display: flex; }
+  .parte-tira { display: contents; }
 }
 @media (min-width: 62rem) {
   .cerca:not(.sola) { grid-template-columns: min(45%, var(--ancho)) 1fr; gap: clamp(1.5rem, 2.8vw, 3rem); }
@@ -367,7 +381,7 @@ h1, h2, h3 { font-weight: 500; }
 
 .papel { background: var(--papel); color: var(--tinta); color-scheme: light; }
 .papel .boton { background: var(--tinta); color: var(--papel); }
-.boton.con-tilde { padding-top: 0.36em; }
+:is(.boton, .barra).con-tilde { padding-top: 0.36em; }
 .papel .boton:hover { background: var(--papel); color: var(--tinta); box-shadow: inset 0 0 0 3px var(--tinta); }
 .de-produccion { margin-top: var(--bloque); padding: 1.5rem var(--margen) 2rem; container-type: inline-size; }
 .produccion-fila { --h: calc(100cqw / 2.7408); display: grid; gap: 1.25rem; }
@@ -401,7 +415,7 @@ main:has(> .cierre:last-child) + .pie { margin-top: 0; border-top: 0; }
   .casilleros li:last-child:nth-child(odd) { grid-column: auto; }
   .casilleros li { min-height: 5.5rem; }
   .preguntas { grid-template-columns: 34fr 66fr; gap: 1.75rem; }
-  .preguntas dl { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+  .preguntas dl:has(> :nth-child(2)) { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
   .cierre a { padding-block: 2.5rem 2rem; }
   .cierre-celular { display: none; }
   .cierre-ancho { display: block; }
@@ -416,7 +430,11 @@ main:has(> .cierre:last-child) + .pie { margin-top: 0; border-top: 0; }
 .set-foto { margin: 0 calc(var(--margen) * -1); }
 .set-foto picture, .planilla picture { display: contents; }
 .set-foto img { width: 100%; height: auto; object-fit: cover; }
-.set .bajada { margin-top: 0.875rem; }
+.set-pie { display: grid; gap: 1rem; margin-top: 0.875rem; }
+/* Lo urgente no espera a la hoja. */
+.urgente { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.625rem; }
+.urgente .nexo { color: var(--luz); }
+.urgente .boton { font-size: 2.75rem; }
 
 /* La hoja: papel sobre la mesa negra. Los filetes son el fondo que asoma entre casilleros, así nunca se duplican. */
 .planilla { display: block; max-width: 90rem; margin: 1.75rem auto 0; padding: 1.25rem var(--margen) 1.25rem; container-type: inline-size; }
@@ -451,6 +469,11 @@ main:has(> .cierre:last-child) + .pie { margin-top: 0; border-top: 0; }
 :is(.planilla, .form-consulta) .opcion input { appearance: none; flex: none; display: grid; width: 1.375rem; height: 1.375rem; border: 2px solid; border-radius: 0; background: none; outline: none; cursor: pointer; }
 :is(.planilla, .form-consulta) .opcion input:checked::before { content: ''; margin: 1px; background: currentColor; clip-path: polygon(0 16%, 16% 0, 50% 34%, 84% 0, 100% 16%, 66% 50%, 100% 84%, 84% 100%, 50% 66%, 16% 100%, 0 84%, 34% 50%); }
 
+/* De qué trabajo viene el pedido, y el aviso sin JavaScript: dos casilleros más. */
+.planilla .form-referencia, .planilla .sin-js { padding: 0.75rem; border: 1px solid; font-size: var(--t-bajada); line-height: 1.3; }
+.planilla .form-referencia { width: max-content; max-width: 100%; margin-bottom: 1.25rem; padding-block: 0.5rem; font-weight: 500; }
+.planilla .sin-js { margin: 1.5rem 0 0; border-width: 3px; }
+
 /* El error invierte el casillero: se ve de lejos y no usa el rojo, que es de Jenny. */
 .casillero .error { padding: 0.25rem 0.75rem 0.5rem; font-weight: 500; line-height: 1.3; }
 .casillero:has([aria-invalid]) { background: var(--tinta); color: var(--papel); color-scheme: dark; border: solid var(--papel); border-width: 1px 0; }
@@ -484,7 +507,7 @@ main:has(> .cierre:last-child) + .pie { margin-top: 0; border-top: 0; }
   .set-foto { height: var(--h); margin: 0; }
   .set-foto img { width: auto; height: 100%; }
   .set { padding-top: 0.75rem; }
-  .set .bajada { margin-top: 1.25rem; }
+  .set-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; margin-top: 1.25rem; }
   .planilla { width: calc(100% - var(--margen) * 2); margin-top: 2.25rem; padding: 2.25rem 2.5rem 2.5rem; }
   .planilla .jenny { font-size: 3.75rem; }
   .planilla-cima p { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 2rem; }
@@ -499,7 +522,7 @@ main:has(> .cierre:last-child) + .pie { margin-top: 0; border-top: 0; }
 }
 @media (min-width: 62rem) {
   .planilla-cima { grid-template-columns: 1fr auto; align-items: end; gap: 1.125rem 2.5rem; }
-  .planilla-cima h2 { --h: calc(100cqw * 0.52 / var(--k)); }
+  .planilla-cima h2 { --h: calc(min(52cqw, 100cqw - 28rem) / var(--k)); }
   .planilla-cima dl { grid-template-columns: 11rem 14rem; min-height: 5.75rem; }
 }
 @media (min-width: 75rem) {
@@ -577,6 +600,7 @@ main:has(> .cierre:last-child) + .pie { margin-top: 0; border-top: 0; }
 .form-consulta .opcion { min-height: 3.25rem; padding: 0.375rem 0.625rem; background: var(--papel); }
 .form-consulta .aviso { padding: 0 0.75rem 0.625rem; font-weight: 500; }
 .form-consulta .form-cierre { gap: 0; background: var(--papel); }
+.form-consulta .sin-js { margin: 0; padding: 0.75rem; background: var(--papel); font-weight: 500; }
 .form-consulta .boton { width: 100%; padding: 0.3em 0.3em 0.25em; background: var(--tinta); color: var(--papel); font: 400 clamp(3rem, 2.4rem + 2vw, 4.5rem)/0.9 var(--alta); text-transform: uppercase; white-space: normal; }
 .form-consulta .boton:hover { background: var(--papel); color: var(--tinta); box-shadow: inset 0 0 0 3px var(--tinta); }
 .form-consulta .form-cierre .ayuda { padding: 0.75rem; }

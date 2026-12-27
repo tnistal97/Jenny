@@ -1,24 +1,57 @@
-import { encuadres, vista, type Trabajo } from '@base/contenido';
+import { anchoLegible, encuadres, vista, type Trabajo } from '@base/contenido';
+import { proporcion, topeDe } from './fila';
+import { cifra } from './letra';
 import { primero } from './montaje';
 
 interface Plano { foto: string; ancho: string; celular: string }
-// La foto que abre la ficha junto al crédito, y el primer plano grande de más abajo. Lo que no está acá se arma solo.
-const A_MANO: Record<string, { apertura?: Plano; cerca?: Plano }> = {
-  'sombra-lila-metalizada': { cerca: { foto: 'f03', ancho: 'detalle-rostro', celular: 'detalle-rostro' } },
-  'labio-coral-a-pincel': { cerca: { foto: 'f06', ancho: 'retrato', celular: 'retrato' } },
-  'labio-cacao-de-noche': { apertura: { foto: 'f05', ancho: 'horizontal', celular: 'tapa-vertical' }, cerca: { foto: 'f05', ancho: 'retrato', celular: 'retrato' } },
-  'rubor-alto-y-linea-corta': { apertura: { foto: 'f07', ancho: 'tapa-vertical', celular: 'tapa-vertical' }, cerca: { foto: 'f07', ancho: 'doble', celular: 'doble' } },
-};
+// Lo elegido mirando cada foto: con qué encuadre abre y con cuál se acerca. Una foto nueva se arma sola.
+const APERTURA: Record<string, string> = { f07: 'tapa-vertical' };
+const CERCA: Record<string, string> = { f03: 'detalle-rostro', f05: 'retrato', f07: 'doble' };
 
-export function planosDe(t: Trabajo): { apertura: Plano; cerca: Plano } {
-  const foto = t.portada.toLowerCase();
-  const cara = primero(foto, 'cara', 'detalle-rostro', 'retrato', 'tapa-vertical');
+/** Todas las fotos del trabajo, en su orden y sin repetir. La portada va primera. */
+const fotosDe = (t: Trabajo) => [...new Set([t.portada, ...[...t.fotos].sort((a, b) => a.orden - b.orden).map((f) => f.id)].map((id) => id.toLowerCase()))];
+
+/**
+ * Dónde va cada foto. La portada abre, junto al crédito. Si hay una segunda, acompaña a las notas; si hay más, van todas
+ * en filas y a las notas las acompaña la portada, de cerca.
+ */
+export function planosDe(t: Trabajo): { apertura: Plano; cerca: Plano; resto: string[] } {
+  const [portada, ...otras] = fotosDe(t) as [string, ...string[]];
+  const segunda = otras.length === 1 ? otras[0] : undefined;
+  const cerca = segunda
+    ? ['retrato', 'tapa-vertical'].find((c) => encuadres(segunda).includes(c) && anchoLegible(segunda, c) >= 340) ?? 'completa'
+    : CERCA[portada] ?? primero(portada, 'cara', 'detalle-rostro', 'retrato', 'tapa-vertical');
   return {
-    apertura: { foto, ancho: primero(foto, 'horizontal', 'tapa-horizontal'), celular: primero(foto, 'tapa-vertical') },
-    cerca: { foto, ancho: cara, celular: cara },
-    ...A_MANO[t.slug],
+    apertura: { foto: portada, ancho: APERTURA[portada] ?? primero(portada, 'horizontal', 'tapa-horizontal'), celular: primero(portada, 'tapa-vertical') },
+    cerca: { foto: segunda ?? portada, ancho: cerca, celular: cerca },
+    resto: segunda ? [] : otras,
   };
 }
+
+/** Una fila de fotos enteras: cuánto suman sus proporciones y hasta qué alto se pueden mostrar todas. */
+const medida = (fotos: string[]) => ({
+  suma: cifra(fotos.reduce((s, f) => s + proporcion(f, 'completa'), 0)),
+  tope: Math.floor(Math.min(768, ...fotos.map((f) => topeDe(f, 'completa') / proporcion(f, 'completa')))),
+});
+
+/** Parte la lista en filas, sin desordenarla: que cada una sume lo más cerca posible de `justo` y, si lleva varias, nunca más de `maximo`. */
+function partir(fotos: string[], justo: number, maximo: number): string[][] {
+  // Desde la última hacia atrás: la mejor manera de repartir lo que queda a partir de cada foto.
+  const mejor: Array<{ costo: number; filas: string[][] }> = [{ costo: 0, filas: [] }];
+  for (let desde = fotos.length - 1; desde >= 0; desde--) {
+    const opciones = fotos.slice(desde).map((_, i, cola) => {
+      const fila = cola.slice(0, i + 1);
+      const { suma } = medida(fila);
+      const despues = mejor[i]!;
+      return { costo: i > 0 && suma > maximo ? Infinity : Math.log(suma / justo) ** 2 + despues.costo, filas: [fila, ...despues.filas] };
+    });
+    mejor.unshift(opciones.reduce((a, b) => (b.costo < a.costo ? b : a)));
+  }
+  return mejor[0]!.filas;
+}
+
+/** Las fotos en filas para pantalla ancha, y cada fila partida otra vez para el celular. */
+export const enFilas = (fotos: string[]) => partir(fotos, 2.6, 3.7).map((fila) => ({ ...medida(fila), partes: partir(fila, 1.5, 1.65).map((parte) => ({ ...medida(parte), fotos: parte })) }));
 
 export interface Escena { detalles: Array<{ foto: string; vista: string; epigrafe: string }>; notas: Trabajo['notas'] }
 const TEMAS = [

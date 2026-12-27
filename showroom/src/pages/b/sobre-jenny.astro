@@ -18,9 +18,6 @@ const [primero, ...resto] = parrafos(p.fields.texto);
     <div class="sobre-texto">
       <p class="oficio-lead">{primero}</p>
       {resto.map((x) => <p>{x}</p>)}
-      <dl class="creditos">
-        <div class="falta"><dt><span>En sus</span><span>palabras</span></dt><dd class="alta">A confirmar</dd></div>
-      </dl>
       <p class="nota"><strong>Nota para esta propuesta.</strong> {FALTA_JENNY}</p>
     </div>
     {t && (

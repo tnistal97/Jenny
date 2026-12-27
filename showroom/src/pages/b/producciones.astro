@@ -1,5 +1,5 @@
 ---
-import { paginas, parrafos, preguntas, rutas, trabajos } from '@base/contenido';
+import { mensajeProduccion, paginas, parrafos, rutas, trabajos } from '@base/contenido';
 import Cuadro from '../../propuestas/b/Cuadro.astro';
 import Marco from '../../propuestas/b/Marco.astro';
 import { filasDe } from '../../propuestas/b/montaje';
@@ -8,27 +8,27 @@ import Planilla from '../../propuestas/b/Planilla.astro';
 import Tablero from '../../propuestas/b/Tablero.astro';
 const p = paginas.producciones;
 const f = p.fields;
-const pregunta = preguntas.find((q) => q.scope === 'producciones');
+const r = rutas('b');
 // Los trabajos donde consta que hubo un equipo.
 const deEquipo = trabajos.filter((t) => t.aclaracion).slice(0, 3);
 ---
-<Marco titulo={p.seo.title} descripcion={p.seo.description} pagina="producciones" actual={rutas('b').producciones} accion={{ texto: 'Completá la hoja', href: '#pedido' }}>
+<Marco titulo={p.seo.title} descripcion={p.seo.description} pagina="producciones" actual={r.producciones} accion={{ texto: 'Completá la hoja', href: '#pedido' }}>
   <div class="set">
     <div class="set-fila">
       <h1><span class="nexo"><span>maquillaje</span> <span>para</span></span> <Palabra texto="Producciones" /></h1>
       <div class="set-foto"><Cuadro foto="f03" ancho="panoramica" sizes="40vw" prioridad /></div>
     </div>
-    <p class="bajada">{f.bajada}</p>
+    <div class="set-pie">
+      <p class="bajada">{f.bajada}</p>
+      <p class="urgente" data-contacto><span class="nexo"><span>¿Es para</span> <span>esta semana?</span></span> <a class="boton alta" href={r.contacto} data-wa={mensajeProduccion}>Escribile por WhatsApp</a></p>
+    </div>
   </div>
 
   <Planilla />
 
   <section class="seccion preguntas" aria-label={f.presupuestoTitulo}>
     <h2 class="alta">{f.presupuestoTitulo}</h2>
-    <dl>
-      <div><dt>{f.presupuesto}</dt>{parrafos(f.como).map((x) => <dd>{x}</dd>)}</div>
-      {pregunta && <div><dt>{pregunta.question}</dt><dd>{pregunta.answer}</dd></div>}
-    </dl>
+    <dl><div><dt>{f.presupuesto}</dt>{parrafos(f.como).map((x) => <dd>{x}</dd>)}</div></dl>
   </section>
 
   {deEquipo.length > 0 && (

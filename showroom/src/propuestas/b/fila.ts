@@ -14,7 +14,7 @@ export function palabraDe(t: Trabajo): string {
   const palabras = t.titulo.split(/[^\p{L}\d]+/u).filter((p) => p && !MENUDAS.has(p.toLowerCase()));
   return palabras.find((p) => p.length <= 9) ?? palabras[0] ?? 'Nuevo';
 }
-const proporcion = (id: string, cual: string) => { const v = vista(id, cual); return v.ancho / v.alto; };
+export const proporcion = (id: string, cual: string) => { const v = vista(id, cual); return v.ancho / v.alto; };
 /** Ancho hasta el que una foto se puede mostrar: el nítido por 1,35, con un pelo de margen. */
 export const topeDe = (id: string, cual: string) => anchoLegible(id, cual) * 1.34;
 

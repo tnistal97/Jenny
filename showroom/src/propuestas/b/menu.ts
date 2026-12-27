@@ -1,4 +1,4 @@
-import { mensajeGeneral, rutas } from '@base/contenido';
+import { mensajeGeneral, mensajeProduccion, rutas } from '@base/contenido';
 
 const r = rutas('b');
 export interface Entrada { nexo: [string, string]; texto: string; href: string }
@@ -14,4 +14,4 @@ export const alPie: Entrada[] = [
   { nexo: ['seguila', 'en'], texto: 'Instagram', href: r.instagram },
   { nexo: ['cómo usa', 'tus datos'], texto: 'Privacidad', href: r.privacidad },
 ];
-export const escribile = (pagina: string) => ({ nexo: ['por', 'WhatsApp'] as [string, string], texto: 'Escribile', href: r.contacto, mensaje: mensajeGeneral(pagina) });
+export const escribile = (pagina: string) => ({ nexo: ['por', 'WhatsApp'] as [string, string], texto: 'Escribile', href: r.contacto, mensaje: pagina === 'producciones' ? mensajeProduccion : mensajeGeneral(pagina) });

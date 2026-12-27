@@ -40,6 +40,9 @@ export function medir(texto: string): Medida {
   return { k: (avance - izq - der) / MAYUSCULA, izq: izq / EM, sube: Math.max(0, ...letras.map((l) => SUBE[l] ?? 0)), baja: Math.max(0, ...letras.map((l) => BAJA[l] ?? 0)), em: avance / EM };
 }
 
+/** Lo que lleva una tilde necesita más aire arriba. */
+export const conTilde = (texto: string) => (medir(texto).sube > 0 ? 'con-tilde' : undefined);
+
 /** El aire entre una foto y una palabra es el mismo que hay entre dos letras: la foto se compone como una letra más. */
 export const AIRE = 128 / MAYUSCULA;
 /** Entre dos fotos de la misma fila. */

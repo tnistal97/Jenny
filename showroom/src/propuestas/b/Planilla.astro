@@ -3,13 +3,14 @@
 // formulario común; el envío, los avisos y el resumen los resuelve @base/base.ts.
 import { paginas, rutas } from '@base/contenido';
 import { DURACIONES, TIPOS_DE_PRODUCCION } from '@base/mensajes';
+import SinJavaScript from '@base/SinJavaScript.astro';
 import Palabra from './Palabra.astro';
 const id = 'pedido';
 const servicios = ['Maquillaje', 'Peinado', 'Cejas', 'Retoques durante la jornada'];
 // Que «e-commerce» y «(4 h)» no se partan al final del renglón.
 const unido = (t: string) => t.replace('e-c', 'e-\u2060c').replace(' h)', '\u00a0h)');
 ---
-<form class="form planilla papel" id={id} data-form="pedido" aria-labelledby={`${id}-titulo`} novalidate>
+<form class="form planilla papel" id={id} data-form="pedido" aria-labelledby={`${id}-titulo`} method="dialog" novalidate>
   <div class="planilla-cima">
     <Palabra texto="Hoja de producción" como="h2" id={`${id}-titulo`} />
     <dl>
@@ -104,24 +105,10 @@ const unido = (t: string) => t.replace('e-c', 'e-\u2060c').replace(' h)', '\u00a
     </div>
   </fieldset>
 
+  <SinJavaScript />
   <div class="planilla-cierre">
     <button type="submit" class="alta">Enviar pedido</button>
     <p>Le llega a Jenny. Hasta que ella te diga que sí, la fecha sigue libre. Usa estos datos solo para responderte.</p>
   </div>
   <div class="form-listo" tabindex="-1" hidden></div>
 </form>
-
-<script>
-  const hoja = document.querySelector<HTMLFormElement>('.planilla');
-  if (hoja) {
-    // El kit marca el error con aria-invalid vacío, y vacío se lee como «sin error».
-    new MutationObserver((cambios) => {
-      for (const { target } of cambios) if (target instanceof Element && target.getAttribute('aria-invalid') === '') target.setAttribute('aria-invalid', 'true');
-    }).observe(hoja, { subtree: true, attributeFilter: ['aria-invalid'] });
-    // «Email o WhatsApp»: completar uno retira el aviso que quedó en el otro.
-    hoja.addEventListener('input', (e) => {
-      const campo = e.target as HTMLInputElement;
-      if (e.isTrusted && (campo.name === 'whatsapp' || campo.name === 'email')) hoja.querySelector(`[name="${campo.name === 'email' ? 'whatsapp' : 'email'}"]`)?.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-  }
-</script>
