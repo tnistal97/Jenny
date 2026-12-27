@@ -2,7 +2,7 @@
 
 | # | Lo que pediste | Dónde está |
 |---|---|---|
-| 1 | Auditoría del sitio actual | [`auditoria/01-auditoria-tecnica.md`](auditoria/01-auditoria-tecnica.md) |
+| 1 | Auditoría del sitio actual | [`auditoria/01-auditoria-tecnica.md`](auditoria/01-auditoria-tecnica.md). La final del sitio nuevo: [`auditoria/03-seguridad-y-datos.md`](auditoria/03-seguridad-y-datos.md) |
 | 2 | Inventario de Instagram | [`contenido/instagram.md`](contenido/instagram.md) y [`inventario-instagram.csv`](contenido/inventario-instagram.csv). Está incompleto: Instagram no abre desde acá |
 | 3 | Fotografías elegidas y su autorización | [`contenido/fotografias.md`](contenido/fotografias.md) y [`contenido/autorizaciones.md`](contenido/autorizaciones.md). El estado de cada permiso, en [`catalogo.json`](../contenido/fotos/catalogo.json) |
 | 4 | Cuatro propuestas navegables | [`showroom/`](../showroom/) |
