@@ -12,7 +12,9 @@
     "dev": "astro dev --port 4400",
     "build": "astro build && node scripts/relativizar.mjs",
     "preview": "node scripts/servir.mjs dist 4400",
-    "tipos": "astro check"
+    "tipos": "astro check",
+    "capturas": "node scripts/capturas.mjs",
+    "revisar": "node scripts/mirar.mjs"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^6.0.0",
