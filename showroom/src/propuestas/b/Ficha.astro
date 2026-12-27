@@ -104,7 +104,7 @@ const porCiento = (foto: string, suma: number) => Math.ceil((proporcion(foto, 'c
       <p class="bajada">El siguiente</p>
       <Obra pieza={piezaDe(sigue)} nivel={2} />
       <ul class="cartel">
-        {parecidos.map((x) => <li><span class="nexo nexo-largo">{x.motivo}</span> <a class="alta" href={r.trabajo(x.trabajo.slug)}>{palabraDe(x.trabajo)}</a></li>)}
+        {parecidos.map((x) => <li><span class="nexo nexo-largo">{x.motivo}</span> <a class:list={['alta', conTilde(palabraDe(x.trabajo))]} href={r.trabajo(x.trabajo.slug)}>{palabraDe(x.trabajo)}</a></li>)}
         <li><span class="nexo"><span>volvé</span> <span>a los</span></span> <a class="alta" href={`${r.portfolio}#${t.slug}`}>Trabajos</a></li>
       </ul>
     </aside>

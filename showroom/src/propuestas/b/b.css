@@ -54,6 +54,10 @@ h1, h2, h3 { font-weight: 500; }
 .alta { font-family: var(--alta); font-weight: 400; font-kerning: none; font-synthesis: none; text-transform: uppercase; white-space: nowrap; }
 /* La mayúscula mide 0,84375 em. Con este interlineado, su techo y su base caen justo en los bordes de la caja. */
 .palabra, .renglon { display: block; font-size: calc(var(--h) / 0.84375); line-height: 0.79342; height: 0.84375em; width: calc(var(--h) * var(--k)); text-indent: calc(var(--izq) * -1); }
+/* Six Caps trae una caja un tercio más alta que su tinta, y a este tamaño tapaba lo que tiene arriba. La letra grande no recibe
+   el puntero; en un enlace o un botón, la caja corta en su borde. La cabecera, además, va siempre por encima. */
+.palabra, .renglon { pointer-events: none; }
+:is(a, button, label).alta { overflow: hidden; overflow: clip; }
 .pila { container-type: inline-size; }
 .renglon { --h: calc(100cqw / var(--k)); margin-top: calc(100cqw * var(--aire)); text-decoration: none; }
 .nexo { display: inline-grid; font-size: var(--t-nexo); line-height: 1.08; text-align: right; color: var(--gris); white-space: nowrap; }
@@ -66,13 +70,15 @@ h1, h2, h3 { font-weight: 500; }
 .cartel { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.125rem 0.875rem; }
 .cartel li { display: flex; align-items: center; gap: 0.5rem; }
 .cartel a { display: block; padding: 0.13em 0.05em 0.09em; font-size: var(--t-menu); line-height: 0.84375; text-decoration: none; }
+/* Con la caja cortada en el borde, una tilde necesita su aire adentro. */
+.cartel a.con-tilde { padding-top: 0.32em; }
 .cartel a:hover { background: var(--luz); color: var(--noche); }
 .cartel a[aria-current] { box-shadow: inset 0 -3px 0 currentColor; }
 .cartel-accion a { background: var(--luz); color: var(--noche); }
 
 /* ───────── Cabecera, menú, pie y acción fija ───────── */
 
-.cabecera { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; padding: 0 var(--margen); }
+.cabecera { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; padding: 0 var(--margen); }
 .logo { display: flex; align-items: center; min-height: 2.75rem; }
 .logo svg { width: auto; height: 1.875rem; overflow: visible; }
 .menu-abrir { display: flex; align-items: center; min-height: 2.75rem; padding: 0; border: 0; background: none; font-weight: 500; text-decoration: none; }
