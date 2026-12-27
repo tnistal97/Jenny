@@ -84,7 +84,8 @@ export function iniciarVisor(raiz: ParentNode = document): () => void {
         img.decoding = 'async';
         // Solo se baja la foto elegida y sus vecinas: el resto, cuando se acercan a la pantalla.
         img.loading = Math.abs(i - actual) <= 1 ? 'eager' : 'lazy';
-        img.sizes = f.ancho && f.alto ? `min(100vw, calc(${(f.ancho / f.alto).toFixed(4)} * 86vh))` : '100vw';
+        // Nunca más ancha que su archivo: un acercamiento chico se ve nítido y chico, no grande y blando.
+        img.sizes = f.ancho && f.alto ? `min(100vw, calc(${(f.ancho / f.alto).toFixed(4)} * 86vh), ${f.ancho}px)` : '100vw';
         if (f.srcset) img.srcset = f.srcset;
         img.src = f.src;
         img.addEventListener('dblclick', (e) => alternarAcercar(e));

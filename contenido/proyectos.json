@@ -3,7 +3,7 @@
   "actualizado": "2026-12-27",
   "reglas": [
     "Va junto con contenido/fotos/catalogo.json: ahí están los archivos, los permisos, el foco y el ancho máximo de cada foto. Acá, los trabajos y lo que el catálogo no tiene.",
-    "Las cuatro propuestas usan estos nueve trabajos sin cambiar los textos. En el sitio público ninguno pasa de borrador hasta cerrar sus pendientes.",
+    "Las cuatro propuestas usan los siete trabajos acreditados a Jenny, sin cambiar los textos: los dos con «respaldo: ninguno» no se muestran. En el sitio público ninguno pasa de borrador hasta cerrar sus pendientes.",
     "Privado, nunca en el HTML: respaldo, estado, pendientes y todo crédito con «verificado: false», salvo Maquillaje. El enlace de Instagram lleva a una publicación donde se nombra a la persona: también espera la verificación.",
     "«respaldo» dice de dónde sale que Jenny maquilló: «publicacion» (crédito con enlace), «web-actual» (solo lo dice la web) o «ninguno» (sin crédito escrito: por eso oficios y créditos van vacíos).",
     "«rasgos» arma las categorías que se ven hoy: hasta dos por trabajo, qué mirar primero. «tipo» es provisorio mientras sea borrador, va como etiqueta y se vuelve categoría con tres trabajos publicados.",

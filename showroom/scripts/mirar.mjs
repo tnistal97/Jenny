@@ -16,6 +16,7 @@ const url = arg('url', 'http://localhost:4400');
 const salida = arg('salida', join('/tmp/claude-0/s/582271660321/scratchpad/mirar', letra));
 const PAGINAS = {
   inicio: 'index.html', portfolio: 'portfolio.html', trabajo: 'portfolio/sombra-lila-metalizada.html', serie: 'portfolio/labio-coral-a-pincel.html', ficha: 'portfolio/piel-satinada.html',
+  cejas: 'portfolio/cejas-hacia-arriba.html', noche: 'portfolio/labio-cacao-de-noche.html', ladrillo: 'portfolio/labio-rosa-ladrillo.html', rubor: 'portfolio/rubor-alto-y-linea-corta.html',
   maquillaje: 'maquillaje.html', producciones: 'producciones.html', sobre: 'sobre-jenny.html', contacto: 'contacto.html', privacidad: 'privacidad.html',
 };
 const PANTALLAS = { escritorio: [1440, 900], notebook: [1280, 720], tableta: [820, 1106], iphone: [390, 664], android: [360, 640], ancha: [1920, 1080] };
@@ -45,7 +46,7 @@ for (const pantalla of pantallas) {
     await p.waitForTimeout(150);
     await p.screenshot({ path: join(salida, `${nombre}-${pantalla}.jpg`), type: 'jpeg', quality: 82 });
     // Recorre la página para que carguen las fotos diferidas.
-    await p.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } await Promise.all([...document.images].map((i) => i.decode().catch(() => {}))); scrollTo(0, 0); });
+    await p.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } await Promise.race([Promise.all([...document.images].map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 4000))]); scrollTo(0, 0); });
     malos.push(...await p.evaluate(({ celular, nombres, nombre }) => {
       const malos = [];
       const visible = (e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && !e.closest('.oculto, .saltar, dialog:not([open])'); };
@@ -80,7 +81,7 @@ for (const pantalla of pantallas) {
         if (![...document.querySelectorAll('[data-wa], a[href*="contacto"], form [type=submit]')].some(enPantalla)) malos.push('primera pantalla: no hay forma de contacto a la vista');
         if (![...document.querySelectorAll('a[href*="portfolio"]')].some(enPantalla)) malos.push('primera pantalla: no hay entrada a los trabajos a la vista');
         const leido = [...document.querySelectorAll('body *')].filter((e) => e.childElementCount === 0 && e.textContent.trim() && enPantalla(e)).map((e) => e.textContent).join(' ') + [...document.querySelectorAll('h1, header p, main p')].filter(enPantalla).map((e) => e.textContent).join(' ');
-        if (!/buenos aires/i.test(leido) || !/(makeup|maquillaje|maquilladora)/i.test(leido)) malos.push('primera pantalla: no se leen el oficio y la ciudad');
+        if (!/buenos\s+aires/i.test(leido) || !/(makeup|maquillaje|maquilladora)/i.test(leido)) malos.push('primera pantalla: no se leen el oficio y la ciudad');
         if (!/maquillaje[^.]{0,20}jenny rojas/i.test(document.querySelector('main')?.textContent ?? '')) malos.push('portada: nada aclara que la persona de la foto no es Jenny (falta «Maquillaje: Jenny Rojas» junto a la foto)');
       }
       const todo = document.documentElement.outerHTML.toLowerCase();

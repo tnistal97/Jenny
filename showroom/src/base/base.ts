@@ -107,7 +107,7 @@ for (const form of todos<HTMLFormElement>('form[data-form="pedido"]')) {
   const marcar = (n: string, texto: string) => {
     const error = form.querySelector(`#${form.id}-${n}-error`);
     if (error) error.textContent = texto;
-    for (const c of todos<HTMLInputElement>(`[name="${n}"]`, form)) c.toggleAttribute('aria-invalid', !!texto);
+    for (const c of todos<HTMLInputElement>(`[name="${n}"]`, form)) { if (texto) c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid'); }
   };
   const revisar = (): Array<[string, string]> => {
     const { uno, varios } = datosDe(form);
@@ -126,9 +126,10 @@ for (const form of todos<HTMLFormElement>('form[data-form="pedido"]')) {
   };
   campo('adefinir').addEventListener('change', () => { campo('fecha').disabled = campo('adefinir').checked; if (campo('adefinir').checked) marcar('fecha', ''); });
   // Un error se retira apenas se corrige, pero ninguno aparece antes de enviar.
-  form.addEventListener('input', (e) => {
-    const n = (e.target as HTMLInputElement).name;
-    if (n && !revisar().some(([x]) => x === n)) marcar(n, '');
+  // También si se corrigió en otro campo: un WhatsApp resuelve la falta de email.
+  form.addEventListener('input', () => {
+    const siguen = new Set(revisar().map(([n]) => n));
+    for (const c of todos<HTMLInputElement>('[aria-invalid]', form)) if (!siguen.has(c.name)) marcar(c.name, '');
   });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -165,7 +166,7 @@ for (const form of todos<HTMLFormElement>('form[data-form="pedido"]')) {
     listo.append(
       crear('p', 'Demostración: en esta propuesta el pedido no se envía ni se guarda', 'hoja-rotulo'),
       crear('h2', 'Recibimos tu pedido.'),
-      crear('p', `Es el P-${ref}. Jenny te responde a ${pedido.email || pedido.whatsapp}. La fecha queda tomada recién cuando ella te la confirme.`),
+      crear('p', `Es el P-${ref}. Jenny te responde a ${pedido.email || pedido.whatsapp}. Hasta que ella te diga que sí, la fecha sigue libre.`),
       lista, avisar,
     );
     listo.hidden = false;
