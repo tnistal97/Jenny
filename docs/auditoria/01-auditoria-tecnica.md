@@ -1,5 +1,7 @@
 # 01 · Auditoría técnica del sitio actual
 
+> **Informe de la primera ronda.** Se conserva como lo entregó cada especialista. Lo que cambió después está en [`docs/debate/02-decisiones.md`](../debate/02-decisiones.md).
+
 Especialista en auditoría técnica y arquitectura · 27/12/2026 · Commit auditado: `177a4a7` (`main`, tag `v1.0.0-pre-rediseno`)
 
 **Cómo leerlo.** *[Medido]*: lo corrí en esta sesión sobre la compilación local. Sin marca: leído en el archivo y la línea. `content.ts` es `src/lib/content.ts`. **(nuevo)**: no estaba en la auditoría anterior (`anamakeup/docs/investigacion/07-auditoria-jenny.md`), que verifiqué contra el código. Netlify está bloqueado: **nada de esto se comprobó en el sitio publicado**. La sección 2 dice cómo hacerlo.

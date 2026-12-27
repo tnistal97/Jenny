@@ -1,5 +1,7 @@
 # 02 · Investigación competitiva
 
+> **Informe de la primera ronda.** Se conserva como lo entregó cada especialista. Lo que cambió después está en [`docs/debate/02-decisiones.md`](../debate/02-decisiones.md).
+
 > **Documento interno, 27/12/2026.** Nombra a colegas de Jenny y a personas de la prensa. No se publica ni se copia al sitio.
 
 ## Resumen

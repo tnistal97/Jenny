@@ -1,5 +1,7 @@
 # 01 · Arquitectura y alojamiento
 
+> **Informe de la primera ronda.** Se conserva como lo entregó cada especialista. Lo que cambió después está en [`docs/debate/02-decisiones.md`](../debate/02-decisiones.md).
+
 Especialista en auditoría técnica y arquitectura · 27/12/2026 · Para que decidan la coordinación y Tomás. La sección 7 es para Tomás.
 
 **Cómo leerlo.** *[Probado]*: lo corrí en esta sesión con una aplicación mínima (páginas estáticas, panel y subida de fotos), Next 16.5.3 y el adaptador de Netlify 5.16.13, los vigentes, sin salir de esta máquina. *[Estimado]*: cuenta mía. Los números llevan enlace; las páginas de Netlify no abren desde acá, así que salen del buscador. Los límites técnicos los crucé con el [repositorio oficial de Netlify](https://github.com/netlify/context-and-tools), que sí abre (versión del 18/12/2026). **Nada corrió en Netlify de verdad.**

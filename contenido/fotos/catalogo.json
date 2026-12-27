@@ -65,7 +65,8 @@
     "uso": ["proyecto"],
     "calidad": "Nítida, luz de sol pareja, color natural. Compresión de Instagram (calidad 72), apenas visible en la pared.",
     "preguntar": ["¿Sos vos o es una clienta?", "¿Quién hizo el maquillaje y quién el peinado?", "¿Qué ocasión era? El ramo no alcanza para decir «novia»", "¿Quién sacó la foto?"],
-    "notas": "La web la usó como portada y como retrato de Jenny sin que nadie lo haya confirmado. No presentarla como Jenny. No tiene ningún crédito."
+    "notas": "La web la usó como portada y como retrato de Jenny sin que nadie lo haya confirmado. No presentarla como Jenny. No tiene ningún crédito.",
+    "permiso": { "persona": "pendiente", "autor": "pendiente", "constancia": null, "hasta": null }
   },
   {
     "id": "f02",
@@ -129,7 +130,8 @@
     "uso": ["portada", "proyecto", "servicio"],
     "calidad": "Buena luz y color. Procesado de teléfono: la piel ya viene algo suavizada y el detalle real ronda los 1.100 px.",
     "preguntar": ["¿Quién es y está de acuerdo?", "¿El peinado es tuyo?", "¿Hay enlace a la publicación?", "¿Quién sacó la foto?"],
-    "notas": "La foto entera muestra el logo de una marca de ropa y un nombre escrito en el collar: usar los recortes, que los dejan afuera. No es una colaboración con esa marca. El repositorio también la guardaba como caro-1.jpg."
+    "notas": "La foto entera muestra el logo de una marca de ropa y un nombre escrito en el collar: usar los recortes, que los dejan afuera. No es una colaboración con esa marca. El repositorio también la guardaba como caro-1.jpg.",
+    "permiso": { "persona": "pendiente", "autor": "pendiente", "constancia": null, "hasta": null }
   },
   {
     "id": "f03",
@@ -256,7 +258,8 @@
       "¿Está de acuerdo la retratada?",
       "¿Hubo estilismo o marca de ropa para acreditar?"
     ],
-    "notas": "El peinado es de otra persona: nunca ilustra peinado como servicio de Jenny. El repositorio también la guardaba como caro-4.jpg. Tiene un tatuaje con números en el cuello; los recortes cara, ojos y labios no lo muestran."
+    "notas": "El peinado es de otra persona: nunca ilustra peinado como servicio de Jenny. El repositorio también la guardaba como caro-4.jpg. Tiene un tatuaje con números en el cuello; los recortes cara, ojos y labios no lo muestran.",
+    "permiso": { "persona": "pendiente", "autor": "pendiente", "constancia": null, "hasta": null }
   },
   {
     "id": "f04",
@@ -379,7 +382,8 @@
     "uso": ["portada", "proyecto", "servicio", "compartir"],
     "calidad": "La de mayor resolución: archivo de teléfono de 12 MP con reducción de ruido. Muy buena luz natural; de cerca la piel se ve algo pintada.",
     "preguntar": ["¿Está de acuerdo la retratada?", "¿Quién sacó la foto?", "¿Se puede mostrar la casa que se ve atrás?"],
-    "notas": "La web la mostraba en la categoría Hair, pero el crédito dice que el peinado es de otra persona. Solo respalda maquillaje. Se refleja una luz en el vidrio, a la derecha."
+    "notas": "La web la mostraba en la categoría Hair, pero el crédito dice que el peinado es de otra persona. Solo respalda maquillaje. Se refleja una luz en el vidrio, a la derecha.",
+    "permiso": { "persona": "pendiente", "autor": "pendiente", "constancia": null, "hasta": null }
   },
   {
     "id": "f05",
@@ -450,7 +454,8 @@
     "uso": ["proyecto", "servicio"],
     "calidad": "Muy oscura: la cara promedia 28 % de luz. Compresión alta (calidad 72) y poco detalle fino. Sobre fondo negro funciona; sobre blanco se empasta.",
     "preguntar": ["¿De quién es la foto? La web da dos nombres", "¿Está de acuerdo?", "¿El peinado es tuyo?", "¿Hay un archivo original con más luz?"],
-    "notas": "Atribución contradictoria: la web la acredita a China Dominicci con enlace, y el repositorio la guardaba también como flor-sosa/flor-1.jpg. El enlace pesa más, pero no se pudo abrir."
+    "notas": "Atribución contradictoria: la web la acredita a China Dominicci con enlace, y el repositorio la guardaba también como flor-sosa/flor-1.jpg. El enlace pesa más, pero no se pudo abrir.",
+    "permiso": { "persona": "pendiente", "autor": "pendiente", "constancia": null, "hasta": null }
   },
   {
     "id": "f06",
@@ -526,7 +531,8 @@
     "uso": ["proyecto", "servicio"],
     "calidad": "Nítida para su tamaño, buen brillo de pelo. Flash directo con fondo oscuro. 1.080 px de ancho: no agrandar.",
     "preguntar": ["¿El brushing es tuyo o de una colega?", "¿Quién es y está de acuerdo?", "¿El espacio es tu estudio?", "¿Hay enlace a la publicación?"],
-    "notas": "Misma sesión que f09 (misma ropa y mismo lugar), pero la web las repartía entre dos nombres: caro-2.jpg y flor-2.jpg. Es la mejor foto de pelo: si el brushing es de Jenny, resuelve el servicio de peinado."
+    "notas": "Misma sesión que f09 (misma ropa y mismo lugar), pero la web las repartía entre dos nombres: caro-2.jpg y flor-2.jpg. Es la mejor foto de pelo: si el brushing es de Jenny, resuelve el servicio de peinado.",
+    "permiso": { "persona": "pendiente", "autor": "pendiente", "constancia": null, "hasta": null }
   },
   {
     "id": "f07",
@@ -579,7 +585,8 @@
     "uso": ["proyecto"],
     "calidad": "Composición muy buena, foco blando: el detalle real ronda los 700 px. Flash con sombra dura en la pared.",
     "preguntar": ["¿Quién es y está de acuerdo?", "¿El peinado es tuyo?", "¿Hay original más nítido?", "¿Hay enlace a la publicación?"],
-    "notas": "El repositorio también la guardaba como caro-5.jpg. No ampliar la cara: se nota blanda. Funciona entera o con el recorte doble, en tamaño medio."
+    "notas": "El repositorio también la guardaba como caro-5.jpg. No ampliar la cara: se nota blanda. Funciona entera o con el recorte doble, en tamaño medio.",
+    "permiso": { "persona": "pendiente", "autor": "pendiente", "constancia": null, "hasta": null }
   },
   {
     "id": "f08",
@@ -676,7 +683,8 @@
     "uso": ["servicio", "sobre-jenny"],
     "calidad": "Blanda: es un archivo ampliado, el detalle real ronda los 1.070 px de 1.917. Flash directo, fondo oscuro.",
     "preguntar": ["¿La mano con el pincel es la tuya?", "¿Quién es la mujer y está de acuerdo?", "¿Quién sacó la foto? Se ve un reflejo en el espejo", "¿El espacio es tu estudio?"],
-    "notas": "Única foto con alguien maquillando. No decir que la mano es de Jenny hasta que lo confirme. Estaba en la carpeta pública sin aparecer en ninguna página. A la izquierda asoma otra mano: los recortes la sacan."
+    "notas": "Única foto con alguien maquillando. No decir que la mano es de Jenny hasta que lo confirme. Estaba en la carpeta pública sin aparecer en ninguna página. A la izquierda asoma otra mano: los recortes la sacan.",
+    "permiso": { "persona": "pendiente", "autor": "pendiente", "constancia": null, "hasta": null }
   },
   {
     "id": "f10",
@@ -762,7 +770,8 @@
       "¿El diseño de cejas también es tuyo?",
       "¿Quién peinó? ¿Quién sacó la foto?"
     ],
-    "notas": "Los labios se los pinta la retratada: no es Jenny maquillando. En la foto entera se ve el estuche de una marca de cosmética: usar los recortes. El crédito escrito dice maquillaje, no cejas."
+    "notas": "Los labios se los pinta la retratada: no es Jenny maquillando. En la foto entera se ve el estuche de una marca de cosmética: usar los recortes. El crédito escrito dice maquillaje, no cejas.",
+    "permiso": { "persona": "pendiente", "autor": "pendiente", "constancia": null, "hasta": null }
   },
   {
     "id": "f11",
@@ -818,7 +827,8 @@
     "uso": ["proyecto"],
     "calidad": "Luz de día suave, buen detalle en la piel. Archivo chico: 946 px de ancho.",
     "preguntar": ["¿Es un trabajo tuyo?", "¿Quién es y está de acuerdo?", "¿Quién hizo la cola?", "¿El balcón es el de tu estudio? Se reconoce la esquina"],
-    "notas": "Fue portada diez minutos el 25/06/2026 y hoy no está en la web: necesita confirmación como si fuera nueva. No tiene ningún crédito. El fondo tiene un cartel y un monumento reconocibles; el recorte cara casi no los muestra."
+    "notas": "Fue portada diez minutos el 25/06/2026 y hoy no está en la web: necesita confirmación como si fuera nueva. No tiene ningún crédito. El fondo tiene un cartel y un monumento reconocibles; el recorte cara casi no los muestra.",
+    "permiso": { "persona": "pendiente", "autor": "pendiente", "constancia": null, "hasta": null }
   },
   {
     "id": "f12",

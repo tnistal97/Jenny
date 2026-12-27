@@ -1,5 +1,7 @@
 # 04 · UX/UI: dos públicos, un portfolio, cuatro estructuras
 
+> **Informe de la primera ronda.** Se conserva como lo entregó cada especialista. Lo que cambió después está en [`docs/debate/02-decisiones.md`](../debate/02-decisiones.md).
+
 Especialista en UX/UI · 27/12/2026 · Para decidir el mapa, la estructura de las propuestas, los formularios y el recorrido del panel.
 
 **Cómo leerlo.** **[M]**: medido en esta sesión con Chromium, sobre la copia local del sitio o sobre bocetos hechos con las fotos reales. Las páginas enlazadas las vi en el buscador, sin abrirlas. **Nada se probó en un iPhone, en Safari ni dentro de Instagram:** acá no hay teléfonos. Los bocetos y la prueba del visor quedan en `/tmp/claude-0/s/582271660321/scratchpad/ux-ui/`, fuera del repositorio.

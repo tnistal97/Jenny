@@ -1,5 +1,7 @@
 # 08 · Panel administrativo y seguridad
 
+> **Informe de la primera ronda.** Se conserva como lo entregó cada especialista. Lo que cambió después está en [`docs/debate/02-decisiones.md`](../debate/02-decisiones.md).
+
 Especialista en panel y seguridad · 27/12/2026 · Para que decida la coordinación.
 
 **Cómo leerlo.** *[Medido]*: lo corrí en esta sesión con Next 16.5.3, PostgreSQL 16.16, Chrome 159 y las fotos del repositorio. *[Código]*: leído en el repositorio o en el paquete publicado. *[Doc]*: fuente enlazada, leída por el buscador. *[Estimado]*: cuenta mía. **Sin comprobar:** nada corrió en Netlify ni en un iPhone de verdad.

@@ -1,5 +1,7 @@
 # 03 · Dirección de arte
 
+> **Informe de la primera ronda.** Se conserva como lo entregó cada especialista. Lo que cambió después está en [`docs/debate/02-decisiones.md`](../debate/02-decisiones.md).
+
 Cuatro sistemas visuales para la web de Jenny Rojas. 27/12/2026.
 
 ## Resumen

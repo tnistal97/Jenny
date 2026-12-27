@@ -1,5 +1,7 @@
 # 06 · Portfolio
 
+> **Informe de la primera ronda.** Se conserva como lo entregó cada especialista. Lo que cambió después está en [`docs/debate/02-decisiones.md`](../debate/02-decisiones.md).
+
 > Documento interno, 27/12/2026. Especialista en portfolio, para que decida la coordinación. Los datos están en [`proyectos.json`](../../contenido/proyectos.json); acá está el porqué. **[M]**: medido en esta sesión. Nadie se identificó por la cara.
 
 ## En diez líneas

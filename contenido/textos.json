@@ -112,6 +112,15 @@
         "index": true
       }
     },
+    "servicios": {
+      "fields": { "titulo": "Servicios", "bajada": "Maquillaje, peinado y cejas, para una fecha tuya o para una producción." },
+      "photos": {},
+      "seo": {
+        "title": "Maquillaje, peinado y cejas en Buenos Aires | Jenny Rojas",
+        "description": "Qué hace Jenny Rojas en maquillaje, peinado y cejas, de qué depende el valor y cómo consultarle, en Buenos Aires.",
+        "index": true
+      }
+    },
     "producciones": {
       "fields": {
         "titulo": "Maquillaje para producciones",
@@ -164,7 +173,8 @@
     "privacidad": {
       "fields": {
         "titulo": "Privacidad",
-        "texto": "Quién usa tus datos. Jenny Rojas, makeup, hair & brow artist de Buenos Aires.\n\nSi consultás por WhatsApp. La conversación queda en WhatsApp. El sitio anota que alguien abrió el chat, desde qué página y un código corto que viaja en el mensaje. No guarda tu nombre, tu número ni lo que escribiste.\n\nSi mandás un pedido desde el sitio. Se guarda lo que completaste: nombre, un modo de contacto, fecha, lugar y los detalles del trabajo.\n\nPara qué. Solo para responderte y organizar el trabajo. No se venden ni se comparten para publicidad.\n\nCookies. Una sola, propia, que dura noventa días y recuerda desde dónde llegaste: por ejemplo, Instagram o un anuncio. No dice quién sos.\n\nDónde y cuánto tiempo. Los datos se guardan en servidores de Estados Unidos. Si la consulta no avanza, lo que te identifica se borra a los doce meses.\n\nTus derechos. Podés pedir que te digan qué hay guardado sobre vos, que se corrija o que se borre, por el mismo medio por el que escribiste. La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, atiende las denuncias y los reclamos de quienes vean afectados sus derechos.\n\nFotos. Quien aparece en una foto de este sitio, o quien la sacó, puede pedir en cualquier momento que se retire."
+        "texto": "Quién usa tus datos. Jenny Rojas, makeup, hair & brow artist de Buenos Aires.\n\nEste sitio no guarda datos tuyos. No usa cookies ni contadores de visitas.\n\nSi consultás por WhatsApp. La conversación queda en WhatsApp. El mensaje lleva escrito desde qué página salió, para que Jenny sepa qué estabas mirando.\n\nSi mandás un pedido desde el sitio. Se arma un mensaje con lo que completaste y lo enviás vos, o le llega a Jenny por mail. Lo usa solo para responderte y organizar el trabajo.\n\nTus derechos. Podés pedir que te digan qué tiene Jenny sobre vos, que se corrija o que se borre, por el mismo medio por el que escribiste. La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, atiende las denuncias y los reclamos de quienes vean afectados sus derechos.\n\nFotos. Quien aparece en una foto de este sitio, o quien la sacó, puede pedir en cualquier momento que se retire.",
+        "textoConPanel": "Quién usa tus datos. Jenny Rojas, makeup, hair & brow artist de Buenos Aires.\n\nSi consultás por WhatsApp. La conversación queda en WhatsApp. El sitio anota que alguien abrió el chat, desde qué página y un código corto que viaja en el mensaje. No guarda tu nombre, tu número ni lo que escribiste.\n\nSi mandás un pedido desde el sitio. Se guarda lo que completaste: nombre, un modo de contacto, fecha, lugar y los detalles del trabajo.\n\nPara qué. Solo para responderte y organizar el trabajo. No se venden ni se comparten para publicidad.\n\nCookies. Una sola, propia, que dura noventa días y recuerda desde dónde llegaste: por ejemplo, Instagram o un anuncio. No dice quién sos.\n\nDónde y cuánto tiempo. Los datos se guardan en servidores de Estados Unidos. Si la consulta no avanza, lo que te identifica se borra a los doce meses.\n\nTus derechos. Podés pedir que te digan qué hay guardado sobre vos, que se corrija o que se borre, por el mismo medio por el que escribiste. La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, atiende las denuncias y los reclamos de quienes vean afectados sus derechos.\n\nFotos. Quien aparece en una foto de este sitio, o quien la sacó, puede pedir en cualquier momento que se retire."
       },
       "photos": {},
       "seo": {
