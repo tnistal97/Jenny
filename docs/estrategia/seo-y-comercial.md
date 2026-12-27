@@ -2,7 +2,7 @@
 
 Versión vigente al 27/12/2026, con [las decisiones del equipo](../debate/02-decisiones.md). No se activó publicidad, no se creó ninguna cuenta y no se gastó nada.
 
-**Cómo leerlo.** `[?]` espera confirmación de Jenny. `DOMINIO` es la dirección definitiva. «El sitio nuevo» es la rama `base/sitio`: tiene programadas las reglas y espera el diseño elegido para armar las páginas. Lo que digo de él lo comprobé hoy corriendo su código. Las fuentes externas las leí en el buscador, sin abrir la página. No hay posiciones ni volúmenes de búsqueda porque no los pude medir.
+**Cómo leerlo.** `[?]` espera confirmación de Jenny. `DOMINIO` es la dirección definitiva. «El sitio nuevo» es el de este repositorio. Lo que digo de él lo comprobé corriendo su código. Las fuentes externas las leí en el buscador, sin abrir la página. No hay posiciones ni volúmenes de búsqueda porque no los pude medir.
 
 ## En diez líneas
 

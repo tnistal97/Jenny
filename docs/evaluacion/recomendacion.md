@@ -31,10 +31,10 @@ B fue primera con los dos primeros y empató la primera con el tercero. La regla
 | La crítica | En el sitio definitivo |
 |---|---|
 | «Grita todo el tiempo»: una clienta que quiere algo natural puede sentir que no es para ella | De noche se mira y en papel se escribe: los trabajos van sobre negro; Maquillaje, Contacto y la consulta, sobre papel claro y con la letra más chica |
-| En la ficha, el nombre de Jenny pesaba más que el maquillaje | Abre con el primer plano de la cara y lo que se hizo en los ojos, la piel y los labios. El nombre gigante queda solo en la portada |
+| En la ficha, el nombre de Jenny pesaba más que el maquillaje | Abre con el primer plano de la cara y lo que se hizo en los ojos, la piel y los labios. El nombre gigante queda para la portada y para Sobre Jenny; en la ficha, su crédito es un renglón |
 | «A confirmar» en letra de afiche | Nada sin confirmar sale al público |
 | El título gigante tapaba la cabecera y el menú no se podía tocar en cuatro páginas. Lo encontró el tercer evaluador | Corregido de raíz y con una prueba que lo controla en todas las páginas |
-| En Maquillaje y Producciones la primera pantalla era casi toda letra | La foto ocupa al menos un tercio |
+| En Maquillaje y Producciones la primera pantalla era casi toda letra | La foto ocupa entre el 40 y el 63 % en Maquillaje, y entre el 36 y el 47 % en Producciones, medido en seis tamaños de pantalla |
 
 ## Qué toma de las otras
 

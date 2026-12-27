@@ -44,6 +44,7 @@ Cada foto necesita **dos permisos por escrito**: el de la persona que aparece y 
 | Precios o «desde», si los quiere mostrar | Menos consultas que no avanzan | «Depende de lo que necesites» |
 | TikTok u otras redes | Botones de seguir | Solo Instagram |
 | Si trabaja en inglés | Una página para producciones de afuera | No se hace |
+| **Leer las notas de cada maquillaje** (ojos, piel, labios). Las escribimos mirando las fotos: están en la vista previa, en cada trabajo | La ficha de cada trabajo | Sale con la foto y el título, sin las notas ni los colores |
 | Testimonios **con permiso** de quien los escribió | Página de Inicio | No aparecen: los comentarios de Instagram no son reseñas |
 | Autorización de los nombres que hoy figuran en «Confían en mí» | Mostrar con quién trabajó | Salen del sitio |
 
