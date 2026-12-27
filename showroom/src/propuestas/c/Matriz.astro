@@ -1,0 +1,51 @@
+---
+// Los mismos tres rasgos, a la misma escala, en trabajos distintos. Debajo de cada recorte, su color.
+import { matriz, paginas, trabajos, trabajo } from '@base/contenido';
+import Foto from '@base/Foto.astro';
+import { notasDe, rasgoDe } from './dibujo';
+import { r } from './navegacion';
+const { comparadorTitulo, comparador } = paginas.portfolio.fields;
+const RASGOS = [{ id: 'ojos', nombre: 'Ojos' }, { id: 'piel', nombre: 'Piel' }, { id: 'labios', nombre: 'Labios' }];
+const columnas = matriz.trabajos.filter((m) => trabajos.some((t) => t.slug === m.slug)).map((m) => {
+  const t = trabajo(m.slug);
+  return { t, foto: m.foto, celdas: RASGOS.map((x) => ({ vista: `rasgo-${x.id}`, tono: notasDe(t, m.foto).find((n) => !n.ajena && n.tono && rasgoDe(n) === x.id)?.tono })) };
+});
+---
+<section class="matriz" aria-labelledby="matriz">
+  <header>
+    <h2 id="matriz" class="subtitulo">{comparadorTitulo}</h2>
+    <p>{comparador}</p>
+  </header>
+  <div class="matriz-grilla" style={`--columnas:${columnas.length}`}>
+    {RASGOS.map((x) => <p class="matriz-rasgo"><a href={`${r.portfolio}#${x.id}`}>{x.nombre}</a></p>)}
+    <span class="matriz-esquina"></span>
+    {columnas.map((c) => (
+      <Fragment>
+        {c.celdas.map((d) => <span class="matriz-celda" style={d.tono ? `--t:${d.tono}` : undefined}><Foto id={c.foto} vista={d.vista} sizes="(min-width: 62rem) 165px, 32vw" /></span>)}
+        <p class="matriz-nombre"><a href={r.trabajo(c.t.slug)}>{c.t.titulo}</a></p>
+      </Fragment>
+    ))}
+  </div>
+</section>
+
+<style>
+  .matriz { padding: 0 var(--margen); }
+  header { display: grid; gap: .5rem; margin-bottom: 1.75rem; }
+  .matriz-grilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+  .matriz-rasgo a, .matriz-nombre a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: underline; text-decoration-thickness: var(--trazo); text-underline-offset: .3em; }
+  .matriz-rasgo { font-size: var(--t-rasgo); font-weight: 300; line-height: 1; }
+  .matriz-esquina { display: none; }
+  .matriz-celda { border-bottom: .625rem solid var(--t, transparent); }
+  .matriz-celda :global(img) { width: 100%; max-width: 10.375rem; aspect-ratio: 3 / 2; object-fit: cover; }
+  .matriz-nombre { grid-column: 1 / -1; margin: -.375rem 0 .75rem; font-size: var(--t-menor); }
+
+  @media (min-width: 40rem) {
+    .matriz-grilla { grid-template-columns: minmax(6rem, 1fr) repeat(var(--columnas), minmax(0, 10.375rem)); grid-template-rows: repeat(3, auto) auto; grid-auto-flow: column; gap: 1.25rem clamp(.75rem, 2.2vw, 2rem); }
+    .matriz-rasgo { align-self: center; }
+    .matriz-esquina { display: block; }
+    .matriz-nombre { grid-column: auto; margin: -.5rem 0 0; line-height: 1.25; }
+    .matriz-nombre a { text-decoration: none; }
+    .matriz-nombre a:hover { text-decoration: underline; }
+  }
+  @media (min-width: 62rem) { header { grid-template-columns: auto 1fr; align-items: baseline; column-gap: 2.5rem; margin-bottom: 2.5rem; } }
+</style>

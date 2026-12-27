@@ -1,0 +1,129 @@
+---
+// El pincel de F09 sale de la foto y se vuelve la jota de su nombre.
+//
+// Todo se mide en píxeles de la foto: `--u` es cuánto ocupa uno en pantalla. La foto y la firma llenan la misma
+// caja, así que el pincel y el asta no se pueden separar a ningún ancho. En celular y tableta el nombre va en dos
+// renglones con la cara centrada; desde 62rem va en uno solo y la foto entra por la izquierda.
+//
+// Con `foto` se cambia por cualquier otra: la firma deja el pincel y sale de la boca (ver otraFoto.ts).
+import { mensajeGeneral, paginas } from '@base/contenido';
+import Foto from '@base/Foto.astro';
+import { apilada, CORTE, F09, linea } from './firma';
+import { ESCRIBIR, r } from './navegacion';
+import { otraFoto } from './otraFoto';
+interface Props { foto?: string; vista?: string }
+const { foto = 'F09', vista } = Astro.props;
+const [oficio] = paginas.inicio.fields.titulo.split(' en Buenos Aires');
+const caja = `0 0 ${F09.ancho} ${F09.alto}`;
+const otra = foto === 'F09' ? null : otraFoto(foto, vista);
+const pc = (n: number, de: number) => `${((n / de) * 100).toFixed(3)}%`;
+const firmas = [{ clase: 'en-linea', d: linea, asta: otra?.linea ?? linea.asta }, { clase: 'apilada', d: apilada, asta: otra?.apilada ?? apilada.asta }];
+const sizes = '(min-width: 102rem) 1120px, (min-width: 62rem) 69vw, (min-width: 41rem) 1120px, 175vw';
+---
+<section class="portada" aria-label="Jenny Rojas">
+  <div class="cuadro">
+    <div class="lienzo">
+      {otra ? (
+        <div class="ventana" style={`right:${pc(F09.ancho - otra.borde, F09.ancho)}`}><div class="otra" style={`left:${pc(otra.x, otra.borde)};top:${pc(otra.y, CORTE)};width:${pc(otra.ancho, otra.borde)}`}><Foto id={otra.foto} vista={otra.vista} sizes={sizes} prioridad /></div></div>
+      ) : <Foto id="F09" sizes={sizes} prioridad />}
+      {firmas.map(({ clase, d, asta }) => (
+        <svg class={`dibujo ${clase}`} viewBox={caja} aria-hidden="true">
+          <mask id={`escribe-${clase}`} maskUnits="userSpaceOnUse" x="600" y="0" width="700" height="1500"><path class="recorrido" d={otra ? otra.trazo(d) : d.trazo} pathLength="1" /></mask>
+          <g mask={`url(#escribe-${clase})`}>
+            {otra ? (
+              <Fragment>
+                <clipPath id={`foto-${clase}`}><rect x="0" y="-900" width="1917" height={900 + CORTE} /></clipPath>
+                <clipPath id={`papel-${clase}`}><rect x="0" y={CORTE} width="1917" height="700" /></clipPath>
+                <path class="hilo" d={asta} clip-path={`url(#foto-${clase})`} />
+                <path d={asta} clip-path={`url(#papel-${clase})`} />
+              </Fragment>
+            ) : <path d={asta} />}
+          </g>
+          <path d={d.resto} />
+        </svg>
+      ))}
+      {otra && <i class="anillo" style={`left:${pc(otra.px, F09.ancho)};top:${pc(otra.py, F09.alto)}`}></i>}
+    </div>
+  </div>
+  <p class="credito">Maquillaje: <span>Jenny Rojas</span></p>
+  <h1><span class="oculto">Jenny Rojas. </span><span class="oficio">{oficio}</span> en <span class="junto">Buenos Aires</span></h1>
+  <p class="acciones" data-contacto>
+    <a class="boton" href={r.contacto} data-wa={mensajeGeneral('inicio')}>{ESCRIBIR}</a>
+    <a class="enlace" href={r.portfolio}><span class="ver">Ver los&nbsp;</span><span class="visto">trabajos</span></a>
+  </p>
+</section>
+
+<style define:vars={{ fuera: pc(F09.alto - CORTE, F09.alto), borde: Math.round(otra?.borde ?? F09.ancho) - 350 }}>
+  .portada { container: portada / inline-size; position: relative; }
+  .cuadro { --u: min(100cqw / 1095, .584px); position: relative; height: calc(1519 * var(--u)); overflow-x: clip; }
+  .lienzo { position: absolute; top: 0; left: calc(50cqw - 1012 * var(--u)); width: calc(1917 * var(--u)); height: calc(1440 * var(--u)); }
+  .lienzo > :global(.foto), .dibujo { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  .lienzo > :global(.foto) { clip-path: inset(0 0 var(--fuera) 0); }
+  .ventana { position: absolute; inset: 0 0 var(--fuera); overflow: clip; }
+  .otra { position: absolute; }
+  .otra :global(.foto) { width: 100%; max-width: none; }
+  .hilo { fill: #fff; stroke: rgb(19 19 21 / .4); stroke-width: 1.5; paint-order: stroke; }
+  .dibujo { overflow: visible; fill: var(--tinta); pointer-events: none; }
+  .en-linea { display: none; }
+  .recorrido { fill: none; stroke: #fff; stroke-width: 74; stroke-dasharray: 1; }
+
+  /* El único movimiento del sitio: el pincel escribe la jota. Una vez, al cargar. */
+  @media (prefers-reduced-motion: no-preference) { .recorrido { animation: escribe 1.05s cubic-bezier(.55, 0, .2, 1) .35s backwards; } }
+  @keyframes escribe { from { stroke-dashoffset: 1; } }
+
+  /* Los tamaños de la composición siguen al ancho, igual que la foto. */
+  .credito { position: absolute; left: var(--margen); top: calc(100cqw * .908); font-size: 1rem; line-height: 1.25; }
+  .credito span { display: block; }
+  h1 { position: absolute; left: var(--margen); top: calc(100cqw * 1.16); width: calc(100cqw * .3); font-size: var(--t-menor); font-weight: 430; line-height: 1.24; letter-spacing: 0; text-wrap: balance; }
+  .junto { white-space: nowrap; }
+  .acciones { display: grid; grid-template-columns: 1fr auto; }
+  .acciones a { display: flex; align-items: center; justify-content: flex-start; min-height: 3.625rem; padding: 0 var(--margen) .15rem; }
+
+  @media (max-width: 40.99rem) {
+    .acciones { margin-top: 1.125rem; font-weight: 600; }
+    .acciones .enlace { background: var(--tinta); color: var(--espejo); text-decoration: none; }
+    .ver { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .visto { display: inline-block; }
+    .visto::first-letter { text-transform: uppercase; }
+  }
+
+  /* Tableta: la foto ya no crece, se abre. El texto y los botones ocupan el lugar que deja la jota. */
+  @media (min-width: 41rem) {
+    .credito { top: calc(1010 * .584px); font-size: var(--t-menor); }
+    .credito span { display: inline; }
+    h1 { top: calc(1180 * .584px); width: calc(50cqw - 236 * .584px - var(--margen)); font-size: 1.875rem; font-weight: 300; line-height: 1.12; letter-spacing: -.01em; text-wrap: wrap; }
+    .acciones { position: absolute; left: var(--margen); top: calc(1390 * .584px); grid-template-columns: auto; justify-items: start; gap: .25rem; }
+    .acciones a { padding-inline: 0; }
+    .acciones .boton { padding: 0 1.25rem .15rem; }
+    .acciones .enlace { min-height: 2.75rem; }
+  }
+
+  /* También en un celular acostado: el alto alcanza para la foto o para el nombre, no para los dos. */
+  @media (min-width: 62rem), (min-width: 41rem) and (max-height: 32rem) {
+    .cuadro, .credito, h1, .acciones { --u: calc(min(100cqw, 1625px) * .00035936); --corre: clamp(0px, 100cqw - 1625px, 170px); }
+    .cuadro { height: calc(1440 * var(--u)); }
+    /* Pasados los 1625 px la foto no se agranda: muestra más pared a la izquierda. */
+    .lienzo { left: calc(-350 * var(--u) + var(--corre)); }
+    .apilada { display: none; }
+    .en-linea { display: block; }
+    .credito { top: calc(985 * var(--u) + .7rem); }
+    h1, .acciones { left: calc(var(--borde) * var(--u) + var(--corre) + clamp(1.75rem, 3.6cqw, 3.25rem)); right: var(--margen); }
+    h1 { top: auto; bottom: calc(555 * var(--u) + 5.25rem); width: auto; font-size: clamp(1.625rem, 2.9cqw, 2.75rem); line-height: 1.1; }
+    .oficio { display: block; }
+    .acciones { top: calc(885 * var(--u) - 3.625rem); display: flex; align-items: center; gap: 1.75rem; }
+    .acciones a { white-space: nowrap; }
+    .acciones .boton { padding: 0 1.625rem .15rem; }
+  }
+  @media (min-width: 62rem) and (max-width: 76rem), (min-width: 41rem) and (max-height: 32rem) {
+    .credito span { display: block; }
+    .acciones { gap: 1.25rem; }
+    .acciones .boton { padding: 0 1.125rem .15rem; }
+  }
+  @media (min-width: 41rem) and (max-width: 61.99rem) and (max-height: 32rem) {
+    .credito { font-size: 1rem; }
+    h1 { bottom: calc(555 * var(--u) + 4rem); font-size: 1.25rem; font-weight: 400; }
+    .acciones { top: calc(885 * var(--u) - 2.75rem); }
+    .acciones .boton { min-height: 2.75rem; }
+    .acciones .enlace { display: none; }
+  }
+</style>

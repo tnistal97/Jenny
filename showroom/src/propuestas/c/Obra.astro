@@ -1,0 +1,91 @@
+---
+// Un trabajo en la lectura lenta: la foto entra desde un costado y su línea cruza el borde y subraya el nombre.
+import Foto from '@base/Foto.astro';
+import type { Obra } from './dibujo';
+import { r } from './navegacion';
+interface Props { o: Obra; /** La anterior en la lista: dice cuánto puede subir esta. */ antes?: Obra; prioridad?: boolean; nivel?: 'h2' | 'h3' }
+const { o, antes, prioridad = false, nivel: Titulo = 'h2' } = Astro.props;
+const href = r.trabajo(o.t.slug);
+const n = (x: number) => +x.toFixed(3);
+const estilo = [
+  `--an:${o.ancho}`, `--tope:${o.tope}px`, `--p:${n(o.p)}`, `--x:${n(o.x)}%`, `--sale:${n(o.sale / 100)}`, `--hilo:${o.hilo}cqw`, o.nota.tono && `--t:${o.nota.tono}`,
+  antes && antes.entra !== o.entra && `--a-an:${antes.ancho}`, antes && antes.entra !== o.entra && `--a-tope:${antes.tope}px`, antes && antes.entra !== o.entra && `--a-p:${n(antes.p)}`, antes && antes.entra !== o.entra && `--a-sale:${n(antes.sale / 100)}`,
+].filter(Boolean).join(';');
+---
+<article class:list={['obra', o.entra === 'i' ? 'desde-i' : 'desde-d', antes && antes.entra !== o.entra && 'sube', antes?.t.aclaracion && 'tras-aclara', o.t.titulo.length > 16 && 'largo']} style={estilo} id={o.t.slug}>
+  <a class="obra-foto" href={href} tabindex="-1">
+    <Foto id={o.foto} vista={o.vista} sizes={`(min-width: 48rem) min(${o.ancho}vw, ${o.tope}px), calc(100vw - 56px)`} prioridad={prioridad} />
+    <svg viewBox={`0 0 100 ${n(o.p * 100)}`} preserveAspectRatio="none" aria-hidden="true">
+      {['borde', ''].map((c) => <path class={c} d={`M${n(o.x)} ${n(o.y * o.p)}L${o.entra === 'i' ? 100 : 0} ${n(o.sale * o.p)}`} />)}
+    </svg>
+    <i class="anillo" style={`left:${n(o.x)}%;top:${n(o.y)}%`}></i>
+  </a>
+  <div class="obra-texto">
+    <Titulo class="obra-nombre"><a href={href}>{o.t.titulo}</a>{o.nota.tono && <i class="tono" aria-hidden="true"></i>}</Titulo>
+    <p class="obra-nota">{o.nota.texto}{o.t.aclaracion && <span class="obra-aclara">{o.t.aclaracion}</span>}</p>
+  </div>
+</article>
+
+<style is:global>
+  .obras { container-type: inline-size; }
+  .obra { position: relative; }
+  .obra-foto { position: relative; display: block; }
+  .obra-foto img { width: 100%; }
+  .obra-foto svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 1.5px; pointer-events: none; }
+  .obra-foto path { vector-effect: non-scaling-stroke; }
+  .obra-foto .borde { stroke: rgb(19 19 21 / .38); stroke-width: 3px; }
+  .obra-nombre { font-size: var(--t-nombre); }
+  .obra-nombre a { display: inline-flex; align-items: flex-end; min-height: 2.75rem; text-decoration: none; }
+  .obra-nombre .tono { position: absolute; }
+  .obra-nota { font-style: italic; line-height: 1.34; }
+  .obra-aclara { display: block; margin-top: .4rem; font-size: var(--t-menor); font-style: normal; color: var(--tinta-media); }
+
+  /* Celular: la línea dobla por el costado libre, baja y termina debajo del nombre. */
+  @media (max-width: 47.99rem) {
+    .obras { display: grid; gap: 3.25rem; }
+    .obra { --foto-an: min(100cqw - 3.5rem, var(--tope)); --libre: calc(100cqw - var(--foto-an)); }
+    .obra-foto { width: var(--foto-an); }
+    .desde-d .obra-foto { margin-left: auto; }
+    .obra-nombre { position: relative; margin-top: .5rem; padding-bottom: .6rem; }
+    /* Dos piezas: la que baja y subraya, y el tramo corto que sale de la foto. Comparten caja para que no se corran. */
+    .obra-nombre::before, .obra-nombre::after { content: ''; position: absolute; bottom: 0; height: calc((1 - var(--sale)) * var(--foto-an) * var(--p) + .5rem + 100%); border: 0 solid var(--tinta); pointer-events: none; }
+    .obra-nombre::before { border-bottom-width: var(--trazo); }
+    .obra-nombre::after { width: calc(var(--libre) / 2); border-top-width: var(--trazo); }
+    .desde-i .obra-nombre, .desde-i .obra-nota { margin-left: calc(var(--margen) + .875rem); margin-right: var(--libre); }
+    .desde-i .obra-nombre::before { left: 0; right: calc(var(--libre) / -2); border-right-width: var(--trazo); }
+    .desde-i .obra-nombre::after { left: 100%; }
+    .desde-i .tono { left: -1.375rem; bottom: calc(-.625rem + var(--trazo) / 2); }
+    .desde-d .obra-nombre { width: fit-content; }
+    .desde-d .obra-nombre, .desde-d .obra-nota { margin-left: var(--libre); margin-right: calc(var(--margen) + .75rem); }
+    .desde-d .obra-nombre::before { right: 0; left: calc(var(--libre) / -2); border-left-width: var(--trazo); }
+    .desde-d .obra-nombre::after { right: 100%; }
+    .desde-d .tono { right: -1.25rem; bottom: calc(-.625rem + var(--trazo) / 2); }
+    .obra-nota { margin-top: .9rem; }
+  }
+
+  /* Desde tableta: el nombre se escribe a la altura a la que sale la línea, y la foto que sigue sube hasta donde entra. */
+  @media (min-width: 48rem) {
+    .obra { --w: min(var(--an) * 1cqw, var(--tope)); --h: calc(var(--w) * var(--p)); --nombre: 4.5rem; --texto: 9.25rem; --aire: clamp(2.5rem, 4.5cqw, 5rem); margin-top: clamp(4rem, 8cqw, 8rem); }
+    .obra:first-child { margin-top: 0; }
+    /* La foto que sigue entra del otro lado. Puede subir hasta el texto de la anterior, y su nombre, hasta la foto. */
+    .sube { --a-h: calc(min(var(--a-an) * 1cqw, var(--a-tope)) * var(--a-p)); margin-top: max(calc((var(--a-sale) - 1) * var(--a-h) + var(--texto) + var(--aire)), calc(var(--nombre) + var(--aire) - var(--sale) * var(--h))); }
+    /* En una columna angosta, un nombre largo ocupa dos renglones, y la aclaración del peinado, dos más. */
+    @media (max-width: 75.99rem) { .largo { --nombre: 7rem; } .tras-aclara { --texto: 12rem; } }
+    .obra-foto { width: var(--w); }
+    .desde-d .obra-foto { margin-left: auto; }
+    /* El renglón ocupa lo que mide el nombre más el hilo: por eso la línea termina justo en la última letra. */
+    .obra-texto { position: absolute; bottom: calc(100% - var(--sale) * 100%); max-width: calc(100cqw - var(--w) - var(--margen)); }
+    .obra-nombre { position: relative; padding-bottom: .55rem; border-bottom: var(--trazo) solid var(--tinta); }
+    .obra-nota { position: absolute; top: 100%; width: max(100% - var(--hilo), 17em); max-width: min(20em, 100cqw - var(--w) - var(--hilo) - var(--margen)); padding-top: .8rem; }
+    .desde-i .obra-texto { left: var(--w); }
+    .desde-i .obra-nombre { padding-left: var(--hilo); }
+    .desde-i .obra-nota { left: var(--hilo); }
+    .desde-d .obra-texto { right: var(--w); min-width: min(17em + var(--hilo), 100cqw - var(--w) - var(--margen)); }
+    .desde-d .obra-nombre { padding-right: var(--hilo); }
+    .desde-d .obra-nota { left: 0; }
+    .obra-nombre .tono { bottom: calc(-.625rem - var(--trazo) / 2); }
+    .desde-i .tono { right: -1.25rem; }
+    .desde-d .tono { left: -1.25rem; }
+    .obra-nombre:hover { border-bottom-width: 3px; margin-bottom: -1.5px; }
+  }
+</style>

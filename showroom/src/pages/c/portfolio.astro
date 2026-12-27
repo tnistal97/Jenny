@@ -1,0 +1,85 @@
+---
+// Dos lecturas de lo mismo. La lenta: cada foto entera, de a una. La rápida: un rasgo de cerca por trabajo, todos los
+// ojos juntos, todas las bocas juntas. Cambian con un ancla, así que cada una tiene su dirección, Atrás funciona y no
+// hace falta JavaScript.
+import { categorias, paginas, trabajos } from '@base/contenido';
+import datos from '@contenido/proyectos.json';
+import { notaPrincipal, notasDe, obras, rasgoDe } from '../../propuestas/c/dibujo';
+import Marco from '../../propuestas/c/Marco.astro';
+import Obra from '../../propuestas/c/Obra.astro';
+import Renglon from '../../propuestas/c/Renglon.astro';
+const { fields, seo } = paginas.portfolio;
+const lista = obras(trabajos);
+const partes = categorias.map((c) => ({
+  ...c,
+  descripcion: datos.rasgos.find((x) => x.id === c.id)?.descripcion,
+  // Primero, los trabajos donde ese rasgo es el que manda.
+  filas: [...c.trabajos, ...trabajos.filter((t) => !c.trabajos.includes(t))].flatMap((t) => {
+    const manda = notaPrincipal(t);
+    const nota = rasgoDe(manda) === c.id ? manda : notasDe(t, t.portada).find((n) => !n.ajena && rasgoDe(n) === c.id);
+    return nota ? [{ t, nota }] : [];
+  }),
+}));
+---
+<Marco titulo={seo.title} descripcion={seo.description} pagina="portfolio">
+  <header class="trabajos-titulo">
+    <h1 class="titulo">{fields.titulo}</h1>
+    <p class="menor">{fields.bajada}</p>
+    <nav class="vistas" aria-label="Cómo mirarlos">
+      <a href="#enteros">Enteros</a>
+      {partes.map((p) => <a href={`#${p.id}`}>{p.nombre}</a>)}
+    </nav>
+  </header>
+
+  <section id="enteros" class="vista obras" aria-label="Enteros">
+    {lista.map((o, i) => <Obra o={o} antes={lista[i - 1]} prioridad={i === 0} />)}
+  </section>
+
+  {partes.map((p) => (
+    <section id={p.id} class="vista parte" aria-labelledby={`${p.id}-titulo`}>
+      <h2 id={`${p.id}-titulo`} class="oculto">{p.nombre}</h2>
+      <p class="parte-bajada">{p.descripcion}</p>
+      <div class="parte-filas">{p.filas.map((f) => <Renglon t={f.t} nota={f.nota} />)}</div>
+    </section>
+  ))}
+</Marco>
+
+<script>
+  // El ancla ya cambió la vista: esto solo lo cuenta a los lectores de pantalla.
+  const enlaces = [...document.querySelectorAll<HTMLAnchorElement>('.vistas a')];
+  const marcar = () => { const ver = enlaces.some((a) => a.hash === location.hash) ? location.hash : '#enteros'; for (const a of enlaces) a.toggleAttribute('aria-current', a.hash === ver); };
+  marcar();
+  addEventListener('hashchange', marcar);
+</script>
+
+<style>
+  .trabajos-titulo { padding: 0 var(--margen) .375rem; }
+  .trabajos-titulo h1 { margin-left: -.03em; line-height: .98; }
+  .trabajos-titulo .menor { margin-top: .375rem; line-height: 1.28; }
+  .vistas { display: flex; flex-wrap: wrap; column-gap: 1.25rem; }
+  .vistas a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+  .vistas a:hover { text-decoration: underline; text-decoration-thickness: var(--trazo); text-underline-offset: .4em; }
+
+  /* Un ancla elige la vista. Sin `:has()`, se ven todas, una abajo de la otra. */
+  .vista { scroll-margin-top: 200rem; }
+  .parte { padding: 1rem var(--margen) 0; }
+  .parte-bajada { font-size: var(--t-nombre); font-weight: 300; line-height: 1.12; letter-spacing: -.01em; max-width: 22em; }
+  .parte-filas { display: grid; gap: 1.75rem 3rem; margin-top: 2rem; }
+  @supports selector(:has(:target)) {
+    .parte, :global(main):has(.parte:target) #enteros { display: none; }
+    .parte:target { display: block; }
+    :global(main):not(:has(.parte:target)) .vistas a[href='#enteros'], :global(main):has(#ojos:target) .vistas a[href='#ojos'],
+    :global(main):has(#piel:target) .vistas a[href='#piel'], :global(main):has(#labios:target) .vistas a[href='#labios'] {
+      text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .35em;
+    }
+  }
+
+  @media (min-width: 48rem) { .parte-filas { grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: 3rem 3.5rem; } }
+  @media (min-width: 62rem) {
+    .trabajos-titulo { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 3rem; padding-top: .5rem; padding-bottom: 1.75rem; }
+    .trabajos-titulo .menor { grid-area: 1 / 2; max-width: 17em; margin: 0 0 .75rem; }
+    .vistas { grid-column: 1 / -1; margin-top: 1rem; column-gap: 2rem; }
+    .parte { padding-top: 2rem; }
+    .parte-filas { margin-top: 3.5rem; }
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+// Para quien arma un equipo: la misma clave de las fichas, escrita sobre el fondo liso de F03. Una línea llena a lo que
+// hizo Jenny y una cortada a lo que hizo otra persona. En celular no hay fondo donde escribir: va debajo.
+import { puntoEn, trabajo } from '@base/contenido';
+import Foto from '@base/Foto.astro';
+import Creditos from './Creditos.astro';
+import { notaPrincipal, notasDe } from './dibujo';
+const t = trabajo('sombra-lila-metalizada');
+const VISTA = 'panoramica';
+const ojo = puntoEn('F03', VISTA, notaPrincipal(t).punto)!;
+const pelo = puntoEn('F03', VISTA, notasDe(t, 'F03').find((n) => n.ajena)!.punto)!;
+const px = (n: number) => +(n * 100).toFixed(2);
+// En porcentajes de la foto: de dónde sale cada línea y a qué altura se escribe.
+const lineas = [{ clase: 'suya', x: px(ojo.x), y: px(ojo.y), hasta: 70, alto: 30 }, { clase: 'ajena', x: px(pelo.x), y: px(pelo.y), hasta: 70, alto: 62 }];
+---
+<figure class="quien">
+  <div class="quien-foto">
+    <Foto id="F03" vista={VISTA} sizes="(min-width: 62rem) 100vw, 156vw" prioridad />
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {lineas.map((l) => <g class={l.clase}><path class="borde" d={`M${l.x} ${l.y}L${l.hasta} ${l.alto}`} /><path d={`M${l.x} ${l.y}L${l.hasta} ${l.alto}`} /></g>)}
+    </svg>
+    {lineas.map((l) => <i class="anillo" style={`left:${l.x}%;top:${l.y}%`}></i>)}
+    <p class="rotulo suya" style="--alto:30%"><strong>Maquillaje</strong> <span>Jenny Rojas</span></p>
+    <p class="rotulo ajena" style="--alto:62%"><strong>Peinado</strong> <span>De otra persona del equipo</span></p>
+  </div>
+  <figcaption><Creditos t={t} /></figcaption>
+</figure>
+
+<style>
+  .quien-foto { position: relative; }
+  .quien-foto :global(img) { width: 100%; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 1.5px; }
+  path { vector-effect: non-scaling-stroke; }
+  .borde { stroke: rgb(19 19 21 / .38); stroke-width: 3px; }
+  svg .ajena path { stroke-dasharray: 6 4.5; }
+  .rotulo { position: absolute; left: 70%; bottom: calc(100% - var(--alto)); width: 26%; padding-bottom: .4rem; border-bottom: var(--trazo) solid var(--tinta); }
+  .rotulo strong { display: block; font-size: var(--t-nombre); font-weight: 300; line-height: 1; letter-spacing: -.012em; }
+  .rotulo span { position: absolute; top: 100%; left: 0; padding-top: .6rem; font-style: italic; }
+  .rotulo.ajena { border-image: repeating-linear-gradient(90deg, var(--tinta) 0 6px, transparent 6px 10.5px) 1; }
+  figcaption { padding: 1.75rem var(--margen) 0; }
+  @media (max-width: 61.99rem) { .rotulo, svg, .quien-foto .anillo { display: none; } .quien-foto :global(img) { aspect-ratio: 3 / 2; object-fit: cover; } }
+  @media (min-width: 62rem) { figcaption { display: none; } }
+</style>

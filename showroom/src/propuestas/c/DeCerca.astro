@@ -1,0 +1,34 @@
+---
+// Cada palabra del texto se une con la foto de la que habla: la línea la subraya, entra al recorte y llega al punto.
+import { paginas, trabajo } from '@base/contenido';
+import { notaPrincipal } from './dibujo';
+import Lupa from './Lupa.astro';
+import { r } from './navegacion';
+const { filosofiaTitulo, filosofia } = paginas.inicio.fields;
+/** Las palabras que nombran un trabajo. Si el texto cambia y alguna falta, sale sin recorte: no se rompe nada. */
+const UNEN: Array<[string, string]> = [['Un lila metalizado', 'sombra-lila-metalizada'], ['Cejas peinadas', 'cejas-hacia-arriba'], ['Un coral', 'labio-coral-a-pincel']];
+const partes: Array<string | { texto: string; slug: string }> = [];
+let resto: string = filosofia;
+for (const [texto, slug] of UNEN) {
+  const i = resto.indexOf(texto);
+  if (i < 0) continue;
+  partes.push(resto.slice(0, i), { texto, slug });
+  resto = resto.slice(i + texto.length);
+}
+partes.push(resto);
+---
+<section class="cerca" aria-labelledby="cerca">
+  <h2 id="cerca" class="oculto">{filosofiaTitulo}</h2>
+  <p>{partes.map((x) => typeof x === 'string' ? x : <a href={r.trabajo(x.slug)}><span>{x.texto}</span><Lupa nota={notaPrincipal(trabajo(x.slug))} lado={150} acerca={0.72} forma={1.7} llega="i" /></a>)}</p>
+</section>
+
+<style>
+  .cerca { padding: 0 var(--margen); }
+  p { max-width: 21.5em; font-size: clamp(1.625rem, min(8.3vw, 1.15rem + 3.5vw), 4.5rem); font-weight: 260; line-height: 1.5; letter-spacing: -.014em; text-wrap: wrap; }
+  /* La línea pasa .16em por debajo de la letra. El recorte se cuelga con su centro ahí, y la línea sigue de largo. */
+  a { --baja: .16em; --alto: 1.16em; white-space: nowrap; text-decoration: none; }
+  a > span:first-child { position: relative; padding-right: .24em; }
+  a > span:first-child::after { content: ''; position: absolute; left: .04em; right: 0; top: calc(1.054em + var(--baja)); border-top: var(--trazo) solid var(--tinta); }
+  a :global(.lupa) { display: inline-block; height: var(--alto); vertical-align: calc(var(--alto) / -2 - var(--baja)); }
+  a:hover > span:first-child::after { border-top-width: 3px; margin-top: -.75px; }
+</style>

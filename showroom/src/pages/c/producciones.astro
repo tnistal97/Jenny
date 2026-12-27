@@ -1,0 +1,52 @@
+---
+import { mensajeProduccion, paginas, parrafos } from '@base/contenido';
+import Pedido from '@base/Pedido.astro';
+import Marco from '../../propuestas/c/Marco.astro';
+import { ESCRIBIR, r } from '../../propuestas/c/navegacion';
+import QuienHizoQue from '../../propuestas/c/QuienHizoQue.astro';
+const { fields, seo } = paginas.producciones;
+---
+<Marco titulo={seo.title} descripcion={seo.description} pagina="producciones" mensaje={mensajeProduccion}>
+  <header class="produccion-titulo">
+    <h1 class="titulo">{fields.titulo}</h1>
+    <div>
+      <p>{fields.bajada}</p>
+      <p data-contacto><a class="boton" href="#pedido">{fields.pedidoTitulo}</a></p>
+    </div>
+  </header>
+  <QuienHizoQue />
+
+  <div class="produccion">
+    <div class="produccion-como">
+      <div class="prosa">{parrafos(fields.como).map((p) => <p>{p}</p>)}</div>
+      <h2>{fields.presupuestoTitulo}</h2>
+      <p>{fields.presupuesto}</p>
+      <p class="directo">¿Es para esta semana? <a class="enlace" href={r.contacto} data-wa={mensajeProduccion}>{ESCRIBIR}</a></p>
+    </div>
+    <div class="produccion-pedido">
+      <h2 class="subtitulo">{fields.pedidoTitulo}</h2>
+      <p>{fields.pedido}</p>
+      <Pedido />
+    </div>
+  </div>
+</Marco>
+
+<style>
+  .produccion-titulo { display: grid; gap: 1.25rem; padding: .5rem var(--margen) 2rem; }
+  .produccion-titulo h1 { margin-left: -.03em; }
+  .produccion-titulo div { display: grid; justify-items: start; gap: 1.25rem; }
+  .produccion { display: grid; gap: var(--bloque); margin-top: clamp(3.5rem, 7vw, 7rem); }
+  .produccion-como { padding: 0 var(--margen); }
+  .produccion-como > * { max-width: 27em; }
+  .produccion-como h2 { margin: 2.5rem 0 .5rem; font-size: var(--t-rasgo); }
+  .directo { margin-top: 2.5rem; }
+  .directo a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .produccion-pedido { padding: clamp(3rem, 5vw, 5rem) var(--margen); background: var(--espejo-hondo); }
+  .produccion-pedido > p { margin: .5rem 0 2.5rem; }
+  @media (min-width: 62rem) {
+    .produccion-titulo { grid-template-columns: 1fr minmax(0, 24rem); align-items: end; column-gap: 3rem; padding-bottom: 2.5rem; }
+    .produccion { grid-template-columns: 38fr 62fr; gap: 0; align-items: start; }
+    .produccion-como { padding-right: clamp(2rem, 4vw, 4rem); }
+    .produccion-pedido { padding: 0 var(--margen) 0 clamp(2rem, 4vw, 4rem); background: none; }
+  }
+</style>

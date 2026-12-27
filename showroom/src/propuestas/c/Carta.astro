@@ -1,0 +1,88 @@
+---
+// La carta: qué se hizo en cada parte de la cara, escrito al costado y unido por una línea al punto exacto.
+// Línea llena, lo hizo Jenny. Cortada, otra persona. En la punta, el color medido ahí.
+//
+// En pantallas anchas las notas rodean la foto y las líneas salen de la cara (ver `carta` en dibujo.ts). En celular
+// y tableta cada nota va con su propio acercamiento: la línea es corta, y la letra, igual de grande.
+import { vista, type Trabajo } from '@base/contenido';
+import FotoVisor from '@base/FotoVisor.astro';
+import { carta } from './dibujo';
+import Lupa from './Lupa.astro';
+interface Props { t: Trabajo; foto: string; serie: string; prioridad?: boolean; class?: string }
+const { t, foto, serie, prioridad = false, class: clase } = Astro.props;
+const c = carta(t, foto);
+const v = vista(foto, c.vista);
+const trazo = (l: (typeof c.tiradas)[number]) => `M${l.lado === 'i' ? 0 : 100} ${(l.sale * c.p).toFixed(2)}L${l.x.toFixed(2)} ${(l.y * c.p).toFixed(2)}`;
+---
+<figure class:list={['carta', clase]} style={`--tope:${c.tope}px;--foco:${c.foco}%`}>
+  <div class="marco" style={`aspect-ratio:${v.ancho}/${v.alto}`}>
+    <FotoVisor id={foto} vista={c.vista} serie={serie} sizes={`(min-width: 72rem) min(42vw, ${c.tope}px), (min-width: 48rem) 48vw, 100vw`} prioridad={prioridad} epigrafe={t.titulo} credito="Maquillaje: Jenny Rojas" />
+    <svg class="lineas" viewBox={`0 0 100 ${(c.p * 100).toFixed(2)}`} preserveAspectRatio="none" aria-hidden="true">
+      {c.tiradas.map((l) => <g class:list={[l.nota.ajena && 'cortada']}><path class="borde" d={trazo(l)} /><path d={trazo(l)} /></g>)}
+    </svg>
+    {c.tiradas.map((l) => <i class="anillo" style={`left:${l.x.toFixed(2)}%;top:${l.y.toFixed(2)}%`} aria-hidden="true"></i>)}
+  </div>
+  <dl class="notas">
+    {c.tiradas.map(({ nota, lado, sale }) => (
+      <div class:list={['nota', lado, nota.ajena && 'ajena']} style={`--sale:${sale.toFixed(2)}%${nota.tono ? `;--t:${nota.tono}` : ''}`}>
+        <dt><Lupa nota={nota} lado={112} />{nota.rasgo}{nota.tono && <i class="tono" aria-hidden="true"></i>}</dt>
+        <dd>{nota.texto}</dd>
+      </div>
+    ))}
+  </dl>
+</figure>
+
+<style>
+  .marco { position: relative; }
+  /* En celular la foto cede alto para que el nombre entre en la primera pantalla. */
+  @media (max-width: 47.99rem) { .marco { aspect-ratio: 1 / 1.08 !important; overflow: hidden; } .marco :global(a) { height: 100%; } .marco :global(img) { height: 100%; object-fit: cover; object-position: 50% var(--foco); } }
+  .marco :global(img) { width: 100%; }
+  .lineas { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: #fff; stroke-width: 1.5px; }
+  .lineas path { vector-effect: non-scaling-stroke; }
+  .borde { stroke: rgb(19 19 21 / .38); stroke-width: 3px; }
+  .cortada path { stroke-dasharray: 6 4.5; }
+  .marco .anillo { display: none; }
+
+  /* Celular y tableta: el acercamiento, la línea y el nombre. */
+  .notas { display: grid; gap: 1.5rem; margin: 0; padding: 2rem var(--margen) 0; }
+  .nota { --lupa: 6.5rem; position: relative; min-height: var(--lupa); padding-left: calc(var(--lupa) + 1.125rem); }
+  .nota :global(.lupa) { position: absolute; left: 0; top: 0; width: var(--lupa); }
+  .nota::before { content: ''; position: absolute; left: var(--lupa); right: 0; top: calc(var(--lupa) / 2); border-top: var(--trazo) solid var(--tinta); }
+  .ajena::before { border-image: repeating-linear-gradient(90deg, var(--tinta) 0 6px, transparent 6px 10.5px) 1; }
+  dt { display: flex; align-items: flex-end; height: calc(var(--lupa) / 2); padding-bottom: .3rem; font-size: var(--t-rasgo); font-weight: 300; line-height: 1; letter-spacing: -.01em; }
+  dd { margin: 0; padding-top: .55rem; font-size: 1.125rem; line-height: 1.3; font-style: italic; }
+  .tono { position: absolute; right: 0; top: calc(var(--lupa) / 2); translate: 0 -50%; }
+
+  @media (min-width: 48rem) {
+    .carta { display: grid; grid-template-columns: 48% 1fr; align-items: start; }
+    .notas { padding: 0 var(--margen) 0 clamp(1.5rem, 3vw, 2.5rem); }
+  }
+
+  @media (min-width: 72rem) {
+    .carta { --foto: min(42cqw, var(--tope)); position: relative; display: block; }
+    .marco { width: var(--foto); margin: 0 auto; }
+    .lineas, .marco .anillo { display: block; }
+    .notas { display: contents; }
+    .nota { position: absolute; top: var(--sale); min-height: 0; width: calc(50% - var(--foto) / 2); }
+    .nota.i { left: 0; padding: 0 1.75rem 0 var(--margen); }
+    .nota.d { right: 0; padding: 0 var(--margen) 0 1.75rem; }
+    .nota::before { top: 0; left: 0; right: 0; }
+    .nota.i::before { left: var(--margen); }
+    .nota.d::before { right: var(--margen); }
+    .nota :global(.lupa) { display: none; }
+    dt { position: absolute; bottom: 100%; height: auto; padding-bottom: .4rem; }
+    .i dt { left: var(--margen); right: 1.75rem; }
+    .d dt { left: 1.75rem; right: var(--margen); }
+    .tono { top: 100%; }
+    .i .tono { left: -1.25rem; right: auto; }
+    .d .tono { right: -1.25rem; }
+    dd { padding-top: .7rem; font-size: var(--t-texto); line-height: 1.34; text-wrap: balance; }
+  }
+  /* Al pasar por una nota queda sola su línea: así se ve de qué habla sin buscarla. */
+  @media (min-width: 72rem) and (hover: hover) {
+    .carta:has(.nota:hover) :is(.lineas g, .marco .anillo) { opacity: .16; }
+    .carta:has(.nota:nth-child(1):hover) :is(.lineas g:nth-of-type(1), .anillo:nth-of-type(1)), .carta:has(.nota:nth-child(2):hover) :is(.lineas g:nth-of-type(2), .anillo:nth-of-type(2)),
+    .carta:has(.nota:nth-child(3):hover) :is(.lineas g:nth-of-type(3), .anillo:nth-of-type(3)), .carta:has(.nota:nth-child(4):hover) :is(.lineas g:nth-of-type(4), .anillo:nth-of-type(4)),
+    .carta:has(.nota:nth-child(5):hover) :is(.lineas g:nth-of-type(5), .anillo:nth-of-type(5)), .carta:has(.nota:nth-child(6):hover) :is(.lineas g:nth-of-type(6), .anillo:nth-of-type(6)) { opacity: 1; }
+  }
+</style>

@@ -1,0 +1,22 @@
+---
+import { preguntas, paginas } from '@base/contenido';
+interface Props { de?: string }
+const { de } = Astro.props;
+const lista = preguntas.filter((p) => !de || p.scope === de);
+---
+<section class="preguntas" aria-labelledby="preguntas">
+  <h2 id="preguntas" class="subtitulo">{paginas.preguntas.fields.titulo}</h2>
+  <div>{lista.map((p) => <details name="preguntas"><summary><span>{p.question}</span></summary><p>{p.answer}</p></details>)}</div>
+</section>
+
+<style>
+  .preguntas { display: grid; gap: 1.25rem; padding: 0 var(--margen); }
+  summary { position: relative; display: flex; align-items: center; min-height: 3.25rem; padding: .5rem 2.5rem .5rem 0; border-bottom: var(--trazo) solid var(--tinta); font-size: 1.375rem; line-height: 1.2; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  /* El mismo anillo: vacío, hay algo para abrir; lleno, está abierto. */
+  summary::after { content: ''; position: absolute; right: 0; bottom: 0; width: 1.125rem; height: 1.125rem; translate: 0 calc(50% + var(--trazo) / 2); border: 2px solid var(--tinta); border-radius: 50%; background: var(--espejo); }
+  details[open] summary::after { background: var(--tinta); }
+  summary:hover { border-bottom-width: 3px; margin-bottom: -1.5px; }
+  details p { max-width: 30em; padding: 1rem 2.5rem 1.25rem 0; }
+  @media (min-width: 62rem) { .preguntas { grid-template-columns: 1fr minmax(0, 58%); } }
+</style>

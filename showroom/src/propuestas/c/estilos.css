@@ -1,0 +1,102 @@
+/* C · El pincel firma.
+   Una sola regla de dibujo para todo el sitio: una línea sale de un punto, cruza y termina subrayando un nombre.
+   Llena si lo hizo Jenny, cortada si lo hizo otra persona. En la punta, el color medido en ese punto de la foto. */
+@font-face { font-family: Ysabeau; src: url('/tipografias/ysabeau-latin-wght-normal.woff2') format('woff2'); font-weight: 1 1000; font-style: normal; font-display: swap; }
+@font-face { font-family: Ysabeau; src: url('/tipografias/ysabeau-latin-wght-italic.woff2') format('woff2'); font-weight: 1 1000; font-style: italic; font-display: swap; }
+/* Mientras baja la letra: Arial con el ancho y los altos de Ysabeau, para que nada salte. */
+@font-face { font-family: 'Ysabeau mientras'; src: local('Arial'), local('Helvetica Neue'), local('Roboto'), local('Liberation Sans'); size-adjust: 90.8%; ascent-override: 116.1%; descent-override: 31.8%; line-gap-override: 0%; }
+
+:root {
+  --espejo: #d5dece;       /* el verde del vidrio de los espejos: opuesto al rubor, la piel se ve más viva */
+  --espejo-hondo: #c3d0bd;
+  --tinta: #131315;        /* el negro del mango del pincel, medido en F09 */
+  --tinta-media: #3b4133;
+  --labio: #bf4a41;        /* el labio de F09, oscurecido para texto blanco. Solo la acción principal */
+
+  --letra: Ysabeau, 'Ysabeau mientras', 'Gill Sans', sans-serif;
+  --t-titulo: clamp(2.875rem, 1.9rem + 4.1vw, 6.25rem);
+  --t-nombre: clamp(2rem, 1.62rem + 1.55vw, 3.25rem);
+  --t-frase: clamp(1.9375rem, 1.45rem + 2vw, 3.375rem);
+  --t-rasgo: clamp(1.625rem, 1.5rem + .5vw, 2rem);
+  --t-texto: 1.25rem;      /* Ysabeau tiene el ojo chico: 20 px equivalen a 17 de una letra común */
+  --t-menor: 1.0625rem;
+
+  --trazo: 1.5px;
+  --anillo: 15px;
+  --margen: clamp(1.125rem, .5rem + 2.5vw, 2.75rem);
+  --bloque: clamp(4rem, 2rem + 8vw, 9.5rem);
+
+  --visor-fondo: var(--espejo);
+  --visor-tinta: var(--tinta);
+  --visor-tenue: var(--tinta-media);
+  --hoja-fondo: var(--espejo);
+  --hoja-tinta: var(--tinta);
+  --hoja-mensaje: var(--espejo-hondo);
+}
+
+html { background: var(--espejo); color: var(--tinta); }
+body { font: 430 var(--t-texto) / 1.42 var(--letra); overflow-x: clip; }
+h1, h2, h3 { font-weight: 300; line-height: 1.02; letter-spacing: -.012em; }
+strong { font-weight: 620; }
+:focus-visible { outline: 3px solid var(--tinta); outline-offset: 5px; }
+::selection { background: var(--tinta); color: var(--espejo); }
+.saltar { background: var(--tinta); color: var(--espejo); }
+
+.titulo { font-size: var(--t-titulo); }
+.subtitulo { font-size: var(--t-nombre); }
+.menor { font-size: var(--t-menor); line-height: 1.4; color: var(--tinta-media); }
+.ancho { max-width: 34em; }
+.prosa > * + * { margin-top: .85em; }
+
+/* Los enlaces van subrayados con la misma línea que sale de las fotos. */
+.enlace { text-decoration: underline; text-decoration-thickness: var(--trazo); text-underline-offset: .3em; }
+.enlace:hover { text-decoration-thickness: 3px; }
+
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 3.625rem; padding: .25rem 1.625rem .4rem;
+  border: 0; border-radius: 0; background: var(--labio); color: #fff; font: 600 var(--t-texto) / 1.15 var(--letra); text-decoration: none; cursor: pointer;
+}
+.boton:hover { background: var(--tinta); color: var(--espejo); }
+
+/* Punto medido: un anillo en la foto y el color en la otra punta de la línea. */
+.anillo {
+  position: absolute; width: var(--anillo); height: var(--anillo); translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  border: var(--trazo) solid #fff; box-shadow: 0 0 0 .75px rgb(19 19 21 / .55), inset 0 0 0 .75px rgb(19 19 21 / .4);
+}
+.tono { flex: none; display: block; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--t); }
+
+/* Hoja con el mensaje y visor. */
+.hoja { padding: clamp(1.5rem, 5vw, 2.5rem); }
+.hoja h2 { font-size: var(--t-nombre); }
+.hoja blockquote { font-size: var(--t-texto); font-style: italic; }
+.hoja-rotulo { font-size: var(--t-menor); color: var(--tinta-media); }
+.hoja [data-cierra] { padding: 0 .75rem; border: 0; background: none; text-decoration: underline; text-decoration-thickness: var(--trazo); text-underline-offset: .3em; }
+.visor button, .visor-cuenta, .visor figcaption { font-size: var(--t-menor); }
+
+/* Formularios del kit con la misma mano que la frase: renglones para escribir y anillos para elegir. */
+.form-pedido { gap: 3rem; max-width: 46rem; }
+.form-pedido .grupo { gap: 2rem; }
+.form-pedido .grupo-titulo { margin-bottom: 1.5rem; font-size: var(--t-rasgo); font-weight: 300; line-height: 1.1; letter-spacing: -.01em; }
+.form-pedido .campo { gap: .25rem; }
+.form-pedido .campo legend { margin-bottom: .125rem; }
+.form-pedido :is(.ayuda, .marca) { font-size: var(--t-menor); line-height: 1.35; color: var(--tinta-media); }
+.form-pedido .marca { margin-left: .35em; }
+.form-pedido .campo :is(input:not([type='checkbox'], [type='radio']), textarea) { min-height: 3.125rem; padding: .375rem 0; border: 0; border-bottom: 2px solid var(--tinta); font: italic 400 1.5rem / 1.35 var(--letra); appearance: none; }
+.form-pedido .campo input:disabled { opacity: .45; }
+.form-pedido .campo-corto input { max-width: 7rem; }
+.form-pedido [data-fecha] input[type='date'] { max-width: 15rem; }
+.form-pedido .opciones { gap: .25rem 1.75rem; }
+.form-pedido .opcion { gap: .625rem; }
+.form-pedido .opcion input { flex: none; width: 1.25rem; height: 1.25rem; border: 2px solid var(--tinta); border-radius: 50%; background: none; appearance: none; cursor: pointer; }
+.form-pedido .opcion input:checked { background: radial-gradient(circle, var(--tinta) 0 46%, transparent 48%); }
+.form-pedido .opcion span { border-bottom: 2px solid transparent; }
+.form-pedido .opcion:hover span { border-color: rgb(19 19 21 / .35); }
+.form-pedido .opcion input:checked + span { border-color: var(--tinta); }
+.form-pedido .error { font-weight: 600; }
+.form-pedido .campo input[aria-invalid]:not([type='checkbox'], [type='radio']) { border-bottom-width: 4px; }
+.form-pedido .form-errores { padding: 1.25rem; border: 2px solid var(--tinta); }
+.form-pedido .form-errores a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.form-pedido .form-errores ul { margin: .5rem 0 0; padding-left: 1.25rem; }
+.form-pedido .form-cierre .ayuda { max-width: 32em; }
+.form-pedido .form-listo h2 { font-size: var(--t-nombre); }
+.form-pedido .form-listo dt { color: var(--tinta-media); }

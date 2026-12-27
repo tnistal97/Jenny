@@ -1,0 +1,74 @@
+---
+import { servicios, trabajos } from '@base/contenido';
+import Foto from '@base/Foto.astro';
+import Frase from '../../propuestas/c/Frase.astro';
+import Marco from '../../propuestas/c/Marco.astro';
+import Matriz from '../../propuestas/c/Matriz.astro';
+import { ESCRIBIR, r } from '../../propuestas/c/navegacion';
+const [maquillaje, ...otros] = ['maquillaje', 'peinado', 'cejas'].map((k) => servicios.find((s) => s.key === k)!) as [(typeof servicios)[number], ...typeof servicios];
+const foto = maquillaje.photo!;
+const deQuien = trabajos.find((t) => t.portada.toLowerCase() === foto.photoId);
+---
+<Marco titulo={maquillaje.seo.title} descripcion={maquillaje.seo.description} pagina="maquillaje" mensaje={maquillaje.whatsapp}>
+  <header class="servicio-titulo">
+    <h1 class="titulo">{maquillaje.heading}</h1>
+    <div data-contacto>
+      <p>{maquillaje.lead}</p>
+      <a class="boton" href={r.contacto} data-wa={maquillaje.whatsapp}>{ESCRIBIR}</a>
+    </div>
+  </header>
+
+  <div class="servicio">
+    <figure>
+      <Foto id={foto.photoId.toUpperCase()} vista={foto.view} sizes="(min-width: 62rem) 62vw, 100vw" prioridad />
+      <figcaption class="menor">Maquillaje: Jenny Rojas. {deQuien?.aclaracion}</figcaption>
+    </figure>
+    <div class="servicio-texto">
+      {maquillaje.blocks.map((b) => <section><h2>{b.title}</h2><p>{b.text}</p></section>)}
+      <section><h2>Cuánto sale</h2><p>{maquillaje.priceText}</p></section>
+    </div>
+  </div>
+
+  <div class="aire"><Matriz /></div>
+
+  <div class="aire otros">
+    {otros.map((s) => (
+      <section id={s.key}>
+        <h2>{s.name}</h2>
+        <p>{s.lead}</p>
+        <p class="menor">{s.priceText}</p>
+        <p><a class="enlace consultar" href={r.contacto} data-wa={s.whatsapp}>Consultar por {s.name.toLowerCase()}</a></p>
+      </section>
+    ))}
+  </div>
+
+  <Frase pagina="maquillaje" servicio="maquillaje" titulo="Escribile a Jenny" class="cierre" />
+</Marco>
+
+<style>
+  .servicio-titulo { display: grid; gap: 1.25rem; padding: .5rem var(--margen) 2rem; }
+  .servicio-titulo h1 { margin-left: -.03em; }
+  .servicio-titulo div { display: grid; justify-items: start; gap: 1.25rem; }
+  figure :global(img) { width: 100%; }
+  figcaption { padding: .6rem var(--margen) 0; color: var(--tinta); }
+  .servicio-texto { display: grid; gap: 2rem; padding: 2.5rem var(--margen) 0; }
+  .servicio-texto h2 { font-size: var(--t-rasgo); }
+  .servicio-texto p { max-width: 26em; margin-top: .5rem; }
+  .aire, :global(.cierre) { margin-top: var(--bloque); }
+
+  .otros { display: grid; gap: 3rem; }
+  .otros h2 { width: fit-content; padding: 0 0 .5rem var(--margen); border-bottom: var(--trazo) solid var(--tinta); font-size: clamp(2.375rem, 1.6rem + 3.2vw, 4.75rem); }
+  .otros p { max-width: 24em; padding: 0 var(--margen); }
+  .otros h2 + p { margin-top: 1rem; }
+  .otros p + p { margin-top: .5rem; }
+  .consultar { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+  @media (min-width: 62rem) {
+    .servicio-titulo { grid-template-columns: 1fr minmax(0, 24rem); align-items: end; column-gap: 3rem; padding-bottom: 2.5rem; }
+    .servicio { display: grid; grid-template-columns: 62fr 38fr; }
+    .servicio-texto { align-content: start; gap: 2.5rem; padding: 0 var(--margen) 0 clamp(2rem, 4vw, 4rem); }
+    .otros { grid-template-columns: 1fr 1fr; gap: 0; }
+    .otros section + section h2 { padding-left: 0; }
+    .otros section + section p { padding-left: 0; }
+  }
+</style>

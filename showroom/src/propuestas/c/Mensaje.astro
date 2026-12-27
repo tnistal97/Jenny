@@ -1,0 +1,21 @@
+---
+// El mensaje que se manda, escrito entero: se lee antes de abrir WhatsApp.
+import { ESCRIBIR, r } from './navegacion';
+interface Props { mensaje: string; id?: string }
+const { mensaje, id } = Astro.props;
+const visible = mensaje.replace(/\s*\(web:.*\)$/, '');
+---
+<section class="mensaje" id={id} aria-label="Escribile a Jenny" data-contacto>
+  <p class="mensaje-texto">{visible}</p>
+  <div class="mensaje-pie">
+    <a class="boton" href={r.contacto} data-wa={mensaje}>{ESCRIBIR}</a>
+    <p class="menor">Se abre el chat con el mensaje escrito. Lo podés cambiar antes de enviarlo.</p>
+  </div>
+</section>
+
+<style>
+  .mensaje { padding: clamp(3.5rem, 7vw, 6.5rem) var(--margen); background: var(--espejo-hondo); }
+  .mensaje-texto { max-width: 23em; font-size: var(--t-frase); font-weight: 300; line-height: 1.28; letter-spacing: -.008em; text-wrap: pretty; }
+  .mensaje-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2.25rem; }
+  .mensaje-pie .menor { max-width: 25em; }
+</style>

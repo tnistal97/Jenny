@@ -1,0 +1,28 @@
+---
+// Qué se le puede pedir. Cada nombre termina una línea que entra desde el borde de la ventana.
+import { paginas, servicios } from '@base/contenido';
+import { r } from './navegacion';
+const { produccionesTitulo, producciones } = paginas.inicio.fields;
+const maquillaje = r.servicio('maquillaje');
+const filas = [
+  ...servicios.map((s) => ({ nombre: s.name, texto: s.lead, href: s.key === 'maquillaje' ? maquillaje : `${maquillaje}#${s.key}` })),
+  { nombre: produccionesTitulo, texto: producciones, href: r.producciones },
+];
+---
+<section class="servicios" aria-labelledby="servicios">
+  <h2 id="servicios" class="oculto">Servicios</h2>
+  <ul>{filas.map((f) => <li><h3><a href={f.href}>{f.nombre}</a></h3><p>{f.texto}</p></li>)}</ul>
+</section>
+
+<style>
+  ul { display: grid; gap: 2rem; margin: 0; padding: 0; list-style: none; }
+  h3 { width: fit-content; padding: 0 0 .5rem var(--margen); border-bottom: var(--trazo) solid var(--tinta); font-size: clamp(2.375rem, 1.6rem + 3.2vw, 4.75rem); }
+  a { text-decoration: none; }
+  li:hover h3 { border-bottom-width: 3px; margin-bottom: -1.5px; }
+  p { max-width: 24em; padding: .85rem var(--margen) 0; }
+  @media (min-width: 62rem) {
+    ul { gap: 2.75rem; }
+    li { display: grid; grid-template-columns: 1fr minmax(0, 40%); align-items: end; }
+    p { padding: 0 var(--margen) .2rem 0; }
+  }
+</style>

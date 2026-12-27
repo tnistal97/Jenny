@@ -1,0 +1,12 @@
+---
+// La segunda opción de portada, por si no llega el permiso de F09. No está enlazada desde ningún lado.
+import { paginas } from '@base/contenido';
+import Marco from '../../propuestas/c/Marco.astro';
+import { otraFoto } from '../../propuestas/c/otraFoto';
+import Portada from '../../propuestas/c/Portada.astro';
+const FOTO = 'F10';
+const { seo } = paginas.inicio;
+---
+<Marco titulo={seo.title} descripcion={seo.description} pagina="inicio" portada={Math.round(otraFoto(FOTO).borde) - 350}>
+  <Portada foto={FOTO} />
+</Marco>
