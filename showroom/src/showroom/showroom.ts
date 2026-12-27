@@ -80,7 +80,8 @@ function medir() {
   const columnas = estado.vista === 'ver' ? 1 : chica ? (tipo === 'celular' ? 2 : 1) : tipo === 'celular' ? marcos.length : 2;
   escenario.style.setProperty('--columnas', String(columnas));
   const sep = chica ? 12 : 24;
-  const lugar = (escenario.clientWidth - sep * (columnas - 1)) / columnas;
+  const { paddingLeft, paddingRight } = getComputedStyle(escenario);
+  const lugar = (escenario.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) - sep * (columnas - 1)) / columnas;
   const altoLibre = Math.max(420, innerHeight - (chica ? 210 : 190));
   const escala = Math.min(1, lugar / ancho, estado.vista === 'ver' || tipo === 'celular' ? altoLibre / alto : 1);
   for (const m of marcos) {

@@ -3,8 +3,8 @@ import type { Letra } from '@base/contenido';
 
 export interface Propuesta { letra: Letra; nombre: string; pedido: string; idea: string; mirar: string; color: string; tinta: string }
 export const propuestas: Propuesta[] = [
-  { letra: 'a', nombre: 'La línea de cejas', pedido: 'Editorial Beauty', idea: 'En cualquier portfolio las fotos se alinean por el borde. Acá se alinean por las cejas.', mirar: 'La portada, que se funde con la página, y cómo todas las miradas quedan a la misma altura.', color: '#b8bdc6', tinta: '#16141c' },
-  { letra: 'b', nombre: 'El crédito es el titular', pedido: 'Celebrity & Fashion Artist', idea: 'El sitio es un afiche de cine: cada trabajo se presenta por quién hizo qué.', mirar: 'La ficha de cada trabajo y la hoja de producción.', color: '#020202', tinta: '#f1efe9' },
+  { letra: 'a', nombre: 'La línea de cejas', pedido: 'Editorial Beauty', idea: 'En cualquier portfolio las fotos se alinean por el borde. Acá se alinean por las cejas.', mirar: 'El nombre entre las miradas de la portada, y cómo en el portfolio todas las cejas quedan a la misma altura.', color: '#b8bdc6', tinta: '#16141c' },
+  { letra: 'b', nombre: 'El crédito es el titular', pedido: 'Celebrity & Fashion Artist', idea: 'El sitio es un afiche de cine: cada trabajo se presenta por quién hizo qué.', mirar: 'El afiche de la portada, la ficha de cada trabajo y la hoja de producción.', color: '#020202', tinta: '#f1efe9' },
   { letra: 'c', nombre: 'El pincel firma', pedido: 'Personal Brand Signature', idea: 'El pincel de la foto sigue de largo, sale del cuadro y se vuelve la jota de su nombre.', mirar: 'Las notas sobre cada cara y la consulta escrita como un mensaje.', color: '#d5dece', tinta: '#15170f' },
   { letra: 'd', nombre: 'Luz en escalones', pedido: 'Luxury Beauty Experience', idea: 'El glow es luz: cada foto la suelta hacia la página en franjas planas que se apagan.', mirar: 'Cómo la pregunta lleva a la consulta.', color: '#a9bdc9', tinta: '#0e151b' },
 ];
