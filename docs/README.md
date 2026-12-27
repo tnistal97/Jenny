@@ -7,7 +7,7 @@
 | 3 | Fotografías elegidas y su autorización | [`contenido/fotografias.md`](contenido/fotografias.md) y [`contenido/autorizaciones.md`](contenido/autorizaciones.md). El estado de cada permiso, en [`catalogo.json`](../contenido/fotos/catalogo.json) |
 | 4 | Cuatro propuestas navegables | [`showroom/`](../showroom/) |
 | 5 | Showroom comparativo | [`showroom/`](../showroom/): se recorren, se comparan y se lee la evaluación |
-| 6 | Recomendación fundamentada | [`evaluacion/recomendacion.md`](evaluacion/recomendacion.md), con [el método](evaluacion/metodo.md) y las dos evaluaciones completas |
+| 6 | Recomendación fundamentada | [`evaluacion/recomendacion.md`](evaluacion/recomendacion.md), con [el método](evaluacion/metodo.md), las dos vueltas y las tres evaluaciones completas |
 | 7 | Sitio nuevo | [`src/app/(sitio)/`](../src/app/(sitio)/) y [`tecnica/arquitectura.md`](tecnica/arquitectura.md) |
 | 8 | Portfolio actualizado | [`contenido/proyectos.json`](../contenido/proyectos.json): siete trabajos, con notas, encuadres y créditos por verificar |
 | 9 | Panel seguro | [`src/app/panel/`](../src/app/panel/) y [`tecnica/panel.md`](tecnica/panel.md) |
