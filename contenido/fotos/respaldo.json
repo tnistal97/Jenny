@@ -1,0 +1,117 @@
+[
+  {
+    "archivo": "f01-traje-blanco-ramo.jpg",
+    "sha256": "9a6dc614d55d840211d7a4b72faafff2e5c343743282621ac5620a0046fdc0c6",
+    "bytes": 282555,
+    "rutas_anteriores": [
+      "/images/about/jenny.jpg",
+      "/images/hero/hero.jpg"
+    ]
+  },
+  {
+    "archivo": "f02-blazer-gris.jpg",
+    "sha256": "8f49ab3a9e7e0401dd5edda64a02200402062f3b5cfcda87657c3191a7224b8f",
+    "bytes": 483243,
+    "rutas_anteriores": [
+      "/images/instagram/post-1.jpg",
+      "/images/portfolio/beauty/glam-luminoso.jpg",
+      "/images/portfolio/caro-calvagni/caro-1.jpg",
+      "/images/portfolio/look-1.jpg"
+    ]
+  },
+  {
+    "archivo": "f03-sombra-lila.jpg",
+    "sha256": "7c77fbdee92c71c75af2878eb8cc9655310daf14491161203cf54d5f2a5c00bf",
+    "bytes": 1036044,
+    "rutas_anteriores": [
+      "/images/instagram/post-2.jpg",
+      "/images/portfolio/caro-calvagni/caro-4.jpg",
+      "/images/portfolio/featured/sofi-fernandez.jpg",
+      "/images/portfolio/look-2.jpg"
+    ]
+  },
+  {
+    "archivo": "f04-piel-ventanal.jpg",
+    "sha256": "e1af9b26f64be5fb619f13b26e66175f1d62a0b7a7f02c87db0f9295081150ad",
+    "bytes": 1574609,
+    "rutas_anteriores": [
+      "/images/instagram/post-3.jpg",
+      "/images/portfolio/caro-calvagni/caro-6.jpg",
+      "/images/portfolio/featured/caro-calvagni.jpg",
+      "/images/portfolio/look-3.jpg"
+    ]
+  },
+  {
+    "archivo": "f05-noche-lentejuelas.jpg",
+    "sha256": "d70675bdd5eda0813f50178e19f074711f2d58b58e3dba198afac87d14ef1f3b",
+    "bytes": 127114,
+    "rutas_anteriores": [
+      "/images/instagram/post-4.jpg",
+      "/images/portfolio/featured/china-dominicci.jpg",
+      "/images/portfolio/flor-sosa/flor-1.jpg",
+      "/images/portfolio/look-4.jpg"
+    ]
+  },
+  {
+    "archivo": "f06-brushing-cobrizo.jpg",
+    "sha256": "61e9f07c35ec277d48f96f4667f74b94fa33e6616eee694e8e5fb3ec4e0cbb6a",
+    "bytes": 246146,
+    "rutas_anteriores": [
+      "/images/instagram/post-5.jpg",
+      "/images/portfolio/beauty/soft-glam.jpg",
+      "/images/portfolio/caro-calvagni/caro-2.jpg",
+      "/images/portfolio/look-5.jpg"
+    ]
+  },
+  {
+    "archivo": "f07-trench-espejo.jpg",
+    "sha256": "973fe4bc322b8a6032110f2709fd4c17b9a80f2a20a8f739f984b92750083b00",
+    "bytes": 168373,
+    "rutas_anteriores": [
+      "/images/instagram/post-6.jpg",
+      "/images/portfolio/beauty/nude-glow.jpg",
+      "/images/portfolio/caro-calvagni/caro-5.jpg",
+      "/images/portfolio/look-6.jpg"
+    ]
+  },
+  {
+    "archivo": "f08-encaje-negro.jpg",
+    "sha256": "eefff82a9e25582b706f59d6e81306dca430b824f957f22f87efe4f837f5d57d",
+    "bytes": 732432,
+    "rutas_anteriores": [
+      "/images/portfolio/caro-calvagni/caro-3.jpg",
+      "/images/portfolio/editorial/editorial-glow.jpg"
+    ]
+  },
+  {
+    "archivo": "f09-pincel-labios.jpg",
+    "sha256": "ca0995b4750196a6ad1cf6fec9e74c0f712497257ce6e1a0a2499a99e47ab350",
+    "bytes": 300938,
+    "rutas_anteriores": [
+      "/images/about/working-raw.jpg",
+      "/images/portfolio/flor-sosa/flor-2.jpg"
+    ]
+  },
+  {
+    "archivo": "f10-labial-espejo.jpg",
+    "sha256": "db9551907317e02a241901d6ee9d633025425826d61e3c6067fd8d5cac6e3aad",
+    "bytes": 633792,
+    "rutas_anteriores": [
+      "/images/portfolio/featured/cami-mayan.jpg"
+    ]
+  },
+  {
+    "archivo": "f11-sastre-balcon.jpg",
+    "sha256": "b1298b06968096c636993efc05eb58d03ccd00731018c87f2c4a67619e9a0dc0",
+    "bytes": 236301,
+    "rutas_anteriores": []
+  },
+  {
+    "archivo": "f12-recorte-traje-blanco.jpg",
+    "sha256": "785d2c45b034f915e2a610f0e3c15a32ad639485afc82a150534872f34076038",
+    "bytes": 38991,
+    "rutas_anteriores": [
+      "/images/about/_jenny_og.jpg"
+    ]
+  }
+]
