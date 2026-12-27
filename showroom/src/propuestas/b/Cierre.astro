@@ -1,0 +1,18 @@
+---
+// El cierre: un botón del tamaño de la página. Invierte los colores, como todos.
+import { paginas } from '@base/contenido';
+import { escribile } from './menu';
+import Pila from './Pila.astro';
+interface Props { pagina: string; mensaje?: string }
+const { pagina, mensaje } = Astro.props;
+const e = escribile(pagina);
+const f = paginas.inicio.fields;
+---
+<section class="cierre" data-contacto aria-labelledby="t-cierre">
+  <a href={e.href} data-wa={mensaje ?? e.mensaje}>
+    <h2 class="oculto" id="t-cierre">{f.cierreTitulo}</h2>
+    <Pila oculta class="cierre-celular" renglones={[{ texto: 'Escribile' }, { texto: 'a Jenny' }]} />
+    <Pila oculta class="cierre-ancho" renglones={[{ texto: 'Escribile a Jenny' }]} />
+    <p>Por WhatsApp. {f.cierre}</p>
+  </a>
+</section>

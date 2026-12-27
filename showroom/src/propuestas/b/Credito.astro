@@ -1,0 +1,8 @@
+---
+// El titular: el oficio y, más alto que todo, el renglón de Jenny. Va siempre pegado a la foto y de su mismo alto.
+import Pila from './Pila.astro';
+import { credito } from './pila';
+interface Props { oficio?: string; como?: 'h1' | 'h2' | 'p' }
+const { oficio = 'Maquillaje', como = 'p' } = Astro.props;
+---
+<Pila class="credito" como={como} renglones={credito(oficio)} />

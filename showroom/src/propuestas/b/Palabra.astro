@@ -1,0 +1,9 @@
+---
+// Una palabra en letra altísima, en una caja que mide exactamente lo que mide la tinta: del alto de la mayúscula y
+// sin el aire de los costados. El alto lo pone el contenedor con --h.
+import { cifra, medir } from './letra';
+interface Props { texto: string; como?: 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'strong'; class?: string; oculta?: boolean; id?: string }
+const { texto, como: Etiqueta = 'span', class: clase, oculta = false, id } = Astro.props;
+const m = medir(texto);
+---
+<Etiqueta id={id} class:list={['alta', 'palabra', clase]} style={`--k:${cifra(m.k)};--izq:${cifra(m.izq)}em`} aria-hidden={oculta ? 'true' : undefined}>{texto}</Etiqueta>

@@ -1,0 +1,20 @@
+---
+// Un trabajo en el tablero: su fila y, debajo, el título con el equipo.
+import { rutas } from '@base/contenido';
+import { creditosEnLinea } from './creditos';
+import type { Pieza } from './fila';
+import Pasada from './Pasada.astro';
+interface Props { pieza: Pieza; parte?: number; prioridad?: boolean; nivel?: 2 | 3; /** Sin los créditos que faltan: están en la ficha. */ breve?: boolean }
+const { pieza, parte, prioridad, nivel = 3, breve = false } = Astro.props;
+const t = pieza.trabajo;
+const Titulo = `h${nivel}` as 'h2' | 'h3';
+---
+<article class="obra" id={t.slug}>
+  <Pasada pieza={pieza} parte={parte} prioridad={prioridad} />
+  <div class="obra-pie">
+    <Titulo class="obra-titulo"><a href={rutas('b').trabajo(t.slug)}>{t.titulo}</a></Titulo>
+    <ul class="obra-equipo">
+      {creditosEnLinea(t).filter((c) => !breve || c.estado !== 'falta').map((c) => <li><span class="nexo">{c.rol}</span> <span class:list={['alta', c.estado]}>{c.quien}</span></li>)}
+    </ul>
+  </div>
+</article>

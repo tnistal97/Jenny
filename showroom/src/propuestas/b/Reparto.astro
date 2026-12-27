@@ -1,0 +1,48 @@
+---
+// La lectura rápida: todas las caras del mismo tamaño y a la misma distancia. Elegir un rasgo corta, en seco, a ese
+// acercamiento en todos los trabajos a la vez. Son opciones comunes: funciona sin JavaScript.
+import { anchoLegible, paginas, rutas, srcFoto, trabajos, vista, type Trabajo } from '@base/contenido';
+import { palabraDe } from './fila';
+import { cifra, medir } from './letra';
+import { escribile } from './menu';
+import { cortes, MAXIMO, reparto } from './reparto';
+interface Props { pagina: string; prioridad?: boolean; lista?: Trabajo[] }
+const { pagina, prioridad = false, lista = trabajos } = Astro.props;
+const yVos = escribile(pagina);
+const r = rutas('b');
+---
+<div class="reparto">
+  <fieldset class="cortes">
+    <legend class="oculto">Qué mirar en cada trabajo</legend>
+    {cortes.map((c) => <label class="alta"><input type="radio" name="corte" value={c.id} checked={c.id === 'entero'} />{c.nombre}</label>)}
+  </fieldset>
+  <ul class="caras">
+    {reparto(lista).map(({ trabajo: t, tomas }) => (
+      <li class={(t.rasgos as string[]).map((x) => `con-${x}`).join(' ')}>
+        <a href={r.trabajo(t.slug)}>
+          <span class="cara">
+            {tomas.map((v) => {
+              const f = vista(v.foto, v.vista);
+              const mayor = f.tamanos.at(-1)!;
+              return (
+                <img class={`corte-${v.corte}`} src={srcFoto(mayor.archivos.webp)} srcset={f.tamanos.map((x) => `${srcFoto(x.archivos.webp)} ${x.ancho}w`).join(', ')}
+                  sizes={`(max-width: 47.99rem) ${Math.ceil(24 * v.escala)}vw, ${Math.ceil(MAXIMO * v.escala)}px`} width={mayor.ancho} height={mayor.alto} alt="" style={v.estilo}
+                  loading={prioridad && v.corte === 'entero' ? 'eager' : 'lazy'} decoding="async" data-hasta={anchoLegible(v.foto, v.vista)} />
+              );
+            })}
+          </span>
+          <span class="alta cara-palabra" style={`--em:${cifra(medir(palabraDe(t)).em)}`}>{palabraDe(t)}</span>
+          {tomas.map((v) => v.texto && <span class={`cara-nota corte-${v.corte}`}>{v.texto}</span>)}
+        </a>
+      </li>
+    ))}
+    {/* El reparto termina en quien mira: el cuadro que falta es el suyo. */}
+    <li class="cara-vos con-ojos con-piel con-labios" data-contacto>
+      <a href={yVos.href} data-wa={yVos.mensaje}>
+        <span class="cara">Escribile a Jenny</span>
+        <span class="alta cara-palabra" style="--em:1">y vos</span>
+        <span class="cara-nota corte-siempre">{paginas.inicio.fields.cierre}</span>
+      </a>
+    </li>
+  </ul>
+</div>

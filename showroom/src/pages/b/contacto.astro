@@ -1,0 +1,36 @@
+---
+import Consulta from '@base/Consulta.astro';
+import { paginas, rutas } from '@base/contenido';
+import Marco from '../../propuestas/b/Marco.astro';
+import Palabra from '../../propuestas/b/Palabra.astro';
+import { escribile } from '../../propuestas/b/menu';
+const p = paginas.contacto;
+const r = rutas('b');
+const e = escribile('contacto');
+---
+<Marco titulo={p.seo.title} descripcion={p.seo.description} pagina="contacto" actual={r.contacto} accion={{ texto: 'Completá tu consulta', href: '#consulta' }}>
+  <div class="dupla" aria-hidden="true">
+    <p><Palabra texto="Jenny Rojas" class="jenny" /><span>maquillaje</span></p>
+    <p><Palabra texto="y vos" /><span>en la foto</span></p>
+  </div>
+
+  <div class="contacto">
+    <div class="contacto-cima">
+      <h1 class="alta">{p.fields.titulo}</h1>
+      <p class="bajada">{p.fields.bajada}</p>
+      <ul class="contacto-salidas" data-contacto>
+        <li><a class="boton alta" href={r.contacto} data-wa={e.mensaje}>Escribile por WhatsApp</a></li>
+        <li><a class="boton alta en-negro" href={r.instagram}>Por Instagram</a></li>
+      </ul>
+      <div class="papel contacto-hoja">
+        <h2 class="alta">{paginas.inicio.fields.produccionesTitulo}</h2>
+        <p>{paginas.inicio.fields.producciones}</p>
+        <a class="boton alta con-tilde" href={`${r.producciones}#pedido`}>{paginas.producciones.fields.pedidoTitulo}</a>
+      </div>
+    </div>
+    <section aria-labelledby="t-consulta">
+      <h2 class="alta" id="t-consulta">Para vos</h2>
+      <Consulta pagina="contacto" />
+    </section>
+  </div>
+</Marco>

@@ -1,0 +1,19 @@
+---
+import { paginas, rutas } from '@base/contenido';
+import Cierre from '../../propuestas/b/Cierre.astro';
+import Marco from '../../propuestas/b/Marco.astro';
+import Palabra from '../../propuestas/b/Palabra.astro';
+import Reparto from '../../propuestas/b/Reparto.astro';
+import Tablero from '../../propuestas/b/Tablero.astro';
+import { enGrande, filasDe } from '../../propuestas/b/montaje';
+const p = paginas.portfolio;
+---
+<Marco titulo={p.seo.title} descripcion={p.seo.description} pagina="portfolio" actual={rutas('b').portfolio}>
+  <div class="cima">
+    <Palabra texto={p.fields.titulo} como="h1" />
+    <p>{p.fields.bajada}</p>
+  </div>
+  <Reparto pagina="portfolio" prioridad />
+  <Tablero filas={filasDe(enGrande)} nivel={2} />
+  <Cierre pagina="portfolio" />
+</Marco>

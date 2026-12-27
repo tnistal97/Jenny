@@ -1,0 +1,34 @@
+---
+import { FALTA_JENNY, paginas, parrafos, rutas } from '@base/contenido';
+import Cierre from '../../propuestas/b/Cierre.astro';
+import Cuadro from '../../propuestas/b/Cuadro.astro';
+import Marco from '../../propuestas/b/Marco.astro';
+import Palabra from '../../propuestas/b/Palabra.astro';
+import { conFoto } from '../../propuestas/b/portada';
+const p = paginas['sobre-jenny'];
+const r = rutas('b');
+const t = conFoto('f09');
+const [primero, ...resto] = parrafos(p.fields.texto);
+---
+<Marco titulo={p.seo.title} descripcion={p.seo.description} pagina="sobre-jenny" actual={r.sobre}>
+  <div class="firma">
+    <Palabra texto={p.fields.titulo} como="h1" class="jenny" />
+  </div>
+  <div class="sobre">
+    <div class="sobre-texto">
+      <p class="oficio-lead">{primero}</p>
+      {resto.map((x) => <p>{x}</p>)}
+      <dl class="creditos">
+        <div class="falta"><dt><span>En sus</span><span>palabras</span></dt><dd class="alta">A confirmar</dd></div>
+      </dl>
+      <p class="nota"><strong>Nota para esta propuesta.</strong> {FALTA_JENNY}</p>
+    </div>
+    {t && (
+      <figure class="sobre-foto">
+        <a href={r.trabajo(t.slug)}><Cuadro foto="f09" ancho="horizontal" sizes="60vw" /></a>
+        <figcaption>{t.titulo}</figcaption>
+      </figure>
+    )}
+  </div>
+  <Cierre pagina="sobre-jenny" />
+</Marco>

@@ -1,0 +1,17 @@
+---
+// Una foto con un encuadre por pantalla.
+import { anchoLegible, srcFoto, vista } from '@base/contenido';
+interface Props { foto: string; ancho: string; celular?: string; sizes: string; sizesCelular?: string; prioridad?: boolean; alt?: string }
+const { foto, ancho, celular = ancho, sizes, sizesCelular = '100vw', prioridad = false, alt } = Astro.props;
+const [a, c] = [vista(foto, ancho), vista(foto, celular)];
+const lista = (v: typeof a) => v.tamanos.map((t) => `${srcFoto(t.archivos.webp)} ${t.ancho}w`).join(', ');
+const mayor = a.tamanos.at(-1)!;
+---
+<picture>
+  {celular !== ancho && <source media="(max-width: 47.99rem)" srcset={lista(c)} sizes={sizesCelular} width={c.ancho} height={c.alto} />}
+  <img
+    src={srcFoto(mayor.archivos.webp)} srcset={lista(a)} sizes={celular === ancho ? `(max-width: 47.99rem) ${sizesCelular}, ${sizes}` : sizes}
+    width={mayor.ancho} height={mayor.alto} alt={alt ?? a.alt} style={`background-color:${a.color}`} data-hasta={anchoLegible(foto, ancho)}
+    loading={prioridad ? 'eager' : 'lazy'} fetchpriority={prioridad ? 'high' : undefined} decoding={prioridad ? 'sync' : 'async'}
+  />
+</picture>

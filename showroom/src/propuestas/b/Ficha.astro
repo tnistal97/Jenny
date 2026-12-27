@@ -1,0 +1,89 @@
+---
+// La ficha de un trabajo. Todo sale de sus datos: lo que no está cargado no aparece y lo que no fue compuesto a mano se arma solo.
+import { mensajeTrabajo, mesDe, oficiosDe, relacionados, rutas, siguiente, vista, type Trabajo } from '@base/contenido';
+import { enumerar } from '@base/mensajes';
+import Ampliable from './Ampliable.astro';
+import Credito from './Credito.astro';
+import { creditos } from './creditos';
+import Cuadro from './Cuadro.astro';
+import { escenas, planosDe } from './ficha';
+import { palabraDe, topeDe } from './fila';
+import { AIRE, cifra } from './letra';
+import Marco from './Marco.astro';
+import { piezaDe } from './montaje';
+import Obra from './Obra.astro';
+import { apilar, credito } from './pila';
+interface Props { t: Trabajo }
+const { t } = Astro.props;
+const r = rutas('b');
+const { apertura, cerca } = planosDe(t);
+const v = vista(apertura.foto, apertura.ancho);
+const oficio = enumerar(oficiosDe(t)) || 'Maquillaje';
+const firma = `${oficio}: Jenny Rojas`;
+const foto = v.ancho / v.alto;
+// Foto, aire y crédito, uno al lado del otro. El pelo de más evita que un redondeo los parta en dos renglones.
+const suma = foto + AIRE + apilar(credito(oficio)).proporcion + 0.001;
+const equipo = creditos(t).filter((c) => c.estado !== 'jenny');
+const faltan = equipo.filter((c) => c.estado === 'falta');
+const mes = mesDe(t);
+const partes = escenas(t, cerca);
+const sigue = siguiente(t);
+const parecidos = (t.relacionados?.length ? relacionados(t) : []).filter((x) => x.trabajo.slug !== sigue.slug);
+const consulta = { texto: 'Quiero uno como este', href: r.contacto, mensaje: mensajeTrabajo(t) };
+---
+<Marco titulo={t.seo.titulo} descripcion={t.seo.descripcion} pagina={t.slug} actual={r.portfolio} accion={consulta}>
+  <article>
+    <div class="afiche de-ficha" style={`--foto:${cifra(foto)};--suma:${cifra(suma)};--tope:${Math.floor(topeDe(apertura.foto, apertura.ancho))}px`}>
+      <Ampliable foto={apertura.foto} vista="completa" serie={t.slug} epigrafe={t.titulo} credito={firma} class="ficha-foto">
+        <Cuadro {...apertura} sizes="70vw" prioridad />
+      </Ampliable>
+      <Credito oficio={oficio} />
+      <div class="ficha-datos"><div class="ficha-dos">
+        <div class="ficha-texto">
+          <h1 class="alta">{t.titulo}</h1>
+          {t.resumen && <p class="bajada">{t.resumen}</p>}
+          {t.descripcion && <p>{t.descripcion}</p>}
+          <a class="boton alta" href={consulta.href} data-wa={consulta.mensaje} data-contacto>{consulta.texto}</a>
+        </div>
+        <dl class="creditos">
+          {equipo.filter((c) => c.estado === 'otra').map((c) => <div><dt>{c.rol}</dt><dd class="alta">{c.quien}</dd></div>)}
+          {faltan.length > 0 && <div class="falta"><dt>{faltan.map((c) => <span>{c.rol}</span>)}</dt><dd class="alta">A confirmar</dd></div>}
+          {mes && <div><dt>Publicado</dt><dd class="alta">{mes}</dd></div>}
+        </dl>
+      </div></div>
+    </div>
+
+    <section class:list={['cerca', !partes.length && 'sola']} style={`--ancho:${Math.floor(topeDe(cerca.foto, cerca.ancho))}px`} aria-label="De cerca">
+      <figure class="cerca-foto">
+        <Ampliable foto={cerca.foto} vista={cerca.ancho} serie={t.slug} epigrafe={t.titulo} credito={firma}><Cuadro {...cerca} sizes="46vw" /></Ampliable>
+      </figure>
+      {partes.length > 0 && <div class="escenas">
+        {partes.map((e) => (
+          <div class="escena">
+            {e.detalles.map((d) => {
+              const tope = Math.floor(topeDe(d.foto, d.vista));
+              return (
+                <figure style={`--ancho:${tope}px`}>
+                  <Ampliable foto={d.foto} vista={d.vista} serie={t.slug} epigrafe={d.epigrafe} credito={`Detalle de «${t.titulo}»`}><Cuadro foto={d.foto} ancho={d.vista} sizes={`${tope}px`} sizesCelular="100vw" /></Ampliable>
+                  <figcaption>{d.epigrafe}</figcaption>
+                </figure>
+              );
+            })}
+            {e.notas.length > 0 && <dl class="notas">{e.notas.map((n) => <div><dt class="alta">{n.rasgo.split(', ').at(-1)}</dt><dd>{n.texto}</dd></div>)}</dl>}
+          </div>
+        ))}
+      </div>}
+    </section>
+  </article>
+
+  {sigue.slug !== t.slug && (
+    <aside class="siguiente" aria-label="Seguir mirando">
+      <p class="bajada">El siguiente</p>
+      <Obra pieza={piezaDe(sigue)} nivel={2} />
+      <ul class="cartel">
+        {parecidos.map((x) => <li><span class="nexo nexo-largo">{x.motivo}</span> <a class="alta" href={r.trabajo(x.trabajo.slug)}>{palabraDe(x.trabajo)}</a></li>)}
+        <li><span class="nexo"><span>volvé</span> <span>a los</span></span> <a class="alta" href={`${r.portfolio}#${t.slug}`}>Trabajos</a></li>
+      </ul>
+    </aside>
+  )}
+</Marco>

@@ -1,0 +1,31 @@
+---
+// La portada es un afiche: el crédito del alto de la foto y, al pie, el menú escrito como bloque de créditos.
+import { anchoLegible, paginas, rutas, srcFoto, vista } from '@base/contenido';
+import Cartel from './Cartel.astro';
+import Credito from './Credito.astro';
+import { topeDe } from './fila';
+import { conFoto, portada, type FotoDePortada } from './portada';
+interface Props { foto?: FotoDePortada }
+const { foto: f = portada.foto } = Astro.props;
+const t = conFoto(f.id);
+const [ancha, celular] = [vista(f.id, f.ancha.vista), vista(f.id, f.celular.vista)];
+const lista = (v: typeof ancha) => v.tamanos.map((x) => `${srcFoto(x.archivos.webp)} ${x.ancho}w`).join(', ');
+const mayor = ancha.tamanos.at(-1)!;
+const Caja = t ? 'a' : 'div';
+const tope = topeDe(f.id, f.ancha.vista) / (parseFloat(f.ancha.zoom ?? '100') / 100);
+---
+<div class="portada" style={`--tope:${Math.floor(tope)}px;--alto-nitido:${Math.floor(tope / (ancha.ancho / ancha.alto))}px`}>
+  <div class="afiche">
+    <Credito como="h1" />
+    {t && <p class="portada-trabajo"><strong>{t.titulo}</strong> <span>{t.resumen}</span></p>}
+    <Caja class="afiche-foto" href={t && rutas('b').trabajo(t.slug)}>
+      <picture>
+        <source media="(max-width: 47.99rem)" srcset={lista(celular)} sizes="82vw" width={celular.ancho} height={celular.alto} />
+        <img src={srcFoto(mayor.archivos.webp)} srcset={lista(ancha)} sizes="(max-width: 100rem) 68vw, 1021px" width={mayor.ancho} height={mayor.alto} alt={ancha.alt} fetchpriority="high" decoding="sync" data-hasta={anchoLegible(f.id, f.ancha.vista)} style={`--ancha:${f.ancha.pos};--celular:${f.celular.pos};${f.ancha.zoom ? `--zoom:${f.ancha.zoom};` : ''}background-color:${ancha.color}`} />
+      </picture>
+      {t && <span class="oculto">Ver el trabajo: {t.titulo}</span>}
+    </Caja>
+  </div>
+  <p class="portada-oficio">{paginas.inicio.fields.titulo}</p>
+  <nav aria-label="Principal"><Cartel pagina="inicio" largo /></nav>
+</div>

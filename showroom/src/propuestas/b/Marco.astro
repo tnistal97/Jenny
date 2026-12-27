@@ -1,0 +1,51 @@
+---
+import Base from '@base/Base.astro';
+import { rutas } from '@base/contenido';
+import './b.css';
+import Cartel from './Cartel.astro';
+import { alPie, cartel, escribile } from './menu';
+import Nombre from './Nombre.astro';
+interface Props {
+  titulo: string; descripcion: string;
+  /** Cómo se nombra la página en el mensaje de WhatsApp. */
+  pagina: string;
+  /** Dirección propia, para marcarla en el menú. */
+  actual?: string;
+  /** La portada trae su propio menú. */
+  conPortada?: boolean;
+  /** Acción fija distinta de «Escribile a Jenny». */
+  accion?: { texto: string; href: string; mensaje?: string };
+}
+const { titulo, descripcion, pagina, actual, conPortada = false, accion } = Astro.props;
+const r = rutas('b');
+const e = escribile(pagina);
+const fija = accion ?? { texto: 'Escribile a Jenny', href: e.href, mensaje: e.mensaje };
+---
+<Base propuesta="b" titulo={titulo} descripcion={descripcion} color="#020202" precargar={['/tipografias/six-caps-latin-400-normal.woff2', '/tipografias/special-gothic-latin-wght-normal.woff2']}>
+  {!conPortada && (
+    <header class="cabecera">
+      <a class="logo" href={r.inicio} aria-label="Jenny Rojas, inicio"><Nombre /></a>
+      <nav class="solo-grande" aria-label="Principal"><Cartel pagina={pagina} actual={actual} /></nav>
+      <a class="menu-abrir" href="#pie" data-abre="menu">Menú</a>
+    </header>
+  )}
+  <main id="contenido" tabindex="-1"><slot /></main>
+  <footer class="pie" id="pie">
+    <nav aria-label="Pie"><Cartel pagina={pagina} actual={actual} completo /></nav>
+    <p>Jenny Rojas, makeup, hair &amp; brow artist en Buenos Aires</p>
+  </footer>
+  <a class="barra alta" data-barra href={fija.href} data-wa={fija.mensaje}>{fija.texto}</a>
+  {!conPortada && (
+    <dialog class="menu" id="menu" aria-label="Menú">
+      <div class="cabecera">
+        <a class="logo" href={r.inicio} aria-label="Jenny Rojas, inicio"><Nombre /></a>
+        <button type="button" class="menu-abrir" data-cierra>Cerrar</button>
+      </div>
+      <ul class="rodante">
+        {cartel.map((x) => <li><span class="nexo"><span>{x.nexo[0]}</span> <span>{x.nexo[1]}</span></span> <a class="alta" href={x.href} aria-current={x.href === actual ? 'page' : undefined}>{x.texto}</a></li>)}
+        <li><span class="nexo"><span>{e.nexo[0]}</span> <span>{e.nexo[1]}</span></span> <a class="alta" href={e.href}>{e.texto}</a></li>
+        {alPie.slice(0, 1).map((x) => <li><span class="nexo"><span>{x.nexo[0]}</span> <span>{x.nexo[1]}</span></span> <a class="alta" href={x.href}>{x.texto}</a></li>)}
+      </ul>
+    </dialog>
+  )}
+</Base>
