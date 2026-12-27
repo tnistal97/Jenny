@@ -9,7 +9,7 @@ Hecha el 27 de diciembre de 2026, antes de publicar, por cuatro revisores que no
 | SEO, velocidad, fotos y créditos | 0 | 7 | 19 | «Nada impide publicar.» Ningún nombre sin verificar y ninguna foto sin permiso al alcance |
 | Seguridad y datos personales | 3 | 7 | 12 | Está aparte: [03-seguridad-y-datos.md](03-seguridad-y-datos.md) |
 
-Varios encontraron lo mismo por separado, así que los problemas distintos son menos que la suma. Los altos y los medios están corregidos, con la excepción de la foto de portada, que tiene que decidir Jenny.
+Varios encontraron lo mismo por separado, así que los problemas distintos son menos que la suma. Los altos y los medios están corregidos.
 
 ## Lo que más importaba
 
@@ -27,11 +27,14 @@ Varios encontraron lo mismo por separado, así que los problemas distintos son m
 | **En el panel:** «Atrás» se iba de la pantalla, un permiso marcado se perdía al recargar, un presupuesto a medio escribir también, y sacar una foto de un trabajo parecía bajarla del sitio | «Atrás» cierra lo que está abierto, nada se pierde y el panel dice cuándo hace falta «Retirar ya» |
 | **La imagen para compartir podía volver a mostrar una marca** que se había dejado afuera de la foto | Respeta el recorte, también si la foto se retira y vuelve |
 
+| **La letra mandaba sobre el maquillaje** en Trabajos, y Producciones pedía los datos antes de mostrar nada | La palabra se achicó y al lado va el maquillaje de cerca; Producciones muestra unos trabajos antes de la hoja |
+| **La portada confundía:** una mujer que se delinea sola, al lado de «JENNY ROJAS», se leía como si fuera Jenny | Va «Lila», que además es la más nítida |
+
 Además se sumó una herramienta que no estaba: Jenny marca la cara de cada foto con un toque y ve, ahí mismo, los recortes que va a hacer el sitio.
 
 ## Lo que quedó y por qué
 
-- **La foto de portada.** Una mujer que se delinea sola, al lado de «JENNY ROJAS», se puede leer como si fuera Jenny. Lo señalaron dos revisores. No se resuelve opinando: hay que mostrársela diez segundos a cinco personas. Está en [para-jenny.md](../para-jenny.md).
+- **Si la portada nueva se entiende.** Cualquier cara al lado de un nombre puede parecer la dueña del nombre. No se resuelve opinando: hay que mostrársela diez segundos a cinco personas. Está en [para-jenny.md](../para-jenny.md). Las otras dos candidatas ya tienen sus recortes: cambiarla es un renglón, o un toque en el panel.
 - **Los estilos viajan dos veces** en cada página, unos 11 KB comprimidos. Es el costo de que el primer dibujo aparezca en menos de un segundo.
 
 ## Lo que nadie pudo probar

@@ -1,6 +1,6 @@
 # Qué propuesta recomendamos y por qué
 
-**La B, «El crédito es el titular».** Un afiche negro con el nombre de Jenny en rojo, cada trabajo presentado con una palabra del alto de la foto, y el pedido de una producción escrito como la hoja que se usa en un set. Es la que se desarrolló como sitio definitivo.
+**La B, «El crédito es el titular».** Un afiche negro con el nombre de Jenny en rojo, cada trabajo presentado con una palabra altísima al lado de la foto, y el pedido de una producción escrito como la hoja que se usa en un set. Es la que se desarrolló como sitio definitivo.
 
 La última palabra es de Jenny. Las cuatro quedan navegables en el showroom.
 
@@ -32,6 +32,7 @@ B fue primera con los dos primeros y empató la primera con el tercero. La regla
 |---|---|
 | «Grita todo el tiempo»: una clienta que quiere algo natural puede sentir que no es para ella | De noche se mira y en papel se escribe: los trabajos van sobre negro; Maquillaje, Contacto y la consulta, sobre papel claro y con la letra más chica |
 | En la ficha, el nombre de Jenny pesaba más que el maquillaje | Abre con el primer plano de la cara y lo que se hizo en los ojos, la piel y los labios. El nombre gigante queda para la portada y para Sobre Jenny; en la ficha, su crédito es un renglón |
+| La letra pesa más que la piel | En Trabajos, la palabra bajó a dos tercios del alto de la foto y al lado va el maquillaje de cerca: pasó de ocupar entre el 25 y el 38 % de cada fila a entre el 16 y el 32 % |
 | «A confirmar» en letra de afiche | Nada sin confirmar sale al público |
 | El título gigante tapaba la cabecera y el menú no se podía tocar en cuatro páginas. Lo encontró el tercer evaluador | Corregido de raíz y con una prueba que lo controla en todas las páginas |
 | En Maquillaje y Producciones la primera pantalla era casi toda letra | La foto ocupa entre el 40 y el 63 % en Maquillaje, y entre el 36 y el 47 % en Producciones, medido en seis tamaños de pantalla |
@@ -46,12 +47,12 @@ B fue primera con los dos primeros y empató la primera con el tercero. La regla
 
 1. **Los permisos de las fotos.** Sin eso el sitio publicado muestra solo letra.
 2. **Los nombres de quienes peinaron y fotografiaron.** Es la propuesta que más los aprovecha: son el corazón de la idea.
-3. **Que mire la portada y diga si es ella.** Y mostrársela a cinco clientas: si sienten que no es para ellas, se baja más el volumen antes de publicar.
+3. **Que mire la portada y diga si es ella.** Las propuestas se evaluaron con la foto donde una mujer se delinea el labio. En el sitio definitivo va «Lila»: dos revisores avisaron que la otra, al lado de «JENNY ROJAS», se lee como si fuera Jenny. Falta mostrársela a cinco clientas: si sienten que no es para ellas, se baja más el volumen antes de publicar.
 4. **Un trabajo de día,** natural, para que lo dewy y la piel real pesen tanto como el labio y la ceja.
 
 ## Desacuerdos que quedaron
 
-- **¿La letra pesa más que la piel?** El tercer evaluador cree que eso es la idea misma de B y que no se termina de corregir. Se verá con clientas reales.
+- **¿La letra pesa más que la piel?** El tercer evaluador cree que eso es la idea misma de B. Después de su evaluación la palabra se achicó y la piel ganó lugar; si alcanza, se verá con clientas reales.
 - **Quién muestra mejor el oficio.** El segundo evaluador sigue pensando que es C, por las líneas que unen cada parte de la cara con lo que se hizo. Dice que B es igual de buena si se busca primero a marcas y productoras.
 - **Accesibilidad de B: 3, 4 y 2.** El 2 es por la cabecera tapada, que los otros dos no vieron. Con eso resuelto no hay desacuerdo.
 

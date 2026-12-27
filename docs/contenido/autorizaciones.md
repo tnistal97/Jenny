@@ -89,12 +89,12 @@ La respuesta se anota en el «permiso» de cada foto: en `contenido/fotos/catalo
 |---|---|---|---|
 | F01 | Preguntar a Jenny | Falta | Falta |
 | F02 | Preguntar a Jenny | Falta | Falta |
-| F03 | @sofifernandez | Falta, urgente: es la segunda opción de portada | @mauromaxdebrito |
+| F03 | @sofifernandez | **Falta, urgente: es la portada** | @mauromaxdebrito |
 | F04 | @carocalvagni | Falta, urgente | @celerobledo.hs |
 | F05 | @chinadominicci, a confirmar | Falta | Falta |
 | F06 y F09 | Preguntar a Jenny | Falta | Falta |
 | F07 | Preguntar a Jenny | Falta | Falta |
-| F10 | @camimayan | **Falta, urgente: es la portada** | Falta |
+| F10 | @camimayan | Falta | Falta |
 | F11 | Preguntar a Jenny | Falta | Falta |
 
 Si la foto la sacó Jenny con su teléfono, el permiso de quien fotografió ya está: alcanza con anotarlo.

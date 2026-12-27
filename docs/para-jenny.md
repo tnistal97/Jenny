@@ -21,9 +21,9 @@ Cada foto necesita **dos permisos por escrito**: el de la persona que aparece y 
 
 | Foto | Qué se ve | Qué falta saber | Lugar en el sitio |
 |---|---|---|---|
-| **F03** Lila metalizado | Estudio gris, abrigo negro | Quién la sacó. Para qué fue. Si hay más tomas | Producciones, y segunda opción de portada |
+| **F03** Lila metalizado | Estudio gris, abrigo negro | Quién la sacó. Para qué fue. Si hay más tomas | **Portada** y Producciones: es la que más urge |
 | **F04** Piel satinada | Ventanal, musculosa negra | Quién la sacó. Si se puede mostrar la casa | Maquillaje |
-| **F10** Cejas hacia arriba | Se delinea el labio | Quién la sacó. Si el trabajo de cejas fue tuyo | **Portada**: es la que más urge |
+| **F10** Cejas hacia arriba | Se delinea el labio | Quién la sacó. Si el trabajo de cejas fue tuyo | Portfolio y Cejas |
 | **F09 y F06** Coral a medio pintar | Buzo marrón, pincel | Si la mano es tuya. Quién hizo el brushing | Sobre Jenny, si sos vos |
 | **F05** Labio cacao, de noche | Balcón, lentejuelas | Quién la sacó, quién peinó | Portfolio |
 | **F02** Rosa ladrillo | Sonrisa, saco gris | Quién la sacó, quién peinó | Portfolio |
