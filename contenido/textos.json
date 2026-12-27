@@ -78,16 +78,16 @@
     "inicio": {
       "fields": {
         "titulo": "Makeup, hair & brow artist en Buenos Aires",
-        "frase": "Mirá los trabajos de cerca: ojos, piel y labios.",
+        "presentacion": "Jenny Rojas es makeup, hair & brow artist y trabaja en Buenos Aires, para producciones, para creadoras de contenido y para clientas particulares.",
         "trabajosTitulo": "Trabajos",
         "filosofiaTitulo": "Para mirar de cerca",
-        "filosofia": "Un lila metalizado que rodea el ojo. Cejas peinadas hasta separar cada pelo. Un coral puesto a pincel. Cada trabajo se puede ver entero o por partes.",
+        "filosofia": "[Un lila metalizado](sombra-lila-metalizada) que rodea el ojo. [Cejas peinadas](cejas-hacia-arriba) hasta separar cada pelo. [Un coral](labio-coral-a-pincel) puesto a pincel. Cada trabajo se puede ver entero o por partes.",
         "produccionesTitulo": "Para una producción",
         "producciones": "Fotografía, moda, video y contenido para redes. Pedí presupuesto con la fecha, el lugar y la cantidad de personas.",
         "cierreTitulo": "Escribile a Jenny",
         "cierre": "Con el día, el barrio y una foto de referencia, si tenés."
       },
-      "photos": { "portada": {"photoId": "f03", "view": "completa"}, "portadaCelular": {"photoId": "f03", "view": "vertical"}, "filosofiaFoto": null },
+      "photos": { "portada": {"photoId": "f10", "view": "completa"} },
       "seo": {
         "title": "Jenny Rojas Makeup | Maquilladora en Buenos Aires",
         "description": "Maquillaje para eventos, producciones y contenido en Buenos Aires. Mirá los trabajos de Jenny Rojas de cerca y consultale por WhatsApp.",
@@ -96,7 +96,7 @@
     },
     "portfolio": {
       "fields": {
-        "titulo": "Trabajos",
+        "titulo": "Trabajos de maquillaje",
         "bajada": "Cada uno cuenta qué se hizo en los ojos, la piel y los labios.",
         "comparadorTitulo": "A la misma distancia",
         "comparador": "El mismo rasgo, a la misma escala, en trabajos distintos."
@@ -150,7 +150,7 @@
     },
     "contacto": {
       "fields": { "titulo": "Consultas y producciones", "bajada": "Para maquillaje, peinado o cejas, escribile directo. Para una producción, mandá el pedido con los datos." },
-      "photos": { "foto": {"photoId": "f04", "view": "ojos"} },
+      "photos": {},
       "seo": {
         "title": "Contacto | Jenny Rojas Makeup, Buenos Aires",
         "description": "Escribile a Jenny por WhatsApp para maquillaje, peinado o cejas. Si es una producción, mandá fecha, locación y cantidad de personas.",
@@ -158,7 +158,7 @@
       }
     },
     "preguntas": {
-      "fields": { "titulo": "Preguntas", "bajada": "" },
+      "fields": { "titulo": "Preguntas" },
       "photos": {},
       "seo": {
         "title": "Preguntas frecuentes | Jenny Rojas Makeup",
@@ -169,8 +169,7 @@
     "privacidad": {
       "fields": {
         "titulo": "Privacidad",
-        "texto": "Quién usa tus datos. Jenny Rojas, makeup, hair & brow artist de Buenos Aires.\n\nEste sitio no guarda datos tuyos. No usa cookies ni contadores de visitas.\n\nSi consultás por WhatsApp. La conversación queda en WhatsApp. El mensaje lleva escrito desde qué página salió, para que Jenny sepa qué estabas mirando.\n\nSi mandás un pedido desde el sitio. Se arma un mensaje con lo que completaste y lo enviás vos, o le llega a Jenny por mail. Lo usa solo para responderte y organizar el trabajo.\n\nTus derechos. Podés pedir que te digan qué tiene Jenny sobre vos, que se corrija o que se borre, por el mismo medio por el que escribiste. La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, atiende las denuncias y los reclamos de quienes vean afectados sus derechos.\n\nFotos. Quien aparece en una foto de este sitio, o quien la sacó, puede pedir en cualquier momento que se retire.",
-        "textoConPanel": "Quién usa tus datos. Jenny Rojas, makeup, hair & brow artist de Buenos Aires.\n\nSi consultás por WhatsApp. La conversación queda en WhatsApp. El sitio anota que alguien abrió el chat, desde qué página y un código corto que viaja en el mensaje. No guarda tu nombre, tu número ni lo que escribiste.\n\nSi mandás un pedido desde el sitio. Se guarda lo que completaste: nombre, un modo de contacto, fecha, lugar y los detalles del trabajo.\n\nPara qué. Solo para responderte y organizar el trabajo. No se venden ni se comparten para publicidad.\n\nCookies. Una sola, propia, que dura noventa días y recuerda desde dónde llegaste: por ejemplo, Instagram o un anuncio. No dice quién sos.\n\nDónde y cuánto tiempo. Los datos se guardan en servidores de Estados Unidos. Si la consulta no avanza, lo que te identifica se borra a los doce meses.\n\nTus derechos. Podés pedir que te digan qué hay guardado sobre vos, que se corrija o que se borre, por el mismo medio por el que escribiste. La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, atiende las denuncias y los reclamos de quienes vean afectados sus derechos.\n\nFotos. Quien aparece en una foto de este sitio, o quien la sacó, puede pedir en cualquier momento que se retire."
+        "texto": "Quién usa tus datos. Jenny Rojas, makeup, hair & brow artist de Buenos Aires.\n\nFotos. Quien aparece en una foto de este sitio, o quien la sacó, puede pedir en cualquier momento que se retire."
       },
       "photos": {},
       "seo": {
