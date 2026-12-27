@@ -72,7 +72,7 @@ Para producciones, publicidad o cuando la persona prefiera algo más formal. Se 
 | Dónde | En una carpeta privada de Jenny. **Nunca en el repositorio ni en la web:** son datos personales |
 | Si se retira | Fecha del pedido y fecha en que se sacó de la web, de las redes y de la copia en buscadores |
 
-En el [panel que propone el equipo](../investigacion/08-panel-y-seguridad.md) se cargan la ficha y dónde está la prueba, no la captura. Sin los dos permisos, la foto no se publica.
+La respuesta se anota en el «permiso» de cada foto: en `contenido/fotos/catalogo.json` mientras el sitio funcione sin panel, y en el panel cuando esté prendido. Va quién dijo que sí, por dónde y cuándo, no la captura. Sin los dos permisos, la versión pública no muestra la foto.
 
 ## Casos con cuidado aparte
 

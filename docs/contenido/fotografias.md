@@ -1,146 +1,145 @@
 # Fichas de las doce fotografías
 
-> Documento interno, 27/12/2026. Los datos que consume el sitio están en [`catalogo.json`](../../contenido/fotos/catalogo.json); acá está el porqué. Los nombres salen de créditos escritos en la web actual, sin verificar. Nadie se identificó por la cara.
+> Documento interno, 27/12/2026, al día con [las decisiones del debate](../debate/02-decisiones.md). Archivos, medidas y permisos están en [`catalogo.json`](../../contenido/fotos/catalogo.json); los trabajos y sus encuadres, en [`proyectos.json`](../../contenido/proyectos.json); acá está el porqué. Los nombres salen de créditos escritos en la web actual, sin verificar. Nadie se identificó por la cara.
 
 ## En diez líneas
 
-1. **Diez fotos utilizables, de nueve sesiones** (F06 y F09 son la misma; el catálogo lo marca en `sesion`). F08 y F12 no se usan.
-2. **Solo F03 y F04 aguantan pantalla completa en escritorio.** F01 y F10 llegan a unos 1.000 px; F07, a 540.
-3. Los primeros planos de ojos, piel y labios son chicos: rinden entre 210 y 520 px. No sirven como franja a todo el ancho.
-4. **Ninguna foto respalda peinado.** F03 y F04 lo acreditan a otras personas; en las demás no hay crédito.
-5. **Cejas:** se lucen en F10 y F03, pero el crédito escrito dice «maquillaje».
+1. **Ocho fotos en las propuestas, en siete trabajos** (F06 y F09 son la misma sesión). **F01 y F11 quedan fuera** del sitio y de las propuestas hasta que Jenny diga que las maquilló. F08 y F12 no se usan.
+2. **Ninguna se puede publicar todavía.** Cada una necesita dos permisos, el de la persona y el de quien fotografió, y hoy no hay ninguno.
+3. **Solo F03 y F04 aguantan pantalla completa en escritorio.** Las otras seis llegan a entre 540 y 920 px.
+4. Los primeros planos de ojos, piel y labios rinden entre 210 y 520 px. Una franja usa el ancho entero de la foto y nunca pasa 1,35 veces su límite.
+5. **Ninguna foto respalda peinado ni cejas.** En F03 y F04 el pelo es de otra persona, y el crédito de F10 dice «maquillaje». Esos dos oficios tienen página propia recién con tres trabajos.
 6. **No hay retrato de Jenny.** F01 se usó como si lo fuera y nadie lo confirmó.
-7. Cuatro tienen enlace a la publicación. Ninguna tiene crédito de fotografía ni permiso escrito.
-8. **F08 tiene que salir del sitio publicado ya**, sin esperar el rediseño.
+7. F02 y F10 se muestran con un encuadre que deja afuera una marca y un nombre.
+8. **F08 sigue en `main`, de donde sale el sitio publicado.** El arreglo que la baja está listo ([`arreglo-urgente.mjs`](../../scripts/arreglo-urgente.mjs)) y lo autoriza Tomás.
 9. En F09 asoma otra mano en el borde izquierdo y se adivina a alguien en el espejo: no se sabe quiénes estaban.
 10. Todas son copias bajadas de Instagram. Los originales que más cambian el resultado: F03, F04, F10, F07 y F05.
 
 ## Cómo leer las medidas
 
 - **Detalle real:** se achicaron la cara y el pelo y se volvieron a agrandar. Mientras la diferencia no pasó el 0,8 % del contraste, esos píxeles no aportaban nada. F09 mide 1.917 px y tiene la información de una de 1.070.
-- **Exportar hasta** (`anchoMaximo`): píxeles de archivo; más que eso es peso sin detalle. **Mostrar hasta** (`mostrarHasta`): píxeles CSS, detalle real ÷ 1,3. Es exigente: pensado para que no se note en una pantalla de alta densidad. Hasta un 30 % más se ve como una foto común.
-- **Foco:** va directo en `object-position`. Probado en 16:9, 3:2, 1:1, 4:5, 3:4 y 9:16: ninguna cabeza queda cortada de forma torpe.
+- **Exportar hasta** (`anchoMaximo`): píxeles de archivo; más que eso es peso sin detalle. **Mostrar hasta** (`mostrarHasta`): píxeles CSS, detalle real ÷ 1,3, para que no se note en una pantalla de alta densidad. El tope decidido es 1,35 veces ese ancho. En F02 y F10, las dos medidas son las del encuadre que se muestra.
+- **Foco:** va directo en `object-position`. Probado en 16:9, 3:2, 1:1, 4:5, 3:4 y 9:16: ninguna cabeza queda cortada de forma torpe. **Falta ajustar F10:** el del catálogo se midió sobre la foto entera y, con el encuadre nuevo, en 16:9 corta la boca. Conviene 55 %, 41 %.
 - Las doce son JPEG sin perfil de color, con el color submuestreado. F01 y F05 vienen con calidad 72; F12, con 61; el resto, con 94.
+- **Permiso:** se anota en `permiso`, en cada foto del catálogo: `persona` y `autor` (hoy, «pendiente» en las diez), `constancia` (quién dijo que sí, por dónde y cuándo) y `hasta`. Sin los dos, la versión pública no la muestra. `hasta` es la vía provisoria: 30 días como máximo, la decide Jenny y no vale para la portada.
 
-- **Estado:** «publicada antes» no es un permiso. Dice que Tomás la puso en la web actual, y que falta la constancia de la persona y de quien fotografió.
-
-| Foto | Tamaño | Detalle real | Exportar hasta | Mostrar hasta | Foco (x, y) | Categoría | Mejor uso | Estado |
+| Foto | Tamaño | Detalle real | Exportar hasta | Mostrar hasta | Foco (x, y) | Tipo provisorio · rasgos | Trabajo | En qué quedó |
 |---|---|---|---|---|---|---|---|---|
-| F01 | 1440×1791 | 92 % | 1440 px | 1020 px | 51 %, 28 % | beauty | Proyecto, cuando se sepa quién es | publicada antes |
-| F02 | 1440×1920 | 78 % | 1200 px | 860 px | 49 %, 12 % | beauty | Portada en celular, tarjeta, servicio de maquillaje | publicada antes |
-| F03 | 2730×1820 | 100 % | 2730 px | 2100 px | 51 %, 34 % | editorial | Portada, producciones, imagen para compartir | publicada antes |
-| F04 | 3072×4096 | 85 % | 2600 px | 2010 px | 51 %, 27 % | beauty | Portada, servicio de maquillaje | publicada antes |
-| F05 | 1440×1920 | 83 % | 1200 px | 920 px | 47 %, 6 % | social | Proyecto de noche, sobre fondo negro | publicada antes |
-| F06 | 1080×1441 | 97 % | 1080 px | 810 px | 47 %, 44 % | beauty | Proyecto; peinado si Jenny lo confirma | publicada antes |
-| F07 | 1080×1440 | 65 % | 800 px | 540 px | 42 %, 33 % | beauty | Proyecto, en tamaño medio | publicada antes |
-| F08 | 1440×1800 | 84 % | — | — | 51 %, 20 % | — | **No usar** | no usar |
-| F09 | 1917×1440 | 56 % | 1200 px | 830 px | 50 %, 20 % | proceso | Cómo trabaja | en la carpeta pública, sin mostrarse |
-| F10 | 1440×1920 | 92 % | 1440 px | 1020 px | 48 %, 28 % | beauty y cejas | Proyecto y detalle de cejas | publicada antes |
-| F11 | 946×1261 | 97 % | 946 px | 710 px | 50 %, 20 % | beauty | Reserva | no está en la web: permiso antes de usarla |
-| F12 | 640×640 | 96 % | — | — | 54 %, 66 % | — | **No usar** (respaldo) | no usar |
+| F01 | 1440×1791 | 92 % | 1440 px | 1020 px | 51 %, 28 % | Eventos · ojos y cejas | «Durazno y terracota» `labio-durazno-y-terracota` | **fuera hasta confirmar** |
+| F02 | 1440×1920 | 78 % | 984 px | 705 px | 49 %, 12 % | Beauty · labios / ojos y cejas | «Rosa ladrillo» `labio-rosa-ladrillo` | publicada en la propuesta |
+| F03 | 2730×1820 | 100 % | 2730 px | 2100 px | 51 %, 34 % | Editorial · ojos y cejas / labios | «Lila metalizado» `sombra-lila-metalizada` | publicada en la propuesta |
+| F04 | 3072×4096 | 85 % | 2600 px | 2010 px | 51 %, 27 % | Beauty · piel | «Piel satinada» `piel-satinada` | publicada en la propuesta |
+| F05 | 1440×1920 | 83 % | 1200 px | 920 px | 47 %, 6 % | Eventos · labios | «Labio cacao, de noche» `labio-cacao-de-noche` | publicada en la propuesta |
+| F06 | 1080×1441 | 97 % | 1080 px | 810 px | 47 %, 44 % | Beauty · labios | «Coral a medio pintar» `labio-coral-a-pincel` | publicada en la propuesta |
+| F07 | 1080×1440 | 65 % | 800 px | 540 px | 42 %, 33 % | Beauty · piel | «Línea corta y rubor alto» `rubor-alto-y-linea-corta` | publicada en la propuesta |
+| F08 | 1440×1800 | 84 % | — | — | 51 %, 20 % | — | — | no usar |
+| F09 | 1917×1440 | 56 % | 1200 px | 830 px | 50 %, 20 % | Beauty · labios | «Coral a medio pintar» `labio-coral-a-pincel` | publicada en la propuesta |
+| F10 | 1440×1920 | 92 % | 1068 px | 756 px | 48 %, 28 % | Beauty · ojos y cejas / piel | «Cejas hacia arriba» `cejas-hacia-arriba` | publicada en la propuesta |
+| F11 | 946×1261 | 97 % | 946 px | 710 px | 50 %, 20 % | Beauty · ojos y cejas | «Terracota y rosa» `sombra-terracota-y-labio-rosa` | **fuera hasta confirmar** |
+| F12 | 640×640 | 96 % | — | — | 54 %, 66 % | — | — | no usar |
 
 ## Contradicciones para resolver con Jenny
 
 | Foto | Una fuente dice | Otra dice | Mientras tanto |
 |---|---|---|---|
-| F01 | Es Jenny: portada y «Sobre Jenny» (`content.ts:32` y `:60`) | Nadie lo confirmó. El texto alternativo describe a alguien «trabajando con sus brochas», que no se ve (`About.tsx:29`) | Sin nombre y fuera de «Sobre Jenny» |
-| F04 | Es peinado: categoría Hair e ilustra ese servicio (`content.ts:77` y `:125`) | El peinado es de @celerobledo.hs (`:132`) | Se muestra como maquillaje |
-| F05 | China Dominicci, con enlace (`:174`) | El repositorio la guardaba como `flor-sosa/flor-1.jpg` | Vale el enlace; sin nombre hasta abrirlo |
-| F06 y F09 | Son la misma sesión: misma ropa, collar y lugar | Una estaba como `caro-2.jpg` y la otra como `flor-2.jpg` | Un solo proyecto, sin nombre |
+| F01 | Es Jenny: portada y «Sobre Jenny» (`content.ts:32` y `:60`) | Nadie lo confirmó. El texto alternativo describe a alguien «trabajando con sus brochas», que no se ve (`About.tsx:29`) | Fuera del sitio y de las propuestas |
+| F04 | Es peinado: categoría Hair e ilustra ese servicio (`content.ts:77` y `:125`) | El peinado es de @celerobledo.hs (`:132`) | «Piel satinada»: maquillaje, y aclara que el pelo es de otra persona |
+| F05 | China Dominicci, con enlace (`:174`) | El repositorio la guardaba como `flor-sosa/flor-1.jpg` | «Labio cacao, de noche»: vale el enlace; sin nombre hasta abrirlo |
+| F06 y F09 | Son la misma sesión: misma ropa, collar y lugar | Una estaba como `caro-2.jpg` y la otra como `flor-2.jpg` | Un solo trabajo, «Coral a medio pintar», sin nombre |
 | F02, F03, F06, F07, F08 | Archivos `caro-1` a `caro-5` | F03 está acreditada a otra persona y las demás a nadie | Ignorar los nombres de archivo |
-| F10 | Categoría Brows (`:153`) | El crédito solo dice makeup (`:160`) | Maquillaje, con detalle de cejas |
-| F03, F04, F05, F10 | «2025» (`:129`, `:143`, `:157`, `:171`) | Se publicaron entre el 18/04 y el 23/06 de 2026 | Usar la fecha real o ninguna |
+| F10 | Categoría Brows (`:153`) | El crédito solo dice makeup (`:160`) | «Cejas hacia arriba»: se acredita maquillaje, no cejas |
+| F03, F04, F05, F10 | «2025» (`:129`, `:143`, `:157`, `:171`) | Se publicaron entre el 18/04 y el 23/06 de 2026 | Se muestran el mes y el año reales |
 
 ## Fichas
 
-«Respaldo débil» quiere decir que lo afirma la web actual, sin enlace. Lo que falta preguntar está completo en `preguntar`, dentro del catálogo.
+«Respaldo débil» quiere decir que lo afirma la web actual, sin enlace. Lo que falta preguntar está completo en `preguntar`, dentro del catálogo; el mensaje para mandarle a Jenny, en [`para-jenny.md`](../para-jenny.md).
 
 ### F01 · Traje blanco y ramo
-- **Calidad.** La luz de sol pareja deja ver bien la sombra cálida y las cejas. La compresión casi no se nota.
+- **Calidad.** La luz de día pareja deja ver bien la sombra cálida y las cejas. La compresión casi no se nota.
 - **Texto alternativo.** «Mujer de traje blanco sin mangas con un ramo de flores blancas; lleva ondas oscuras, sombra cálida, cejas definidas y labios nude»
 - **Se puede afirmar.** Nada todavía: no tiene ningún crédito. No decir «novia» por el ramo.
-- **Uso.** `horizontal` deja aire a la izquierda para un título; `retrato` para tarjetas. No va en «Sobre Jenny».
-- **Falta preguntar.** ¿Sos vos? ¿Maquillaje y peinado de quién? ¿Qué ocasión era?
+- **Uso.** **Fuera hasta confirmar.** Vuelve si Jenny dice que la maquilló; ahí, `horizontal` deja aire a la izquierda para un título. A «Sobre Jenny», solo si la de la foto es ella.
+- **Falta preguntar.** ¿La maquillaste vos? ¿Sos vos la de la foto? ¿Quién peinó? ¿Qué ocasión era?
 
-### F02 · Blazer gris
+### F02 · Rosa ladrillo
 - **Calidad.** Color y luz muy buenos. El teléfono ya suavizó la piel; no agrandar.
 - **Texto alternativo.** «Mujer que sonríe con blazer gris y pelo largo oscuro con ondas; lleva piel luminosa, cejas peinadas y labios rosados con brillo»
 - **Se puede afirmar.** Maquillaje, con respaldo débil. Peinado, no.
-- **Uso.** Es la más cercana de todas. Usar los recortes: la foto entera muestra el logo de una marca de ropa y un nombre escrito en el collar.
+- **Uso.** En `labio-rosa-ladrillo`, siempre con el encuadre `publicable`: termina antes del nombre escrito en el collar y del logo de una marca de ropa.
 - **Falta preguntar.** ¿Quién es? ¿El peinado es tuyo? ¿Hay enlace?
 
-### F03 · Sombra lila
+### F03 · Lila metalizado
 - **Calidad.** Cámara de estudio, foco en los ojos, grano fino natural. Sombras apenas frías, propias de la toma: no corregir.
 - **Texto alternativo.** «Mujer de pelo negro ondulado y abrigo negro, con sombra lila metalizada, cejas peinadas hacia arriba y labios delineados, sobre fondo gris claro»
 - **Se puede afirmar.** Maquillaje, con enlace. Peinado no: es de @mauromaxdebrito.
-- **Uso.** Primera opción de portada con `panoramica` o `vertical`. `ojos` es el mejor detalle del material, hasta 520 px.
-- **Falta preguntar.** ¿Quién fotografió? ¿Para qué producción era? Sin ese crédito no va a portada.
+- **Uso.** En `sombra-lila-metalizada`. Primera opción de portada con `panoramica` o `vertical`, solo con los dos permisos. `ojos` es el mejor detalle del material, hasta 520 px.
+- **Falta preguntar.** ¿Quién fotografió? ¿Para qué producción era? De eso depende que diga «Editorial».
 
-### F04 · Piel y ventanal
+### F04 · Piel satinada
 - **Calidad.** Teléfono de 12 megapíxeles, luz natural. De muy cerca la reducción de ruido deja la piel algo pintada. Hay un reflejo de luz en el vidrio.
 - **Texto alternativo.** «Mujer de pelo largo castaño y musculosa negra junto a un ventanal; lleva piel luminosa en tonos naturales, delineado fino y labios rosados»
 - **Se puede afirmar.** Maquillaje, con enlace. Peinado no: es de @celerobledo.hs.
-- **Uso.** Portada `horizontal`: la cortina de la izquierda recibe texto. `piel` y `ojos` para el servicio de maquillaje.
-- **Falta preguntar.** ¿Está de acuerdo la retratada? ¿Se puede mostrar la casa?
+- **Uso.** En `piel-satinada` y en el servicio de maquillaje. También sirve de portada con `horizontal`, con los dos permisos: la cortina de la izquierda recibe texto.
+- **Falta preguntar.** ¿Quién fotografió? ¿Está de acuerdo la retratada? ¿Se puede mostrar la casa?
 
-### F05 · Noche y lentejuelas
+### F05 · Labio cacao, de noche
 - **Calidad.** La cara promedia 28 % de luz y el detalle fino se perdió. Sobre negro funciona; sobre blanco se empasta.
 - **Texto alternativo.** «Mujer de pelo rubio con ondas y vestido negro de encaje y lentejuelas, de noche en un balcón de hierro; lleva sombra clara y labios marrón rosado»
 - **Se puede afirmar.** Maquillaje, con enlace. Peinado, no.
-- **Uso.** Proyecto de noche con `horizontal` o `retrato`. No aclararla nosotros: pedir el original.
-- **Falta preguntar.** ¿De quién es la foto? ¿El peinado es tuyo?
+- **Uso.** En `labio-cacao-de-noche`, con `horizontal` o `retrato`. No aclararla nosotros: pedir el original.
+- **Falta preguntar.** ¿De quién es la foto? ¿El peinado es tuyo? ¿Qué ocasión era?
 
-### F06 · Brushing cobrizo
+### F06 · Coral a medio pintar, el final
 - **Calidad.** Nítida para su tamaño, con flash directo. El brillo del pelo es lo mejor.
 - **Texto alternativo.** «Mujer de buzo marrón que se toca el pelo cobrizo con las puntas hacia afuera; lleva rubor suave y labios coral, frente a un espejo iluminado»
 - **Se puede afirmar.** Maquillaje, con respaldo débil. Peinado, solo si Jenny lo confirma.
-- **Uso.** `cuadrado` deja afuera la frase del buzo. `pelo` resolvería el servicio de peinado.
+- **Uso.** En `labio-coral-a-pincel`, como segunda foto. `cuadrado` deja afuera la frase del buzo. `pelo` no se genera hasta que Jenny confirme el brushing: sería el primero de los tres que pide la página de Peinado.
 - **Falta preguntar.** ¿El brushing es tuyo? ¿El espacio es tu estudio?
 
-### F07 · Trench y espejo
+### F07 · Línea corta y rubor alto
 - **Calidad.** La mejor composición, con foco blando y sombra dura de flash.
 - **Texto alternativo.** «Mujer de trench beige y cola tirante con un mechón suelto; un espejo de borde curvo refleja su perfil»
 - **Se puede afirmar.** Maquillaje, con respaldo débil. Peinado, no.
-- **Uso.** Entera o con `doble`, en tamaño medio. No ampliar la cara.
-- **Falta preguntar.** ¿Quién es? ¿Hay un original más nítido?
+- **Uso.** En `rubor-alto-y-linea-corta`, entera o con `doble`, en tamaño medio. No ampliar la cara.
+- **Falta preguntar.** ¿Quién es? ¿La cola es tuya? ¿Hay un original más nítido?
 
 ### F08 · Encaje negro
 - **Calidad.** Textura artificial, como de ampliación automática. Está espejada: la etiqueta se lee al revés.
 - **Texto alternativo.** «Mujer de pelo largo castaño con sombra oscura difuminada y labios rosados, frente a un espejo iluminado»
 - **Se puede afirmar.** Nada: no se publica.
-- **Uso.** Ninguno, tampoco en propuestas ni recortada.
+- **Uso.** **No usar,** tampoco en propuestas ni recortada.
 - **Falta preguntar.** Solo si Jenny quiere recuperarla: permiso escrito de la retratada para esta foto puntual.
 
-### F09 · Pincel y labios
+### F09 · Coral a medio pintar, el gesto
 - **Calidad.** Archivo ampliado y blando, con flash. Se rota 90° a la derecha.
 - **Texto alternativo.** «Una mano con un pincel fino pinta los labios de una mujer de pelo castaño y buzo marrón que mira a cámara»
-- **Se puede afirmar.** Nada todavía. No decir que la mano es de Jenny.
-- **Uso.** Sección «Cómo trabajo» con `proceso` o `manos`, que además no muestra los ojos de la retratada.
+- **Se puede afirmar.** Nada por sí sola: el crédito de maquillaje es de F06, de la misma sesión. No decir que la mano es de Jenny.
+- **Uso.** En `labio-coral-a-pincel`, como foto de tapa. `manos` no muestra los ojos de la retratada. A «Sobre Jenny», solo si la mano es suya. Estaba en la carpeta pública y nunca se mostró en una página.
 - **Falta preguntar.** ¿La mano es tuya? ¿Quién sacó la foto?
 
-### F10 · Labial y espejo
+### F10 · Cejas hacia arriba
 - **Calidad.** Detalle excelente en cejas, pestañas y piel; contraste marcado del teléfono.
-- **Texto alternativo.** «Mujer de pelo oscuro con ondas y pinzas que se delinea los labios frente a un espejo de mano; lleva delineado negro, cejas peinadas y rubor intenso»
+- **Texto alternativo.** «Mujer de pelo oscuro con ondas y pinzas que se delinea los labios; lleva delineado negro, cejas peinadas y rubor intenso». El catálogo todavía agrega «frente a un espejo de mano», que este encuadre no muestra.
 - **Se puede afirmar.** Maquillaje, con enlace. Cejas, solo como parte del maquillaje. Los labios se los pinta la retratada.
-- **Uso.** `ojos-cejas` y `retrato`. No la foto entera: se ve el estuche de una marca y, [según el buscador](https://www.instagram.com/camimayan/), la persona acreditada fundó otra.
+- **Uso.** En `cejas-hacia-arriba`, siempre con el encuadre `publicable`: deja afuera el estuche de una marca. [Según el buscador](https://www.instagram.com/camimayan/), la persona acreditada fundó otra.
 - **Falta preguntar.** ¿Está de acuerdo? ¿El diseño de cejas es tuyo?
 
-### F11 · Sastre y balcón
+### F11 · Saco de raya fina
 - **Calidad.** Luz de día suave y buena piel, en un archivo chico.
 - **Texto alternativo.** «Mujer con saco oscuro a rayas y cola baja con un mechón al costado, en un balcón frente a un parque; lleva cejas definidas y labios rosados»
 - **Se puede afirmar.** Nada todavía: no tiene ningún crédito.
-- **Uso.** Reserva. Fue portada diez minutos el 25/06/2026: hoy sería contenido nuevo y pide confirmación previa.
-- **Falta preguntar.** ¿Es tuyo? ¿La esquina que se ve delata tu dirección?
+- **Uso.** **Fuera hasta confirmar.** No estaba publicada (`sin-publicar`): fue portada diez minutos en el código, el 25/06/2026. El permiso hay que pedirlo como si fuera nueva.
+- **Falta preguntar.** ¿La maquillaste vos? ¿La esquina que se ve delata tu dirección?
 
 ### F12 · Recorte de F01
 - **Calidad.** Lo mismo que F01, a 640 px y más comprimido.
 - **Texto alternativo.** «Mujer de ondas oscuras y traje blanco frente a una pared de cemento»
 - **Se puede afirmar.** Nada.
-- **Uso.** Ninguno: queda como respaldo.
+- **Uso.** **No usar:** queda como respaldo.
 
 ## Recortes
 
-Coordenadas en píxeles sobre la foto ya derecha; cada uno se generó y se miró. «Mostrar» es el ancho máximo en píxeles CSS.
+Coordenadas en píxeles sobre la foto ya derecha; cada uno se generó y se miró. «Mostrar» es el ancho máximo en píxeles CSS. Los que llevan condición no se generan hasta que se cumpla, y los de F01 y F11, hasta que Jenny confirme. Las tapas y los detalles de cada trabajo están en `proyectos.json`.
 
 | Foto | Recorte | x, y | Ancho × alto | Mostrar | Qué es |
 |---|---|---|---|---|---|
@@ -148,6 +147,7 @@ Coordenadas en píxeles sobre la foto ya derecha; cada uno se generó y se miró
 | F01 | `retrato` | 470, 250 | 720×900 | 510 | Retrato |
 | F01 | `cara` | 545, 290 | 460×575 | 330 | Cara |
 | F01 | `ondas` | 860, 640 | 340×510 | 240 | Ondas. **Usar solo si Jenny confirma que el peinado es suyo** |
+| F02 | `completa` | 72, 86 | 1181×787 | 705 | **Lo más amplio que se puede mostrar** (`publicable`) |
 | F02 | `retrato` | 390, 90 | 624×780 | 370 | Retrato sin marcas a la vista |
 | F02 | `cara` | 430, 215 | 560×560 | 340 | Cara |
 | F02 | `sonrisa` | 530, 482 | 390×290 | 230 | Labios y mejillas |
@@ -178,6 +178,7 @@ Coordenadas en píxeles sobre la foto ya derecha; cada uno se generó y se miró
 | F09 | `proceso` | 590, 0 | 880×1100 | 380 | Proceso, vertical |
 | F09 | `manos` | 560, 506 | 680×680 | 290 | Manos trabajando |
 | F09 | `labios-pincel` | 770, 506 | 480×320 | 210 | Labios y pincel |
+| F10 | `completa` | 0, 38 | 1068×1344 | 756 | **Lo más amplio que se puede mostrar** (`publicable`) |
 | F10 | `retrato` | 130, 110 | 880×1100 | 620 | Retrato sin el estuche |
 | F10 | `cara` | 345, 330 | 690×690 | 490 | Cara |
 | F10 | `ojos-cejas` | 430, 430 | 500×220 | 350 | Ojos y cejas |

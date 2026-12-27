@@ -1,19 +1,21 @@
 // Genera los tamaños de cada foto y de cada encuadre que usa el sitio.
 //
 //   node scripts/fotos/variantes.mjs --salida public/fotos --formatos avif,webp [--anchos 480,800,1200,1800]
+//     --indice archivo    dónde dejar el índice (si no, indice.json dentro de la salida)
+//     --cache carpeta     lo ya hecho en una compilación anterior
+//     --publicar carpeta  copia ahí solo lo que puede ver el público: en producción, las fotos con permiso
 //
 // Encuadres: la foto entera, los recortes de contenido/fotos/catalogo.json y los acercamientos que pide cada
 // trabajo en contenido/proyectos.json. Los originales no se tocan, nunca se agranda una foto y no se aplica
 // ningún filtro: solo se corta, se achica y se comprime.
 //
 // El nombre de cada archivo lleva la huella de lo que lo produce (original, encuadre, ancho y compresión): si ya
-// existe, no se vuelve a hacer. Los resultados se guardan en el repositorio, así que publicar el sitio no
-// tiene que comprimir nada. Deja un índice (indice.json) con medidas, archivos, texto alternativo y un color
-// de espera por imagen.
+// existe, no se vuelve a hacer. Deja un índice con medidas, archivos, texto alternativo y un color de espera por
+// imagen.
 
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +29,9 @@ const opcion = (nombre, defecto) => {
   return i > 0 ? process.argv[i + 1] : defecto;
 };
 const salida = resolve(process.cwd(), opcion('salida', 'public/fotos'));
+const archivoIndice = resolve(process.cwd(), opcion('indice', join(salida, 'indice.json')));
+const carpeta = (nombre) => { const v = opcion(nombre, null); return v && resolve(process.cwd(), v); };
+const [cache, publicar] = [carpeta('cache'), carpeta('publicar')];
 const formatos = opcion('formatos', 'avif,webp').split(',');
 const anchos = opcion('anchos', '480,800,1200,1800').split(',').map(Number);
 
@@ -46,6 +51,18 @@ const { proyectos: todos, matriz, fotos: fichas } = JSON.parse(await leer('conte
 const proyectos = todos.filter((p) => p.respaldo !== 'ninguno');
 const fotos = catalogo.filter((f) => f.autorizacion !== 'no-usar' && proyectos.some((p) => p.fotos.some((x) => x.id.toLowerCase() === f.id)));
 await mkdir(salida, { recursive: true });
+/** Deja `destino` con exactamente esos archivos de `origen`. */
+async function espejar(origen, destino, nombres) {
+  await mkdir(destino, { recursive: true });
+  const hay = new Set(await readdir(destino));
+  await Promise.all(nombres.filter((n) => !hay.has(n)).map((n) => copyFile(join(origen, n), join(destino, n))));
+  const van = new Set(nombres);
+  await Promise.all([...hay].filter((n) => !van.has(n)).map((n) => rm(join(destino, n), { recursive: true })));
+}
+if (cache) {
+  const [hechas, guardadas] = [new Set(await readdir(salida)), await readdir(cache).catch(() => [])];
+  await Promise.all(guardadas.filter((n) => !hechas.has(n)).map((n) => copyFile(join(cache, n), join(salida, n))));
+}
 const existentes = new Set(await readdir(salida));
 
 /** De fracciones de 0 a 1 a píxeles de la foto derecha. */
@@ -152,8 +169,23 @@ for (const foto of fotos) {
 }
 
 await enTandas(tareas, Math.max(2, Math.min(6, availableParallelism())));
-await writeFile(join(salida, 'indice.json'), `${JSON.stringify({ fotos: indice })}\n`);
+await writeFile(archivoIndice, `${JSON.stringify({ fotos: indice })}\n`);
 // Se retiran las variantes de una corrida anterior que ya no corresponden a nada.
 const sobran = [...existentes].filter((n) => !usados.has(n));
 await Promise.all(sobran.map((n) => rm(join(salida, n))));
-console.log(`[fotos] ${fotos.length} fotos, ${usados.size - 1} archivos: ${hechos} nuevos, ${sobran.length} retirados.`);
+const archivos = [...usados].filter((n) => n !== 'indice.json');
+if (cache) await espejar(salida, cache, archivos);
+let publicadas = '';
+if (publicar) {
+  // En producción, una foto sin permiso no llega a tener dirección. Cuando el contenido vive en la base, ninguna.
+  const produccion = process.env.CONTEXT ? process.env.CONTEXT === 'production' : process.env.APP_ENV === 'produccion';
+  const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
+  // El plazo provisorio vale solo para lo que ya se veía en el sitio anterior.
+  const permitida = ({ permiso: p, autorizacion }) => !!p && p.persona !== 'rechazada' && p.autor !== 'rechazada'
+    && ((['autorizada', 'no_aparece'].includes(p.persona) && ['autorizada', 'propia'].includes(p.autor)) || (autorizacion === 'publicada-antes' && (p.hasta ?? '') >= hoy));
+  const van = process.env.CONTENIDO === 'base' ? [] : fotos.filter((f) => !produccion || permitida(f));
+  const nombres = van.flatMap((f) => [indice[f.id].compartir, ...Object.values(indice[f.id].vistas).flatMap((v) => v.tamanos.flatMap((t) => Object.values(t.archivos)))]);
+  await espejar(salida, publicar, [...new Set(nombres)]);
+  publicadas = ` Publicadas: ${van.length}.`;
+}
+console.log(`[fotos] ${fotos.length} fotos, ${archivos.length} archivos: ${hechos} nuevos, ${sobran.length} retirados.${publicadas}`);

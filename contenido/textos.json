@@ -87,11 +87,7 @@
         "cierreTitulo": "Escribile a Jenny",
         "cierre": "Con el día, el barrio y una foto de referencia, si tenés."
       },
-      "photos": {
-        "portada": { "photoId": "f03", "view": "completa" },
-        "portadaCelular": { "photoId": "f03", "view": "vertical" },
-        "filosofiaFoto": { "photoId": "f09", "view": "proceso" }
-      },
+      "photos": { "portada": {"photoId": "f03", "view": "completa"}, "portadaCelular": {"photoId": "f03", "view": "vertical"}, "filosofiaFoto": null },
       "seo": {
         "title": "Jenny Rojas Makeup | Maquilladora en Buenos Aires",
         "description": "Maquillaje para eventos, producciones y contenido en Buenos Aires. Mirá los trabajos de Jenny Rojas de cerca y consultale por WhatsApp.",
@@ -145,7 +141,7 @@
         "maneraTitulo": "",
         "manera": ""
       },
-      "photos": { "foto": null, "fotoTrabajo": {"photoId": "f09", "view": "manos"} },
+      "photos": { "foto": null, "fotoTrabajo": null },
       "seo": {
         "title": "Quién es Jenny Rojas, maquilladora en Buenos Aires",
         "description": "Jenny Rojas es makeup, hair & brow artist en Buenos Aires. Mirá sus trabajos y escribile para tu fecha o tu producción.",
