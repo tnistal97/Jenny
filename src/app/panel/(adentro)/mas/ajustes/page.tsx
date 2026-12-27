@@ -20,7 +20,7 @@ export default async function Ajustes() {
     ['zona', 'Zona', [a.zona.neighborhood, a.zona.city].filter(Boolean).join(', ') || 'Falta la ciudad'],
     ['modulos', 'Qué está prendido', prendidos.length ? mayuscula(enumerar(prendidos)) : 'Agenda, testimonios e Instagram están apagados'],
     ['sitio', 'Google y aviso', a.sitio.indexable ? 'El sitio puede aparecer en Google' : 'El sitio no aparece en Google'],
-    ['medicion', 'Medición', a.medicion.ga4Id || a.medicion.googleAdsId ? 'Con códigos de Google' : 'Sin códigos de Google'],
+    ['medicion', 'Estadísticas de Google', a.medicion.ga4Id || a.medicion.googleAdsId ? 'Con códigos de Google' : 'Sin códigos de Google'],
   ];
   return (
     <Pantalla titulo="Ajustes" volver={{ texto: 'Más', ruta: '/panel/mas/' }} bajada="Se aplican apenas los cambiás.">

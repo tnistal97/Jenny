@@ -5,7 +5,7 @@ import 'server-only';
 import { and, asc, desc, eq, inArray, isNull, max, sql } from 'drizzle-orm';
 import { type Executor, getDb } from '@/db/client';
 import { documents, documentVersions, redirects } from '@/db/schema';
-import { CONTENT, type ContentOf, missingPageFields, type Page, pathOf, publishProblems, retarget } from '@/domain/contenido';
+import { CONTENT, type ContentOf, linkProblems, missingPageFields, type Page, pathOf, publishProblems, retarget } from '@/domain/contenido';
 import type { DocumentKind } from '@/domain/estados';
 import { PAGES, type PageKey } from '@/domain/paginas';
 import { fail, fromIssues, ok, type Failure, type Result } from '@/domain/resultado';
@@ -117,6 +117,10 @@ export async function saveDraft<K extends DocumentKind>(actor: Actor, id: string
 export async function missingToPublish(kind: DocumentKind, draft: unknown, tx: Executor = getDb(), key = ''): Promise<string[]> {
   const datos = CONTENT[kind].schema.parse(draft) as ContentOf<typeof kind>;
   const pagina = kind === 'pagina' && key in PAGES ? missingPageFields(key as PageKey, datos as Page) : [];
+  if (kind === 'pagina' && key in PAGES && PAGES[key as PageKey].fields.some((f) => f.links)) {
+    const hay = new Set((await tx.select({ key: documents.key }).from(documents).where(and(eq(documents.kind, 'proyecto'), isNull(documents.archivedAt)))).map((d) => d.key));
+    pagina.push(...linkProblems(key as PageKey, datos as Page, (k) => hay.has(k)));
+  }
   return [...pagina, ...publishProblems(kind, datos), ...(PUBLICA_SIN_FOTO.has(kind) ? [] : await photoIssues(datos, tx))];
 }
 

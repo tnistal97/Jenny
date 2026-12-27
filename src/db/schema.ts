@@ -189,7 +189,7 @@ export const photos = pgTable(
     id: id(),
     /** Texto alternativo de la foto entera: obligatorio para mostrarla. */
     alt: text('alt'),
-    /** Punto de interés del recorte, en porcentaje. */
+    /** Dónde está la cara, o lo más importante, en porcentaje. */
     focalX: smallint('focal_x').notNull().default(50),
     focalY: smallint('focal_y').notNull().default(35),
     /** Ancho de la cara, en fracción de la foto: las líneas de las notas la esquivan. */

@@ -12,19 +12,22 @@ import { seedSite } from '@/content/semilla';
 import { getDb } from '@/db/client';
 import { documents, type PhotoView, photos } from '@/db/schema';
 import { isFullyAllowed } from '@/domain/estados';
-import { buildSite, type ImageView, type Site, type SitePhoto, type SourceDocument } from '@/domain/sitio';
+import { buildSite, type ImageView, type Site, type SitePhoto, type SourceDocument, UNMARKED_FACE } from '@/domain/sitio';
 import { alcance, hasDatabase } from './env';
 
 const TAG = 'sitio';
 export const mediaUrl = (file: string) => `/media/${file.replace(/^publicas\//, '')}`;
 
+/** Hasta qué ancho se ve nítida. Las del panel no se miden: dos tercios de su ancho. */
+export const sharpOf = (v: PhotoView) => v.sharp ?? Math.round(v.width * 0.66);
+
 interface PhotoRow { id: string; focal_x: number; focal_y: number; face_width: number | null; views: PhotoView[]; share_file: string | null; provisional: boolean }
 function toSitePhoto(row: PhotoRow): SitePhoto {
   const views = Object.fromEntries(row.views.map((v): [string, ImageView] => [v.id, {
-    name: v.name, alt: v.alt, width: v.width, height: v.height, color: v.color, crop: v.crop, sharp: v.sharp ?? Math.round(v.width * 0.66),
+    name: v.name, alt: v.alt, width: v.width, height: v.height, color: v.color, crop: v.crop, sharp: sharpOf(v),
     files: v.files.map((f) => ({ width: f.width, height: f.height, avif: mediaUrl(f.avif), webp: mediaUrl(f.webp) })),
   }]));
-  return { id: row.id, focal: { x: row.focal_x, y: row.focal_y }, face: { x: row.focal_x / 100, y: row.focal_y / 100, width: row.face_width ?? 0.3 }, views, share: row.share_file ? mediaUrl(row.share_file) : null, ...(row.provisional ? { provisional: true } : {}) };
+  return { id: row.id, focal: { x: row.focal_x, y: row.focal_y }, face: { x: row.focal_x / 100, y: row.focal_y / 100, width: row.face_width ?? UNMARKED_FACE }, views, share: row.share_file ? mediaUrl(row.share_file) : null, ...(row.provisional ? { provisional: true } : {}) };
 }
 
 type Loaded = { documents: SourceDocument[]; photos: SitePhoto[] };

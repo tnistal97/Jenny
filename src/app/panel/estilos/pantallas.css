@@ -85,13 +85,21 @@ fieldset:disabled .opciones { opacity: 0.6; }
 .en-cola .foto img { opacity: 0.55; }
 .en-cola .foto progress { position: absolute; inset: auto 0.4rem 0.4rem; width: auto; }
 .avance { display: grid; gap: 0.6rem; }
-.grande { width: 100%; height: auto; max-height: 48dvh; object-fit: contain; object-position: left; border-radius: 0.4rem; }
 
 /* ── tocar una foto ── */
-.tocar { position: relative; width: 100%; max-height: 62dvh; margin-inline: auto; cursor: crosshair; overflow: hidden; border-radius: 0.4rem; }
+/* La caja tiene siempre la forma de la foto: si la imagen quedara recortada, el dedo marcaría un lugar y se guardaría otro. */
+.tocar { position: relative; width: min(100%, 62dvh * var(--r)); aspect-ratio: var(--r); margin-inline: auto; cursor: crosshair; overflow: hidden; border-radius: 0.4rem; }
 .tocar img { width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .marca-punto { position: absolute; left: var(--x); top: var(--y); width: 2.2rem; height: 2.2rem; translate: -50% -50%; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--tinta), inset 0 0 0 1.5px var(--tinta); pointer-events: none; }
 .marca-punto::before { content: ''; position: absolute; inset: 0; margin: auto; width: 0.35rem; height: 0.35rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px var(--tinta); }
+/* El círculo de la cara: del ancho que se marca, y punteado mientras nadie lo marcó. */
+.marca-cara { width: var(--w); height: auto; aspect-ratio: 1; }
+.marca-cara[data-sin-marcar] { border-style: dashed; box-shadow: none; filter: drop-shadow(0 0 1px var(--tinta)); }
+.asi-queda { display: grid; gap: 0.35rem; margin: 0; }
+.asi-queda figcaption { font-size: 0.86rem; color: var(--tinta-2); }
+.asi-queda > div { display: flex; gap: 0.35rem; }
+.muestra { position: relative; flex: var(--f) 1 0; aspect-ratio: var(--f); overflow: hidden; border-radius: 0.25rem; }
+.muestra img { position: absolute; left: var(--x); top: var(--y); width: var(--e); max-width: none; height: auto; }
 .zona { touch-action: none; }
 .ventana { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: calc(var(--w) * 100%); height: calc(var(--h) * 100%); outline: 100rem solid rgb(27 26 24 / 0.5); box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--tinta); pointer-events: none; }
 .ventana::before, .ventana::after { content: ''; position: absolute; width: 1.1rem; height: 1.1rem; border: solid #fff; }
@@ -122,6 +130,7 @@ input[type='color'].entrada { padding: 0.35rem; max-width: 6rem; }
 @media (min-width: 40rem) { .muro { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 1.4rem 0.9rem; } }
 .muro a { display: grid; gap: 0.35rem; text-decoration: none; font-size: 0.82rem; line-height: 1.35; }
 .muro img, .muro .hueco { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 0.4rem; background: var(--velo); }
+.retirada { filter: grayscale(1); opacity: 0.7; max-width: 14rem; border-radius: 0.4rem; }
 .muro .hueco { display: grid; place-content: center; color: var(--tinta-2); }
 .muro a > span:last-child { display: grid; }
 .muro b { font-weight: 580; }

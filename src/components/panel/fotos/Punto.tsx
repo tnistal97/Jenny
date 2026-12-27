@@ -7,7 +7,7 @@ export function Punto({ src, ancho, alto, alt, x, y, alCambiar, que }: Props) {
   const redondo = (n: number) => Math.round(Math.min(1, Math.max(0, n)) * 1000) / 1000;
   return (
     <div className="grupo">
-      <div className="tocar" style={{ aspectRatio: `${ancho} / ${alto}` }}
+      <div className="tocar" style={{ '--r': ancho / alto } as CSSProperties}
         onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); alCambiar({ x: redondo((e.clientX - r.left) / r.width), y: redondo((e.clientY - r.top) / r.height) }); }}>
         <img src={src} alt={alt} />
         <span className="marca-punto" style={{ '--x': `${x * 100}%`, '--y': `${y * 100}%` } as CSSProperties} />

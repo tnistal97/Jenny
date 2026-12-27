@@ -70,7 +70,7 @@ export default async function Inicio() {
             {bloqueadas.length > 0 && (
               <li><Link className="fila" href="/panel/fotos/?ver=faltan"><span className="cuerpo">
                 <b>{bloqueadas.length === 1 ? 'Una foto no se puede mostrar' : `${bloqueadas.length} fotos no se pueden mostrar`}</b>
-                <span>Están en un trabajo o en una página, y les falta algo.</span>
+                <span>{bloqueadas.length === 1 ? 'Está en un trabajo o en una página, y le falta algo.' : 'Están en un trabajo o en una página, y les falta algo.'}</span>
               </span></Link></li>
             )}
             {plazo && (
@@ -102,7 +102,7 @@ export default async function Inicio() {
         <section className="seccion">
           <header><h2>Para que el sitio quede listo</h2></header>
           <ul className="filas">
-            {faltantes.map((f) => <li key={f.titulo}><Link className="fila" href={f.ruta}><span className="cuerpo"><b>{f.titulo}</b><span>{f.detalle}</span></span></Link></li>)}
+            {faltantes.map((f) => { const cuerpo = <span className="cuerpo"><b>{f.titulo}</b><span>{f.detalle}</span></span>; return <li key={f.titulo}>{f.ruta ? <Link className="fila" href={f.ruta}>{cuerpo}</Link> : <div className="fila">{cuerpo}</div>}</li>; })}
           </ul>
         </section>
       )}

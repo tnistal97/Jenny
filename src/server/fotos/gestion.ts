@@ -15,10 +15,10 @@ import { AUTHOR_PERMISSIONS, type DocumentKind, PROVISIONAL_MAX_DAYS, SUBJECT_PE
 import { fail, fromIssues, ok, type Result } from '@/domain/resultado';
 import { addDays, isValidDate, today } from '@/lib/fechas';
 import { audit, type Actor } from '../auditoria';
-import { mediaUrl, refreshSite } from '../sitio';
+import { mediaUrl, refreshSite, sharpOf } from '../sitio';
 import { fileStore } from './almacen';
 import { type PhotoBlocker, photoBlockers } from './permisos';
-import { buildMaster, type Crop, MAX_PART_BYTES, MAX_UPLOAD_BYTES, renderShare, renderView } from './procesar';
+import { buildMaster, type Crop, MAX_PART_BYTES, MAX_UPLOAD_BYTES, renderShare, renderThumbnail, renderView } from './procesar';
 
 export type PhotoRow = typeof photos.$inferSelect;
 const NO_ESTA = fail('no_encontrada', 'Esa foto ya no existe.');
@@ -97,6 +97,9 @@ export const viewInputSchema = z.object({
 
 const archivosDe = (vistas: PhotoView[]) => vistas.flatMap((v) => v.files.flatMap((f) => [f.avif, f.webp]));
 
+/** Algunas fotos de la carga inicial van recortadas para dejar afuera una marca o un nombre: si se vuelven a preparar, también. */
+const recorteDeOrigen = (id: string): Crop | null => seedPhotos().find((f) => seedUuid(f.id) === id)?.views.completa?.crop ?? null;
+
 /** Prepara una vista: la foto entera o un acercamiento. Una por pedido: cada una lleva varios segundos. */
 export async function renderPhotoView(actor: Actor, photoId: string, input: unknown): Promise<Result<{ views: string[] }>> {
   const parsed = viewInputSchema.safeParse(input);
@@ -110,7 +113,8 @@ export async function renderPhotoView(actor: Actor, photoId: string, input: unkn
   const store = fileStore();
   const base = await store.read(foto.masterFile);
   if (!base) return fail('sin_archivo', 'No encontramos el archivo de esa foto. Volvé a subirla.');
-  const r = await renderView(base, v.crop as Crop | null);
+  const crop = v.id === 'completa' ? recorteDeOrigen(photoId) : (v.crop as Crop | null);
+  const r = await renderView(base, crop);
   const carpeta = `publicas/${azar()}`;
   const files = await Promise.all(r.files.map(async (f) => {
     const nombre = (ext: string) => `${carpeta}/${v.id}-${f.width}.${ext}`;
@@ -120,9 +124,9 @@ export async function renderPhotoView(actor: Actor, photoId: string, input: unkn
   let shareFile = foto.shareFile;
   if (v.id === 'completa') {
     shareFile = `${carpeta}/compartir.jpg`;
-    await store.write(shareFile, await renderShare(base, { x: foto.focalX, y: foto.focalY }));
+    await store.write(shareFile, await renderShare(base, { x: foto.focalX, y: foto.focalY }, crop));
   }
-  const nueva: PhotoView = { id: v.id, crop: v.crop, name: v.name || (v.id === 'completa' ? 'Foto entera' : 'Detalle'), alt: v.alt ?? foto.alt ?? '', width: r.width, height: r.height, color: r.color, files };
+  const nueva: PhotoView = { id: v.id, crop, name: v.name || (v.id === 'completa' ? 'Foto entera' : 'Detalle'), alt: v.alt ?? foto.alt ?? '', width: r.width, height: r.height, color: r.color, files };
   // Se vuelve a leer adentro: mientras se preparaba, otra vista pudo haber terminado o la foto pudo retirarse.
   const res = await db.transaction(async (tx) => {
     const [actual] = await tx.select().from(photos).where(eq(photos.id, photoId)).for('update');
@@ -156,7 +160,7 @@ export async function removeView(actor: Actor, photoId: string, viewId: string):
 
 const corto = (max: number) => z.string().trim().max(max, `Hasta ${max} letras.`).nullable().transform((v) => v || null);
 export const photoFieldsSchema = z.object({
-  alt: corto(300), focalX: z.number().int().min(0).max(100), focalY: z.number().int().min(0).max(100),
+  alt: corto(300), focalX: z.number().int().min(0).max(100), focalY: z.number().int().min(0).max(100), faceWidth: z.number().min(0.02).max(1).nullable(),
   subjectPermission: z.enum(SUBJECT_PERMISSIONS), authorPermission: z.enum(AUTHOR_PERMISSIONS), permissionNote: corto(600),
   provisionalUntil: z.string().nullable().transform((v) => v || null).refine((v) => v === null || isValidDate(v), 'Revisá la fecha.')
     .refine((v) => v === null || !isValidDate(v) || v <= addDays(today(), PROVISIONAL_MAX_DAYS), `Hasta ${PROVISIONAL_MAX_DAYS} días: es un plazo para conseguir el permiso, no un permiso.`),
@@ -170,10 +174,10 @@ export async function updatePhotos(actor: Actor, ids: string[], input: unknown):
   const c = parsed.data;
   if (ids.length === 0 || !ids.every((id) => z.uuid().safeParse(id).success)) return NO_ESTA;
   const db = getDb();
-  const r = await db.transaction(async (tx): Promise<Result<{ perdieron: string[] }>> => {
+  const r = await db.transaction(async (tx): Promise<Result<{ perdieron: string[]; movidas: string[] }>> => {
     const filas = await tx.select().from(photos).where(inArray(photos.id, ids)).for('update');
     if (filas.length !== new Set(ids).size) return NO_ESTA;
-    const perdieron: string[] = [];
+    const perdieron: string[] = [], movidas: string[] = [];
     for (const f of filas) {
       const n = { ...f, ...c };
       const constancia = n.subjectPermission === 'autorizada' || n.authorPermission === 'autorizada';
@@ -183,13 +187,14 @@ export async function updatePhotos(actor: Actor, ids: string[], input: unknown):
       if (n.showsMinor && (n.provisionalUntil || n.subjectPermission === 'no_aparece')) return fail('validacion', 'Si aparece una persona menor de edad, hace falta el permiso escrito de quien la tiene a cargo.', { subjectPermission: 'Hace falta el permiso escrito de quien la tiene a cargo.' });
       const antes = photoBlockers(f).length === 0;
       if (antes && photoBlockers(n).length > 0) perdieron.push(f.id);
+      if (f.focalX !== n.focalX || f.focalY !== n.focalY) movidas.push(f.id);
       await tx.update(photos).set({ ...c, ...(c.alt !== undefined ? { views: f.views.map((v) => (v.id === 'completa' ? { ...v, alt: c.alt ?? '' } : v)) } : {}) }).where(eq(photos.id, f.id));
       await audit({ actor, action: c.subjectPermission || c.authorPermission ? 'foto.permiso' : 'foto.editar', entity: 'photo', entityId: f.id, detail: { campos: Object.keys(c), ...(c.subjectPermission ? { aparece: c.subjectPermission } : {}), ...(c.authorPermission ? { autor: c.authorPermission } : {}) } }, tx);
     }
-    return ok({ perdieron });
+    return ok({ perdieron, movidas });
   });
   if (!r.ok) return r;
-  if (c.focalX !== undefined || c.focalY !== undefined) for (const id of ids) await redoShare(id).catch((e: Error) => console.error('[fotos] no se rehízo la imagen para compartir:', e.message));
+  for (const id of r.data.movidas) await redoShare(id).catch((e: Error) => console.error('[fotos] no se rehízo la imagen para compartir:', e.message));
   // Un «no» saca la foto de las páginas y también su dirección: la que ya no se puede mostrar da 404 (ver /media).
   purge(r.data.perdieron);
   refreshSite(r.data.perdieron.length ? 'withdraw' : 'publish');
@@ -197,7 +202,7 @@ export async function updatePhotos(actor: Actor, ids: string[], input: unknown):
 }
 
 /**
- * La imagen para compartir se recorta alrededor del punto de interés: si el punto cambia, se rehace. Va con otra dirección,
+ * La imagen para compartir se recorta alrededor de la cara: si cambia de lugar, se rehace. Va con otra dirección,
  * porque la anterior puede estar guardada en muchos teléfonos. Si falla, queda la que había.
  */
 async function redoShare(id: string) {
@@ -208,7 +213,7 @@ async function redoShare(id: string) {
   const base = await store.read(f.masterFile);
   if (!base) return;
   const nueva = `publicas/${azar()}/compartir.jpg`;
-  await store.write(nueva, await renderShare(base, { x: f.focalX, y: f.focalY }));
+  await store.write(nueva, await renderShare(base, { x: f.focalX, y: f.focalY }, f.views.find((v) => v.id === 'completa')?.crop));
   const [puesta] = await db.update(photos).set({ shareFile: nueva }).where(and(eq(photos.id, id), eq(photos.shareFile, f.shareFile), isNull(photos.retiredAt))).returning({ id: photos.id });
   await store.remove([puesta ? f.shareFile : nueva]);
   purge([id]);
@@ -270,11 +275,15 @@ export const photoTag = (id: string) => `foto-${id}`;
 
 export interface PanelPhoto {
   id: string; alt: string | null; width: number | null; height: number | null; focal: { x: number; y: number };
+  /** Qué parte del ancho de la foto ocupa la cara. Nulo: nadie la marcó todavía. */
+  faceWidth: number | null;
   /** Miniatura y vistas, listas para dibujar. */
   thumb: string | null; color: string;
-  views: Array<{ id: string; name: string; alt: string; width: number; height: number; crop: Crop | null; src: string; /** El tamaño más chico, para las tiras de encuadres. */ mini: string }>;
+  views: Array<{ id: string; name: string; alt: string; width: number; height: number; crop: Crop | null; sharp: number; src: string; /** El tamaño más chico, para las tiras de encuadres. */ mini: string }>;
   subjectPermission: PhotoRow['subjectPermission']; authorPermission: PhotoRow['authorPermission']; permissionNote: string | null; provisionalUntil: string | null;
   adsAllowed: boolean; showsMinor: boolean; sourceUrl: string | null; retired: boolean; createdAt: Date;
+  /** Se guarda el original: una retirada se puede reconocer y volver a preparar. */
+  original: boolean;
   /** Qué le falta para poder mostrarse. */
   blockers: PhotoBlocker[];
   usedIn: Array<{ kind: DocumentKind; key: string; published: boolean }>;
@@ -282,10 +291,10 @@ export interface PanelPhoto {
 function paraPanel(f: PhotoRow, usos: PanelPhoto['usedIn'], hoy: string): PanelPhoto {
   const entera = f.views.find((v) => v.id === 'completa');
   return {
-    id: f.id, alt: f.alt, width: f.width, height: f.height, focal: { x: f.focalX, y: f.focalY }, thumb: entera ? mediaUrl(entera.files[0]!.webp) : null, color: entera?.color ?? '#d8d8d4',
-    views: f.views.map((v) => ({ id: v.id, name: v.name, alt: v.alt, width: v.width, height: v.height, crop: v.crop, src: mediaUrl((v.files.find((x) => x.width >= 800) ?? v.files.at(-1)!).webp), mini: mediaUrl(v.files[0]!.webp) })),
+    id: f.id, alt: f.alt, width: f.width, height: f.height, focal: { x: f.focalX, y: f.focalY }, faceWidth: f.faceWidth, thumb: entera ? mediaUrl(entera.files[0]!.webp) : null, color: entera?.color ?? '#d8d8d4',
+    views: f.views.map((v) => ({ id: v.id, name: v.name, alt: v.alt, width: v.width, height: v.height, crop: v.crop, sharp: sharpOf(v), src: mediaUrl((v.files.find((x) => x.width >= 800) ?? v.files.at(-1)!).webp), mini: mediaUrl(v.files[0]!.webp) })),
     subjectPermission: f.subjectPermission, authorPermission: f.authorPermission, permissionNote: f.permissionNote, provisionalUntil: f.provisionalUntil,
-    adsAllowed: f.adsAllowed, showsMinor: f.showsMinor, sourceUrl: f.sourceUrl, retired: f.retiredAt !== null, createdAt: f.createdAt, blockers: photoBlockers(f, hoy), usedIn: usos,
+    adsAllowed: f.adsAllowed, showsMinor: f.showsMinor, sourceUrl: f.sourceUrl, retired: f.retiredAt !== null, createdAt: f.createdAt, original: f.masterFile !== null, blockers: photoBlockers(f, hoy), usedIn: usos,
   };
 }
 export async function listPhotos(options: { ids?: string[]; retired?: boolean } = {}): Promise<PanelPhoto[]> {
@@ -304,6 +313,13 @@ export async function listPhotos(options: { ids?: string[]; retired?: boolean } 
   }
   const hoy = today();
   return filas.map((f) => paraPanel(f, porFoto.get(f.id) ?? [], hoy));
+}
+/** Una foto, chica, desde el original: para reconocer en el panel una que ya no tiene archivos públicos. */
+export async function thumbnailOf(id: string): Promise<Buffer | null> {
+  if (!z.uuid().safeParse(id).success) return null;
+  const [f] = await getDb().select({ original: photos.masterFile }).from(photos).where(eq(photos.id, id));
+  const base = f?.original ? await fileStore().read(f.original) : null;
+  return base ? renderThumbnail(base) : null;
 }
 export const getPhoto = async (id: string) => (z.uuid().safeParse(id).success ? ((await listPhotos({ ids: [id] }))[0] ?? null) : null);
 

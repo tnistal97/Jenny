@@ -1,5 +1,5 @@
 'use client';
-// Los encuadres de la tapa, los acercamientos y las notas sobre la foto.
+// Qué parte se ve de la tapa, los acercamientos y las notas sobre la foto.
 import { useState } from 'react';
 import type { Project } from '@/domain/contenido';
 import { avisar, avisarConDeshacer } from '@/lib/panel/avisos';
@@ -29,8 +29,8 @@ export function Acercamientos({ e, fotos }: { e: EnEdicion<'proyecto'>; fotos: F
     <>
       {portada && portada.views.length > 1 ? (
         <>
-          <ElegirVista rotulo="Tapa parada" ayuda="Cómo se ve la portada en la galería del celular." vistas={portada.views} valor={borrador.coverVertical} alCambiar={(coverVertical) => cambiar({ coverVertical })} />
-          <ElegirVista rotulo="Tapa acostada" ayuda="Para los lugares anchos de la computadora." vistas={portada.views} valor={borrador.coverHorizontal} alCambiar={(coverHorizontal) => cambiar({ coverHorizontal })} />
+          <ElegirVista rotulo="La tapa en el celular" ayuda="Qué parte de la foto se ve." vistas={portada.views} valor={borrador.coverVertical} alCambiar={(coverVertical) => cambiar({ coverVertical })} />
+          <ElegirVista rotulo="La tapa en la computadora" ayuda="Qué parte de la foto se ve en los lugares anchos." vistas={portada.views} valor={borrador.coverHorizontal} alCambiar={(coverHorizontal) => cambiar({ coverHorizontal })} />
         </>
       ) : <p className="chico suave">La tapa usa la foto entera. Si creás un acercamiento, también lo podés elegir de tapa.</p>}
 
@@ -44,7 +44,7 @@ export function Acercamientos({ e, fotos }: { e: EnEdicion<'proyecto'>; fotos: F
                 <li key={`${d.photoId}/${d.view}`}>
                   {v ? <img src={v.mini} alt={v.alt} loading="lazy" /> : <span className="hueco" />}
                   <div>
-                    <Area unRenglon rotulo={`${v?.name ?? 'Acercamiento'}: epígrafe`} valor={d.caption} letras={140} problema={campos[`details.${i}.caption`]} alCambiar={(caption) => cambiar((p) => ({ ...p, details: p.details.map((x, n) => (n === i ? { ...x, caption } : x)) }))} />
+                    <Area unRenglon rotulo={`${v?.name ?? 'Acercamiento'}: texto de abajo`} valor={d.caption} letras={140} problema={campos[`details.${i}.caption`]} alCambiar={(caption) => cambiar((p) => ({ ...p, details: p.details.map((x, n) => (n === i ? { ...x, caption } : x)) }))} />
                     <button type="button" className="texto-boton" onClick={() => { const antes = borrador.details; cambiar((p) => ({ ...p, details: p.details.filter((_, n) => n !== i) })); avisarConDeshacer('Sacaste el acercamiento.', () => cambiar({ details: antes })); }}>Sacar</button>
                   </div>
                 </li>

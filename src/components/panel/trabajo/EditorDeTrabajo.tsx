@@ -1,6 +1,7 @@
 'use client';
 // Un trabajo del portfolio. Arriba, lo que hace falta para publicarlo, en el orden en que se completa mientras
 // suben las fotos; abajo, plegado, lo que lo mejora.
+import { useCallback, useState } from 'react';
 import type { Project } from '@/domain/contenido';
 import { TRAIT_LABEL, TRAITS } from '@/domain/estados';
 import { ok, type Result } from '@/domain/resultado';
@@ -9,6 +10,7 @@ import { formatMonth } from '@/lib/fechas';
 import { accion } from '@/lib/panel/cliente';
 import { type Abierto, useDocumento } from '@/lib/panel/documento';
 import { descripcionPropuesta, esPropuesta, type Falta, faltaEnFotos, type Foto } from '@/lib/panel/fotos';
+import type { EstadoGuardado } from '@/lib/panel/guardador';
 import { diaCompleto, OFICIO } from '@/lib/panel/palabras';
 import { Area, Elegir, Fichas, Interruptor, Opciones, Texto } from '../campos';
 import { Buscadores, Direccion } from '../editor/Buscadores';
@@ -37,9 +39,11 @@ export function EditorDeTrabajo({ abierto, fotos: iniciales, categorias, otros }
   const { borrador, cambiar, campos, info, doc } = e;
   const titulo = borrador.title.trim();
   const { enCamino } = fotos;
+  const [permisos, setPermisos] = useState<{ estado: EstadoGuardado; frenado: boolean }>({ estado: 'al_dia', frenado: false });
+  const alEstado = useCallback((estado: EstadoGuardado, frenado: boolean) => setPermisos({ estado, frenado }), []);
 
   const faltan: Falta[] = [
-    ...(enCamino ? [{ texto: enCamino === 1 ? 'Falta que termine de subir una foto.' : 'Falta que terminen de subir las fotos.', ir: 'fotos' }] : faltaEnFotos(fotos.fotos)),
+    ...(enCamino ? [{ texto: enCamino === 1 ? 'Falta que termine de subir una foto.' : 'Falta que terminen de subir las fotos.', ir: 'fotos' }] : faltaEnFotos(fotos.fotos, permisos.frenado)),
     ...info.faltan.flatMap((t) => ubicar(t) ?? []).filter((f) => !(enCamino && f.ir === 'fotos')),
   ];
 
@@ -74,7 +78,7 @@ export function EditorDeTrabajo({ abierto, fotos: iniciales, categorias, otros }
     : bloqueadas === fotos.fotos.length ? 'Publicado, pero no se ve en el sitio' : `Publicado, sin ${bloqueadas === 1 ? 'una foto que no se puede' : `${bloqueadas} fotos que no se pueden`} mostrar`;
   const categoria = categorias.find((c) => c.key === borrador.category);
   return (
-    <MarcoDeEditor e={e} titulo={titulo || 'Nuevo trabajo'} pagina={(clave) => `/portfolio/${clave}/`} faltan={faltan} antesDePublicar={antesDePublicar} alRechazar={() => fotos.actualizar(borrador.photos.map((f) => f.photoId))} seVeMal={seVeMal}
+    <MarcoDeEditor e={e} titulo={titulo || (info.publicado ? 'Trabajo sin título' : 'Nuevo trabajo')} ademas={permisos.estado} pagina={(clave) => `/portfolio/${clave}/`} faltan={faltan} antesDePublicar={antesDePublicar} alRechazar={() => fotos.actualizar(borrador.photos.map((f) => f.photoId))} seVeMal={seVeMal}
       nadaQueVer={fotos.fotos.some((f) => f.views.length > 0) ? null : 'Para ver cómo queda hace falta al menos una foto lista.'}>
       <section className="seccion" id="fotos">
         <h2>Fotos</h2>
@@ -102,7 +106,7 @@ export function EditorDeTrabajo({ abierto, fotos: iniciales, categorias, otros }
 
       <section className="seccion" id="permisos">
         <header><h2>Permisos</h2><p className="chico suave parrafo">Una vez para todas las fotos de este trabajo. Sin los dos, queda en borrador.</p></header>
-        <Permisos de={doc.id} fotos={fotos.fotos} enCamino={enCamino} alGuardar={(ids) => void fotos.actualizar(ids)} />
+        <Permisos de={doc.id} fotos={fotos.fotos} enCamino={enCamino} alGuardar={(ids) => void fotos.actualizar(ids)} alEstado={alEstado} />
       </section>
 
       <section className="seccion mas-datos">
@@ -110,8 +114,8 @@ export function EditorDeTrabajo({ abierto, fotos: iniciales, categorias, otros }
         <div>
           <Plegable titulo="Dónde aparece" resumen={[categoria?.name, borrador.featured && 'destacado', borrador.date && formatMonth(borrador.date)].filter(Boolean).join(' · ') || 'Categoría, destacado y fecha'}>
             <Elegir rotulo="Categoría" valor={borrador.category} alCambiar={(category) => cambiar({ category })} opciones={[['', 'Sin categoría'], ...categorias.map((c) => [c.key, c.name] as const)]} ayuda={categoria?.rule} />
-            <Interruptor rotulo="Destacarlo" valor={borrador.featured} alCambiar={(featured) => cambiar({ featured })} ayuda="Sale entre los primeros y en la portada del sitio." />
-            <Texto rotulo="Mes en que se hizo" type="month" valor={borrador.date ?? ''} alCambiar={(v) => cambiar({ date: v || null })} problema={campos.date} ayuda="Es opcional. Se muestra como «junio de 2026»." />
+            <Interruptor rotulo="Destacarlo" valor={borrador.featured} alCambiar={(featured) => cambiar({ featured })} ayuda="Sale entre los primeros y en Inicio." />
+            <Texto rotulo="Mes" type="month" valor={borrador.date ?? ''} alCambiar={(v) => cambiar({ date: v || null })} problema={campos.date} ayuda="Cuándo se hizo o se publicó. Es opcional: se muestra como «Junio de 2026»." />
             <Opciones rotulo="El botón de la página" valor={borrador.audience} alCambiar={(audience) => cambiar({ audience })} opciones={[['clienta', 'Consultar por WhatsApp', 'Para trabajos que buscaría una clienta.'], ['produccion', 'Pedir presupuesto', 'Para trabajos que buscaría una marca o una productora.']]} />
           </Plegable>
           <Plegable titulo="Contalo con tus palabras" resumen={borrador.story.trim() ? 'Ya tiene relato' : 'Lo único que la foto no puede decir'}>

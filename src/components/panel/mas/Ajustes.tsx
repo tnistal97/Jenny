@@ -127,7 +127,7 @@ export function Medicion({ inicial }: { inicial: Settings['medicion'] }) {
   const { v, cambiar, campos, arriba } = useAjuste('medicion', inicial);
   const codigo = (k: keyof typeof v) => ({ valor: v[k] ?? '', alCambiar: (x: string) => cambiar({ [k]: x.trim() || null }), problema: campos[k], autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false, autoComplete: 'off' }) as const;
   return (
-    <Pantalla titulo="Medición" volver={VOLVER} arriba={arriba} bajada="Los códigos de Google. Vacíos, el sitio no carga nada de Google.">
+    <Pantalla titulo="Estadísticas de Google" volver={VOLVER} arriba={arriba} bajada="Los códigos de Google. Vacíos, el sitio no carga nada de Google.">
       <section className="seccion">
         <p className="parrafo suave">Con un código cargado, Google pone sus propias cookies en el teléfono de quien visita el sitio. La página de Privacidad lo dice sola desde ese momento.</p>
         <Texto rotulo="Google Analytics" {...codigo('ga4Id')} placeholder="G-XXXXXXXXXX" />

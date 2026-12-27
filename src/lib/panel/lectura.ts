@@ -55,14 +55,16 @@ async function leerSinPublicar(): Promise<SinPublicar[]> {
   return out.sort((a, b) => b.cuando.localeCompare(a.cuando));
 }
 
-export interface Faltante { titulo: string; detalle: string; ruta: string }
-async function leerFaltantes(ajustes: Settings, fotos: readonly PanelPhoto[]): Promise<Faltante[]> {
+export interface Faltante { titulo: string; detalle: string; /** Nula: no se resuelve desde el panel. */ ruta: string | null }
+async function leerFaltantes(ajustes: Settings, fotos: readonly PanelPhoto[], duena: boolean): Promise<Faltante[]> {
   const inicio = await getDocument('pagina', 'inicio');
   const portada = inicio?.draft.photos.portada;
   const foto = portada && fotos.find((f) => f.id === portada.photoId);
   const firme = !!foto && foto.blockers.length === 0 && isFullyAllowed({ subject: foto.subjectPermission, author: foto.authorPermission });
   return [
-    ...(staticPhotosOnline() ? [{ titulo: 'Cerrar la puesta en marcha', detalle: 'Las fotos de la carga inicial siguen también en su dirección vieja. Lo termina quien mantiene el sitio: paso 8 de la guía de publicación.', ruta: '/panel/fotos/' }] : []),
+    ...(staticPhotosOnline() ? [duena
+      ? { titulo: 'Avisale a quien mantiene el sitio', detalle: 'Le falta el último paso de la puesta en marcha. Hasta que lo haga, una foto de la carga inicial que retires se puede seguir abriendo con su dirección vieja.', ruta: null }
+      : { titulo: 'Cerrar la puesta en marcha', detalle: 'Las fotos de la carga inicial siguen también en su dirección vieja. Es el paso 8 de la guía de publicación: CONTENIDO=base y volver a publicar.', ruta: null }] : []),
     ...(ajustes.contacto.whatsapp ? [] : [{ titulo: 'Tu WhatsApp', detalle: 'Sin el número, el sitio muestra un formulario en lugar de abrir el chat.', ruta: '/panel/mas/ajustes/contacto/' }]),
     ...(firme ? [] : [{ titulo: 'La foto de portada', detalle: portada ? 'La elegida se muestra por un plazo: en la portada va una con los dos permisos.' : 'Es lo primero que se ve. Va una con los dos permisos.', ruta: '/panel/mas/textos/inicio/' }]),
     ...(ajustes.contacto.email ? [] : [{ titulo: 'Tu email', detalle: 'Las agencias y las productoras escriben por mail.', ruta: '/panel/mas/ajustes/contacto/' }]),
@@ -80,7 +82,7 @@ export async function leerInicio(duena: boolean) {
     nuevas: abiertas.filter((c) => c.status === 'nueva'),
     ...revisarFotos(fotos),
     sinPublicar: await leerSinPublicar(),
-    faltantes: await leerFaltantes(ajustes, fotos),
+    faltantes: await leerFaltantes(ajustes, fotos, duena),
     agenda: agenda?.map((b) => ({ id: b.id, titulo: b.title, estado: b.status, dia: toLocal(b.startsAt).date, desde: b.startsAt })) ?? null,
     resumen: await contactSummary(30),
   };

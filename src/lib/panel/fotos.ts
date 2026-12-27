@@ -2,11 +2,21 @@
 import type { PanelPhoto } from '@/server/fotos/gestion';
 import type { PhotoBlocker } from '@/server/fotos/permisos';
 import { enumerar } from '@/domain/mensajes';
+import { type SitePhoto, UNMARKED_FACE } from '@/domain/sitio';
 import { diaCercano } from './palabras';
 
 /** La foto como viaja al navegador: con la fecha como texto. */
 export type Foto = Omit<PanelPhoto, 'createdAt'>;
 export const sinFecha = ({ createdAt: _, ...f }: PanelPhoto): Foto => f;
+
+/** La cara: su centro, de 0 a 100, y qué parte del ancho de la foto ocupa. Sin ancho, nadie la marcó todavía. */
+export interface MarcaDeCara { focalX: number; focalY: number; faceWidth: number | null }
+export const marcaDe = (f: Pick<Foto, 'focal' | 'faceWidth'>): MarcaDeCara => ({ focalX: f.focal.x, focalY: f.focal.y, faceWidth: f.faceWidth });
+/** La foto como la recibe el sitio, para mostrar en el panel cómo la va a recortar. */
+export const comoSitio = (f: Foto, m: MarcaDeCara): SitePhoto => ({
+  id: f.id, focal: { x: m.focalX, y: m.focalY }, face: { x: m.focalX / 100, y: m.focalY / 100, width: m.faceWidth ?? UNMARKED_FACE }, share: null,
+  views: Object.fromEntries(f.views.map((v) => [v.id, { name: v.name, alt: v.alt, width: v.width, height: v.height, color: f.color, crop: v.crop, sharp: v.sharp, files: [] }])),
+});
 
 const FALTA: Record<Exclude<PhotoBlocker, 'rechazada' | 'retirada' | 'vencida'>, string> = {
   archivo: 'terminar de prepararla', descripcion: 'la descripción', persona: 'el permiso de quien aparece', autor: 'el permiso de quien la sacó',
@@ -34,7 +44,7 @@ export function estadoCorto(f: Foto): string {
 
 export interface Falta { texto: string; /** Sección de la pantalla donde se completa. */ ir: string }
 /** Lo que falta en las fotos de un trabajo, junto y no foto por foto. */
-export function faltaEnFotos(fotos: readonly Foto[]): Falta[] {
+export function faltaEnFotos(fotos: readonly Foto[], /** Ya marcó que dijeron que sí, pero no anotó quién. */ sinConstancia = false): Falta[] {
   const con = (b: PhotoBlocker) => fotos.flatMap((f, i) => (f.blockers.includes(b) ? [i + 1] : []));
   const donde = (n: number[]) => (n.length === fotos.length ? '' : n.length === 1 ? `, en la foto ${n[0]}` : `, en las fotos ${enumerar(n.map(String))}`);
   const una = (n: number[]) => (n.length === 1 ? `la foto ${n[0]}` : `las fotos ${enumerar(n.map(String))}`);
@@ -44,9 +54,17 @@ export function faltaEnFotos(fotos: readonly Foto[]): Falta[] {
   if (retirada.length) out.push({ texto: `Retiraste ${una(retirada)}: sacala de este trabajo o recuperala en Fotos.`, ir: 'fotos' });
   if (rechazada.length) out.push({ texto: `Hay un «no» registrado en ${una(rechazada)}: hay que sacarla de este trabajo.`, ir: 'fotos' });
   if (vencida.length) out.push({ texto: `Se venció el plazo de ${una(vencida)}: falta la constancia del permiso.`, ir: 'permisos' });
+  if (sinConstancia) return [...out, { texto: 'Falta anotar quién dijo que sí, por dónde y cuándo.', ir: 'constancia' }];
   if (persona.length) out.push({ texto: `Falta el permiso de quien aparece${donde(persona)}.`, ir: 'permisos' });
   if (autor.length) out.push({ texto: `Falta el permiso de quien sacó ${fotos.length === 1 ? 'la foto' : 'las fotos'}${donde(autor)}.`, ir: 'permisos' });
   return out;
+}
+
+/** No frena la publicación: sin la marca, el sitio recorta con más aire. */
+export function faltaMarcar(fotos: ReadonlyArray<Foto | undefined>): string | null {
+  const n = fotos.flatMap((f, i) => (f && f.views.length > 0 && f.faceWidth === null ? [String(i + 1)] : []));
+  if (n.length === 0) return null;
+  return `Falta marcar la cara en ${fotos.length === 1 ? 'la foto' : n.length === fotos.length ? 'todas las fotos' : n.length === 1 ? `la foto ${n[0]}` : `las fotos ${enumerar(n)}`}. ${n.length === 1 ? 'Tocala' : 'Tocá cada una'}: el sitio recorta a su alrededor.`;
 }
 
 /** La descripción que se propone sola. Si ella la cambia, no se toca más. */

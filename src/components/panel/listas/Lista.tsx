@@ -3,9 +3,10 @@
 // servicios, preguntas, categorías, testimonios e Instagram.
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { type ReactNode, useState, useTransition } from 'react';
+import { type ReactNode, useState } from 'react';
 import { avisar, avisarConDeshacer } from '@/lib/panel/avisos';
 import { accion } from '@/lib/panel/cliente';
+import { estrenar } from '@/lib/panel/estrenar';
 import { enGenero, type Situacion } from '@/lib/panel/palabras';
 import { type Editable, TIPOS } from '@/lib/panel/tipos';
 import { Agarre, useOrden } from '../orden';
@@ -30,20 +31,22 @@ export function Lista({ kind, items, vacia, conDestacar, nuevo }: { kind: Editab
   const [texto, setTexto] = useState('');
   const [ordenando, setOrdenando] = useState(false);
   const [dicho, setDicho] = useState('');
-  // Lo que ella acaba de mover vale hasta que llega la lista nueva: las dos cosas cambian juntas, sin parpadeo.
+  // Lo que ella acaba de mover vale hasta que la lista que llega dice lo mismo. Con varios toques seguidos, una respuesta
+  // vieja no la hace volver atrás.
   const [local, setLocal] = useState<string[] | null>(null);
-  const [, actualizando] = useTransition();
+  const deAfuera = items.map((x) => x.id).join();
+  if (local && local.join() === deAfuera) setLocal(null);
   const enOrden = local ? [...local.flatMap((id) => items.find((x) => x.id === id) ?? []), ...items.filter((x) => !local.includes(x.id))] : items;
-  const alDia = () => actualizando(() => { setLocal(null); router.refresh(); });
 
   async function guardarOrden(ids: string[], antes: string[], deshaciendo = false) {
     setLocal(ids);
     const r = await accion('documento.ordenar', { kind, ids });
-    if (!r.ok) { avisar(r.message); alDia(); return; }
+    if (!r.ok) { avisar(r.message); setLocal(null); router.refresh(); return; }
+    estrenar();
     if (deshaciendo) avisar('Volvió al orden anterior.'); else avisarConDeshacer('Orden guardado. Ya se ve así en el sitio.', () => void guardarOrden(antes, ids, true));
-    alDia();
+    router.refresh();
   }
-  const { items: visibles, caja, item, agarre, correr } = useOrden(enOrden, (ids, antes) => {
+  const { items: visibles, caja, item, agarre, correr, llevar } = useOrden(enOrden, (ids, antes) => {
     const movido = ids.find((id, i) => id !== antes[i] && antes.indexOf(id) !== i);
     if (movido) setDicho(`${items.find((x) => x.id === movido)?.nombre}: lugar ${ids.indexOf(movido) + 1} de ${ids.length}.`);
     void guardarOrden(ids, antes);
@@ -90,7 +93,12 @@ export function Lista({ kind, items, vacia, conDestacar, nuevo }: { kind: Editab
               {x.mini !== undefined && (x.mini?.src ? <img className="mini" src={x.mini.src} alt="" loading="lazy" style={{ objectPosition: x.mini.foco }} /> : <span className="mini" />)}
               <span className="cuerpo">
                 <b>{x.nombre}</b>
-                {ordenando ? conDestacar && <button type="button" className="texto-boton destacar" onClick={() => void destacar(x)}>{x.destacado ? 'Dejar de destacar' : 'Destacar'}<span className="oculto"> {x.nombre}</span></button> : (
+                {ordenando ? (
+                  <span className="junto">
+                    {conDestacar && <button type="button" className="texto-boton destacar" onClick={() => void destacar(x)}>{x.destacado ? 'Dejar de destacar' : 'Destacar'}<span className="oculto"> {x.nombre}</span></button>}
+                    {i > 1 && <button type="button" className="texto-boton destacar" onClick={() => llevar(x.id, 0)}>Poner primero<span className="oculto"> {x.nombre}</span></button>}
+                  </span>
+                ) : (
                   <>
                     <span>{[enGenero(CORTO[x.estado], TIPOS[kind].femenino), x.destacado && 'destacado'].filter(Boolean).join(' · ')}</span>
                     {x.problema ? <span className="falta">{x.problema}</span> : x.detalle && <span>{x.detalle}</span>}

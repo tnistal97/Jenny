@@ -60,7 +60,7 @@ export function SelectorDeFoto({ rotulo, ayuda, problema, valor, alCambiar, foto
       {estado && <p className="problema">{estado}</p>}
       {problema && <p className="problema">{problema}</p>}
       {ayuda && <p className="ayuda">{ayuda}</p>}
-      {elegida && elegida.vistas.length > 1 && <ElegirVista rotulo="Encuadre" vistas={elegida.vistas} valor={valor?.view ?? 'completa'} alCambiar={(view) => alCambiar({ photoId: elegida.id, view })} />}
+      {elegida && elegida.vistas.length > 1 && <ElegirVista rotulo="Qué parte se ve" vistas={elegida.vistas} valor={valor?.view ?? 'completa'} alCambiar={(view) => alCambiar({ photoId: elegida.id, view })} />}
       {abierta && (
         <Hoja titulo={rotulo} alCerrar={() => setAbierta(false)}>
           {enCamino && enCamino.etapa !== 'fallo' ? (

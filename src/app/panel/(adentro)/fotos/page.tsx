@@ -41,7 +41,7 @@ export default async function Fotos({ searchParams }: { searchParams: Promise<{ 
           {fotos.map((f) => (
             <li key={f.id}>
               <Link href={`/panel/fotos/${f.id}/`}>
-                {f.thumb ? <img src={f.thumb} alt={f.alt ?? 'Foto sin descripción'} loading="lazy" style={{ objectPosition: `${f.focal.x}% ${f.focal.y}%` }} /> : <span className="hueco">{f.retired ? 'Sin imagen' : ''}</span>}
+                {f.thumb ? <img src={f.thumb} alt={f.alt ?? 'Foto sin descripción'} loading="lazy" style={{ objectPosition: `${f.focal.x}% ${f.focal.y}%` }} /> : f.retired && f.original ? <img className="retirada" src={`/api/panel/miniatura/${f.id}/`} alt={f.alt ?? 'Foto sin descripción'} loading="lazy" style={{ objectPosition: `${f.focal.x}% ${f.focal.y}%` }} /> : <span className="hueco">{f.retired ? 'Sin imagen' : ''}</span>}
                 <span><b className={f.blockers.length ? 'falta' : undefined}>{estadoCorto(f)}</b>{f.usedIn.length === 0 && !f.retired && <small>Sin usar</small>}</span>
               </Link>
             </li>

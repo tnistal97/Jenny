@@ -25,7 +25,7 @@ export function EditorDePregunta({ abierto }: Con<'pregunta'>) {
   const e = useDocumento(abierto);
   const { borrador: b, cambiar, campos, info } = e;
   return (
-    <MarcoDeEditor e={e} titulo={b.question.trim() || 'Pregunta'} pagina={() => '/preguntas/'} faltan={enLugar(info.faltan, 'pregunta')}>
+    <MarcoDeEditor e={e} titulo={b.question.trim() || 'Pregunta'} pagina={() => (b.scope === 'producciones' ? '/producciones/' : '/#preguntas')} faltan={enLugar(info.faltan, 'pregunta')}>
       <section className="seccion" id="pregunta">
         <Area rotulo="Pregunta" rows={2} valor={b.question} letras={140} alCambiar={(question) => cambiar({ question })} problema={campos.question} ayuda="Como te la hacen: «¿Venís a domicilio?»." />
         <Area rotulo="Respuesta" rows={5} valor={b.answer} letras={700} alCambiar={(answer) => cambiar({ answer })} problema={campos.answer} ayuda="Corta y directa. Solo lo que puedas sostener siempre." />
@@ -65,7 +65,7 @@ export function EditorDeTestimonio({ abierto }: Con<'testimonio'>) {
       <section className="seccion" id="permiso">
         <header><h2>Permiso</h2><p className="chico suave parrafo">Un comentario público en Instagram no es un permiso para usarlo en tu sitio. Preguntale.</p></header>
         <Interruptor rotulo="Me dijo que sí a publicarlo" valor={b.authorized} alCambiar={(authorized) => cambiar({ authorized })} />
-        <Area rotulo="Constancia: por dónde y cuándo" rows={2} valor={b.permissionNote} letras={300} alCambiar={(permissionNote) => cambiar({ permissionNote })} problema={campos.permissionNote} placeholder="Por WhatsApp, el 27 de diciembre" ayuda="Queda solo acá." />
+        <Area rotulo="Por dónde y cuándo te dijo que sí" rows={2} valor={b.permissionNote} letras={300} alCambiar={(permissionNote) => cambiar({ permissionNote })} problema={campos.permissionNote} placeholder="Por WhatsApp, el 27 de diciembre" ayuda="Queda solo acá." />
       </section>
     </MarcoDeEditor>
   );
@@ -108,7 +108,7 @@ export function EditorDeServicio({ abierto, fotos, trabajos }: Con<'servicio'> &
         <Texto rotulo="Nombre" valor={b.name} letras={40} alCambiar={(name) => cambiar({ name })} problema={campos.name} autoCapitalize="sentences" />
         <Elegir rotulo="Oficio" valor={b.craft ?? ''} alCambiar={(v) => cambiar({ craft: (v || null) as Craft | null })} opciones={[['', 'Ninguno en particular'], ...CRAFTS.map((c) => [c, OFICIO[c]] as const)]} ayuda="Con esto se eligen solos los trabajos que se muestran." />
         <Area unRenglon rotulo="Título" valor={b.heading} letras={90} alCambiar={(heading) => cambiar({ heading })} problema={campos.heading} autoCapitalize="sentences" ayuda="Con la ciudad: es lo que lee Google." />
-        <Area rotulo="Bajada" rows={3} valor={b.lead} letras={320} alCambiar={(lead) => cambiar({ lead })} problema={campos.lead} />
+        <Area rotulo="Texto debajo del nombre" rows={3} valor={b.lead} letras={320} alCambiar={(lead) => cambiar({ lead })} problema={campos.lead} />
       </section>
       <section className="seccion">
         <h2>Valor</h2>

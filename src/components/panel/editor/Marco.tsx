@@ -7,14 +7,15 @@ import { avisar, avisarConDeshacer } from '@/lib/panel/avisos';
 import { accion, insistir, SIN_CONEXION } from '@/lib/panel/cliente';
 import { type EnEdicion, sacar } from '@/lib/panel/documento';
 import { useEnvio } from '@/lib/panel/envio';
+import { estrenar } from '@/lib/panel/estrenar';
 import type { Falta } from '@/lib/panel/fotos';
-import { guardarTodo } from '@/lib/panel/guardador';
+import { type EstadoGuardado, guardarTodo } from '@/lib/panel/guardador';
 import { enGenero, momento, plural, SITUACION } from '@/lib/panel/palabras';
 import { type Editable, TIPOS } from '@/lib/panel/tipos';
 import { Hoja } from '../Hoja';
 import { Pantalla } from '../Pantalla';
 import { Boton, Falla } from '../piezas';
-import { Guardado, Recuperable } from './Guardado';
+import { elPeor, Guardado, Recuperable } from './Guardado';
 import { VistaPrevia } from './VistaPrevia';
 
 /** Así empieza cada frase del servidor sobre una foto (src/server/fotos/permisos.ts). */
@@ -37,10 +38,12 @@ interface Props<K extends Editable> {
   alRechazar?: () => Promise<void>;
   /** Las páginas fijas no se ocultan ni se archivan. */
   fija?: boolean;
+  /** Esta pantalla guarda además otra cosa: arriba se ve la que está más lejos de estar lista. */
+  ademas?: EstadoGuardado;
   children: ReactNode;
 }
 
-export function MarcoDeEditor<K extends Editable>({ e, titulo, volver, pagina, nadaQueVer, seVeMal, faltan, antesDePublicar, alRechazar, fija, children }: Props<K>) {
+export function MarcoDeEditor<K extends Editable>({ e, titulo, volver, pagina, nadaQueVer, seVeMal, faltan, antesDePublicar, alRechazar, fija, ademas = 'al_dia', children }: Props<K>) {
   const router = useRouter();
   const { doc, guardado, info, estado } = e;
   const tipo = TIPOS[doc.kind];
@@ -65,8 +68,7 @@ export function MarcoDeEditor<K extends Editable>({ e, titulo, volver, pagina, n
     }
     const ruta = pagina(doc.info.leer().key);
     avisar(`${enGenero('Publicado', tipo.femenino)}. Ya se ve en el sitio.`, { enlace: { texto: 'Verlo', ruta } });
-    // La primera visita después de publicar puede ver lo anterior: esa visita la hace el panel.
-    void fetch(ruta, { credentials: 'omit', cache: 'no-store' }).catch(() => {});
+    estrenar(ruta);
     router.refresh();
   }
   async function ver() {
@@ -76,7 +78,7 @@ export function MarcoDeEditor<K extends Editable>({ e, titulo, volver, pagina, n
   }
 
   return (
-    <Pantalla volver={volver ?? { texto: tipo.muchos, ruta: tipo.ruta }} titulo={titulo} arriba={<Guardado estado={guardado.estado} />}
+    <Pantalla volver={volver ?? { texto: tipo.muchos, ruta: tipo.ruta }} titulo={titulo} arriba={<Guardado estado={elPeor(guardado.estado, ademas)} />}
       bajada={<>
         {seVeMal ? <b className="falta">{seVeMal}</b> : enGenero(SITUACION[estado], tipo.femenino)}
         {(seVeMal || !nadaNuevo) && faltan.length > 0 && <>. <button type="button" className="enlinea" onClick={() => setHoja('faltan')}>{seVeMal ? 'Ver qué falta' : faltan.length === 1 ? 'Falta una cosa para publicar' : `Faltan ${faltan.length} cosas para publicar`}</button></>}

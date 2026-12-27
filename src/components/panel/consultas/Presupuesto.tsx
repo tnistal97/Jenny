@@ -1,6 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Currency } from '@/domain/estados';
 import { quoteMessage } from '@/domain/mensajes';
 import { avisar } from '@/lib/panel/avisos';
@@ -15,13 +15,18 @@ import type { ConsultaAbierta } from './FichaDeConsulta';
 
 const escribir = (n: number) => new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(n);
 
+/** Lo que quedó a medio escribir al cerrar la hoja sin querer. Dura mientras el panel esté abierto: son datos de una clienta. */
+const aMedias = new Map<string, { importe: string; moneda: Currency; detalle: string; hasta: string }>();
+
 export function Presupuesto({ c, alCerrar }: { c: ConsultaAbierta; alCerrar: () => void }) {
   const router = useRouter();
   const { falla, enviar, ocupado } = useEnvio();
-  const [importe, setImporte] = useState(c.quoteAmount ? escribir(c.quoteAmount) : '');
-  const [moneda, setMoneda] = useState<Currency>(c.quoteCurrency);
-  const [detalle, setDetalle] = useState(c.quoteDetail ?? '');
-  const [hasta, setHasta] = useState(c.quoteValidUntil ?? addDays(today(), 7));
+  const [antes] = useState(() => aMedias.get(c.id));
+  const [importe, setImporte] = useState(antes?.importe ?? (c.quoteAmount ? escribir(c.quoteAmount) : ''));
+  const [moneda, setMoneda] = useState<Currency>(antes?.moneda ?? c.quoteCurrency);
+  const [detalle, setDetalle] = useState(antes?.detalle ?? c.quoteDetail ?? '');
+  const [hasta, setHasta] = useState(antes?.hasta ?? c.quoteValidUntil ?? addDays(today(), 7));
+  useEffect(() => { aMedias.set(c.id, { importe, moneda, detalle, hasta }); }, [c.id, importe, moneda, detalle, hasta]);
   const [problema, setProblema] = useState<string>();
   const monto = leerImporte(importe);
   const mensaje = monto ? quoteMessage({ name: c.contactName?.split(/\s+/)[0], amount: monto, currency: moneda, detail: detalle, date: c.eventDate, validUntil: hasta || null }) : null;
@@ -36,9 +41,9 @@ export function Presupuesto({ c, alCerrar }: { c: ConsultaAbierta; alCerrar: () 
       if (!x.ok || !avanza) return x;
       return accion('consulta.estado', { id: c.id, status: 'presupuestada', note: `Presupuesto: ${moneda === 'USD' ? 'US$' : '$'} ${escribir(monto!)}` }, { alCerrar: mandado });
     });
-    if (r?.ok) { avisar(avanza ? 'Presupuesto guardado. Quedó en «Presupuestada».' : 'Presupuesto guardado.'); alCerrar(); router.refresh(); }
+    if (r?.ok) { aMedias.delete(c.id); avisar(avanza ? 'Presupuesto guardado. Quedó en «Presupuestada».' : 'Presupuesto guardado.'); alCerrar(); router.refresh(); }
   }
-  const falta = () => { setProblema('Escribí el importe: 80.000'); };
+  const falta = () => { setProblema('Falta el importe. Por ejemplo: 80.000.'); };
   return (
     <Hoja titulo="Presupuesto" alCerrar={alCerrar}>
       <div className="dos">

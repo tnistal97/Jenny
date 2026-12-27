@@ -99,13 +99,17 @@ export async function renderView(master: Uint8Array, crop: Crop | null): Promise
   return { width: caja.width, height: caja.height, color, files };
 }
 
-/** Imagen de 1200 × 630 para compartir, recortada alrededor del punto de interés. */
-export async function renderShare(master: Uint8Array, focal: { x: number; y: number }): Promise<Buffer> {
+/** Imagen de 1200 × 630 para compartir, alrededor de la cara. Nunca muestra más que `dentro`: lo que se dejó afuera de la foto entera, una marca por ejemplo, tampoco sale acá. */
+export async function renderShare(master: Uint8Array, focal: { x: number; y: number }, dentro: Crop | null = null): Promise<Buffer> {
   const { width, height } = await sharp(master).metadata();
+  const caja = cropToPixels(dentro, width, height);
   const razon = 1200 / 630;
-  const w = Math.min(width, Math.round(height * razon));
-  const h = Math.min(height, Math.round(w / razon));
-  const left = Math.round(Math.min(width - w, Math.max(0, (focal.x / 100) * width - w / 2)));
-  const top = Math.round(Math.min(height - h, Math.max(0, (focal.y / 100) * height - h / 2)));
+  const w = Math.min(caja.width, Math.round(caja.height * razon));
+  const h = Math.min(caja.height, Math.round(w / razon));
+  const left = Math.round(Math.min(caja.left + caja.width - w, Math.max(caja.left, (focal.x / 100) * width - w / 2)));
+  const top = Math.round(Math.min(caja.top + caja.height - h, Math.max(caja.top, (focal.y / 100) * height - h / 2)));
   return sharp(master).extract({ left, top, width: w, height: h }).resize(1200, 630, { fit: 'fill' }).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
 }
+
+/** La foto entera, chica: solo para el panel. */
+export const renderThumbnail = (master: Uint8Array): Promise<Buffer> => sharp(master).resize({ width: 480, height: 640, fit: 'inside', withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();

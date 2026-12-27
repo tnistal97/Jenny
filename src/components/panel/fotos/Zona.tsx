@@ -51,7 +51,7 @@ export function Zona({ src, ancho, alto, alt, zona, alCambiar }: Props) {
   );
   return (
     <div className="grupo">
-      <div className="tocar zona" style={{ aspectRatio: `${ancho} / ${alto}`, '--x': zona.x, '--y': zona.y, '--w': zona.width, '--h': zona.height } as CSSProperties}
+      <div className="tocar zona" style={{ '--r': ancho / alto, '--x': zona.x, '--y': zona.y, '--w': zona.width, '--h': zona.height } as CSSProperties}
         onPointerDown={apoyar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar}>
         <img src={src} alt={alt} draggable={false} />
         <span className="ventana" />

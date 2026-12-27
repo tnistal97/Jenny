@@ -7,7 +7,7 @@ import { fail } from '@/domain/resultado';
 import { avisar } from '@/lib/panel/avisos';
 import { accion } from '@/lib/panel/cliente';
 import { useEnvio } from '@/lib/panel/envio';
-import { estadoDeFoto, type Foto, tienePermiso } from '@/lib/panel/fotos';
+import { estadoDeFoto, type Foto, marcaDe, type MarcaDeCara, tienePermiso } from '@/lib/panel/fotos';
 import { useGuardador } from '@/lib/panel/guardador';
 import type { Lugar } from '@/lib/panel/lectura';
 import { Area, Texto } from '../campos';
@@ -15,19 +15,19 @@ import { Guardado } from '../editor/Guardado';
 import { Hoja } from '../Hoja';
 import { Pantalla } from '../Pantalla';
 import { Boton, Falla } from '../piezas';
+import { Cara } from './Cara';
 import { NuevoAcercamiento } from './NuevoAcercamiento';
 import { Permisos } from './Permisos';
-import { Punto } from './Punto';
 import { Retirar } from './Retirar';
 
-interface Datos { alt: string; focalX: number; focalY: number; sourceUrl: string; provisionalUntil: string | null }
+interface Datos extends MarcaDeCara { alt: string; sourceUrl: string; provisionalUntil: string | null }
 
 export function FichaDeFoto({ foto, lugares, hoy, ultimoDia }: { foto: Foto; lugares: Lugar[]; hoy: string; ultimoDia: string }) {
   const router = useRouter();
   const [hoja, setHoja] = useState<'retirar' | 'acercar' | 'borrar' | null>(null);
   const { ocupado, falla, enviar } = useEnvio();
   const [guardado, g] = useGuardador<Datos, unknown>(`foto:${foto.id}`, {
-    inicial: { alt: foto.alt ?? '', focalX: foto.focal.x, focalY: foto.focal.y, sourceUrl: foto.sourceUrl ?? '', provisionalUntil: foto.provisionalUntil },
+    inicial: { alt: foto.alt ?? '', ...marcaDe(foto), sourceUrl: foto.sourceUrl ?? '', provisionalUntil: foto.provisionalUntil },
     guardar: async (v, alCerrar) => { const r = await accion('foto.guardar', { ids: [foto.id], fields: { ...v } }, { alCerrar }); if (r.ok) router.refresh(); return r; },
     // Vaciarla para volver a escribirla la sacaría del sitio a los dos segundos.
     frenar: (v) => (foto.alt && !v.alt.trim() ? fail('validacion', 'Falta la descripción.', { alt: 'No puede quedar vacía: sin descripción, la foto no se muestra.' }) : null),
@@ -41,7 +41,7 @@ export function FichaDeFoto({ foto, lugares, hoy, ultimoDia }: { foto: Foto; lug
   const vuelve = lugares.filter((l) => l.publicado).map((l) => l.dicho);
   async function recuperar() {
     const r = await enviar(async () => { const x = await accion('foto.recuperar', { id: foto.id }); return x.ok ? accion('foto.preparar', { id: foto.id, view: {} }, { espera: 90_000 }) : x; });
-    if (r?.ok) avisar(vuelve.length && tienePermiso(foto) ? `Recuperada. Se ve otra vez en ${enumerar(vuelve)}.` : 'Recuperada. Todavía no se ve: revisá sus permisos.');
+    if (r?.ok) avisar(!tienePermiso(foto) ? 'Recuperada. Todavía no se ve: revisá sus permisos.' : vuelve.length ? `Recuperada. Se ve otra vez en ${enumerar(vuelve)}.` : 'Recuperada. Ya la podés volver a usar.');
     router.refresh();
   }
   const borrar = hoja === 'borrar' && (
@@ -66,6 +66,7 @@ export function FichaDeFoto({ foto, lugares, hoy, ultimoDia }: { foto: Foto; lug
     return (
       <Pantalla titulo="Foto retirada" volver={volver}>
         <section className="seccion">
+          {foto.original && <img className="retirada" src={`/api/panel/miniatura/${foto.id}/`} alt={foto.alt ?? 'La foto retirada'} />}
           <p className="parrafo">Nadie la puede ver: sus archivos públicos se borraron. El original sigue guardado acá.</p>
           {foto.alt && <p className="suave parrafo">{foto.alt}</p>}
           {vuelve.length > 0 && tienePermiso(foto) && <p className="parrafo">Si la volvés a usar, aparece de nuevo en {enumerar(vuelve)}. Si te pidieron sacarla, antes marcá «Dijo que no» o quitala de ahí.</p>}
@@ -83,10 +84,7 @@ export function FichaDeFoto({ foto, lugares, hoy, ultimoDia }: { foto: Foto; lug
       alLado={<Boton grave onClick={() => setHoja('retirar')}>Retirar ya</Boton>}>
       <section className="seccion">
         {entera ? (
-          <>
-            <Punto que="Punto de interés" src={entera.src} ancho={entera.width} alto={entera.height} alt={entera.alt || 'La foto entera'} x={v.focalX / 100} y={v.focalY / 100} alCambiar={({ x, y }) => g.cambiar({ focalX: Math.round(x * 100), focalY: Math.round(y * 100) })} />
-            <p className="chico suave">Tocá lo más importante, casi siempre los ojos. Cuando la foto se recorta para entrar en un lugar, ese punto queda adentro.</p>
-          </>
+          <Cara foto={foto} marca={v} alCambiar={(m) => g.cambiar({ ...m })} />
         ) : (
           <div className="nota"><p>Falta terminar de prepararla.</p><Boton ocupado={ocupado} mientras="Preparándola…" onClick={async () => { await enviar(() => accion('foto.preparar', { id: foto.id, view: {} }, { espera: 90_000 })); router.refresh(); }}>Prepararla ahora</Boton></div>
         )}
