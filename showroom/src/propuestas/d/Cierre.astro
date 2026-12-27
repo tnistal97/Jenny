@@ -1,13 +1,13 @@
 ---
-// La barra, abierta: la consulta completa en escalones, del blanco a la tinta. Ningún dato es obligatorio.
-// La pregunta de la portada vuelve acá para que se pueda contestar: la respuesta viaja en el mensaje y cambia la luz del cierre.
-import { paginas, rutas, servicios } from '@base/contenido';
+// La barra, abierta: la consulta completa en escalones, del blanco a la tinta. Ningún dato es obligatorio, y los campos
+// son los de Consulta.astro: los mismos en las cuatro propuestas.
+import { paginas, servicios } from '@base/contenido';
+import SinJavaScript from '@base/SinJavaScript.astro';
 import CampoFecha from './CampoFecha.astro';
 import './cierre.css';
 interface Props { pagina: string; servicio?: string; referencia?: string; titulo?: string; texto?: string; nivel?: 'h1' | 'h2'; id?: string }
 const { cierreTitulo, cierre } = paginas.inicio.fields;
 const { pagina, servicio, referencia, titulo = cierreTitulo, texto = cierre, nivel: Titulo = 'h2', id = 'consulta' } = Astro.props;
-const luces = [['de día', 'De día', 'dia'], ['de noche', 'De noche', 'noche'], ['con flash', 'Con flash', 'flash']] as const;
 ---
 <section class="cierre" id={id} data-contacto aria-labelledby={`t-${id}`}>
   <div class="cierre-tope">
@@ -16,19 +16,16 @@ const luces = [['de día', 'De día', 'dia'], ['de noche', 'De noche', 'noche'],
     <p>{texto}</p>
     <slot />
   </div>
-  <form class="abierta" action={rutas('d').contacto} data-form="consulta" data-pagina={pagina} data-referencia={referencia} aria-labelledby={`t-${id}`} novalidate>
+  <form class="abierta" method="dialog" data-form="consulta" data-pagina={pagina} data-referencia={referencia} aria-labelledby={`t-${id}`} novalidate>
     <CampoFecha id={`${id}-fecha`} etiqueta="¿Para qué día?" class="paso" />
     <div class="celda paso"><label for={`${id}-zona`}>¿En qué zona?</label><input id={`${id}-zona`} name="zona" type="text" maxlength="80" autocomplete="off" placeholder="Barrio o localidad" /></div>
-    <div class="paso marcas" role="group" aria-labelledby={`${id}-que`}>
-      <p class="paso-pregunta" id={`${id}-que`}>¿Qué necesitás?</p>
-      <div>{servicios.map((s) => <label class="opcion"><input type="checkbox" name="servicio" value={s.name} checked={s.key === servicio} /><span>{s.name}</span></label>)}</div>
+    <div class="paso marcas" role="group" aria-labelledby={`${id}-que`} aria-describedby={`${id}-que-ayuda`}>
+      <div><p class="paso-pregunta" id={`${id}-que`}>¿Qué necesitás?</p><p class="paso-ayuda" id={`${id}-que-ayuda`}>Podés marcar más de una, o ninguna si todavía no sabés.</p></div>
+      <div class="opciones">{servicios.map((s) => <label class="opcion"><input type="checkbox" name="servicio" value={s.name} checked={s.key === servicio} /><span>{s.name}</span></label>)}</div>
     </div>
-    <div class="paso marcas" role="group" aria-labelledby={`${id}-luz`}>
-      <p class="paso-pregunta" id={`${id}-luz`}>¿Con qué luz <span class="junto">te van a ver?</span></p>
-      <div>{luces.map(([valor, nombre, luz]) => <label class="opcion"><input type="checkbox" name="luz" value={valor} data-pone={luz} /><span>{nombre}</span></label>)}</div>
-    </div>
-    <div class="celda paso"><label for={`${id}-detalle`}>¿Algo más?</label><textarea id={`${id}-detalle`} name="detalle" rows="1" maxlength="500" placeholder="La hora, cuántas personas son…"></textarea></div>
+    <div class="celda paso paso-ancho"><label for={`${id}-detalle`}>¿Algo más?</label><textarea id={`${id}-detalle`} name="detalle" rows="1" maxlength="500" placeholder="La hora, cuántas personas son…"></textarea></div>
     <div class="celda paso"><label for={`${id}-nombre`}>Tu nombre</label><input id={`${id}-nombre`} name="nombre" type="text" maxlength="60" autocomplete="given-name" placeholder="Si querés" /></div>
+    <SinJavaScript />
     <button type="submit"><b>Consultar</b><span>Se abre WhatsApp con el mensaje escrito. <span class="solo-ancho">Lo podés cambiar antes de enviarlo.</span></span></button>
     <p class="aviso" role="status"></p>
   </form>

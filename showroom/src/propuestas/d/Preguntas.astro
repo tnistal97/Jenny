@@ -1,13 +1,10 @@
 ---
 import { paginas, preguntas } from '@base/contenido';
 import './preguntas.css';
-interface Props { cuales?: 'general' | 'producciones' }
-const { cuales } = Astro.props;
-const lista = cuales ? preguntas.filter((p) => p.scope === cuales) : preguntas;
 ---
 <section class="preguntas" aria-labelledby="t-preguntas">
   <h2 id="t-preguntas">{paginas.preguntas.fields.titulo}</h2>
   <div class="preguntas-lista">
-    {lista.map((p) => <details name="preguntas"><summary>{p.question}</summary><p>{p.answer}</p></details>)}
+    {preguntas.map((p) => <details name="preguntas"><summary>{p.question}</summary><p>{p.answer}</p></details>)}
   </div>
 </section>

@@ -55,10 +55,15 @@
 .barra-pedido { display: flex; align-items: center; min-height: 4rem; padding-inline: var(--margen); background: linear-gradient(to left, var(--d1) 0.75rem, var(--d3) 0 2.25rem, var(--dia) 0 4.75rem, var(--tinta) 0); color: var(--claro); font-weight: 500; text-decoration: none; }
 @media (min-width: 48rem) { .barra-fija { display: none; } }
 
-/* La marca es una franja: angosta sin elegir, abierta cuando se elige. */
-[data-propuesta='d'] .opcion { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; font-weight: 400; font-size: 1.0625rem; cursor: pointer; }
-[data-propuesta='d'] .opcion input { flex: none; -webkit-appearance: none; appearance: none; width: 0.25rem; height: 1.25rem; margin: 0; background: currentColor; outline-offset: 5px; cursor: pointer; transition: width var(--corta) var(--curva); }
-[data-propuesta='d'] .opcion:hover input { width: 0.5rem; }
-[data-propuesta='d'] .opcion input:checked { width: 1.25rem; }
-.opcion:has(:checked) span { font-weight: 500; }
-@media (forced-colors: active) { [data-propuesta='d'] .opcion input { appearance: auto; width: 1.25rem; } }
+/* Para marcar: el casillero vacío se ve vacío y el elegido se llena. Cuadrado si se pueden marcar varios, redondo si es uno solo. */
+[data-propuesta='d'] .opcion { display: inline-flex; align-items: flex-start; gap: 0.625rem; min-height: 2.75rem; padding-block: 0.5625rem; font-weight: 400; font-size: 1.0625rem; line-height: 1.5; cursor: pointer; }
+[data-propuesta='d'] .opcion input { flex: none; -webkit-appearance: none; appearance: none; width: 1.375rem; height: 1.375rem; margin: 0.125rem 0 0; padding: 0.1875rem; border: 2px solid var(--tinta); border-radius: 0; background: linear-gradient(var(--tinta), var(--tinta)) left / 0% 100% no-repeat content-box, var(--d1); cursor: pointer; transition: background-size var(--corta) var(--curva); }
+[data-propuesta='d'] .opcion input[type='radio'] { border-radius: 50%; }
+[data-propuesta='d'] .opcion input:checked { background-size: 100% 100%, auto; }
+@media (hover: hover) { [data-propuesta='d'] .opcion:hover input:not(:checked) { background-size: 30% 100%, auto; } }
+@media (forced-colors: active) { [data-propuesta='d'] .opcion input { -webkit-appearance: auto; appearance: auto; } }
+
+/* Sin JavaScript no hay cómo enviar: se dice arriba del formulario, y por dónde escribirle. */
+:is(.barra, .abierta, .form-pedido) > noscript { grid-column: 1 / -1; order: -1; }
+[data-propuesta='d'] .sin-js { margin: 0; padding: 0.875rem var(--margen); background: var(--tinta-media); color: var(--claro); font-size: 1rem; line-height: 1.6; }
+.sin-js a { padding: 0.125rem 0.375rem; background: var(--d1); color: var(--tinta); text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; }

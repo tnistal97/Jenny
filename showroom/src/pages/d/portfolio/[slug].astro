@@ -1,12 +1,12 @@
 ---
-import { encuadres, mensajeTrabajo, mesDe, relacionados, rutas, trabajos, type Trabajo } from '@base/contenido';
+import { encuadres, esDeProduccion, mensajeTrabajo, mesDe, paginas, relacionados, rutas, trabajos, type Trabajo } from '@base/contenido';
 import FotoVisor from '@base/FotoVisor.astro';
 import Cabecera from '../../../propuestas/d/Cabecera.astro';
 import CierreCorto from '../../../propuestas/d/CierreCorto.astro';
 import FotoGrande from '../../../propuestas/d/FotoGrande.astro';
 import Marco from '../../../propuestas/d/Marco.astro';
 import Obra from '../../../propuestas/d/Obra.astro';
-import { colorDe, encuadresDe, equipoDe, focoDe, luzDe, nombreDeLuz, primero, proporcion, queSigue, quienHizo, tope } from '../../../propuestas/d/luz';
+import { colorDe, encuadresDe, equipoDe, faltanDe, focoDe, luzDe, primero, proporcion, queSigue, quienHizo, seVe, tope } from '../../../propuestas/d/luz';
 import { detallesConNotas } from '../../../propuestas/d/notas';
 import '../../../propuestas/d/obra.css';
 import '../../../propuestas/d/muro.css';
@@ -18,7 +18,7 @@ const { t } = Astro.props;
 const r = rutas('d');
 const luz = luzDe(t);
 const color = colorDe(t);
-const { foto, parada, entera, abre = entera } = encuadresDe(t);
+const { foto, parada, celular = parada, entera, abre = entera } = encuadresDe(t);
 const acostada = proporcion(foto, entera) > 1;
 // Los dos encuadres pueden tener proporciones distintas: el tope vale para el más ancho.
 const altoMax = Math.floor(tope(foto, entera) / Math.max(proporcion(foto, entera), proporcion(foto, parada)));
@@ -43,17 +43,20 @@ const completa = abre !== entera ? { ratio: proporcion(foto, abre), ancho: Math.
 const sigue = queSigue(t);
 const parecidos = relacionados(t).filter((x) => x.trabajo !== sigue).slice(0, 2);
 const mes = mesDe(t);
+const faltan = faltanDe(t);
+// A quien busca una producción le sirve pedir presupuesto con este trabajo como referencia.
+const pedido = esDeProduccion(t) ? r.pedido(t) : undefined;
 ---
-<Marco titulo={t.seo.titulo} descripcion={t.seo.descripcion} color={color} pagina={t.slug} referencia={t.titulo}>
+<Marco titulo={t.seo.titulo} descripcion={t.seo.descripcion} color={color} pagina={t.slug} referencia={t.titulo} fija={pedido ? 'pedido' : 'consulta'} pedido={pedido}>
   <section class:list={['ficha', `ficha-${luz}`, acostada ? 'ficha-acostada' : 'ficha-parada']} style={`--alto-max:${altoMax}px;--r:${proporcion(foto, entera).toFixed(4)}${focoDe(foto, parada)}`}>
     <Cabecera actual="Trabajos" />
     <div class:list={['obra-fotos', `fotos-${luz}`]}>
       {(luz === 'dia' || luz === 'flash') && <span class="luz luz-entra"></span>}
-      <FotoGrande id={foto} ancho={entera} angosto={parada} abre={abre} serie={t.slug} epigrafe={t.titulo} credito={credito} sizes={acostada ? '(min-width: 64rem) 67vw, 78vw' : '(min-width: 64rem) 45vw, 78vw'} prioridad />
+      <FotoGrande id={foto} ancho={entera} angosto={celular} abre={abre} serie={t.slug} epigrafe={t.titulo} credito={credito} sizes={acostada ? '(min-width: 64rem) 67vw, 78vw' : '(min-width: 64rem) 45vw, 78vw'} prioridad />
       {luz === 'flash' && <span class="luz luz-der luz-entra"></span>}
       {luz === 'espejo' && <span class="luz luz-espejo luz-entra"></span>}
       {luz === 'noche' && <span class="luz luz-der luz-noche"></span>}
-      {juntas.map(({ id, v }) => <FotoGrande id={id} ancho={v} angosto={v} abre={v} serie={t.slug} epigrafe={t.titulo} credito={credito} sizes="(min-width: 64rem) 30vw, 42vw" />)}
+      {juntas.map(({ id, v }) => <><FotoGrande id={id} ancho={v} angosto={v} abre={v} serie={t.slug} epigrafe={t.titulo} credito={credito} sizes="(min-width: 48rem) 30vw, 78vw" /><span class="luz luz-espejo luz-vuelve"></span></>)}
     </div>
     <div class="ficha-texto" id="contenido">
       <h1>{t.titulo}</h1>
@@ -61,11 +64,13 @@ const mes = mesDe(t);
       <div class="ficha-lado">
         <dl class="ficha-equipo">
           {equipoDe(t).map(([rol, quien]) => <div><dt>{rol}</dt><dd>{quien}</dd></div>)}
-          <div><dt>Luz</dt><dd><span class="glifo" data-luz={luz}></span>{nombreDeLuz(t)}</dd></div>
+          <div><dt>Se ve</dt><dd><span class="glifo" data-luz={luz}></span>{seVe(t).replace(/^./, (l) => l.toUpperCase())}</dd></div>
           <div><dt>Color</dt><dd>{color.de.replace(/^./, (l) => l.toUpperCase())}</dd></div>
           {mes && <div><dt>Publicado</dt><dd>{mes.replace(/^./, (l) => l.toUpperCase())}</dd></div>}
         </dl>
-        <a class="boton" href={r.contacto} data-wa={mensajeTrabajo(t)} data-contacto>Consultar por un maquillaje así</a>
+        {faltan && <p class="ficha-faltan">{faltan}: a confirmar.</p>}
+        {pedido && <a class="boton" href={pedido} data-contacto>{paginas.producciones.fields.pedidoTitulo}</a>}
+        <a class={pedido ? 'enlace' : 'boton'} href={r.contacto} data-wa={mensajeTrabajo(t)} data-contacto={pedido ? undefined : ''}>Consultar por un maquillaje así</a>
       </div>
     </div>
   </section>
@@ -114,7 +119,7 @@ const mes = mesDe(t);
   <section class="siguen" aria-labelledby="t-siguen">
     <div class="siguen-tope"><h2 id="t-siguen">Seguir mirando</h2><a class="enlace" href={`${r.portfolio}#contenido`}>Todos los trabajos</a></div>
     <div class="muro">
-      <Obra trabajo={sigue} motivo={`El siguiente. ${nombreDeLuz(sigue)}.`} sizes="(min-width: 48rem) 20vw, 72vw" />
+      <Obra trabajo={sigue} motivo={`El siguiente. Se ve ${seVe(sigue)}.`} sizes="(min-width: 48rem) 20vw, 72vw" />
       {parecidos.map((x) => <Obra trabajo={x.trabajo} motivo={`${x.motivo}.`} sizes="(min-width: 48rem) 20vw, 44vw" />)}
     </div>
   </section>

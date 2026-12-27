@@ -5,7 +5,7 @@
 import { rutas, type Trabajo } from '@base/contenido';
 import Foto from '@base/Foto.astro';
 import FotoDoble from './FotoDoble.astro';
-import { encuadresDe, estiloDe, focoDe, luzDe, nombreDeLuz, primero, proporcion, quienHizo } from './luz';
+import { deJenny, encuadresDe, estiloDe, focoDe, luzDe, primero, proporcion, seVe } from './luz';
 
 interface Props {
   trabajo: Trabajo;
@@ -41,7 +41,7 @@ const sizes = otra ? '(min-width: 48rem) 30vw, 46vw' : Astro.props.sizes;
     <Titulo><a href={rutas('d').trabajo(t.slug)}>{t.titulo}</a></Titulo>
     <div class="obra-datos">
       {resumen && <p class="obra-resumen">{t.resumen}</p>}
-      {motivo ? <p class="obra-quien">{motivo}</p> : <p class="obra-quien"><span class="obra-luz"><span class="glifo" data-luz={luz}></span>{nombreDeLuz(t)}.</span> {quienHizo(t)}</p>}
+      {motivo ? <p class="obra-quien">{motivo}</p> : <p class="obra-quien"><span class="obra-luz"><span class="glifo" data-luz={luz}></span>Se ve {seVe(t)}.</span> {deJenny(t)} <span class="obra-resto">{t.aclaracion}</span></p>}
     </div>
   </div>
 </article>

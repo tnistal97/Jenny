@@ -4,7 +4,7 @@ import Logo from './Logo.astro';
 interface Props { actual?: string }
 const { actual } = Astro.props;
 const r = rutas('d');
-const secciones = [['Trabajos', r.portfolio], ['Maquillaje', r.servicio('maquillaje')], ['Producciones', r.producciones], ['Sobre Jenny', r.sobre]] as const;
+const secciones = [['Trabajos', r.portfolio], ['Maquillaje', r.servicio('maquillaje')], ['Producciones', r.producciones], ['Sobre Jenny', r.sobre], ['Contacto', r.contacto]] as const;
 ---
 <div class="cabecera">
   <a class="marca" href={r.inicio} aria-label="Jenny Rojas, inicio"><Logo decorativo /></a>

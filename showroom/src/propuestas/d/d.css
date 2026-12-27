@@ -78,13 +78,15 @@ a:is(:hover, :focus-visible) .luz { --f1: 30%; --f2: 64%; }
 .texto a:not([class]) { padding: 0.1em 0.3em; background: var(--l1); color: var(--tinta); text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 /* ── Cabecera, menú y pie ───────────────────────────────────────────────── */
-.cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 2.25rem; padding: 1.5rem var(--margen) 0; }
+.cabecera { container-type: inline-size; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 2.25rem; padding: 1.5rem var(--margen) 0; }
 .cabecera .marca { display: flex; align-items: center; min-height: 2.75rem; }
 .cabecera .marca svg { width: clamp(9.5rem, 7.4rem + 8.6vw, 15.5rem); }
-.cabecera nav ul { display: flex; flex-wrap: wrap; gap: 0 clamp(1.25rem, 1.95vw, 2.25rem); }
+.cabecera nav ul { position: relative; display: flex; flex-wrap: wrap; gap: 0 clamp(1.25rem, 1.95vw, 2.25rem); }
 .cabecera nav a { display: flex; align-items: center; min-height: 2.75rem; font-size: clamp(1rem, 1.18vw, 1.125rem); text-decoration: none; }
 .cabecera nav li a:is(:hover, [aria-current]) { background: var(--claridad); color: var(--tinta); box-shadow: -0.5rem 0 0 var(--claridad), 0.5rem 0 0 var(--claridad); }
 .cabecera nav .abre-menu { display: none; padding: 0 0.25rem 0 1rem; }
+/* Al lado de una foto el menú no entra en un renglón: Contacto sube al del nombre y termina donde termina el menú. */
+@container (max-width: 43.99rem) { .cabecera .secciones li:last-child { position: absolute; right: 0; bottom: calc(100% + 0.25rem); } }
 @media (max-width: 78.99rem) {
   .cabecera { flex-wrap: nowrap; justify-content: space-between; padding-top: 0.25rem; }
   .cabecera nav ul { display: none; }

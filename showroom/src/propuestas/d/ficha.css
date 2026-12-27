@@ -2,7 +2,6 @@
 .ficha { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--campo); color: var(--texto); }
 .ficha .obra-fotos { --alto: 96vw; }
 .ficha .foto-visor { height: 100%; }
-.ficha-espejo .obra-fotos { --alto: 58vw; }
 .ficha-texto { display: grid; gap: 1.125rem; align-content: start; padding: 1.25rem var(--margen) 2.5rem; }
 .ficha h1 { font-size: var(--t-titulo); }
 .ficha-resumen { max-width: 25em; font-size: var(--t-bajada); }
@@ -12,7 +11,21 @@
 .ficha-equipo .glifo { height: 0.8125rem; margin-right: 0.5rem; vertical-align: -0.0625rem; }
 .ficha-equipo .glifo[data-luz='noche'] { width: 0.5rem; background: var(--l1); }
 .ficha .boton { justify-self: start; margin-top: 0.5rem; }
+.ficha-lado .enlace { justify-self: start; }
+.ficha-faltan { font-size: var(--t-menor); line-height: 1.45; }
 
+/* Frente al espejo hay dos fotos. En el celular abre una sola, grande; la otra va después del texto, con la luz de vuelta. */
+.ficha .luz-vuelve { display: none; }
+@media (max-width: 47.99rem) {
+  .ficha-espejo { grid-template-columns: 23.2vw minmax(0, 1fr) 23.2vw; }
+  .ficha-espejo > * { grid-column: 1 / -1; }
+  .ficha-espejo .obra-fotos { --alto: 96vw; display: contents; }
+  .ficha-espejo .obra-fotos > * { grid-row: 2; }
+  .ficha-espejo .obra-fotos > :nth-child(1) { grid-column: 1 / 3; }
+  .ficha-espejo .ficha-texto { grid-row: 3; }
+  .ficha-espejo .obra-fotos > :nth-child(3) { grid-row: 4; grid-column: 2 / 4; }
+  .ficha-espejo .luz-vuelve { display: block; grid-row: 4; grid-column: 1; }
+}
 @media (min-width: 48rem) {
   .ficha-acostada .obra-fotos { --alto: min(44vw, var(--alto-max), 90vw / var(--r)); }
   .ficha-acostada.ficha-espejo .obra-fotos { --alto: min(36.6vw, 43rem); }

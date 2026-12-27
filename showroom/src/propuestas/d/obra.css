@@ -18,7 +18,7 @@
 .obra-texto a:focus-visible { outline: none; }
 .obra:has(a:focus-visible) { outline: 4px solid var(--tinta); outline-offset: -4px; z-index: 1; }
 .obra:is(:hover, :focus-within) .luz { --f1: 30%; --f2: 64%; }
-.obra-luz { white-space: nowrap; font-weight: 500; }
+.obra-luz { font-weight: 500; }
 .obra-luz .glifo { height: 0.8125rem; margin-right: 0.5rem; vertical-align: -0.0625rem; }
 .obra-luz .glifo[data-luz='noche'] { width: 0.5rem; background: var(--l1); }
 .obra-quien { font-size: 1rem; }

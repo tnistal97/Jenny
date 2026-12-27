@@ -14,20 +14,22 @@ interface Props {
   titulo: string; descripcion: string; color: Escalera; pagina: string; referencia?: string;
   /** Qué queda a mano en el celular: la consulta, el pedido de una producción o nada (si la página ya es la consulta). */
   fija?: 'consulta' | 'pedido' | 'nada';
+  /** A dónde lleva el pedido: en la ficha de un trabajo, ya con ese trabajo como referencia. */
+  pedido?: string;
 }
-const { titulo, descripcion, color, pagina, referencia, fija = 'consulta' } = Astro.props;
+const { titulo, descripcion, color, pagina, referencia, fija = 'consulta', pedido = '#pedido' } = Astro.props;
 const letra = (peso: number) => `/tipografias/fahkwang-latin-${peso}-normal.woff2`;
 ---
 <Base propuesta="d" titulo={titulo} descripcion={descripcion} color={color.campo} precargar={[letra(200), letra(400)]}>
   <Fragment slot="cabeza">
     <link rel="icon" type="image/svg+xml" href={icono} />
     <style is:inline set:html={`:root{${enCss(color)}}`}></style>
-    <noscript><style is:inline>.fecha .lectura{display:none!important}.fecha input{color:inherit!important}.fecha input::-webkit-datetime-edit,.fecha input::-webkit-date-and-time-value{opacity:1!important}</style></noscript>
+    <noscript><style is:inline>.fecha .lectura{display:none!important}.fecha input{color:inherit!important}.fecha input::-webkit-datetime-edit,.fecha input::-webkit-date-and-time-value{opacity:1!important}@media (max-width:63.99rem){.portada{height:calc(100svh + 7rem)!important;max-height:none!important}}</style></noscript>
   </Fragment>
   <main><slot /></main>
   <Pie />
   {fija === 'consulta' && <Barra id="fija" pagina={pagina} referencia={referencia} fija />}
-  {fija === 'pedido' && <a class="barra-fija barra-pedido" href="#pedido" data-barra>{paginas.producciones.fields.pedidoTitulo}</a>}
+  {fija === 'pedido' && <a class="barra-fija barra-pedido" href={pedido} data-barra>{paginas.producciones.fields.pedidoTitulo}</a>}
   <Menu />
   <script>
     import './consulta';

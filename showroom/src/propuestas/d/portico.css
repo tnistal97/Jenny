@@ -37,7 +37,13 @@
 .fila .muro .obra-espejo { --alto: 52vw; flex-basis: 100%; }
 @media (max-width: 47.99rem) { .fila .obra-luz { display: none; } }
 @media (max-width: 21.99rem) { .fila .muro .obra { flex-basis: 100%; } }
-@media (min-width: 48rem) {
+/* En tableta, dos por fila: los nombres no entran en cuatro. */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .fila .muro, .fila .muro .obra-espejo { --alto: 36.5vw; }
+  .fila .muro .obra { flex: 1 1 34%; }
+  .fila .muro .obra-espejo { flex-basis: calc(var(--alto) * 1.6 + 2.5rem); }
+}
+@media (min-width: 64rem) {
   .fila .muro, .fila .muro .obra-espejo { --alto: min(20vw, 24rem); }
   .fila .muro .obra { flex: 1 1 calc(var(--alto) * 0.8 + 2.5rem); }
   .fila .muro .obra-espejo { flex-basis: calc(var(--alto) * 1.6 + 2.5rem); }

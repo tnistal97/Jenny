@@ -1,6 +1,5 @@
 // La consulta viaja con la visita: el día que se elige en la portada sigue puesto en la barra, en el cierre y en la
 // página siguiente. Se guarda en la sesión del navegador y en ningún otro lado.
-import { enumerar } from '@base/mensajes';
 
 type Datos = Record<string, string | string[]>;
 const CLAVE = 'jenny-d-consulta';
@@ -71,25 +70,6 @@ for (const form of formularios) {
     datos[c.name] = c.type === 'checkbox' ? camposDe(form).filter((x) => x.name === c.name && (x as HTMLInputElement).checked).map((x) => x.value) : c.value;
     guardar(datos);
     formularios.filter((f) => f !== form).forEach((f) => volcar(f));
-  });
-  // La luz que elige viaja dentro del mensaje, como una frase más.
-  form.addEventListener('formdata', (e) => {
-    const luces = Array.isArray(datos.luz) ? datos.luz : [];
-    if (luces.length) e.formData.set('detalle', [`Me van a ver ${enumerar(luces)}`, String(e.formData.get('detalle') ?? '').trim()].filter(Boolean).join('. '));
-  });
-}
-// ── El cierre toma la última luz que se elige ──
-for (const cierre of document.querySelectorAll<HTMLElement>('.cierre')) {
-  const luz = cierre.querySelector<HTMLElement>('.cierre-luz')!;
-  const elegidas = () => [...cierre.querySelectorAll<HTMLInputElement>('[name="luz"]:checked')];
-  cierre.dataset.luz = elegidas().at(-1)?.dataset.pone ?? '';
-  cierre.addEventListener('change', (e) => {
-    const c = e.target as HTMLInputElement;
-    if (c.name !== 'luz') return;
-    cierre.dataset.luz = (c.checked ? c : elegidas().at(-1))?.dataset.pone ?? '';
-    luz.classList.remove('cambia');
-    void luz.offsetWidth; // reinicia la animación
-    luz.classList.add('cambia');
   });
 }
 // Al volver con Atrás, la página puede salir de la memoria con datos viejos.
