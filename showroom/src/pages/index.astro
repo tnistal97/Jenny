@@ -13,7 +13,7 @@ const captura = (l: string, t: string) => (existsSync(`public/capturas/${l}-inic
   <head>
     <meta charset="utf-8" />
     <title>Jenny Rojas · Cuatro propuestas</title>
-    <meta name="claude:search" content="Showroom con cuatro propuestas de diseño para el sitio de una makeup, hair & brow artist de Buenos Aires. Se recorren en escritorio y celular, se comparan lado a lado y se lee la evaluación del equipo. Portfolio, propuestas web, comparador de diseños." />
+    <meta name="claude:search" content={`Showroom con cuatro propuestas de diseño para el sitio de una makeup, hair & brow artist de Buenos Aires. Se recorren en escritorio y celular, se comparan lado a lado y se lee la evaluación del equipo. Portfolio, propuestas web, comparador de diseños.${sitio ? " Incluye la copia navegable del sitio terminado." : ""}`} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <link rel="preload" as="font" type="font/woff2" href="/tipografias/instrument-sans-latin-wght-normal.woff2" crossorigin />
