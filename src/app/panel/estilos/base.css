@@ -1,0 +1,135 @@
+/* El panel de Jenny: papel claro, tinta casi negra y un solo color, reservado para la acción principal.
+   Todo mide en rem y el rem sigue el tamaño de letra que ella tenga elegido en su iPhone. */
+:root {
+  --papel: #f7f6f3;
+  --hoja: #ffffff;
+  --velo: #efede8;
+  --tinta: #1b1a18;
+  --tinta-2: #5a5650;
+  --linea: #dfdbd4;
+  --borde: #8a857d;
+  --acento: #1d5c4a;
+  --acento-fuerte: #14473a;
+  --alerta: #9c2f1c;
+  --lado: 1.1rem;
+  --radio: 0.6rem;
+  --barra: 3.2rem;
+  --abajo: env(safe-area-inset-bottom, 0px);
+  --arriba: env(safe-area-inset-top, 0px);
+  --izquierda: env(safe-area-inset-left, 0px);
+  --derecha: env(safe-area-inset-right, 0px);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font: 106.25%/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--papel); color: var(--tinta); }
+/* Solo en el iPhone y el iPad: en la Mac este mismo valor es de 13 px. */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) { html { font: -apple-system-body; line-height: 1.45; } }
+html:has(dialog[open]) { overflow: hidden; }
+body { margin: 0; min-height: 100dvh; overflow-wrap: break-word; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset, legend { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+img { display: block; max-width: 100%; }
+button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+h1 { font-size: 1.75rem; line-height: 1.12; letter-spacing: -0.022em; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 1.2rem; line-height: 1.25; letter-spacing: -0.012em; font-weight: 680; }
+h3 { font-size: 1rem; line-height: 1.35; font-weight: 640; }
+strong, b { font-weight: 640; }
+hr { border: 0; border-top: 1px solid var(--linea); margin: 0; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; border-radius: 0.3rem; }
+::selection { background: #cfe3db; }
+
+.oculto { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.chico { font-size: 0.86rem; line-height: 1.42; }
+.suave { color: var(--tinta-2); }
+.cifra { font-variant-numeric: tabular-nums; }
+.parrafo { max-width: 36rem; }
+.falta { color: var(--alerta); }
+
+/* Mientras la pantalla termina de cargar, los campos esperan: ver Listo.tsx. Elegir fotos no: eso no se pierde. */
+html:not([data-listo]) main :is(input:not([type='file']), textarea, select, button) { pointer-events: none; }
+
+/* ── estructura ── */
+.saltar { position: fixed; left: 0.75rem; top: calc(var(--arriba) + 0.5rem); z-index: 60; padding: 0.6rem 0.9rem; background: var(--tinta); color: #fff; border-radius: var(--radio); transform: translateY(-200%); }
+.saltar:focus-visible { transform: none; }
+.marco { min-height: 100dvh; padding-bottom: calc(var(--barra) + var(--abajo)); }
+.contenido { padding: 0 calc(var(--lado) + var(--derecha)) 3rem calc(var(--lado) + var(--izquierda)); max-width: 46rem; margin-inline: auto; }
+.contenido.ancho { max-width: 68rem; }
+.contenido:has(.acciones-fijas) { padding-bottom: 7rem; }
+
+.cabecera { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: calc(2.9rem + var(--arriba)); padding-top: var(--arriba); margin-inline: calc(-1 * var(--lado)); padding-inline: var(--lado); background: var(--papel); }
+.cabecera::after { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: var(--linea); opacity: 0; }
+@supports (animation-timeline: scroll()) {
+  .cabecera::after { animation: asomar linear both; animation-timeline: scroll(); animation-range: 0 3rem; }
+  @keyframes asomar { to { opacity: 1; } }
+}
+@supports not (animation-timeline: scroll()) { .cabecera::after { opacity: 1; } }
+.volver { display: inline-flex; align-items: center; min-height: 2.75rem; margin-left: -0.25rem; padding-inline: 0.25rem 0.6rem; text-decoration: none; color: var(--tinta-2); font-size: 0.95rem; }
+.volver::before { content: ''; width: 0.5rem; height: 0.5rem; margin-right: 0.4rem; margin-left: 0.15rem; border: solid currentColor; border-width: 0 0 1.75px 1.75px; transform: rotate(45deg); }
+.titulo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; padding-top: 0.35rem; margin-bottom: 1.4rem; }
+.titulo > div { display: grid; gap: 0.35rem; min-width: 0; }
+.titulo.raiz { padding-top: calc(var(--arriba) + 1.4rem); }
+
+.seccion { padding-block: 1.6rem; border-top: 1px solid var(--linea); display: grid; gap: 1rem; scroll-margin-top: calc(var(--arriba) + 3.4rem); }
+.seccion:first-of-type { border-top: 0; padding-top: 0.2rem; }
+.seccion:has(> .filas:last-child, > .numeros, > .filas + [role='alert']:empty:last-child) + .seccion { border-top: 0; padding-top: 0.9rem; }
+.seccion > header { display: grid; gap: 0.25rem; }
+.seccion > header.extremos { display: flex; min-height: 1.6rem; }
+.seccion > header.extremos .texto-boton { min-height: 0; padding-block: 0.6rem; margin-block: -0.6rem; }
+.grupo { display: grid; gap: 1.1rem; }
+.junto { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.extremos { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+
+/* ── barra de abajo (en el celular) y columna (en escritorio) ── */
+.menu { position: fixed; inset: auto 0 0; z-index: 30; background: var(--papel); border-top: 1px solid var(--linea); padding-bottom: var(--abajo); padding-inline: var(--izquierda) var(--derecha); }
+.menu .marca, .menu .pie { display: none; }
+.menu ul { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: var(--barra); max-width: 34rem; margin-inline: auto; }
+.menu li { display: grid; }
+.menu .lugar { position: relative; display: grid; place-content: center; align-items: center; grid-auto-flow: column; gap: 0.3rem; text-decoration: none; font-size: 0.82rem; font-weight: 500; color: var(--tinta-2); border-radius: 0.3rem; cursor: pointer; }
+.menu .lugar[aria-current='page'] { color: var(--tinta); font-weight: 700; }
+.menu .lugar[aria-current='page']::before { content: ''; position: absolute; top: -1px; left: 22%; right: 22%; height: 2px; background: var(--tinta); }
+.menu .cuantas { align-self: center; min-width: 1.25rem; padding: 0 0.3rem; border-radius: 1rem; background: var(--tinta); color: #fff; font-size: 0.74rem; font-weight: 650; line-height: 1.25rem; text-align: center; font-variant-numeric: tabular-nums; }
+.menu .mas-trabajo { place-self: center; width: 3rem; height: 2.5rem; border-radius: 0.8rem; background: var(--acento); color: #fff; }
+.menu .mas-trabajo::before, .menu .mas-trabajo::after { content: ''; grid-area: 1 / 1; place-self: center; background: currentColor; border-radius: 1px; }
+.menu .mas-trabajo::before { width: 1.05rem; height: 2px; }
+.menu .mas-trabajo::after { width: 2px; height: 1.05rem; }
+.menu .mas-trabajo:active { background: var(--acento-fuerte); }
+.menu .mas-trabajo:focus-within { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.menu .mas-trabajo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.menu .mas-trabajo input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; font-size: 0; }
+
+@media (min-width: 60rem) {
+  :root { --barra: 0rem; }
+  .marco { display: grid; grid-template-columns: 15rem minmax(0, 1fr); }
+  .contenido { grid-column: 2; grid-row: 1; margin-inline: 0; padding-inline: 3rem; width: 100%; }
+  .titulo.raiz { padding-top: 2.2rem; }
+  .menu { grid-column: 1; grid-row: 1; position: sticky; top: 0; inset-inline: auto; align-self: start; height: 100dvh; display: flex; flex-direction: column; padding: 2.1rem 1rem 1.2rem; border-top: 0; border-right: 1px solid var(--linea); overflow-y: auto; }
+  .menu .marca { display: block; padding: 0 0.75rem 1.6rem; font-weight: 700; letter-spacing: -0.01em; }
+  .menu ul { grid-auto-flow: row; grid-auto-columns: auto; height: auto; max-width: none; margin: 0; gap: 0.15rem; }
+  .menu .lugar { place-content: center start; justify-content: start; min-height: 2.6rem; padding-inline: 0.75rem; font-size: 0.95rem; gap: 0.5rem; }
+  .menu .lugar:hover { background: var(--velo); }
+  .menu .lugar[aria-current='page'] { background: var(--velo); }
+  .menu .lugar[aria-current='page']::before { content: none; }
+  .menu .mas-trabajo { place-self: stretch; width: auto; height: auto; min-height: 2.75rem; margin-block: 0.4rem; border-radius: var(--radio); }
+  .menu .mas-trabajo:hover { background: var(--acento-fuerte); }
+  .menu .mas-trabajo::before, .menu .mas-trabajo::after { content: none; }
+  .menu .mas-trabajo span { position: static; width: auto; height: auto; clip-path: none; font-weight: 640; }
+  .menu .pie { display: grid; gap: 0.2rem; margin-top: auto; padding: 1rem 0.75rem 0; font-size: 0.86rem; color: var(--tinta-2); }
+  .menu .pie a { min-height: 2.2rem; display: inline-flex; align-items: center; }
+}
+
+/* ── pantallas de ingreso ── */
+.puerta { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; padding: calc(var(--arriba) + 1.2rem) calc(1.4rem + var(--derecha)) calc(var(--abajo) + 1.5rem) calc(1.4rem + var(--izquierda)); }
+.puerta > header { font-weight: 700; letter-spacing: -0.01em; }
+.puerta > main { width: 100%; max-width: 25rem; margin: clamp(1.5rem, 9dvh, 6rem) auto 0; display: grid; gap: 1.5rem; align-content: start; }
+.puerta form { display: grid; gap: 1.15rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+/* Un aviso vacío existe para el lector de pantalla, pero no ocupa lugar. */
+[role='alert']:empty, [role='status']:empty { position: absolute; }
