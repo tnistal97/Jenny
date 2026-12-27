@@ -26,7 +26,6 @@ Varios encontraron lo mismo por separado, así que los problemas distintos son m
 | **Quien usa teclado perdía de vista dónde estaba,** porque la barra fija lo tapaba | El foco queda siempre a la vista, en el sitio y en el panel |
 | **En el panel:** «Atrás» se iba de la pantalla, un permiso marcado se perdía al recargar, un presupuesto a medio escribir también, y sacar una foto de un trabajo parecía bajarla del sitio | «Atrás» cierra lo que está abierto, nada se pierde y el panel dice cuándo hace falta «Retirar ya» |
 | **La imagen para compartir podía volver a mostrar una marca** que se había dejado afuera de la foto | Respeta el recorte, también si la foto se retira y vuelve |
-
 | **La letra mandaba sobre el maquillaje** en Trabajos, y Producciones pedía los datos antes de mostrar nada | La palabra se achicó y al lado va el maquillaje de cerca; Producciones muestra unos trabajos antes de la hoja |
 | **La portada confundía:** una mujer que se delinea sola, al lado de «JENNY ROJAS», se leía como si fuera Jenny | Va «Lila», que además es la más nítida |
 
