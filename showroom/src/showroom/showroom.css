@@ -8,7 +8,7 @@
 .sr-cabecera nav a { flex: none; padding: 0.875rem 0.75rem; text-decoration: none; opacity: 0.75; border-bottom: 3px solid transparent; }
 .sr-cabecera nav a:hover { opacity: 1; }
 .sr-cabecera nav a[aria-current] { opacity: 1; border-color: #fff; }
-.sr-entrada { max-width: 60rem; padding: clamp(2.5rem, 6vw, 5rem) clamp(1rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem); }
+.sr-entrada { --tinta-p: #131417; --fondo: #ebecee; max-width: 60rem; padding: clamp(2.5rem, 6vw, 5rem) clamp(1rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem); }
 .sr-entrada h1 { font-size: clamp(2rem, 1.2rem + 3.2vw, 3.5rem); line-height: 1.05; letter-spacing: -0.02em; font-weight: 600; }
 .sr-entrada p { max-width: 44rem; margin-top: 1rem; font-size: 1.1875rem; color: var(--media); }
 
@@ -21,7 +21,7 @@
 .sr-datos { display: grid; align-content: center; justify-items: start; gap: 0.75rem; padding: clamp(1rem, 3vw, 2.5rem); }
 .sr-datos h2 { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); line-height: 1.08; letter-spacing: -0.015em; font-weight: 600; }
 .sr-pedido, .sr-mirar { font-size: 1rem; }
-.sr-acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+.sr-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.5rem; }
 .sr-boton { display: inline-flex; align-items: center; min-height: 2.875rem; padding: 0 1.125rem; background: var(--tinta-p); color: var(--fondo); text-decoration: none; font-weight: 600; }
 .sr-boton-2 { background: none; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
 .sr-notas { padding: clamp(2.5rem, 5vw, 4rem) clamp(1rem, 3vw, 2.5rem); }

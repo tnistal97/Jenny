@@ -23,12 +23,12 @@ const captura = (l: string, t: string) => (existsSync(`public/capturas/${l}-inic
     <header class="sr-cabecera">
       <a class="sr-marca" href="#portada" data-ir="portada">Jenny Rojas <span>Cuatro propuestas</span></a>
       <nav aria-label="Showroom">
+        {sitio && <a href={sitio}>El sitio terminado</a>}
         <a href="#portada" data-ir="portada">Propuestas</a>
         <a href="#ver" data-ir="ver">Recorrer</a>
         <a href="#comparar" data-ir="comparar">Comparar</a>
         <a href="#evaluacion" data-ir="evaluacion">Evaluación</a>
         <a href="#decision" data-ir="decision">Recomendación</a>
-        {sitio && <a href={sitio}>El sitio terminado</a>}
       </nav>
     </header>
 
@@ -37,6 +37,7 @@ const captura = (l: string, t: string) => (existsSync(`public/capturas/${l}-inic
         <div class="sr-entrada">
           <h1>El mismo trabajo, contado de cuatro maneras</h1>
           <p>Las cuatro usan las mismas fotos, los mismos textos y el mismo formulario. Lo que cambia es la idea. Entrá a cada una, mirala en el celular y después comparalas.</p>
+          {sitio && <p class="sr-acciones"><a class="sr-boton" href={sitio}>Ver el sitio terminado</a> Está hecho con la B, la que eligió el equipo.</p>}
         </div>
         <ol class="sr-propuestas">
           {propuestas.map((p) => {
