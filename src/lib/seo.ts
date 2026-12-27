@@ -1,7 +1,7 @@
 // Metadatos y datos estructurados. Regla: se declara solo lo que la página muestra, y lo que falta no sale
 // vacío: no sale. Nunca lleva calificaciones, reseñas, precios de relleno ni el nombre de quien posa.
 import type { Metadata } from 'next';
-import { isPosing, type Site, type SitePhoto, type SiteProject, type SiteService } from '@/domain/sitio';
+import { isPosing, plainRole, type Site, type SitePhoto, type SiteProject, type SiteService } from '@/domain/sitio';
 
 export const SITE_NAME = 'Jenny Rojas Makeup';
 
@@ -34,7 +34,8 @@ const redes = (site: Site) => [
   ...site.settings.contacto.links.map((l) => l.url),
 ].filter((v): v is string => !!v);
 const persona = (site: Site, origin: string): Nodo => ({
-  ...jenny(origin), jobTitle: 'Makeup, hair & brow artist', url: `${origin}/sobre-jenny/`, knowsAbout: ['Maquillaje', 'Peinado', 'Cejas'], ...(redes(site).length ? { sameAs: redes(site) } : {}),
+  ...jenny(origin), jobTitle: 'Makeup, hair & brow artist', // Mientras su página le pide a Google no aparecer, su dirección es Inicio.
+  url: `${origin}${site.pages['sobre-jenny'].seo.index ? '/sobre-jenny/' : '/'}`, knowsAbout: ['Maquillaje', 'Peinado', 'Cejas'], ...(redes(site).length ? { sameAs: redes(site) } : {}),
 });
 const grafo = (...nodos: Nodo[]): Nodo => ({ '@context': 'https://schema.org', '@graph': nodos });
 export const breadcrumbs = (origin: string, items: Array<[string, string]>): Nodo => ({
@@ -56,11 +57,11 @@ export const serviceLd = (s: SiteService, site: Site, origin: string): Nodo => g
   breadcrumbs(origin, [[s.name, s.path!]]),
 );
 /** Quien hizo algo en la foto. */
-const OFICIO = /foto|video|filma|c[aá]mara|pelo|peina|hair|estilis|styling|vestuario|producc|direcc|arte|cejas|brow|u[ñn]as|nail|retoque/i;
+const OFICIO = /foto|video|filma|camara|pelo|peina|hair|estilis|styling|vestuario|producc|direcc|arte|cejas|brow|unas|nail|retoque/;
 export function projectLd(p: SiteProject, origin: string): Nodo {
   const url = `${origin}${p.path}`;
-  const equipo = p.credits.filter((c) => OFICIO.test(c.role) && !isPosing(c.role)).map((c) => ({ '@type': 'Role', roleName: c.role, contributor: { '@type': 'Person', name: c.name } }));
-  const fotografo = p.credits.find((c) => /fotograf/i.test(c.role));
+  const equipo = p.credits.filter((c) => OFICIO.test(plainRole(c.role)) && !isPosing(c.role)).map((c) => ({ '@type': 'Role', roleName: c.role, contributor: { '@type': 'Person', name: c.name } }));
+  const fotografo = p.credits.find((c) => /fotograf/.test(plainRole(c.role)));
   const mayor = p.cover.photo.views.completa?.files.at(-1);
   // Jenny es la autora del maquillaje; quien fotografió es el autor de la imagen. Sin ese nombre no se declara la imagen.
   const imagen = fotografo && mayor ? { '@type': 'ImageObject', '@id': `${url}#foto-1`, contentUrl: `${origin}${mayor.webp}`, creator: { '@type': 'Person', name: fotografo.name }, creditText: `Foto: ${fotografo.name}. Maquillaje: Jenny Rojas` } : null;

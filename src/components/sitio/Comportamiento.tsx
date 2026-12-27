@@ -9,7 +9,7 @@
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { newCode, withCode } from '@/domain/mensajes';
-import { trabajoDeAncla } from '@/lib/anclas';
+import { ANCLAS_DE_INICIO, trabajoDeAncla } from '@/lib/anclas';
 import { captureAttribution } from '@/lib/atribucion';
 import { medir, midiendo } from '@/lib/medir';
 import { iniciarVisor } from './visor';
@@ -63,15 +63,21 @@ export function Comportamiento() {
       else if (enlace.hostname.endsWith('instagram.com')) medir('instagram_click');
       else if (enlace.hostname.endsWith('tiktok.com')) medir('tiktok_click');
     };
+    // El menú es un enlace al pie, para quien no tiene JavaScript. Con JavaScript abre un diálogo: es un botón y se comporta como tal.
+    const alTeclear = (e: KeyboardEvent) => { const t = e.target as HTMLElement; if (e.key === ' ' && t.matches('[data-abre]')) { e.preventDefault(); t.click(); } };
     document.addEventListener('click', alTocar);
-    return () => document.removeEventListener('click', alTocar);
+    document.addEventListener('keydown', alTeclear);
+    return () => { document.removeEventListener('click', alTocar); document.removeEventListener('keydown', alTeclear); };
   }, []);
 
   // En cada página: el visor y la acción fija.
   useEffect(() => {
+    const antes = ruta === '/' ? ANCLAS_DE_INICIO[location.hash] : undefined;
+    if (antes) location.replace(antes);
     const viejo = ruta === '/portfolio/' ? trabajoDeAncla(location.hash) : undefined;
     if (viejo && document.querySelector(`a[href="/portfolio/${viejo}/"]`)) location.replace(`/portfolio/${viejo}/`);
     const cerrarVisor = iniciarVisor();
+    for (const a of document.querySelectorAll('[data-abre]')) { a.setAttribute('role', 'button'); a.setAttribute('aria-haspopup', 'dialog'); }
     const barra = document.querySelector<HTMLElement>('[data-barra]');
     const aLaVista = new Set<Element>();
     const mirar = barra && new IntersectionObserver((entradas) => {

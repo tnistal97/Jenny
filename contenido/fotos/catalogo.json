@@ -146,6 +146,28 @@
     "mostrarHasta": 2100,
     "recortes": [
       {
+        "id": "portada-ancha",
+        "nombre": "Portada, en pantalla ancha",
+        "x": 800,
+        "y": 299,
+        "ancho": 1196,
+        "alto": 799,
+        "anchoMaximo": 1196,
+        "mostrarHasta": 920,
+        "alt": "Mujer de pelo negro ondulado y abrigo negro, con sombra lila metalizada, cejas peinadas hacia arriba y labios delineados, sobre fondo gris claro"
+      },
+      {
+        "id": "portada-celular",
+        "nombre": "Portada, en el celular",
+        "x": 954,
+        "y": 349,
+        "ancho": 888,
+        "alto": 741,
+        "anchoMaximo": 888,
+        "mostrarHasta": 683,
+        "alt": "Mujer de pelo negro ondulado y abrigo negro, con sombra lila metalizada, cejas peinadas hacia arriba y labios delineados, sobre fondo gris claro"
+      },
+      {
         "id": "panoramica",
         "nombre": "Panorámica para portada",
         "x": 0,
@@ -631,6 +653,28 @@
     "mostrarHasta": 830,
     "recortes": [
       {
+        "id": "portada-ancha",
+        "nombre": "Portada, en pantalla ancha",
+        "x": 224,
+        "y": 0,
+        "ancho": 1554,
+        "alto": 1036,
+        "anchoMaximo": 973,
+        "mostrarHasta": 673,
+        "alt": "Una mano con un pincel fino pinta los labios de una mujer de pelo castaño y buzo marrón que mira a cámara"
+      },
+      {
+        "id": "portada-celular",
+        "nombre": "Portada, en el celular",
+        "x": 637,
+        "y": 130,
+        "ancho": 727,
+        "alto": 607,
+        "anchoMaximo": 455,
+        "mostrarHasta": 315,
+        "alt": "Una mano con un pincel fino pinta los labios de una mujer de pelo castaño y buzo marrón que mira a cámara"
+      },
+      {
         "id": "horizontal",
         "nombre": "Horizontal sin la mano del borde",
         "x": 60,
@@ -699,14 +743,36 @@
     "mostrarHasta": 1020,
     "recortes": [
       {
+        "id": "portada-ancha",
+        "nombre": "Portada, en pantalla ancha",
+        "x": 0,
+        "y": 291,
+        "ancho": 1058,
+        "alto": 708,
+        "anchoMaximo": 1058,
+        "mostrarHasta": 749,
+        "alt": "Mujer de pelo castaño oscuro con ondas se delinea el labio; lleva cejas peinadas hacia arriba, delineado en punta y rubor coral"
+      },
+      {
+        "id": "portada-celular",
+        "nombre": "Portada, en el celular",
+        "x": 77,
+        "y": 180,
+        "ancho": 981,
+        "alto": 819,
+        "anchoMaximo": 981,
+        "mostrarHasta": 694,
+        "alt": "Mujer de pelo castaño oscuro con ondas se delinea el labio; lleva cejas peinadas hacia arriba, delineado en punta y rubor coral"
+      },
+      {
         "id": "retrato",
         "nombre": "Retrato sin el estuche",
-        "x": 130,
-        "y": 110,
-        "ancho": 880,
-        "alto": 1100,
-        "anchoMaximo": 880,
-        "mostrarHasta": 620,
+        "x": 242,
+        "y": 38,
+        "ancho": 768,
+        "alto": 960,
+        "anchoMaximo": 768,
+        "mostrarHasta": 544,
         "alt": "Mujer de pelo oscuro con pinzas que se delinea los labios, con delineado negro, cejas peinadas y rubor intenso"
       },
       {

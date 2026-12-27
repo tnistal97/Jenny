@@ -1,4 +1,8 @@
-// Las anclas del portfolio anterior: /portfolio/#proj-… El servidor no las ve, así que se resuelven en el navegador.
+// Las anclas del sitio anterior. El servidor no las ve, así que se resuelven en el navegador.
+/** Las de Inicio: lo que era una parte de la página hoy es una página. */
+export const ANCLAS_DE_INICIO: Record<string, string> = { '#portfolio': '/portfolio/', '#sobre-mi': '/sobre-jenny/', '#instagram': '#pie', '#footer': '#pie' };
+
+// Las de los trabajos: /portfolio/#proj-…
 // Van como huella y no como estaban, porque algunas llevaban el nombre de quien posó.
 const TRABAJOS: Record<string, string> = {
   fpzud5: 'sombra-lila-metalizada',

@@ -1,21 +1,25 @@
 // Cada palabra del texto se une con el trabajo del que habla, y abajo se ve de cerca. Se escribe [así](clave-del-trabajo).
-// Si ese trabajo no se puede mostrar, quedan las palabras solas; si no hay ninguno, la sección espera.
+// La oración que habla de un trabajo que no se puede mostrar se va con él; si no queda ninguno, la sección espera.
 import type { CSSProperties } from 'react';
 import { TRAITS } from '@/domain/estados';
 import type { SiteProject } from '@/domain/sitio';
 import { rasgo } from '@/lib/encuadre';
 import { cifra } from '@/lib/letra';
+import { nombrados, sinAusentes } from '@/lib/oraciones';
 import { Cuadro } from './Cuadro';
 import { Titulo } from './Letra';
 import { NOMBRE } from './Vistas';
 
 const ENLACE = /^\[([^\]]+)\]\(([a-z0-9-]+)\)$/;
 export function DeCerca({ titulo, texto, trabajos }: { titulo: string; texto: string; trabajos: readonly SiteProject[] }) {
-  const partes = texto.split(/(\[[^\]]+\]\([a-z0-9-]+\))/).filter(Boolean);
-  const de = (x: string) => { const m = x.match(ENLACE); return m && { palabras: m[1]!, t: trabajos.find((p) => p.key === m[2]) }; };
-  const nombrados = [...new Set(partes.flatMap((x) => de(x)?.t ?? []))].slice(0, 4);
-  if (!texto.trim() || (partes.some((x) => ENLACE.test(x)) && nombrados.length === 0)) return null;
-  const vistas = nombrados.map((t) => ({ t, v: rasgo(t, t.traits[0] ?? 'ojos', 1.5, 500, 1.1) }));
+  const trabajo = (clave: string) => trabajos.find((p) => p.key === clave);
+  const partes = sinAusentes(texto, (k) => !!trabajo(k)).split(/(\[[^\]]+\]\([a-z0-9-]+\))/).filter(Boolean);
+  const de = (x: string) => { const m = x.match(ENLACE); return m && { palabras: m[1]!, t: trabajo(m[2]!) }; };
+  const elegidos = nombrados(texto).flatMap((k) => trabajo(k) ?? []).slice(0, 4);
+  if (!texto.trim() || (nombrados(texto).length > 0 && elegidos.length === 0)) return null;
+  // Entre dos ocupan todo el ancho: la cámara se aleja lo justo para que sigan nítidas.
+  const [forma, minimo] = elegidos.length === 2 ? [1.9, 760] : [1.5, 500];
+  const vistas = elegidos.map((t) => ({ t, v: rasgo(t, t.traits[0] ?? 'ojos', forma, minimo, 1.1) }));
   return (
     <section className="de-cerca" aria-labelledby="cerca">
       <div className="encabezado">
@@ -27,7 +31,7 @@ export function DeCerca({ titulo, texto, trabajos }: { titulo: string; texto: st
           {vistas.map(({ t, v }) => <a key={t.key} href={t.path} tabIndex={-1} style={{ '--r': cifra(v.forma) } as CSSProperties}><Cuadro ancho={v} vw={96 / vistas.length} vwCel={vistas.length > 2 ? 60 : 50} alt="" /></a>)}
         </div>
       )}
-      {trabajos.length > 1 && <p className="cerca-rasgos"><span className="nexo"><span>todos</span> <span>los</span></span>{TRAITS.map((r) => <a key={r} className="alta" href={`/portfolio/#${r}`}>{NOMBRE[r]}</a>)}</p>}
+      {trabajos.length > 1 && <p className="cerca-rasgos"><span className="nexo"><span>mirá</span> <span>solo</span></span>{TRAITS.map((r) => <a key={r} className="alta" href={`/portfolio/#${r}`}>{NOMBRE[r]}</a>)}</p>}
     </section>
   );
 }

@@ -2,8 +2,8 @@
    Todo se justifica: las fotos y las palabras de una fila miden lo mismo de alto; los renglones de una pila, lo mismo de ancho.
    De noche se mira y en papel se escribe: negro para los trabajos y las producciones, papel para todo lugar donde alguien
    consulta. El rojo es uno solo, el nombre de Jenny; los demás colores salen medidos de las fotos. */
-@font-face { font-family: 'Six Caps'; src: url('/tipografias/six-caps.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Special Gothic'; src: url('/tipografias/special-gothic.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Six Caps'; src: url('/tipografias/six-caps-1.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Special Gothic'; src: url('/tipografias/special-gothic-1.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
 /* Mientras cargan, letras comunes con sus medidas: el texto ocupa el mismo lugar y la página no salta. */
 @font-face { font-family: 'Six Caps de reserva'; src: local('Arial Narrow'), local('Arial'), local('Helvetica Neue'), local('Roboto'), local('Liberation Sans'); size-adjust: 33%; }
 @font-face { font-family: 'Special Gothic de reserva'; src: local('Arial'), local('Helvetica Neue'), local('Roboto'), local('Liberation Sans'); size-adjust: 94.15%; ascent-override: 106.74%; descent-override: 31.33%; line-gap-override: 0%; }
@@ -33,6 +33,8 @@
 .noche, .papel { background: var(--fondo); color: var(--letra); }
 
 html { background: #020202; scroll-padding-top: 1.5rem; }
+/* Lo que recibe el foco del teclado no queda abajo de la barra fija del celular. */
+@media (max-width: 61.99rem) { html { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); } }
 html:has(> body > .papel) { background: #efede6; }
 body { overflow-x: clip; font: 400 var(--t-texto)/1.45 var(--texto); }
 main { outline: none; }
@@ -44,11 +46,25 @@ h1, h2, h3 { font-weight: 500; }
 .pagina { min-height: 100vh; }
 .saltar { background: #f1efe9; color: #020202; }
 
+/* ───────────────────────── de una página a otra ───────────────────────── */
+
+/* Al entrar a un trabajo, su foto crece de la fila a la ficha, y al volver, vuelve a su lugar. Lo hace el navegador; el que no
+   sabe, cambia de página como siempre. Cada trabajo nombra una sola foto por página: un nombre repetido lo anula todo. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+.obra-general, .ficha-cara { view-transition-class: foto; }
+::view-transition-group(*) { animation-duration: .2s; }
+::view-transition-group(.foto) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .7, .1, 1); }
+/* El cruce dura menos que el viaje, para que no se vean dos caras, y espera a que la foto nueva esté dibujada. */
+::view-transition-old(.foto), ::view-transition-new(.foto) { height: 100%; object-fit: cover; overflow: clip; animation-duration: .14s; animation-delay: .1s; animation-fill-mode: both; }
+
 /* ───────────────────────── la letra altísima ───────────────────────── */
 
 .alta { font-family: var(--alta); font-weight: 400; font-kerning: none; font-synthesis: none; text-transform: uppercase; white-space: nowrap; }
 /* La mayúscula mide 0,84375 em. Con este interlineado, su techo y su base caen justo en los bordes de la caja. */
 .palabra, .renglon { display: block; flex: none; font-size: calc(var(--h) / .84375); line-height: .79342; height: .84375em; width: calc(var(--h) * var(--k)); text-indent: calc(var(--izq) * -1); }
+/* Miden justo el ancho que ocupan: si alguien separa las letras para leer mejor, el texto se separa y el cartel queda entero. */
+.palabra, .renglon { letter-spacing: 0 !important; word-spacing: 0 !important; line-height: .79342 !important; }
 /* Six Caps trae una caja un tercio más alta que su tinta, y a este tamaño tapaba lo que tiene arriba. La letra grande no recibe
    el puntero; en un enlace o un botón, la caja corta en su borde. La cabecera, además, va siempre por encima. */
 .palabra, .renglon, .titulo-largo { pointer-events: none; }
@@ -88,14 +104,16 @@ h2.titulo-palabra { --alto-titulo: var(--alto-h2); }
 .prosa > * + * { margin-top: 1em; }
 .salidas { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; }
 .encabezado { display: grid; gap: .875rem; }
+/* Una columna que se puede angostar: con las letras más separadas el texto baja de renglón en vez de salirse. */
+:is(.encabezado, .cima, .ficha-abre, .ficha-texto, .ficha-cerca, .presenta, .produccion-fila, .produccion-texto, .preguntas, .set, .set-pie, .set-texto, .set-salidas, .como, .servicio-texto, .datos, .uno, .uno-texto, .uno-dice, .sobre, .puerta, .donde, .privacidad, .perdida, .carta-titulo) { grid-template-columns: minmax(0, 1fr); }
 .encabezado .bajada { max-width: 34em; }
 
 .enlace { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; }
 .enlace:hover { text-decoration-thickness: 2px; }
 button.enlace { min-height: 2.75rem; padding: 0; border: 0; background: none; }
-:is(.salidas, .frase-salidas, .hoja-salidas, .compartir, .uno-salidas, .donde) .enlace { display: inline-flex; align-items: center; min-height: 2.75rem; }
+:is(.salidas, .frase-salidas, .hoja-salidas, .compartir, .uno-salidas, .donde, .ficha-accion, .mensaje-pie, .servicio-otros) .enlace { display: inline-flex; align-items: center; min-height: 2.75rem; }
 
-.boton { display: inline-block; width: max-content; max-width: 100%; padding: .2em .32em .15em; border: 0; border-radius: 0; background: var(--letra); color: var(--fondo); font-size: 3.25rem; line-height: .84375; text-align: center; text-decoration: none; }
+.boton { display: inline-block; width: max-content; max-width: 100%; padding: .2em .32em .15em; border: 0; border-radius: 0; background: var(--letra); color: var(--fondo); font-size: 3.25rem; line-height: .84375; text-align: center; text-decoration: none; white-space: normal; }
 .boton:hover { background: var(--fondo); color: var(--letra); box-shadow: inset 0 0 0 3px var(--letra); }
 .boton:disabled { opacity: .6; cursor: progress; }
 :is(.boton, .barra a).con-tilde { padding-top: .36em; }
@@ -154,6 +172,8 @@ ul.menu-lista { padding: .75rem var(--margen) 1.5rem; }
 .pie { margin-top: var(--bloque); padding: 1.75rem var(--margen) max(1.75rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--filete); text-align: center; color: var(--tenue); }
 .papel > .pie { border-top: 0; }
 .pie .cartel { --t-menu: 3rem; color: var(--letra); }
+/* La barra fija del celular no tapa el último renglón. */
+@media (max-width: 61.99rem) { .pie { padding-bottom: calc(5.75rem + env(safe-area-inset-bottom)); } }
 .pie p { margin-top: 1.25rem; }
 /* Lo último de la página toca el pie: la carta, en papel, se lee como una hoja apoyada. */
 main:has(> .mitad) + .pie, .papel > .pie { margin-top: 0; }
@@ -163,6 +183,8 @@ main:has(> .mitad) + .pie, .papel > .pie { margin-top: 0; }
 .barra.visible { visibility: visible; }
 .barra a { display: block; padding: .24em 1rem calc(.18em + env(safe-area-inset-bottom)); background: #f1efe9; color: #020202; font-size: 3rem; line-height: .84375; text-align: center; text-decoration: none; }
 .papel > .barra a { background: #0b0b0b; color: #f1efe9; }
+/* Donde una página de noche pasa a papel, la barra seguiría siendo papel sobre papel: el filete le da borde. */
+.noche > .barra a { border-top: 3px solid #020202; }
 html:is(.con-capa, .con-visor) .barra, .pagina:has(.form-listo) .barra { visibility: hidden; }
 
 @media (min-width: 62rem) {
@@ -178,8 +200,8 @@ html:is(.con-capa, .con-visor) .barra, .pagina:has(.form-listo) .barra { visibil
 
 /* ───────────────────────── portada: el afiche ───────────────────────── */
 
-.portada { display: flex; flex-direction: column; min-height: min(100svh, 56rem); }
-.aviso-previo + main .portada { min-height: min(100svh - 1.875rem, 56rem); }
+.portada { --aviso: 0rem; display: flex; flex-direction: column; min-height: min(100svh - var(--aviso), 56rem); }
+.aviso-previo + main .portada { --aviso: 1.875rem; }
 .afiche { flex: 1 1 auto; display: flex; flex-direction: column; }
 /* La cara, entera y de borde a borde. La ventana cubre el marco sin importar qué alto le toque. */
 .afiche-foto { order: -1; position: relative; display: block; flex: 1 1 15rem; min-height: 15rem; container-type: size; overflow: hidden; }
@@ -194,7 +216,7 @@ html:is(.con-capa, .con-visor) .barra, .pagina:has(.form-listo) .barra { visibil
 .portada .nexo { font-size: .9375rem; }
 .portada .entrada { min-height: 2.75rem; }
 .puerta-escribile { flex: 1 0 calc(100% + var(--margen) * 2); margin: .375rem calc(var(--margen) * -1) 0; }
-.puerta-escribile .entrada { justify-content: center; background: var(--letra); color: var(--fondo); }
+.puerta-escribile .entrada { flex-wrap: wrap; justify-content: center; background: var(--letra); color: var(--fondo); }
 .puerta-escribile .entrada-palabra { padding-block: .22em .16em; font-size: 2.875rem; }
 .puerta-escribile .nexo { color: #55534d; }
 
@@ -209,10 +231,9 @@ html:is(.con-capa, .con-visor) .barra, .pagina:has(.form-listo) .barra { visibil
 @media (min-width: 48rem) {
   .portada {
     --t-menu: clamp(3.25rem, 4.6vw, 5.25rem);
-    --alto: min(62vw, 60rem, var(--nitido, 60rem), max(24rem, 100svh - 17rem));
+    --alto: min(62vw, 60rem, var(--nitido, 60rem), max(24rem, 100svh - var(--aviso) - 17rem));
     display: block; min-height: 0; padding: var(--margen) var(--margen) 0;
   }
-  .aviso-previo + main .portada { min-height: 0; }
   .afiche { flex-direction: row; justify-content: center; gap: clamp(1.5rem, 2.8vw, 3rem); }
   .afiche-foto { order: 0; flex: 1 1 0; min-height: 0; max-width: var(--tope); height: var(--alto); }
   .afiche-foto .cuadro { width: max(100cqw, 100cqh * var(--f)); }
@@ -222,7 +243,6 @@ html:is(.con-capa, .con-visor) .barra, .pagina:has(.form-listo) .barra { visibil
   .portada-oficio { margin: 1.25rem 0 0; font-size: var(--t-bajada); text-align: center; }
   .portada .nexo { font-size: var(--t-nexo); }
   .portada .cartel { justify-content: center; gap: .25rem 1.5rem; padding: .75rem 0 0; }
-  .portada .puerta-trabajos { order: -1; }
   .puerta-escribile { flex: none; margin: 0; }
   .puerta-escribile .entrada { background: none; color: inherit; }
   .puerta-escribile .entrada-palabra { padding: .13em .22em .09em; font-size: var(--t-menu); }
@@ -234,7 +254,7 @@ html:is(.con-capa, .con-visor) .barra, .pagina:has(.form-listo) .barra { visibil
   .portada-sola .credito { max-width: calc((100svh - 21rem) * 2.8595); }
 }
 @media (min-width: 78rem) {
-  .portada { --alto: min(62vw, 60rem, var(--nitido, 60rem), max(24rem, 100svh - var(--margen) - 3.5rem - var(--t-menu) * 1.064)); display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 2.5rem; }
+  .portada { --alto: min(62vw, 60rem, var(--nitido, 60rem), max(24rem, 100svh - var(--aviso) - var(--margen) - 3.5rem - var(--t-menu) * 1.064)); display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 2.5rem; }
   .afiche { grid-column: 1 / -1; }
   .portada-oficio { max-width: 12em; margin: 0; font-size: var(--t-texto); line-height: 1.25; text-align: left; }
   .portada .cartel { flex-wrap: nowrap; justify-content: space-between; padding: 1.75rem 0; }
@@ -261,6 +281,8 @@ html:is(.con-capa, .con-visor) .barra, .pagina:has(.form-listo) .barra { visibil
 .creditos > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5rem; }
 .creditos dt { color: var(--tenue); font-size: var(--t-nexo); line-height: 1.1; }
 .creditos dd { font-size: 2.5rem; line-height: .9; white-space: normal; }
+/* Un nombre va en letra de cartel. Una aclaración se dice en voz baja. */
+.creditos .aclaracion { font-size: var(--t-nexo); line-height: 1.25; color: var(--tenue); }
 .creditos dd a { display: inline-block; padding: .14em .05em .12em; line-height: .84375; text-decoration: none; box-shadow: inset 0 -1px 0 var(--tenue); overflow: hidden; }
 .creditos dd a:hover { background: var(--letra); color: var(--fondo); }
 .creditos-breves { display: flex; flex-wrap: wrap; gap: .125rem 1.25rem; }
@@ -276,7 +298,13 @@ html:is(.con-capa, .con-visor) .barra, .pagina:has(.form-listo) .barra { visibil
 @media (min-width: 48rem) {
   /* Una tilde sobresale un tercio del alto: la fila baja lo justo para que no toque la de arriba. */
   .obra-fila { --fila: min(100cqw / var(--suma), var(--tope)); gap: calc(var(--fila) * .0741); margin-top: max(0px, var(--fila) * var(--en) * var(--tilde) - (1 - var(--en)) * var(--fila) - var(--entre) + 2.5rem); }
-  .obra-fila > .cuadro { width: calc(var(--fila) * var(--f)); }
+  /* La foto grande siempre toca su margen, y los créditos terminan donde termina la fila. */
+  .obra { width: 100%; max-width: var(--largo); }
+  .obra.al-reves { margin-left: auto; }
+  .obra-general { width: calc(var(--fila) * var(--f)); }
+  /* El primer plano se queda con lo que sobre. La foto de adentro sigue el alto: con más ancho se ve más, no más grande. */
+  .obra-fila > .obra-cerca { --w: calc(100cqh * var(--f) * var(--z)); flex: 1 1 0; height: var(--fila); aspect-ratio: auto; container-type: size; }
+  .obra-cerca img { left: clamp(100cqw - var(--w), 50cqw - var(--cx) * var(--w), 0px); width: var(--w); }
   .obra-fila .palabra { --h: calc(var(--fila) * var(--en)); }
   .al-reves .obra-general { order: 3; }
   .al-reves .palabra { order: 2; }
@@ -312,11 +340,14 @@ html:is(.con-capa, .con-visor) .barra, .pagina:has(.form-listo) .barra { visibil
 .pronto .lead { max-width: 22em; }
 .mas { margin-top: var(--entre); padding: 0 var(--margen); }
 
+/* En el celular las pestañas van pegadas al título: así no cambian de lugar al pasar de una vista con texto a otra sin él. */
+@media (max-width: 47.99rem) { .cima > .vistas { order: 1; } .cima:has(> .vistas) > .bajada { order: 2; margin-top: .25rem; } }
+
 /* La plancha: todas las caras a la misma distancia. */
 .plancha { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem .375rem; margin-top: 1rem; }
 .pieza { position: relative; container-type: inline-size; }
 /* Todas dejan arriba el lugar de una tilde: así las palabras de una fila apoyan en el mismo renglón. */
-.pieza-palabra { --h: min(1.75rem, 100cqw / var(--k)); display: block; margin: calc(var(--h) * .34) 0 .125rem; font-size: calc(var(--h) / .84375); line-height: .84375; }
+.pieza-palabra { --h: min(1.75rem, 100cqw / var(--k)); display: block; margin: calc(var(--h) * .34 + .3125rem) 0 .125rem; font-size: calc(var(--h) / .84375); line-height: .84375; }
 .pieza-titulo { font-size: 1rem; line-height: 1.25; }
 .pieza-titulo a { text-decoration: none; }
 .pieza-titulo a::after { content: ''; position: absolute; inset: 0; }
@@ -369,7 +400,7 @@ html:is(.con-capa, .con-visor) .barra, .pagina:has(.form-listo) .barra { visibil
 .ficha-titulo { font-size: clamp(4rem, 3rem + 4.6vw, 7.5rem); line-height: .94; white-space: normal; text-wrap: balance; margin-left: -.03em; }
 .ficha-titulo.con-tilde { line-height: 1.18; margin-top: -.12em; }
 .notas { display: grid; gap: .625rem; margin-top: .5rem; }
-.notas > div { display: grid; grid-template-columns: 7.75rem 1fr; gap: .875rem; align-items: center; }
+.notas > div { display: grid; grid-template-columns: 7.75rem minmax(0, 1fr); gap: .875rem; align-items: center; }
 .notas dt { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5rem; }
 .notas dt:not(:has(.tono))::before { content: ''; width: 1.125rem; }
 .notas dt .alta { padding-block: .02em .04em; font-size: 2.5rem; line-height: .88; }
@@ -378,7 +409,7 @@ html:is(.con-capa, .con-visor) .barra, .pagina:has(.form-listo) .barra { visibil
 .notas dd { line-height: 1.35; }
 .ficha-texto .menor { font-size: .9375rem; }
 .ficha-texto .creditos { padding-top: .875rem; border-top: 1px solid var(--filete); }
-.ficha-accion { margin-top: .375rem; }
+.ficha-accion { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; margin-top: .375rem; }
 
 /* Las fotos enteras. Cada una crece según su proporción: la fila se justifica sola y todas quedan del mismo alto. */
 .tira { --junta: .375rem; margin-top: var(--bloque); }
@@ -401,13 +432,14 @@ html:is(.con-capa, .con-visor) .barra, .pagina:has(.form-listo) .barra { visibil
 @media (min-width: 48rem) {
   .ficha-abre { grid-template-columns: min(44%, (100svh - 7rem) * .8, 47rem) minmax(0, 1fr); gap: clamp(1.5rem, 3.4vw, 3.5rem); padding: .25rem var(--margen) 0; }
   .ficha-texto { padding: 0; align-content: center; }
+  .ficha-titulo.con-tilde { margin-top: .06em; } /* la tilde arranca donde arranca la foto, lejos del menú */
   .notas { margin-top: .75rem; }
   .notas > div { grid-template-columns: 10.5rem 1fr; gap: 1rem; }
   .notas dt .alta { font-size: 3rem; }
   .notas dd { max-width: 27em; }
-  .tira { --junta: .75rem; width: calc(100% - var(--margen) * 2); max-width: min(var(--ancho), 88svh * var(--suma)); margin-inline: auto; }
+  .tira { --junta: .75rem; margin-inline: var(--margen); }
   .tira figcaption { padding-inline: 0; }
-  .fila-tira { display: flex; }
+  .fila-tira { display: flex; width: 100%; max-width: min(var(--ancho), 88svh * var(--suma)); margin-inline: auto; }
   .parte-tira { display: contents; }
   .ficha-cerca { gap: clamp(1.5rem, 3.4vw, 3.5rem); margin-top: 4.5rem; }
   .detalles { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem .75rem; }
@@ -428,9 +460,10 @@ html:is(.con-capa, .con-visor) .barra, .pagina:has(.form-listo) .barra { visibil
 .vos-palabra { --h: var(--fila); display: grid; gap: .375rem; }
 .vos-fila:not(.sin-foto) .nexo { position: absolute; right: calc(100% - var(--h) * .06); bottom: 0; line-height: .8; }
 .vos-palabra { position: relative; }
+.vos-pie { margin-top: .625rem; font-size: .9375rem; line-height: 1.35; }
 .sin-foto .vos-palabra { --h: 9rem; display: flex; align-items: flex-end; gap: .5rem; }
 .servicios { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
-.servicios li { display: grid; grid-template-columns: 7rem 1fr; gap: .875rem; align-items: center; }
+.servicios li { display: grid; grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr); gap: .875rem; align-items: center; }
 .servicios h3 { justify-self: end; font: inherit; }
 .servicios h3 a { display: block; padding: .13em .06em .09em; font-size: 3rem; line-height: .84375; text-decoration: none; }
 .servicios h3 a:hover { background: var(--letra); color: var(--fondo); }
@@ -450,8 +483,8 @@ html:is(.con-capa, .con-visor) .barra, .pagina:has(.form-listo) .barra { visibil
 .preguntas details:last-child { border-bottom: 1px solid var(--filete); }
 .preguntas summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.25rem; padding: .5rem 0; font-size: var(--t-bajada); line-height: 1.25; font-weight: 500; cursor: pointer; list-style: none; }
 .preguntas summary::-webkit-details-marker { display: none; }
-.preguntas summary::after { content: '+'; flex: none; font: 400 1.75rem/1 var(--texto); }
-.preguntas details[open] summary::after { content: '−'; }
+.preguntas summary::after { content: '+'; content: '+' / ''; flex: none; font: 400 1.75rem/1 var(--texto); }
+.preguntas details[open] summary::after { content: '−'; content: '−' / ''; }
 .preguntas details p { max-width: 34em; padding-bottom: 1rem; }
 
 @media (min-width: 48rem) {
@@ -472,8 +505,9 @@ html:is(.con-capa, .con-visor) .barra, .pagina:has(.form-listo) .barra { visibil
 
 /* Con lugar, la fila y los servicios son una sola composición. */
 @media (min-width: 75rem) {
-  .para-vos { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: clamp(2rem, 4vw, 4rem); }
-  .servicios { grid-template-columns: none; gap: .875rem; margin: 0; }
+  .para-vos { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 0 clamp(2rem, 4vw, 4rem); }
+  .vos-pie { grid-area: 2 / 1 / 3 / 3; }
+  .servicios { grid-area: 1 / 2; grid-template-columns: none; gap: .875rem; margin: 0; }
   .servicios li { display: grid; grid-template-columns: 9rem 1fr; gap: 1.25rem; padding-top: .875rem; border-top: 1px solid var(--filete); }
   .servicios h3 a { margin: 0; font-size: 3.75rem; }
 }
@@ -485,18 +519,18 @@ html:is(.con-capa, .con-visor) .barra, .pagina:has(.form-listo) .barra { visibil
 .mensaje-pie, .frase-pie, .frase-salidas, .hoja-salidas { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; margin-top: 1.75rem; }
 .mensaje-pie .menor, .frase-pie .menor { max-width: 27em; }
 
-.carta { display: grid; gap: 1.25rem; padding: var(--bloque) var(--margen); }
+.carta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding: var(--bloque) var(--margen); }
 main > .carta:first-child { padding-top: .75rem; }
 .carta-titulo { display: grid; gap: .75rem; align-content: start; }
 .carta-titulo .bajada { max-width: 24em; }
 .frase-texto { max-width: 26em; font-size: clamp(1.3125rem, 1.05rem + 1.15vw, 2rem); line-height: 1.95; text-wrap: wrap; }
 .frase-texto > span { display: block; }
+.quitar { padding: .35em 0; border: 0; background: none; color: var(--tenue); font: 400 .6em/1.2 var(--texto); text-decoration: underline; text-underline-offset: .28em; cursor: pointer; }
 .hueco { position: relative; display: inline-block; max-width: 100%; }
 .hueco input, .hueco textarea { display: inline-block; max-width: 100%; height: 1.5em; margin: 0; padding: 0 .12em; border: 0; border-bottom: 2px solid var(--letra); border-radius: 0; background: none; font: 500 1em/1.3 var(--texto); color: var(--letra); vertical-align: baseline; appearance: none; field-sizing: content; }
 .hueco ::placeholder, .pista { color: var(--tenue); opacity: 1; font-weight: 400; }
 .hueco :is(input, textarea):focus-visible { outline: 3px solid var(--letra); outline-offset: 3px; }
-.hueco [aria-invalid] { background: var(--letra); color: var(--fondo); }
-.hueco [aria-invalid]::placeholder { color: var(--fondo); }
+.hueco [aria-invalid] { border-bottom-color: #0000; background: var(--rayado) 0 100% / 100% .375rem no-repeat; background-origin: border-box; }
 .nombre input { width: 6em; }
 .zona input { width: 9em; }
 .dia input { width: 6.4em; text-align: left; }
@@ -506,6 +540,8 @@ main > .carta:first-child { padding-top: .75rem; }
 .detalle { display: block; }
 .detalle textarea { display: block; width: 100%; height: auto; min-height: 1.5em; resize: none; overflow: hidden; }
 .pista { position: absolute; left: .12em; bottom: .29em; line-height: 1.42; pointer-events: none; }
+.dia:focus-within { outline: 3px solid var(--letra); outline-offset: 3px; }
+.dia input:focus-visible { outline: none; }
 .vacio:not(:focus-within) input { color: transparent; }
 /* Todo el campo abre el calendario: el ícono sobra dentro de una frase. */
 html.js .dia input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
@@ -520,10 +556,13 @@ html:not(.js) .vacio input { color: inherit; }
 .elige input:focus-visible { outline-offset: 4px; }
 .frase-cierre { font-weight: 500; }
 .carta :is(.aviso, .error) { margin-top: 1rem; font-weight: 500; }
-.carta .error { padding: .5rem .75rem; background: var(--letra); color: var(--fondo); }
+.carta .error { padding: .5rem 0 .5rem calc(var(--banda) + .75rem); font-weight: 700; }
 .carta.form-listo { justify-items: start; }
-.form-listo blockquote { max-width: 32em; padding: 1rem 1.125rem; border: 1px solid; font-size: var(--t-bajada); line-height: 1.4; }
+.form-listo blockquote { max-width: 32em; padding: 1rem 1.125rem; border: 1px solid; font-size: var(--t-bajada); line-height: 1.4; overflow-wrap: anywhere; }
+.form-listo blockquote button { min-height: 2.75rem; }
 .copiar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+
+.carta, .hoja { --rayado: repeating-linear-gradient(-45deg, var(--letra) 0 .1875rem, #0000 .1875rem .4375rem); }
 
 /* Redondo para elegir una sola opción, cuadrado para varias. */
 :is(.elige, .opcion) input { appearance: none; flex: none; display: grid; width: 1.375rem; height: 1.375rem; margin: 0; border: 2px solid; border-radius: 0; background: none; outline: none; cursor: pointer; }
@@ -535,7 +574,8 @@ html:not(.js) .vacio input { color: inherit; }
 @media (max-width: 47.99rem) {
   .elige { margin: 0 .5em 0 0; }
   .elige:first-of-type { margin-left: 0; }
-  .frase-texto > span > [role='group'] { display: flex; flex-wrap: wrap; }
+  /* El aire de abajo separa la última casilla de la fecha: un dedo que cae corto no abre el calendario. */
+  .frase-texto > span > [role='group'] { display: flex; flex-wrap: wrap; margin-bottom: .625rem; }
   .tramo { display: block; }
   .frase-pie .boton { width: 100%; }
 }
@@ -553,6 +593,19 @@ html:not(.js) .vacio input { color: inherit; }
 .set-salidas { display: grid; gap: .5rem; justify-items: start; }
 .set-salidas .enlace { display: inline-flex; align-items: center; min-height: 2.75rem; }
 
+/* Mostrar antes de pedir: unos pocos trabajos, de margen a margen. */
+.muestra { margin-top: 2.5rem; padding: 0 var(--margen); }
+.muestra .plancha { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem .375rem; margin: 0; }
+.muestra .pieza-palabra { --h: min(2.75rem, 100cqw / var(--k)); }
+.muestra-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.75rem; margin-top: .75rem; font-size: .9375rem; }
+.muestra-pie .enlace { display: inline-flex; align-items: center; min-height: 2.75rem; }
+@media (max-width: 47.99rem) { .muestra .pieza:first-child:nth-last-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 48rem) {
+  .muestra .plancha { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: .75rem; max-width: var(--tope); }
+  .muestra .pieza-palabra { --h: min(4.75rem, 100cqw / var(--k)); }
+  .muestra .plancha .pieza-titulo { margin-top: .625rem; }
+}
+
 /* Papel sobre la mesa negra. Los filetes son el fondo que asoma entre casilleros, así nunca se duplican. */
 .hoja { display: block; max-width: 90rem; margin: 2rem auto 0; padding: 1.25rem var(--margen); container-type: inline-size; scroll-margin-top: 0; }
 .hoja-cima { display: grid; gap: 1rem; }
@@ -566,7 +619,7 @@ html:not(.js) .vacio input { color: inherit; }
 .hoja-cima .enlace { display: inline-block; padding: .625rem 0; }
 
 .parte-hoja { margin-top: 1.5rem; }
-.parte-hoja > legend { width: 100%; padding: .34em .75rem .11em; background: var(--letra); color: var(--fondo); font-size: 3rem; line-height: .84375; overflow: hidden; }
+.parte-hoja > legend { width: 100%; padding: .34em .75rem .11em; background: var(--letra); color: var(--fondo); font-size: 3rem; line-height: .84375; white-space: normal; overflow: hidden; }
 .casillas { display: grid; gap: 1px; border: 1px solid var(--letra); background: var(--letra); }
 .casillero { display: flex; flex-direction: column; min-width: 0; background: var(--fondo); }
 .casillero > label { padding: .625rem .75rem 0; font-weight: 500; }
@@ -589,20 +642,20 @@ div.casillero > .opciones { grid-template-columns: 1fr; margin-top: 0; }
 /* Nueve tipos y dos columnas: el hueco del final es papel. */
 .de-tres > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 
-/* El error invierte el casillero: se ve de lejos y no usa el rojo, que es de Jenny. */
-.casillero .error { padding: .25rem .75rem .5rem; font-weight: 500; line-height: 1.3; }
-.con-error { --fondo: #0b0b0b; --letra: #efede6; --tenue: #efede6; background: var(--fondo); color: var(--letra); color-scheme: dark; border: solid var(--letra); border-width: 1px 0; }
-.con-error:has(> input:focus-visible) { box-shadow: inset 0 0 0 3px var(--fondo), inset 0 0 0 6px var(--letra); }
-.hoja .form-errores { margin-top: 1.25rem; padding: .875rem .75rem .5rem; background: var(--letra); color: var(--fondo); }
+/* Lo que hay que revisar va rayado: el negro lleno ya dice título u opción elegida, y el rojo es de Jenny. */
+.casillero .error { padding: .25rem .75rem .5rem; font-weight: 700; line-height: 1.3; }
+.con-error, .hoja .form-errores, .hoja-cierre .error, .carta .error { --banda: .75rem; background: var(--rayado) 0 0 / var(--banda) 100% no-repeat var(--fondo); }
+.con-error { padding-left: var(--banda); }
+.hoja .form-errores { margin-top: 1.25rem; padding: .875rem .75rem .5rem calc(var(--banda) + .75rem); border: 1px solid; }
 .form-errores strong { font-size: var(--t-bajada); }
 .form-errores ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 2rem; margin: .25rem 0 0; padding: 0; list-style: none; }
 .form-errores a { display: flex; align-items: center; min-height: 2.75rem; line-height: 1.25; }
 
 .hoja-cierre { margin-top: 1.5rem; }
-.hoja-cierre button { width: 100%; padding: .24em .2em .17em; border: 0; border-radius: 0; background: var(--letra); color: var(--fondo); font-size: clamp(3.75rem, 2.6rem + 4.6vw, 6rem); line-height: .84375; }
+.hoja-cierre button { width: 100%; padding: .24em .2em .17em; border: 0; border-radius: 0; background: var(--letra); color: var(--fondo); font-size: clamp(3.75rem, 2.6rem + 4.6vw, 6rem); line-height: .84375; white-space: normal; }
 .hoja-cierre button:hover { background: var(--fondo); color: var(--letra); box-shadow: inset 0 0 0 4px var(--letra); }
 .hoja-cierre .ayuda { max-width: 42em; margin-top: .875rem; font-size: var(--t-texto); }
-.hoja-cierre .error { margin-top: .75rem; padding: .75rem; background: var(--letra); color: var(--fondo); font-weight: 500; }
+.hoja-cierre .error { margin-top: .75rem; padding: .75rem .75rem .75rem calc(var(--banda) + .75rem); border: 1px solid; font-weight: 700; }
 .hoja.form-listo { display: grid; gap: 1.125rem; }
 .hoja.form-listo dl { display: grid; gap: 1px; width: 100%; border: 1px solid var(--letra); border-top-width: 3px; background: var(--letra); }
 .hoja.form-listo dl > div { display: grid; grid-template-columns: minmax(7rem, 12rem) 1fr; gap: 1px; }
@@ -632,10 +685,10 @@ div.casillero > .opciones { grid-template-columns: 1fr; margin-top: 0; }
   .casillero.largo { grid-column: span 8; }
   .casillero .de-tres { grid-template-columns: repeat(3, 1fr); }
   .de-tres > :last-child:nth-child(odd) { grid-column: auto; }
-  .casillero .de-cuatro { grid-template-columns: repeat(4, 1fr); }
   .como { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem; }
 }
 @media (min-width: 62rem) {
+  .casillero .de-cuatro { grid-template-columns: repeat(4, 1fr); }
   .hoja-cima { grid-template-columns: 1fr auto; align-items: end; gap: 1.125rem 2.5rem; }
   .hoja-titulo .palabra { --h: calc(min(48cqw, 100cqw - 30rem) / var(--k)); }
   .hoja-cima dl { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(11rem, auto); min-height: 5.75rem; }
@@ -644,7 +697,7 @@ div.casillero > .opciones { grid-template-columns: 1fr; margin-top: 0; }
 
 /* ───────────────────────── servicio y servicios, en papel ───────────────────────── */
 
-.servicio { display: grid; gap: 1.125rem; }
+.servicio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.125rem; }
 .servicio > .titulo { width: auto; margin: .375rem var(--margen) 0; }
 .servicio figcaption { padding: .5rem var(--margen) 0; color: var(--tenue); }
 .servicio-texto { display: grid; gap: 1.25rem; align-content: start; padding: 0 var(--margen); }
@@ -666,7 +719,9 @@ div.casillero > .opciones { grid-template-columns: 1fr; margin-top: 0; }
 
 .lista-servicios { display: grid; gap: var(--entre); margin-top: 2rem; }
 .uno { display: grid; gap: 1rem; }
-.uno-texto { display: grid; gap: .625rem; align-content: end; padding: 0 var(--margen); }
+.uno-texto, .uno-dice { display: grid; gap: .625rem; align-content: end; }
+.uno-texto { padding: 0 var(--margen); }
+.uno-foto figcaption { padding: .5rem var(--margen) 0; font-size: .9375rem; line-height: 1.35; color: var(--tenue); }
 .uno h2 { font: inherit; }
 .uno h2 > * { display: inline-block; padding: .13em .05em .09em 0; font-size: clamp(5rem, 3.4rem + 6vw, 9rem); line-height: .84375; text-decoration: none; }
 .uno h2 a:hover { background: var(--letra); color: var(--fondo); }
@@ -682,14 +737,19 @@ div.casillero > .opciones { grid-template-columns: 1fr; margin-top: 0; }
   .servicio figcaption { padding-inline: 0; }
   .servicio-texto { padding: 0; }
   .servicio.sin-foto { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
-  .matriz-grilla { grid-template-columns: 7rem repeat(var(--n), minmax(0, 1fr)); grid-template-rows: auto auto auto auto; grid-auto-flow: column; gap: .75rem; margin-top: 2rem; }
+  .matriz-grilla { grid-template-columns: 7rem repeat(var(--n), minmax(0, var(--tope))); grid-template-rows: auto auto auto auto; grid-auto-flow: column; gap: .75rem; margin-top: 2rem; }
   .matriz-rasgo { align-self: center; grid-column: 1; }
   .matriz-rasgo:nth-child(2) { grid-row: 2; } .matriz-rasgo:nth-child(3) { grid-row: 3; }
   .matriz-trabajo { grid-template-columns: none; grid-template-rows: subgrid; grid-row: 1 / span 4; grid-column: auto; gap: .75rem 0; margin: 0; }
   .matriz-nombre { grid-column: auto; }
   .uno { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: end; gap: clamp(1.5rem, 3.4vw, 3.5rem); padding: 0 var(--margen); }
-  .uno .cuadro { max-width: 30rem; }
-  .uno.sin-foto .uno-texto { grid-column: 2; padding-top: 1.25rem; border-top: 1px solid var(--filete); }
+  .uno-foto { max-width: 30rem; }
+  .uno-foto figcaption { padding-inline: 0; }
+  /* Sin foto, el nombre ocupa su lugar: tan ancho como sería la foto. */
+  .uno.sin-foto .uno-texto { display: contents; }
+  .uno.sin-foto h2 { width: 100%; max-width: 30rem; container-type: inline-size; }
+  .uno.sin-foto h2 > * { padding: .13em 0 0; margin-left: -.03em; font-size: min(100cqw / var(--k) / .84375, 26rem); }
+  .uno.sin-foto h2 > .con-tilde { padding-top: .32em; }
   .uno-texto { padding: 0; }
 }
 
@@ -698,6 +758,8 @@ div.casillero > .opciones { grid-template-columns: 1fr; margin-top: 0; }
 .sobre { display: grid; gap: 1.5rem; padding: .5rem var(--margen) 0; }
 .sobre h2 { margin-top: 1.75rem; font-size: var(--t-lead); }
 .sobre .salidas { margin-top: 1.75rem; }
+/* Uno abajo del otro: si entraran justo en un renglón, al llegar la letra uno saltaría al siguiente y movería la página. */
+@media (max-width: 47.99rem) { .sobre .salidas { flex-direction: column; align-items: flex-start; } }
 .sobre-retrato, .sobre-trabajo { margin-inline: calc(var(--margen) * -1); }
 .sobre-trabajos { margin-top: var(--bloque); }
 .sobre-trabajos > .plancha { padding: 0 var(--margen); }
@@ -774,6 +836,25 @@ div.casillero > .opciones { grid-template-columns: 1fr; margin-top: 0; }
   .colaboraciones dl > div { grid-template-columns: 14rem 1fr; align-items: baseline; gap: 1.5rem; }
   .testimonios ul { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 2.5rem; }
   .publicaciones ul { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+}
+
+/* Alto contraste de Windows: el sistema pone los colores y borra los fondos. Lo que se dice con un fondo se dice con un borde. */
+@media (forced-colors: active) {
+  .con-error, .hoja .form-errores, .hoja-cierre .error, .carta .error { border-left: var(--banda) double; }
+  .con-error { padding-left: 0; }
+  .elige input:not(:checked) + span { border-bottom: 0; }
+  .boton, .barra a, .hoja-cierre button, .entrada-llena .entrada-palabra { border: 2px solid; }
+  .vistas a[aria-current], .casillero .opcion:has(:checked), .calendario-dias button[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  :is(.elige, .opcion) input::before { forced-color-adjust: none; background: CanvasText !important; }
+  .casillero .opcion:has(:checked) input { forced-color-adjust: none; border-color: HighlightText; }
+  .casillero .opcion:has(:checked) input::before { background: HighlightText !important; }
+  .casillero:has(> input:focus-visible, > textarea:focus-visible), .casillero .opcion:has(:focus-visible) { outline: 3px solid Highlight; outline-offset: -3px; }
+  .casillero .opcion:has(:checked):has(:focus-visible) { outline-color: HighlightText; }
+  .casillas, .opciones, .hoja dl { border: 1px solid; }
+  .casillero, .casillero .opcion { border: 1px solid; }
+  .tono { forced-color-adjust: none; }
+  /* La fecha vacía muestra la pista del propio navegador: la nuestra se le encimaría. */
+  .pista { display: none !important; }
 }
 
 @media print { .barra, .menu, .abre { display: none; } }

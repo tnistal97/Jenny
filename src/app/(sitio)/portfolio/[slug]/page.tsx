@@ -35,7 +35,7 @@ export default async function Pagina({ params }: Props) {
   const t = site.projects.find((p) => p.key === slug);
   if (t) {
     return (
-      <Marco site={site} ruta={t.path} escribir={accionDeTrabajo(site, t).accion}>
+      <Marco site={site} ruta={t.path} escribir={accionDeTrabajo(site, t).directo}>
         <Ficha site={site} t={t} url={`${siteUrl()}${t.path}`} />
         <Ld nodo={projectLd(t, siteUrl())} />
       </Marco>

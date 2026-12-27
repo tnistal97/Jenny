@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { Site } from '@/domain/sitio';
 import { conTilde } from '@/lib/letra';
 import { AvisoPrevio } from './AvisoPrevio';
-import { type Accion, cartel, type Entrada, entrada, escribile, instagramUrl, menuCompleto } from './navegacion';
+import { type Accion, cartel, type Entrada, entrada, entradas, escribile, instagramUrl } from './navegacion';
 import { Nombre } from './Nombre';
 
 /** Una entrada del menú: el nexo en chico y la palabra alta. Todo junto es el enlace. */
@@ -32,7 +32,7 @@ export function Marco({ site, ruta, escribir, fondo = 'noche', conPortada = fals
   const instagram = instagramUrl(site);
   const { trabajos, paraVos, producciones, jenny } = cartel(site);
   const { tiktok, links, email, emailVisible } = site.settings.contacto;
-  const todas = menuCompleto(site).map(entrada);
+  const todas = entradas(site);
   const redes: Array<{ nombre: string; href: string }> = [
     ...(instagram ? [{ nombre: 'Instagram', href: instagram }] : []), ...(tiktok ? [{ nombre: 'TikTok', href: `https://www.tiktok.com/@${tiktok}` }] : []),
     ...links.flatMap((l) => (l.url ? [{ nombre: l.label, href: l.url }] : [])),
@@ -54,7 +54,7 @@ export function Marco({ site, ruta, escribir, fondo = 'noche', conPortada = fals
           <a className="logo" href="/" aria-label="Jenny Rojas, ir al inicio"><Nombre /></a>
           <nav aria-label="Principal">
             <ul className="cartel">
-              {[trabajos, paraVos, producciones, jenny].map((e) => <li key={e.href}><EntradaDeCartel e={e} actual={es(e.href)} /></li>)}
+              {[trabajos, paraVos, producciones, ...(jenny ? [jenny] : [])].map((e) => <li key={e.href}><EntradaDeCartel e={e} actual={es(e.href)} /></li>)}
               <li><EntradaDeCartel e={escribile(escribir)} wa={escribir.wa} className="entrada-llena" /></li>
             </ul>
           </nav>

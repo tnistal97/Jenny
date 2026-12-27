@@ -87,7 +87,7 @@
         "cierreTitulo": "Escribile a Jenny",
         "cierre": "Con el día, el barrio y una foto de referencia, si tenés."
       },
-      "photos": { "portada": {"photoId": "f10", "view": "completa"} },
+      "photos": { "portada": {"photoId": "f03", "view": "completa"} },
       "seo": {
         "title": "Jenny Rojas Makeup | Maquilladora en Buenos Aires",
         "description": "Maquillaje para eventos, producciones y contenido en Buenos Aires. Mirá los trabajos de Jenny Rojas de cerca y consultale por WhatsApp.",
@@ -97,14 +97,14 @@
     "portfolio": {
       "fields": {
         "titulo": "Trabajos de maquillaje",
-        "bajada": "Cada uno cuenta qué se hizo en los ojos, la piel y los labios.",
+        "bajada": "Mirá cada trabajo entero, o solo los ojos, la piel o los labios.",
         "comparadorTitulo": "A la misma distancia",
         "comparador": "El mismo rasgo, a la misma escala, en trabajos distintos."
       },
       "photos": {},
       "seo": {
         "title": "Portfolio de maquillaje | Jenny Rojas, Buenos Aires",
-        "description": "Trabajos de maquillaje de Jenny Rojas: sombras de color, cejas peinadas, labios y un look de noche, con acercamientos de ojos, piel y labios.",
+        "description": "Trabajos de maquillaje de Jenny Rojas en Buenos Aires: cada uno entero y de cerca, con acercamientos de los ojos, la piel y los labios.",
         "index": true
       }
     },
@@ -137,7 +137,7 @@
     "sobre-jenny": {
       "fields": {
         "titulo": "Jenny Rojas",
-        "texto": "Jenny Rojas es makeup, hair & brow artist y trabaja en Buenos Aires, para producciones, para creadoras de contenido y para clientas particulares.\n\nEn producciones, muchas veces trabaja con peinadores y fotógrafos: por eso en este sitio cada trabajo aclara cuándo el pelo lo hizo otra persona.",
+        "texto": "Jenny Rojas es makeup, hair & brow artist y trabaja en Buenos Aires, para producciones, para creadoras de contenido y para clientas particulares.\n\nEn cada trabajo, los créditos dicen qué hizo Jenny y, cuando se sabe, quién peinó y quién sacó la foto.",
         "maneraTitulo": "",
         "manera": ""
       },

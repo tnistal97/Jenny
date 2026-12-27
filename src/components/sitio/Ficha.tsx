@@ -8,10 +8,10 @@ import { formatMonth } from '@/lib/fechas';
 import { conTilde } from '@/lib/letra';
 import { Compartir } from './Compartir';
 import { Creditos, oficioDe } from './Creditos';
-import { Cuadro } from './Cuadro';
+import { Cuadro, nombreDeFoto } from './Cuadro';
 import { FotoVisor } from './Foto';
 import { EntradaDeCartel } from './Marco';
-import { Mensaje } from './Mensaje';
+import { enlaceDe, Mensaje } from './Mensaje';
 import { accionDeTrabajo, parrafos } from './navegacion';
 import { Obra } from './Obra';
 import { Tono } from './Plancha';
@@ -32,14 +32,15 @@ export function Ficha({ site, t, url }: { site: Site; t: SiteProject; url: strin
   const enteras = t.photos.filter((f) => parecido(encuadre(f.photo, f.view), primer) < 0.6);
   const sigue = siguiente(site, t);
   const comparar = parecidos(site, t).filter((x) => x.t.key !== sigue?.key).slice(0, 4);
-  const { mensaje, accion } = accionDeTrabajo(site, t);
-  const relato = [...parrafos(t.story), ...parrafos(t.description)];
+  const { mensaje, accion, otra } = accionDeTrabajo(site, t);
+  // La descripción cuenta lo mismo que las notas: con ellas a la vista, espera a que Jenny sume su relato.
+  const relato = t.story || notas.length === 0 ? [...parrafos(t.story), ...parrafos(t.description)] : [];
   const mes = t.date && formatMonth(t.date).replace(/^./, (l) => l.toUpperCase());
   return (
     <>
       <article className="ficha">
         <div className="ficha-abre">
-          <FotoVisor className="ficha-cara" imagen={portada} serie={t.key} epigrafe={portada.caption || t.title} credito={credito}><Cuadro ancho={primer} vw={46} prioridad /></FotoVisor>
+          <FotoVisor className="ficha-cara" style={nombreDeFoto(t.key)} imagen={portada} serie={t.key} epigrafe={portada.caption || t.title} credito={credito}><Cuadro ancho={primer} vw={46} prioridad /></FotoVisor>
           <div className="ficha-texto">
             <h1 className={['alta', 'ficha-titulo', conTilde(t.title)].filter(Boolean).join(' ')}>{t.title}</h1>
             {t.summary && <p className="bajada">{t.summary}</p>}
@@ -53,7 +54,10 @@ export function Ficha({ site, t, url }: { site: Site; t: SiteProject; url: strin
             )}
             {notas.some((n) => n.tone) && <p className="menor">Los colores están medidos en la foto.</p>}
             <Creditos t={t} />
-            <p className="ficha-accion" data-contacto=""><a className={['boton', 'alta', conTilde(accion.texto)].filter(Boolean).join(' ')} href={accion.href} {...(accion.wa ? { 'data-wa': '' } : {})}>{accion.texto}</a></p>
+            <p className="ficha-accion" data-contacto="">
+              <a className={['boton', 'alta', conTilde(accion.texto)].filter(Boolean).join(' ')} {...enlaceDe(accion)}>{accion.texto}</a>
+              {otra && <a className="enlace" {...enlaceDe(otra)}>{otra.texto}</a>}
+            </p>
           </div>
         </div>
 
@@ -78,7 +82,7 @@ export function Ficha({ site, t, url }: { site: Site; t: SiteProject; url: strin
         </div>
       </article>
 
-      <Mensaje mensaje={mensaje} accion={accion} />
+      <Mensaje mensaje={mensaje} accion={accion} otra={otra} />
 
       {sigue && (
         <section className="proximo" aria-labelledby="proximo">

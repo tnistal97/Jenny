@@ -1,6 +1,6 @@
-// Quién hizo qué. Solo aparece quien confirmó su crédito; cuando el pelo es de otra persona y falta su nombre, se dice igual.
+// Quién hizo qué. Solo aparece quien confirmó su crédito. Lo que se aclara siempre va con las palabras que escribió Jenny.
 // El rojo es uno solo en todo el sitio: el nombre de Jenny.
-import { hairBy, type SiteProject } from '@/domain/sitio';
+import { disclaimerOf, hairBy, hairIsCredited, type SiteProject } from '@/domain/sitio';
 
 const OFICIO = { makeup: 'maquillaje', hair: 'peinado', brows: 'cejas' } as const;
 type Trabajo = Pick<SiteProject, 'credits' | 'disclaimer' | 'crafts'>;
@@ -10,8 +10,8 @@ export function oficioDe(t: Pick<SiteProject, 'crafts'> | undefined): string {
   const linea = lista.length > 1 ? `${lista.slice(0, -1).join(', ')} y ${lista.at(-1)}` : (lista[0] ?? 'maquillaje');
   return linea[0]!.toUpperCase() + linea.slice(1);
 }
-/** El peinado de otra persona se dice siempre, con su nombre apenas esté verificado. */
-const otraPersona = (t: Trabajo) => t.disclaimer && hairBy(t) === null;
+/** En la lista de créditos, el nombre de quien peinó ya está al lado: la aclaración sobraría. */
+const aclaracion = (t: Trabajo) => (hairIsCredited(t) ? null : t.disclaimer);
 
 /** `breve`: en las listas van Jenny y quien peinó. El resto del equipo está en la ficha. */
 export function Creditos({ t, breve = false }: { t: Trabajo; breve?: boolean }) {
@@ -20,8 +20,10 @@ export function Creditos({ t, breve = false }: { t: Trabajo; breve?: boolean }) 
   return (
     <dl className={breve ? 'creditos creditos-breves' : 'creditos'}>
       <div><dt>{oficioDe(t)}</dt><dd className="alta de-jenny">Jenny Rojas</dd></div>
-      {otraPersona(t) && <div><dt>Peinado</dt><dd className="alta">De otra persona del equipo</dd></div>}
       {otros.map((c) => <div key={c.role + c.name}><dt>{c.role}</dt><dd className="alta">{c.account && !breve ? <a href={`https://www.instagram.com/${c.account}/`}>{c.name}</a> : c.name}</dd></div>)}
+      {aclaracion(t) && <div><dt className="oculto">Aclaración</dt><dd className="aclaracion">{aclaracion(t)}</dd></div>}
     </dl>
   );
 }
+/** El pie de una foto que va suelta, fuera de su trabajo. */
+export const PieDeFoto = ({ t }: { t: Trabajo }) => <>{oficioDe(t)}: Jenny Rojas.{t.disclaimer && ` ${disclaimerOf(t)}`}</>;

@@ -30,3 +30,11 @@ export function normalizePhone(value: string | null | undefined): string | null 
   if (n.length === 12) n = n.replace(/^(\d{2,4})15(\d{6,8})$/, (todo, area: string, resto: string) => (area.length + resto.length === 10 ? area + resto : todo));
   return n.length === 10 ? `549${n}` : null;
 }
+
+/** Un WhatsApp como se lee y se copia: «+54 9 11 2233-4455». Las cifras son las mismas; cambia dónde se separan. */
+export function phoneText(n: string): string {
+  const propio = /^549(\d{10})$/.exec(n)?.[1];
+  if (!propio) return `+${n}`;
+  const area = propio.startsWith('11') ? 2 : 3, resto = propio.slice(area);
+  return `+54 9 ${propio.slice(0, area)} ${resto.slice(0, -4)}-${resto.slice(-4)}`;
+}

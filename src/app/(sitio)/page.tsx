@@ -41,7 +41,7 @@ export default async function Inicio() {
       {lista.length > 0 && (
         <section className="elegidos" aria-labelledby="trabajos">
           <h2 id="trabajos" className="oculto">{fields.trabajosTitulo || 'Trabajos'}</h2>
-          <Obras trabajos={lista} nivel="h3" />
+          <Obras trabajos={lista} nivel="h3" acerca="cara" />
           <p className="todos"><a className="boton alta" href="/portfolio/">Todos los trabajos</a></p>
         </section>
       )}

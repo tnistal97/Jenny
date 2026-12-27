@@ -6,6 +6,8 @@ import { today } from './fechas';
 export interface PedidoValores {
   type: ProductionType | ''; services: string[]; people: string; date: string; dateTbd: boolean; duration: string; location: string;
   name: string; company: string; email: string; phone: string; detail: string;
+  /** Con la fecha sin definir: «en marzo». */
+  when?: string;
 }
 export type CampoPedido = 'type' | 'services' | 'people' | 'date' | 'name' | 'email' | 'phone';
 

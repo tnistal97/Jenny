@@ -5,7 +5,7 @@
 // pendientes y los permisos se descartan en este paso, no en la pantalla.
 import type { Category, Faq, Page, PhotoRef, Post, Project, Service, Settings, Testimonial } from './contenido';
 import { parseSettings, projectSchema, serviceSchema, categorySchema, faqSchema, pageSchema, postSchema, testimonialSchema } from './contenido';
-import { CRAFT_LABEL, type Craft, type DocumentKind, TRAIT_LABEL, type Trait, TRAITS } from './estados';
+import { type Craft, type DocumentKind, TRAIT_LABEL, type Trait, TRAITS } from './estados';
 import { PAGE_KEYS, type PageKey } from './paginas';
 
 // ───────────────────────── imágenes ─────────────────────────
@@ -18,12 +18,8 @@ export interface ImageView {
   /** Hasta qué ancho en pantalla se ve nítida, en px. */
   sharp: number;
 }
-/** Dónde cae un punto de la foto entera dentro de un encuadre. Nulo si queda afuera. */
-export function pointIn(view: Pick<ImageView, 'crop'>, point: { x: number; y: number }): { x: number; y: number } | null {
-  const c = view.crop ?? { x: 0, y: 0, width: 1, height: 1 };
-  const p = { x: (point.x - c.x) / c.width, y: (point.y - c.y) / c.height };
-  return p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1 ? p : null;
-}
+/** Cuánto ocupa la cara en una foto donde nadie la marcó: más bien grande, para que un recorte nunca se acerque de más. */
+export const UNMARKED_FACE = 0.3;
 export interface SitePhoto {
   id: string;
   focal: { x: number; y: number };
@@ -45,12 +41,16 @@ export interface SiteImage { photo: SitePhoto; view: string; caption: string }
 // ───────────────────────── contenido ─────────────────────────
 
 /** Quien posa no hizo la foto ni el maquillaje: no es una colaboración y su nombre no se le manda a Google, aunque esté verificado. */
-export const isPosing = (role: string) => /en la foto|modelo|posa|talento|protagonista/i.test(role);
+/** Un rol como lo escriba ella: «Fotógrafa», «fotografo», «Cámara». Sin tildes ni mayúsculas, para compararlo. */
+export const plainRole = (role: string) => role.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export const isPosing = (role: string) => /en la foto|modelo|posa|talento|protagonista/.test(plainRole(role));
 const PELO = /pelo|peina|hair/i;
 /** Quién peinó, si su crédito está verificado. */
 export const hairBy = (t: Pick<SiteProject, 'credits'>): string | null => t.credits.find((c) => PELO.test(c.role))?.name ?? null;
+/** La aclaración es sobre el peinado y ya está verificado quién peinó: el nombre dice más. Si habla de otra cosa, vale como la escribió Jenny. */
+export const hairIsCredited = (t: Pick<SiteProject, 'credits' | 'disclaimer'>): boolean => hairBy(t) !== null && PELO.test(t.disclaimer ?? '');
 /** Lo que se aclara junto a la foto: con nombre apenas se puede; si no, que lo hizo otra persona. */
-export const disclaimerOf = (t: Pick<SiteProject, 'credits' | 'disclaimer'>): string | null => { const quien = t.disclaimer && hairBy(t); return quien ? `Peinado: ${quien}.` : t.disclaimer; };
+export const disclaimerOf = (t: Pick<SiteProject, 'credits' | 'disclaimer'>): string | null => (hairIsCredited(t) ? `Peinado: ${hairBy(t)}.` : t.disclaimer);
 export interface SiteCredit { role: string; name: string; account: string | null }
 export interface SiteNote { trait: string; text: string; tone: string | null; /** Lo hizo otra persona del equipo. */ other: boolean; point: { photoId: string; x: number; y: number } | null }
 export interface SiteProject {
@@ -63,7 +63,6 @@ export interface SiteProject {
   story: string;
   crafts: Craft[];
   /** «Maquillaje», «Maquillaje y cejas»: lo que hizo Jenny, en una línea. */
-  craftLine: string;
   date: string | null;
   /** La portada, con el encuadre parado y el acostado. */
   cover: { photo: SitePhoto; vertical: string; horizontal: string };
@@ -123,17 +122,12 @@ const MENUDAS = new Set(['a', 'al', 'con', 'de', 'del', 'el', 'en', 'la', 'las',
 /** Si Jenny no eligió la palabra del cartel: la primera del título que diga algo y entre al lado de una foto. */
 export function wordFrom(title: string): string {
   const palabras = title.split(/[^\p{L}\d]+/u).filter((p) => p && !MENUDAS.has(p.toLowerCase()));
-  return palabras.find((p) => p.length <= 9) ?? palabras[0]?.slice(0, 12) ?? 'Nuevo';
+  // Una palabra larga va entera y la fila la achica: cortada no dice nada.
+  return palabras.find((p) => p.length <= 9) ?? palabras.find((p) => p.length <= 12) ?? palabras[0] ?? 'Nuevo';
 }
 
 /** La dirección de cada rasgo: /portfolio/ojos-y-cejas/. */
 export const TRAIT_KEY: Record<Trait, string> = { ojos: 'ojos-y-cejas', piel: 'piel', labios: 'labios' };
-
-const enumerar = (items: string[]) => (items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} y ${items.at(-1)}`);
-export const craftLine = (crafts: readonly Craft[]) => {
-  const linea = enumerar(crafts.map((c) => CRAFT_LABEL[c].toLowerCase()));
-  return linea ? linea[0]!.toUpperCase() + linea.slice(1) : '';
-};
 
 /**
  * Arma el sitio. `photos` trae solo lo que se puede mostrar (o todo, marcado, en la vista previa): una foto
@@ -164,7 +158,7 @@ export function buildSite(source: Site['source'], documents: readonly SourceDocu
     return [{
       key, path: `/portfolio/${key}/`, title: p.title, word: p.word || wordFrom(p.title), summary: p.summary, description: p.description,
       category: categoria ? { key: p.category, name: categoria.name } : null, traits: p.traits, story: p.story,
-      crafts: p.crafts, craftLine: craftLine(p.crafts), date: p.date,
+      crafts: p.crafts, date: p.date,
       cover: { photo: portada.photo, vertical: portada.photo.views[p.coverVertical] ? p.coverVertical : portada.view, horizontal: portada.photo.views[p.coverHorizontal] ? p.coverHorizontal : portada.view },
       photos: fotos, details: imagenes(p.details),
       notes: preview || p.notesApproved ? p.notes.map((n) => ({ ...n, point: n.point && photos.has(n.point.photoId) ? n.point : null })) : [],

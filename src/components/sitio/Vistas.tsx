@@ -29,14 +29,14 @@ export function Rasgo({ site, rasgo, suelto = false }: { site: Site; rasgo: Trai
   const peso = (t: Site['projects'][number]) => (t.traits[0] === rasgo ? 0 : t.traits.includes(rasgo) ? 1 : 2);
   const piezas = [...site.projects].sort((a, b) => peso(a) - peso(b)).map((t) => {
     const nota = notaDe(t, rasgo);
-    // Sin notas todavía, el trabajo aparece igual, con su resumen.
-    return { t, v: deCerca(t, rasgo, 1.25, 330), texto: nota?.text ?? t.summary, tono: nota?.tone };
+    // Sin nota no va el resumen: debajo de unos ojos hablaría del labio.
+    return { t, v: deCerca(t, rasgo, 1.25, 330), texto: nota?.text, tono: nota?.tone };
   });
   return (
     <section id={rasgo} className={suelto ? 'parte-suelta' : 'vista parte'} aria-labelledby={suelto ? undefined : `${rasgo}-titulo`} aria-label={suelto ? NOMBRE[rasgo] : undefined}>
       {!suelto && <h2 id={`${rasgo}-titulo`} className="oculto">{NOMBRE[rasgo]}</h2>}
       <p className="parte-bajada">{BAJADA[rasgo]}{piezas.some((p) => p.tono) && ' Los colores están medidos en la foto.'}</p>
-      <Plancha piezas={piezas} nivel={suelto ? 'h2' : 'h3'} />
+      <Plancha piezas={piezas} nivel={suelto ? 'h2' : 'h3'} grande />
     </section>
   );
 }

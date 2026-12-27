@@ -94,7 +94,7 @@ html.con-visor { overflow: hidden; scrollbar-gutter: stable; }
 
 /* De cerca: la foto a su tamaño real, con desplazamiento libre. */
 .visor-cerca .visor-pista { overflow: hidden; }
-.visor-cerca .visor-marco { display: block; overflow: auto; overscroll-behavior: contain; cursor: grab; }
+.visor-cerca .visor-marco { display: block; place-items: start; overflow: auto; overscroll-behavior: contain; cursor: grab; } /* centrada, lo que sobra a la izquierda no se alcanza */
 .visor-cerca .visor-marco img { max-width: none; max-height: none; }
 .visor-cerca .visor-pasos { display: none; }
 .visor-marco img { cursor: zoom-in; }

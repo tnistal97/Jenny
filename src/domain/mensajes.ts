@@ -52,14 +52,17 @@ export function productionMessage(p: ProductionMessage, code: string): string {
 }
 
 /** El pedido entero en un mensaje: para cuando el sitio no lo guarda y lo manda la propia persona. */
-export function fullRequestMessage(p: ProductionMessage & { duration?: string | null; detail?: string | null; reference?: string | null }): string {
+export function fullRequestMessage(p: ProductionMessage & { /** Si la fecha no está definida: «en marzo». */ when?: string | null; duration?: string | null; detail?: string | null; reference?: string | null; email?: string | null; phone?: string | null }): string {
+  const [mail, telefono] = [p.email?.trim(), p.phone?.trim()];
   const datos = [
-    diaEnPalabras(p.date) || 'con fecha a definir', p.location?.trim() && `en ${p.location.trim()}`, p.people && `${p.people} ${p.people === 1 ? 'persona' : 'personas'}`,
+    diaEnPalabras(p.date) || (p.when?.trim() ? `más o menos ${p.when.trim()}` : 'con fecha a definir'), p.location?.trim() && `en ${p.location.trim()}`, p.people && `${p.people} ${p.people === 1 ? 'persona' : 'personas'}`,
     enumerar(p.services.map((s) => s.toLowerCase())), p.duration?.trim().toLowerCase(),
   ].filter(Boolean).join(', ');
   return [
     `Hola Jenny, soy ${p.name.trim()}${p.company?.trim() ? `, de ${p.company.trim()}` : ''}.`, `Estoy armando ${PRODUCCION[p.type]}: ${datos}.`,
-    p.reference ? `Me gustó «${p.reference}».` : '', oracion(p.detail ?? ''), '¿Podés?', '(web: producciones)',
+    p.reference ? `Me gustó «${p.reference}».` : '', oracion(p.detail ?? ''),
+    mail && telefono ? `Mi mail es ${mail} y mi teléfono, ${telefono}.` : mail ? `Mi mail es ${mail}.` : telefono ? `Mi teléfono es ${telefono}.` : '',
+    '¿Podés?', '(web: producciones)',
   ].filter(Boolean).join(' ');
 }
 

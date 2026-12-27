@@ -1,6 +1,6 @@
 // Qué parte de cada foto se muestra. Todo sale de dónde está la cara y de hasta qué ancho la foto se ve nítida: las que
 // Jenny suba desde el panel llegan enteras y sin recortes, y se tienen que ver tan bien como las primeras.
-import type { ImageView, SitePhoto, SiteNote, SiteProject } from '@/domain/sitio';
+import { type ImageView, plainRole, type SitePhoto, type SiteNote, type SiteProject } from '@/domain/sitio';
 import type { Trait } from '@/domain/estados';
 
 interface Rect { x: number; y: number; width: number; height: number }
@@ -33,11 +33,12 @@ function medidas(foto: SitePhoto) {
 }
 const entre = (n: number, min: number, max: number) => Math.min(Math.max(n, min), Math.max(min, max));
 
-function sobre(foto: SitePhoto, r: Rect, forma: number): Ventana {
+/** `alcance`: la parte que tiene que traer el archivo, si es más que la que se ve. */
+function sobre(foto: SitePhoto, r: Rect, forma: number, alcance = r): Ventana {
   // Solo el error de las cuentas: con más tolerancia, quedaba un filete sin foto en un borde.
   const roce = 1e-6;
   const [vista, v] = Object.entries(foto.views)
-    .filter(([n, x]) => { const c = x.crop ?? ENTERA; return n !== 'compartir' && c.x <= r.x + roce && c.y <= r.y + roce && c.x + c.width >= r.x + r.width - roce && c.y + c.height >= r.y + r.height - roce; })
+    .filter(([n, x]) => { const c = x.crop ?? ENTERA; return n !== 'compartir' && c.x <= alcance.x + roce && c.y <= alcance.y + roce && c.x + c.width >= alcance.x + alcance.width - roce && c.y + c.height >= alcance.y + alcance.height - roce; })
     .sort(([, a], [, b]) => (a.crop?.width ?? 1) * (a.crop?.height ?? 1) - (b.crop?.width ?? 1) * (b.crop?.height ?? 1))[0] ?? ['completa', completa(foto)];
   const c = v.crop ?? ENTERA;
   const escala = c.width / r.width;
@@ -50,6 +51,12 @@ export function ventana(foto: SitePhoto, centro: Punto, ancho: number, forma: nu
   const width = Math.min(ancho, l.width, (l.height * h0 * forma) / w0);
   const height = (width * w0) / (forma * h0);
   return sobre(foto, { x: entre(centro.x - width / 2, l.x, l.x + l.width - width), y: entre(centro.y - height * alto, l.y, l.y + l.height - height), width, height }, forma);
+}
+/** La misma ventana, con un archivo que alcance por si el marco se ensancha hasta esa forma sin cambiar de alto. */
+export function conAire(v: Ventana, forma: number): Ventana {
+  const { limite: l } = medidas(v.foto);
+  const width = Math.min(l.width, (v.rect.width * forma) / v.forma);
+  return sobre(v.foto, v.rect, v.forma, { ...v.rect, x: entre(v.rect.x + (v.rect.width - width) / 2, l.x, l.x + l.width - width), width });
 }
 /** Un encuadre que ya viene hecho. */
 export function encuadre(foto: SitePhoto, vista = 'completa'): Ventana {
@@ -79,8 +86,12 @@ export function plano(foto: SitePhoto, forma: number, elegida = 'completa'): Ven
 
 // ───────────────────────── las notas y los rasgos ─────────────────────────
 
-const RASGO: Record<string, Trait> = { ojos: 'ojos', cejas: 'ojos', delineado: 'ojos', pestanas: 'ojos', sombra: 'ojos', parpado: 'ojos', piel: 'piel', rubor: 'piel', labios: 'labios', labio: 'labios', boca: 'labios' };
-export const rasgoDe = (n: Pick<SiteNote, 'trait'>): Trait => RASGO[n.trait.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[ ,]/)[0]!] ?? 'ojos';
+const RASGO: Record<string, Trait> = {
+  ojos: 'ojos', ojo: 'ojos', cejas: 'ojos', ceja: 'ojos', delineado: 'ojos', linea: 'ojos', pestanas: 'ojos', sombra: 'ojos', sombras: 'ojos', parpado: 'ojos', mirada: 'ojos',
+  piel: 'piel', base: 'piel', rubor: 'piel', contorno: 'piel', iluminador: 'piel', bronzer: 'piel', pecas: 'piel', labios: 'labios', labio: 'labios', labial: 'labios', boca: 'labios', gloss: 'labios',
+};
+/** De qué parte de la cara habla. Nulo si no es de ninguna: unas uñas no van en la vista de los ojos. */
+export const rasgoDe = (n: Pick<SiteNote, 'trait'>): Trait | null => RASGO[plainRole(n.trait).split(/[ ,]/)[0]!] ?? null;
 /** Lo que hizo Jenny, en el orden en que se lee. Lo de otra persona se dice en los créditos. */
 export const notasDe = (t: Pick<SiteProject, 'notes'>) => t.notes.filter((n) => !n.other && n.text);
 /** La nota de un rasgo: la que tiene el color medido, si hay. */

@@ -8,7 +8,7 @@
 import catalogo from '@contenido/fotos/catalogo.json';
 import datos from '@contenido/proyectos.json';
 import textos from '@contenido/textos.json';
-import { buildSite, type ImageView, type Site, type SitePhoto, type SourceDocument } from '@/domain/sitio';
+import { buildSite, type ImageView, type Site, type SitePhoto, type SourceDocument, UNMARKED_FACE } from '@/domain/sitio';
 import { type Project, projectSchema } from '@/domain/contenido';
 import { type AuthorPermission, canShowPhoto, type Craft, isFullyAllowed, type SubjectPermission, type Trait } from '@/domain/estados';
 import { today } from '@/lib/fechas';
@@ -23,7 +23,7 @@ function nitidez(id: string, vista: string, ancho: number): number {
   const f = (catalogo as unknown as Ficha[]).find((x) => x.id === id);
   return f ? (f.recortes?.find((r) => r.id === vista)?.mostrarHasta ?? Math.round(f.mostrarHasta * (ancho / f.ancho))) : Math.round(ancho * 0.66);
 }
-const cara = (id: string) => { const [x = 0.5, y = 0.35, width = 0.3] = (datos.fotos as Record<string, { cara?: number[] }>)[id.toUpperCase()]?.cara ?? []; return { x, y, width }; };
+const cara = (id: string) => { const [x = 0.5, y = 0.35, width = UNMARKED_FACE] = (datos.fotos as Record<string, { cara?: number[] }>)[id.toUpperCase()]?.cara ?? []; return { x, y, width }; };
 /** Un mechón de pelo, donde consta que lo peinó otra persona. En las demás fotos nadie lo dijo, así que no se marca. */
 const PELO: Record<string, [number, number]> = { F03: [0.652, 0.53], F04: [0.594, 0.452] };
 const recorte = ([x = 0, y = 0, width = 1, height = 1]: number[]) => (width === 1 && height === 1 ? null : { x, y, width, height });
@@ -67,6 +67,8 @@ export function seedDocuments(): SourceDocument[] {
         ...p.notas.map((n) => ({ trait: n.rasgo, text: n.texto, tone: n.tono, point: { photoId: n.foto.toLowerCase(), x: n.punto[0], y: n.punto[1] } })),
         ...p.fotos.flatMap((f) => { const pelo = PELO[f.id]; return p.aclaracion && pelo ? [{ trait: 'Peinado', text: p.aclaracion, other: true, point: { photoId: f.id.toLowerCase(), x: pelo[0], y: pelo[1] } }] : []; }),
       ],
+      // Lo escribimos mirando la foto: no sale al público hasta que Jenny lo lea. Sin panel, se anota en proyectos.json.
+      notesApproved: p.notasAprobadas,
       disclaimer: p.aclaracion,
       // El crédito de Jenny sale de `crafts`. Los demás viajan ocultos hasta que se verifiquen.
       credits: p.creditos.filter((c) => c.nombre !== 'Jenny Rojas').map((c) => ({ role: c.rol, name: c.nombre, account: c.cuenta, visible: c.verificado })),

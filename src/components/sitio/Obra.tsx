@@ -1,7 +1,7 @@
 // Un trabajo en grande: su fila de afiche (ver lib/cartel.ts) y, debajo, qué se hizo y quién.
 import type { CSSProperties } from 'react';
 import type { SiteProject } from '@/domain/sitio';
-import { cuantosEnGrande, type Fila, fila } from '@/lib/cartel';
+import { type Acerca, cuantosEnGrande, type Fila, fila } from '@/lib/cartel';
 import { cara } from '@/lib/encuadre';
 import { Creditos } from './Creditos';
 import { Cuadro } from './Cuadro';
@@ -13,11 +13,11 @@ export function Obra({ f, nivel: Titulo = 'h2', prioridad = false }: { f: Fila; 
   const parte = (forma: number) => (forma / f.suma) * 96;
   const alLado = cerca ?? rasgo;
   return (
-    <article className="obra" id={t.key}>
-      <div className={['obra-fila', f.alReves && 'al-reves'].filter(Boolean).join(' ')} style={{ '--suma': f.suma, '--tope': `${f.tope}px`, '--sumac': f.sumaCel, '--en': f.e, '--tilde': f.sube } as CSSProperties} aria-hidden="true">
-        <Cuadro className="obra-general" ancho={general} celular={parada} vw={parte(general.forma)} prioridad={prioridad} alt="" />
+    <article className={['obra', f.alReves && 'al-reves'].filter(Boolean).join(' ')} id={t.key} style={{ '--suma': f.suma, '--tope': `${f.tope}px`, '--largo': `${f.largo}px`, '--sumac': f.sumaCel, '--en': f.e, '--tilde': f.sube } as CSSProperties}>
+      <div className="obra-fila" aria-hidden="true">
+        <Cuadro className="obra-general" pasaA={t.key} ancho={general} celular={parada} vw={parte(general.forma)} prioridad={prioridad} />
         <Palabra texto={t.word} />
-        {alLado && <Cuadro className={['obra-cerca', !cerca && 'solo-celular', !rasgo && 'solo-ancho'].filter(Boolean).join(' ')} ancho={cerca ?? alLado} celular={rasgo ?? alLado} vw={parte(alLado.forma)} vwCel={(alLado.forma / f.sumaCel) * 94} alt="" />}
+        {alLado && <Cuadro className={['obra-cerca', !cerca && 'solo-celular', !rasgo && 'solo-ancho'].filter(Boolean).join(' ')} ancho={cerca ?? alLado} celular={rasgo ?? alLado} vw={parte(alLado.forma)} vwCel={(alLado.forma / f.sumaCel) * 94} />}
       </div>
       <div className="obra-pie">
         <Titulo className="obra-titulo"><a href={t.path}>{t.title}</a></Titulo>
@@ -28,8 +28,8 @@ export function Obra({ f, nivel: Titulo = 'h2', prioridad = false }: { f: Fila; 
   );
 }
 
-export const Obras = ({ trabajos, nivel, prioridad = false, desde = 0 }: { trabajos: readonly SiteProject[]; nivel?: 'h2' | 'h3'; prioridad?: boolean; /** Para que dos listas seguidas alternen el lado. */ desde?: number }) => (
-  <div className="obras">{trabajos.map((t, i) => <Obra key={t.key} f={fila(t, i + desde)} nivel={nivel} prioridad={prioridad && i === 0} />)}</div>
+export const Obras = ({ trabajos, nivel, prioridad = false, acerca }: { trabajos: readonly SiteProject[]; nivel?: 'h2' | 'h3'; prioridad?: boolean; acerca?: Acerca }) => (
+  <div className="obras">{trabajos.map((t, i) => <Obra key={t.key} f={fila(t, i, acerca)} nivel={nivel} prioridad={prioridad && i === 0} />)}</div>
 );
 
 /** Los trabajos enteros: hasta nueve, todos en grande. Con más, los primeros en grande y el resto de un vistazo. */

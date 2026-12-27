@@ -33,7 +33,8 @@ export function iniciarVisor(raiz: ParentNode = document): () => void {
   dialogo.setAttribute('aria-label', 'Fotos a pantalla completa');
   dialogo.innerHTML = `
     <div class="visor-barra">
-      <p class="visor-cuenta" aria-live="polite"></p>
+      <p class="visor-cuenta" aria-hidden="true"></p>
+      <p class="visor-dicho oculto" aria-live="polite"></p>
       <button type="button" class="visor-acercar" aria-pressed="false">Acercar</button>
       <button type="button" class="visor-cerrar">Cerrar</button>
     </div>
@@ -45,6 +46,7 @@ export function iniciarVisor(raiz: ParentNode = document): () => void {
   const pieza = <T extends HTMLElement>(clase: string) => dialogo.querySelector<T>(`.${clase}`)!;
   const pista = pieza('visor-pista');
   const cuenta = pieza('visor-cuenta');
+  const dicho = pieza('visor-dicho');
   const acercar = pieza<HTMLButtonElement>('visor-acercar');
   const anterior = pieza<HTMLButtonElement>('visor-anterior');
   const siguiente = pieza<HTMLButtonElement>('visor-siguiente');
@@ -77,6 +79,7 @@ export function iniciarVisor(raiz: ParentNode = document): () => void {
         figura.className = 'visor-cuadro';
         const marco = document.createElement('div');
         marco.className = 'visor-marco';
+        marco.tabIndex = -1; // Safari no le da el foco a un elemento común, y acercada se recorre con las flechas.
         const img = document.createElement('img');
         img.alt = f.alt;
         if (f.ancho) img.width = f.ancho;
@@ -105,8 +108,13 @@ export function iniciarVisor(raiz: ParentNode = document): () => void {
   function marcar(i: number) {
     actual = i;
     cuenta.textContent = fotos.length > 1 ? `${i + 1} de ${fotos.length}` : '';
-    anterior.disabled = i === 0;
-    siguiente.disabled = i === fotos.length - 1;
+    dicho.textContent = [cuenta.textContent, fotos[i]?.alt].filter(Boolean).join('. ');
+    const [primera, ultima] = [i === 0, i === fotos.length - 1];
+    // Un botón que se apaga pierde el foco, y con él las flechas del teclado: antes pasa al otro.
+    if (ultima && !primera && document.activeElement === siguiente) { anterior.disabled = false; anterior.focus(); }
+    if (primera && !ultima && document.activeElement === anterior) { siguiente.disabled = false; siguiente.focus(); }
+    anterior.disabled = primera;
+    siguiente.disabled = ultima;
     dialogo.classList.toggle('visor-unica', fotos.length < 2);
     cuadros().forEach((c, n) => c.toggleAttribute('inert', n !== i));
   }

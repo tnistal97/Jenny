@@ -19,7 +19,7 @@ export const SUBJECT_PERMISSION_LABEL: Record<SubjectPermission, string> = {
 export const AUTHOR_PERMISSIONS = ['pendiente', 'autorizada', 'propia', 'rechazada'] as const;
 export type AuthorPermission = (typeof AUTHOR_PERMISSIONS)[number];
 export const AUTHOR_PERMISSION_LABEL: Record<AuthorPermission, string> = {
-  pendiente: 'Falta preguntarle', autorizada: 'Dijo que sí', propia: 'La sacó Jenny', rechazada: 'Dijo que no',
+  pendiente: 'Falta preguntarle', autorizada: 'Dijo que sí', propia: 'La saqué yo', rechazada: 'Dijo que no',
 };
 
 /** Lo que decide si una foto se puede mostrar. La misma regla está en la base (vista publishable_photos). */

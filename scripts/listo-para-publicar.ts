@@ -40,6 +40,9 @@ if (!contacto.email) avisos.push('Falta un mail de Jenny: es por donde alguien p
 if (!ajustes.indexable) avisos.push('El sitio le pide a Google que no lo muestre (contenido/textos.json, ajustes → sitio → indexable).');
 if (!sitio.pages.inicio.photos.portada) avisos.push('La foto de portada elegida no tiene los dos permisos: en su lugar va la mejor de las que sí, o el nombre solo.');
 
+const sinLeer = seedSite('todo').projects.filter((p) => p.notes.length > 0 && sitio.projects.some((x) => x.key === p.key && x.notes.length === 0));
+if (sinLeer.length) avisos.push(`${sinLeer.length === 1 ? 'Un trabajo sale' : `${sinLeer.length} trabajos salen`} sin las notas de ojos, piel y labios ni sus colores: falta que Jenny las lea (contenido/proyectos.json, «notasAprobadas»).`);
+
 for (const a of avisos) console.log(`[listo] Aviso: ${a}`);
 if (falta.length === 0) console.log('[listo] Se puede publicar.');
 else {

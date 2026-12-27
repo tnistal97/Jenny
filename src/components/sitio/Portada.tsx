@@ -47,10 +47,10 @@ export function Portada({ site, a, titulo, escribir }: { site: Site; a: Afiche |
       <h1 className="portada-oficio"><span className="oculto">Jenny Rojas. </span>{titulo}</h1>
       <nav className="portada-menu" aria-label="Principal">
         <ul className="cartel">
-          <li className="puerta-vos"><EntradaDeCartel e={paraVos} /></li>
-          <li className="puerta-marcas"><EntradaDeCartel e={producciones} /></li>
-          <li className="puerta-trabajos"><EntradaDeCartel e={trabajos} /></li>
-          <li className="solo-ancho puerta-jenny"><EntradaDeCartel e={jenny} /></li>
+          <li><EntradaDeCartel e={trabajos} /></li>
+          <li><EntradaDeCartel e={paraVos} /></li>
+          <li><EntradaDeCartel e={producciones} /></li>
+          {jenny && <li className="solo-ancho"><EntradaDeCartel e={jenny} /></li>}
           <li className="solo-celular"><EntradaDeCartel e={{ nexo: ['todo', 'el'], palabra: 'Menú', href: '#pie' }} abre="menu" /></li>
           <li className="puerta-escribile" data-contacto="">
             <a className="entrada entrada-llena" href={llena.href} {...(escribir.wa ? { 'data-wa': '' } : {})}>

@@ -13,21 +13,28 @@ interface Props {
   ancho: Ventana; celular?: Ventana;
   /** Qué parte del ancho de la ventana ocupa, de 0 a 100, en pantalla ancha y en el celular. */
   vw: number; vwCel?: number;
+  /** En pantalla ancha, si deja de crecer antes: hasta cuántos px. */
+  hasta?: number;
   /** Solo la foto principal de la primera pantalla. */
   prioridad?: boolean;
   /** Vacío si es decorativa o ya está descripta al lado. */
   alt?: string;
   className?: string;
+  /** La clave de su trabajo, si al entrar a la ficha esta foto pasa a ser la de allá. Una sola por trabajo en cada página. */
+  pasaA?: string;
 }
-export function Cuadro({ ancho: a, celular: c = a, vw, vwCel = 100, prioridad = false, alt, className }: Props) {
+/** Dos páginas con una foto del mismo nombre: el navegador lleva una hasta la otra (ver `@view-transition` en sitio.pcss). */
+export const nombreDeFoto = (clave: string): CSSProperties => ({ viewTransitionName: `foto-${clave}` });
+
+export function Cuadro({ ancho: a, celular: c = a, vw, vwCel = 100, hasta = Infinity, prioridad = false, alt, className, pasaA }: Props) {
   const [va, vc] = [vistaDe(a.foto, a.vista), vistaDe(c.foto, c.vista)];
-  const ocupa = (v: Ventana, n: number) => `min(${Math.ceil(n * v.escala)}vw, ${Math.ceil(v.tope * v.escala)}px)`;
+  const ocupa = (v: Ventana, n: number, px = Infinity) => `min(${Math.ceil(n * v.escala)}vw, ${Math.ceil(Math.min(v.tope, px) * v.escala)}px)`;
   const enCelular = (si = '') => `${si}${TRIPLE} min(${Math.ceil(vwCel * c.escala * 0.67)}vw, ${Math.ceil((vc.sharp * 1.05) / 3)}px), ${si.replace(' and ', ' ')}${ocupa(c, vwCel)}`;
   const otra = va !== vc;
-  const sizes = otra ? ocupa(a, vw) : `${enCelular(`${CELULAR} and `)}, ${ocupa(a, vw)}`;
+  const sizes = otra ? ocupa(a, vw, hasta) : `${enCelular(`${CELULAR} and `)}, ${ocupa(a, vw, hasta)}`;
   const mayor = va.files.at(-1)!;
   const avif = fuentes(va, 'avif');
-  const marco = { '--f': +a.forma.toFixed(4), '--e': pc(a.escala), '--x': pc(a.x), '--y': pc(a.y), '--fc': +c.forma.toFixed(4), '--ec': pc(c.escala), '--xc': pc(c.x), '--yc': pc(c.y), backgroundColor: va.color } as CSSProperties;
+  const marco = { '--f': +a.forma.toFixed(4), '--z': +a.escala.toFixed(4), '--cx': +((0.5 - a.x) / a.escala).toFixed(4), '--e': pc(a.escala), '--x': pc(a.x), '--y': pc(a.y), '--fc': +c.forma.toFixed(4), '--ec': pc(c.escala), '--xc': pc(c.x), '--yc': pc(c.y), backgroundColor: va.color, ...(pasaA ? nombreDeFoto(pasaA) : {}) } as CSSProperties;
   return (
     <span className={['cuadro', className].filter(Boolean).join(' ')} style={marco}>
       <picture>

@@ -5,7 +5,8 @@
 // - el esquema controla la forma (tipos y largos) y acepta un borrador a medio escribir;
 // - publishProblems() dice, en palabras de Jenny, qué falta para poder publicarlo.
 import { z } from 'zod';
-import { formatDay, today } from '@/lib/fechas';
+import { formatDay, formatMonth, today } from '@/lib/fechas';
+import { nombrados, sinEnlaces } from '@/lib/oraciones';
 import { DAY_PARTS } from './agenda';
 import { CRAFTS, type DocumentKind, TRAITS } from './estados';
 import { PAGES, type PageKey } from './paginas';
@@ -29,6 +30,9 @@ const seo = z.object({
 }).prefault({});
 
 // ───────────────────────── trabajos ─────────────────────────
+
+/** Un trabajo nace con el sí: igual no se ofrece a Google hasta que tenga un relato (`indexable`, en domain/sitio.ts). */
+const seoDeTrabajo = seo.unwrap().extend({ index: z.boolean().default(true) }).prefault({});
 
 export const creditSchema = z.object({
   role: texto(40, 'El rol'),
@@ -84,7 +88,7 @@ export const projectSchema = z.object({
   related: z.array(z.object({ key: clave, reason: texto(80, 'El motivo') })).max(6).default([]),
   /** No publicar antes de este día: producciones con fecha de salida. */
   embargo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null),
-  seo,
+  seo: seoDeTrabajo,
   /** Preguntas abiertas para Jenny. Privado. */
   pending: z.array(z.string().max(300)).max(20).default([]),
 });
@@ -119,6 +123,8 @@ export const serviceSchema = z.object({
   inMenu: z.boolean().default(true),
   seo,
 });
+/** «Desde $80.000, en diciembre de 2026». Con el mes al lado: un precio viejo sin fecha promete de más. */
+export const priceLine = (s: { priceFrom: number | null; priceUpdated: string | null }): string | null => (s.priceFrom ? `Desde $${new Intl.NumberFormat('es-AR').format(s.priceFrom)}${s.priceUpdated ? `, en ${formatMonth(s.priceUpdated)}` : ''}.` : null);
 export type Service = z.output<typeof serviceSchema>;
 
 export const faqSchema = z.object({
@@ -317,6 +323,13 @@ export function publishProblems<K extends DocumentKind>(kind: K, data: ContentOf
   }
   return [];
 }
+
+/** Lo que quedó a medio borrar de un enlace se leería tal cual en el sitio; y si nombra un trabajo que ya no está, la oración desaparece sin avisar. */
+export const linkProblems = (key: PageKey, page: Page, existe: (clave: string) => boolean): string[] => PAGES[key].fields.filter((f) => f.links).flatMap((f) => {
+  const t = page.fields[f.id] ?? '';
+  if (/[[\]]/.test(sinEnlaces(t))) return [`En «${f.label}» quedó un corchete suelto: borralo, o volvé a unir esas palabras con el trabajo.`];
+  return nombrados(t).every(existe) ? [] : [`«${f.label}» nombra un trabajo que ya no está: sacá ese enlace o unilo con otro.`];
+});
 
 /** Los campos obligatorios de una página fija que quedaron vacíos. */
 export const missingPageFields = (key: PageKey, page: Page): string[] =>

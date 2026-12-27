@@ -1,45 +1,57 @@
-// Cada trabajo es una fila de afiche: un plano general, su palabra y algo que se vea de cerca, todo del mismo alto. Las
-// cuentas se hacen al armar la página, con reglas: ningún trabajo está compuesto a mano, porque Jenny los cambia desde el panel.
-import type { SiteProject } from '@/domain/sitio';
-import { cara, plano, rasgo, type Ventana } from './encuadre';
+// Cada trabajo es una fila de afiche: un plano general, su palabra y el maquillaje de cerca. Las dos fotos llevan el alto
+// entero y la palabra, dos tercios: manda la foto. Las cuentas se hacen al armar la página, con reglas: ningún trabajo está
+// compuesto a mano, porque Jenny los cambia desde el panel.
+import type { SitePhoto, SiteProject } from '@/domain/sitio';
+import { cara, conAire, plano, rasgo, type Ventana } from './encuadre';
 import { AIRE, cifra, medir } from './letra';
 
 export interface Fila {
   t: SiteProject;
-  /** En pantalla ancha: las piezas en orden y cuánto mide de alto la palabra, comparada con las fotos. */
-  general: Ventana; cerca: Ventana | null; alReves: boolean; e: number; suma: number; tope: number;
+  /** En pantalla ancha: las piezas en orden y cuánto mide de alto la palabra, comparada con las fotos. `largo`: hasta dónde llega, en px. */
+  general: Ventana; cerca: Ventana | null; alReves: boolean; e: number; suma: number; tope: number; largo: number;
   /** En el celular la foto va de borde a borde; debajo, la palabra y un rasgo de cerca, los dos del mismo alto. */
   parada: Ventana; rasgo: Ventana | null; sumaCel: number;
   k: number; izq: number; sube: number;
 }
 
-/** La palabra nunca pesa más que las fotos: ocupa, como mucho, la mitad de su superficie. */
-const PESO = 0.5;
+/** La palabra mide dos tercios del alto de las fotos. Si es muy larga, menos: nunca ocupa más de un tercio de la superficie de ellas. */
+const ALTO = 2 / 3, PESO = 1 / 3;
+/** El primer plano: su forma, la que toma cuando sobra ancho y, en px, hasta dónde se tiene que ver nítido (la cámara se aleja lo justo). */
+const CERCA = 1.25, ANCHA = 2.4, NITIDO = 500;
+/** Si sale de la misma foto que el plano general, la cara se tiene que ver al menos así de más grande. Si no, no enseña nada nuevo. */
+const VECES = 1.5;
 /** Alto de la palabra en el celular, en px, y ancho útil de un celular común. */
 const BAJO = 122, CELULAR = 362;
 
-/** Un primer plano vale al lado de su propia foto solo si muestra otra cosa: la cara, a más del doble; un rasgo, a casi el doble. */
-const distinto = (cerca: Ventana, general: Ventana, veces: number) => cerca.cara >= general.cara * veces && cerca.tope >= 260;
+/** Lo que mide la cara en pantalla, en altos de fila. */
+const enPantalla = (v: Ventana) => v.cara * v.forma;
 
-export function fila(t: SiteProject, i: number): Fila {
+/** `acerca`: de cerca se ve el rasgo que manda en ese trabajo o, si la página ya muestra los rasgos en otra parte, la cara. */
+export type Acerca = 'rasgo' | 'cara';
+
+export function fila(t: SiteProject, i: number, acerca: Acerca = 'rasgo'): Fila {
   const foto = t.cover.photo;
-  const otra = t.photos.find((f) => f.photo.id !== foto.id)?.photo;
   const general = plano(foto, 1.5, t.cover.horizontal);
-  const principal = t.traits[0] ?? 'ojos';
-  const candidata = otra ? cara(otra, 0.8, 360, 2.4) : cara(foto, 0.8, 340, 1.7);
-  const deCerca = rasgo(t, principal, 1.25, 340);
-  const cerca = otra || distinto(candidata, general, 2.1) ? candidata : distinto(deCerca, general, 1.8) ? deCerca : null;
+  const deCerca = (f: SitePhoto, forma: number, minimo: number) => rasgo({ notes: t.notes, cover: { ...t.cover, photo: f } }, t.traits[0] ?? 'ojos', forma, minimo);
+  const primerPlano = (f: SitePhoto) => (acerca === 'cara' ? cara(f, 1, NITIDO * 0.9, 1.7) : deCerca(f, CERCA, NITIDO));
+  // De las otras fotos del trabajo, la que deja acercarse más. Si no hay otra, la misma, siempre que muestre algo distinto.
+  const [otra] = t.photos.filter((f) => f.photo.id !== foto.id).map((f) => primerPlano(f.photo)).sort((a, b) => b.cara - a.cara);
+  const propia = primerPlano(foto);
+  const elegida = otra ?? (enPantalla(propia) >= enPantalla(general) * VECES ? propia : null);
+  const cerca = elegida && conAire(elegida, ANCHA);
 
   const m = medir(t.word);
   const fotos = general.forma + (cerca?.forma ?? 0);
-  const justa = Math.sqrt((PESO * fotos) / m.k);
-  const e = justa > 0.9 ? 1 : cifra(justa);
+  const e = cifra(Math.min(ALTO, Math.sqrt((PESO * fotos) / m.k)));
   const suma = fotos + m.k * e + AIRE * (cerca ? 2 : 1);
+  const tope = Math.floor(Math.min(general.tope / general.forma, cerca ? cerca.tope / cerca.forma : Infinity, 620));
 
   const lugar = CELULAR / BAJO - m.k - AIRE;
-  const chico = lugar > 0.75 ? rasgo(t, principal, Math.min(2.2, lugar), 200) : null;
+  const chico = lugar > 0.75 ? deCerca(otra?.foto ?? foto, Math.min(2.2, lugar), 200) : null;
   return {
-    t, general, cerca, alReves: i % 2 === 1, e, suma: cifra(suma), tope: Math.floor(Math.min(general.tope / general.forma, cerca ? cerca.tope / cerca.forma : Infinity, 620)),
+    t, general, cerca, alReves: i % 2 === 1, e, suma: cifra(suma), tope,
+    // Cuando la fila ya no puede crecer sin perder nitidez, el ancho que sobra es para el primer plano: muestra más, no más grande.
+    largo: Math.floor(tope * (suma + (cerca ? cerca.forma * (cerca.escala - 1) : 0))),
     parada: plano(foto, 0.8, t.cover.vertical), rasgo: chico, sumaCel: cifra(chico ? m.k + AIRE + chico.forma : m.k),
     k: cifra(m.k), izq: cifra(m.izq), sube: cifra(m.sube),
   };

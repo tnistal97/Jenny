@@ -8,6 +8,8 @@ export interface PageField {
   kind: 'linea' | 'texto' | 'foto';
   max?: number;
   help?: string;
+  /** Admite palabras unidas a un trabajo: «[Un lila](sombra-lila)». En el panel se eligen, no se escriben. */
+  links?: boolean;
   required?: boolean;
 }
 export interface PageDefinition {
@@ -30,7 +32,7 @@ const paginas = {
       { id: 'presentacion', label: 'Quién sos, en dos renglones', kind: 'texto', max: 320, help: 'Va en Inicio, con un enlace a «Sobre Jenny». Vacío, no aparece.' },
       { id: 'trabajosTitulo', label: 'Título de los trabajos', kind: 'linea', max: 60 },
       { id: 'filosofiaTitulo', label: 'Título de tu manera de trabajar', kind: 'linea', max: 90 },
-      { id: 'filosofia', label: 'Tu manera de trabajar', kind: 'texto', max: 700, help: 'Para unir unas palabras con la foto de un trabajo: [Un lila metalizado](sombra-lila-metalizada).' },
+      { id: 'filosofia', label: 'Tu manera de trabajar', kind: 'texto', max: 700, links: true, help: 'Cada trabajo que nombres se ve de cerca debajo del texto.' },
       { id: 'produccionesTitulo', label: 'Título de producciones', kind: 'linea', max: 90 },
       { id: 'producciones', label: 'Texto de producciones', kind: 'texto', max: 400 },
       { id: 'cierreTitulo', label: 'Título del contacto', kind: 'linea', max: 90 },
@@ -41,7 +43,7 @@ const paginas = {
     label: 'Portfolio', path: '/portfolio/', purpose: 'Todos los trabajos.',
     fields: [
       { id: 'titulo', label: 'Título', kind: 'linea', max: 60, required: true },
-      { id: 'bajada', label: 'Bajada', kind: 'linea', max: 200 },
+      { id: 'bajada', label: 'Texto debajo del título', kind: 'linea', max: 200 },
       { id: 'comparadorTitulo', label: 'Título de la comparación', kind: 'linea', max: 60, help: 'El mismo rasgo en trabajos distintos.' },
       { id: 'comparador', label: 'Texto de la comparación', kind: 'linea', max: 200 },
     ],
@@ -50,7 +52,7 @@ const paginas = {
     label: 'Servicios', path: '/servicios/', purpose: 'Qué hacés: maquillaje, peinado y cejas. Cada servicio se edita en «Servicios».',
     fields: [
       { id: 'titulo', label: 'Título', kind: 'linea', max: 90, required: true },
-      { id: 'bajada', label: 'Bajada', kind: 'texto', max: 300 },
+      { id: 'bajada', label: 'Texto debajo del título', kind: 'texto', max: 300 },
     ],
   },
   producciones: {
@@ -58,7 +60,7 @@ const paginas = {
     fields: [
       { id: 'foto', label: 'Foto', kind: 'foto' },
       { id: 'titulo', label: 'Título', kind: 'linea', max: 90, required: true },
-      { id: 'bajada', label: 'Bajada', kind: 'texto', max: 400 },
+      { id: 'bajada', label: 'Texto debajo del título', kind: 'texto', max: 400 },
       { id: 'como', label: 'Cómo trabajás en una producción', kind: 'texto', max: 900 },
       { id: 'presupuestoTitulo', label: 'Título de cómo se presupuesta', kind: 'linea', max: 90 },
       { id: 'presupuesto', label: 'Cómo se presupuesta', kind: 'texto', max: 400 },
@@ -82,7 +84,7 @@ const paginas = {
     label: 'Contacto', path: '/contacto/', purpose: 'Cómo escribirte.',
     fields: [
       { id: 'titulo', label: 'Título', kind: 'linea', max: 90, required: true },
-      { id: 'bajada', label: 'Bajada', kind: 'texto', max: 300 },
+      { id: 'bajada', label: 'Texto debajo del título', kind: 'texto', max: 300 },
     ],
   },
   preguntas: {

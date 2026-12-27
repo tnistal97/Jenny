@@ -4,6 +4,7 @@ import { Disponibilidad } from '@/components/sitio/Disponibilidad';
 import { Titulo } from '@/components/sitio/Letra';
 import { Marco } from '@/components/sitio/Marco';
 import { escribirle, instagramUrl, mensajeGeneral } from '@/components/sitio/navegacion';
+import { phoneText } from '@/domain/pedidos';
 import { breadcrumbs } from '@/lib/seo';
 import { conTilde } from '@/lib/letra';
 import { panelReady, siteUrl } from '@/server/env';
@@ -20,15 +21,18 @@ export default async function Contacto() {
   const { zona, modulos, contacto } = site.settings;
   const instagram = instagramUrl(site);
   const pedir = site.pages.producciones.fields.pedidoTitulo || 'Pedí presupuesto';
+  const wa = escribirle(site, mensajeGeneral('contacto'));
   const datos: Array<[string, React.ReactNode]> = [
+    // El número, escrito: una productora lo copia a la hoja de llamado o se lo pasa a otra persona.
+    ...(contacto.whatsapp ? [['WhatsApp', <a key="w" className="enlace enlace-solo" href={wa.href} data-wa="">{phoneText(contacto.whatsapp)}</a>] as [string, React.ReactNode]] : []),
     ...(zona.neighborhood || zona.mode ? [['Dónde', [zona.address, zona.neighborhood, zona.city, zona.mode].filter(Boolean).join('. ')] as [string, string]] : []),
     ...(contacto.responseTime ? [['Cuándo responde', contacto.responseTime] as [string, string]] : []),
     ...(contacto.email && contacto.emailVisible ? [['Mail', <a key="m" className="enlace enlace-solo" href={`mailto:${contacto.email}`}>{contacto.email}</a>] as [string, React.ReactNode]] : []),
     ...(instagram ? [['Instagram', <a key="i" className="enlace enlace-solo" href={instagram}>@{contacto.instagram}</a>] as [string, React.ReactNode]] : []),
   ];
   return (
-    <Marco site={site} ruta="/contacto/" escribir={escribirle(site, mensajeGeneral('contacto'))} fondo="papel">
-      <ConsultaForm {...destino(site)} pagina="contacto" titulo={fields.titulo ?? 'Contacto'} bajada={fields.bajada} nivel="h1" />
+    <Marco site={site} ruta="/contacto/" escribir={wa} fondo="papel">
+      <ConsultaForm {...destino(site)} referencias={Object.fromEntries(site.projects.map((p) => [p.key, p.title]))} pagina="contacto" titulo={fields.titulo ?? 'Contacto'} bajada={fields.bajada} nivel="h1" />
       {/* El calendario viene apagado. Muestra días, nunca con quién ni dónde trabaja. Elegir uno completa la frase de arriba. */}
       {modulos.agenda && modulos.calendarioPublico && panelReady() && <div className="fechas"><Disponibilidad campo="consulta-fecha" /></div>}
       <section className="puerta" aria-label="Otras maneras">

@@ -1,12 +1,12 @@
 // La puerta de marcas y equipos: una foto de set, para qué trabaja y la hoja de producción.
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import { Colaboraciones } from '@/components/sitio/Colaboraciones';
 import { Creditos } from '@/components/sitio/Creditos';
 import { Cuadro } from '@/components/sitio/Cuadro';
 import { Titulo } from '@/components/sitio/Letra';
 import { Marco } from '@/components/sitio/Marco';
 import { escribirle, MENSAJE_PRODUCCION, parrafos } from '@/components/sitio/navegacion';
+import { Muestra } from '@/components/sitio/Muestra';
 import { PedidoForm } from '@/components/sitio/PedidoForm';
 import { Preguntas } from '@/components/sitio/Preguntas';
 import { encuadre, plano } from '@/lib/encuadre';
@@ -47,7 +47,9 @@ export default async function Producciones() {
         </div>
       </header>
 
-      <Suspense><PedidoForm {...destino(site)} bajada={fields.pedido} referencias={Object.fromEntries(site.projects.map((p) => [p.key, p.title]))} /></Suspense>
+      <Muestra trabajos={site.projects} arriba={t} />
+
+      <PedidoForm {...destino(site)} bajada={fields.pedido} referencias={Object.fromEntries(site.projects.map((p) => [p.key, p.title]))} />
 
       {(fields.como || fields.presupuesto) && (
         <section className="como" aria-labelledby="como">

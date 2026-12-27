@@ -15,7 +15,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 const ANTICIPO = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/api/*', '/panel/*', '/media/*', '/fotos/*', '/images/*'] } }] }, eagerness: 'moderate' }] });
 
 export default async function Layout({ children }: { children: ReactNode }) {
-  for (const letra of ['six-caps', 'special-gothic']) preload(`/tipografias/${letra}.woff2`, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+  for (const letra of ['six-caps-1', 'special-gothic-1']) preload(`/tipografias/${letra}.woff2`, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
   const site = await getSite();
   return (
     // Con base de datos se cuentan los contactos: qué se tocó y desde qué página, nunca quién. Sin ella, nada.
