@@ -88,9 +88,10 @@ const datosDe = (form: HTMLFormElement) => {
 const hoy = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
 
 for (const form of todos<HTMLFormElement>('form[data-form="consulta"]')) {
-  const fecha = form.querySelector<HTMLInputElement>('[name="fecha"]')!;
-  const aviso = form.querySelector('.aviso')!;
-  fecha.addEventListener('change', () => { aviso.textContent = fecha.value && fecha.value < hoy() ? 'Esa fecha ya pasó. Revisá el día y el año.' : ''; });
+  // Cada propuesta puede escribir su propio formulario con estos mismos nombres: ningún campo es imprescindible.
+  const fecha = form.querySelector<HTMLInputElement>('[name="fecha"]');
+  const aviso = form.querySelector('.aviso');
+  fecha?.addEventListener('change', () => { if (aviso) aviso.textContent = fecha.value && fecha.value < hoy() ? 'Esa fecha ya pasó. Revisá el día y el año.' : ''; });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const { uno, varios } = datosDe(form);

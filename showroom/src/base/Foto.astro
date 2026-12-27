@@ -1,6 +1,6 @@
 ---
 // Una foto con todos sus tamaños. No recorta por CSS salvo que se pida `cubrir`: los encuadres ya vienen hechos.
-import { foto, srcFoto, vista } from './contenido';
+import { anchoLegible, foto, srcFoto, vista } from './contenido';
 
 interface Props {
   id: string;
@@ -34,4 +34,5 @@ const estilo = [`background-color:${v.color}`, ...(cubrir ? ['width:100%', 'heig
   decoding={prioridad ? 'sync' : 'async'}
   class:list={['foto', clase]}
   style={estilo}
+  data-hasta={anchoLegible(id, cual)}
 />
