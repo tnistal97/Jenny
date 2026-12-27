@@ -1,0 +1,32 @@
+/* B · Celebrity & Fashion Artist — «El crédito es el titular». Contrastes medidos: ver 03-direccion-de-arte.md */
+@font-face{font-family:"Six Caps";src:url("../fuentes/six-caps-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Special Gothic Variable";src:url("../fuentes/special-gothic-latin-wght-normal.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{
+  /* Color: la noche de F05, el flash y el semáforo que aparece en F05 y F11 */
+  --b-noche:#020202;        /* fondo general; es el negro exacto del borde de F05 */
+  --b-luz:#f1efe9;          /* texto y palabras */
+  --b-gris:#a3a19a;         /* roles, datos secundarios, lo que falta */
+  --b-rojo:#ff4630;         /* SOLO lo que hizo Jenny en cada equipo */
+  --b-hoja:#efede6;         /* hoja de producción */
+  --b-hoja-tinta:#0b0b0b;
+  --b-hoja-media:#55534d;
+  --b-filete:#ffffff33;
+
+  --b-display:"Six Caps","League Gothic","Arial Narrow",sans-serif;
+  --b-texto:"Special Gothic Variable","Franklin Gothic Medium",system-ui,sans-serif;
+
+  /* Alto de fila: foto y palabra miden lo mismo. Cuerpo = alto / .844 (altura de mayúscula de Six Caps) */
+  --b-fila:clamp(13.5rem,8.3rem + 21.3vw,27.5rem);        /* 216 → 440 */
+  --b-t-palabra:calc(var(--b-fila)/.844);
+  --b-t-credito:clamp(3rem,1.6rem + 5.7vw,6.5rem);        /* 48 → 104 */
+  --b-t-menu:clamp(2.75rem,.65rem + 4.55vw,4.75rem);      /* 44 → 76 */
+  --b-t-bajada:clamp(1.1875rem,1.1rem + .35vw,1.4375rem); /* 19 → 23 */
+  --b-t-texto:1.0625rem;                                  /* 17 */
+  --b-t-nota:.9375rem;                                    /* 15 */
+
+  --b-margen:clamp(.875rem,.4rem + 1.9vw,2.5rem);         /* 14 → 40 */
+  --b-calle:clamp(.375rem,.2rem + .7vw,.75rem);
+  --b-bloque:clamp(4rem,2.5rem + 6.1vw,8rem);
+
+  --b-corte:0ms;            /* corte directo: no hay transiciones en ningún lado */
+}

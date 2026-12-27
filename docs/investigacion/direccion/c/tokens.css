@@ -1,0 +1,32 @@
+/* C · Personal Brand Signature — «El pincel firma». Contrastes medidos: ver 03-direccion-de-arte.md */
+@font-face{font-family:"Ysabeau Variable";src:url("../fuentes/ysabeau-latin-wght-normal.woff2") format("woff2");font-weight:1 1000;font-style:normal;font-display:swap}
+@font-face{font-family:"Ysabeau Variable";src:url("../fuentes/ysabeau-latin-wght-italic.woff2") format("woff2");font-weight:1 1000;font-style:italic;font-display:swap}
+:root{
+  /* Color: el verde del vidrio del espejo (F06, F07, F09). Opuesto al rubor: la piel se ve más viva */
+  --c-espejo:#d5dece;           /* fondo general */
+  --c-espejo-hondo:#c3d0bd;     /* consulta */
+  --c-tinta:#15170f;            /* texto, firma, líneas fuera de la foto */
+  --c-tinta-media:#3b4133;      /* texto secundario */
+  --c-linea-foto:#ffffff;       /* líneas y anillos dentro de la foto */
+  --c-labio:#bf4a41;            /* labio de F09: solo el botón principal, con texto blanco */
+  --c-filete:#15170f4d;
+
+  --c-letra:"Ysabeau Variable","Gill Sans",Optima,Candara,sans-serif;
+
+  /* Ysabeau tiene ojo chico (x = 0,42): el texto corrido va a 20 px, que equivale a 17 px de una sans común */
+  --c-t-titulo:clamp(3rem,2.07rem + 3.96vw,5.625rem);     /* 48 → 90 */
+  --c-t-obra:clamp(1.875rem,1.6rem + 1.14vw,2.625rem);    /* 30 → 42 */
+  --c-t-frase:clamp(2rem,1.55rem + 1.9vw,3.25rem);        /* 32 → 52 */
+  --c-t-nota:clamp(1.25rem,1.2rem + .19vw,1.375rem);      /* 20 → 22, itálica */
+  --c-t-texto:1.25rem;                                    /* 20 */
+  --c-t-menor:1.0625rem;                                  /* 17 */
+
+  --c-trazo:1.5px;
+  --c-pincel:.154;              /* inclinación del pincel de F09 (dx/dy) = 8,7° */
+  --c-margen:clamp(1.125rem,.5rem + 2.5vw,2.75rem);       /* 18 → 44 */
+  --c-bloque:clamp(5rem,3.2rem + 7.6vw,10rem);
+
+  --c-curva:cubic-bezier(.45,.05,.2,1);
+  --c-dibujo:700ms;
+}
+@media (prefers-reduced-motion:reduce){:root{--c-dibujo:0ms}}

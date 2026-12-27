@@ -38,7 +38,7 @@ const CODIFICAR = {
 const leer = (ruta) => readFile(join(RAIZ, ruta), 'utf8');
 const [textoCatalogo, textoProyectos, esteArchivo] = await Promise.all([leer('contenido/fotos/catalogo.json'), leer('contenido/proyectos.json'), readFile(fileURLToPath(import.meta.url), 'utf8')]);
 const catalogo = JSON.parse(textoCatalogo);
-const { proyectos, matriz } = JSON.parse(textoProyectos);
+const { proyectos, matriz, fotos: fichas } = JSON.parse(textoProyectos);
 const fotos = (Array.isArray(catalogo) ? catalogo : catalogo.fotos).filter((f) => f.autorizacion !== 'no-usar');
 
 const clave = createHash('sha256').update([textoCatalogo, textoProyectos, esteArchivo, formatos.join(), anchos.join(), sharp.versions.vips].join('\0')).digest('hex').slice(0, 16);
@@ -61,6 +61,11 @@ function vistasDe(foto) {
   const vistas = [{ id: 'completa', nombre: 'Foto entera', x: 0, y: 0, ancho: foto.ancho, alto: foto.alto, alt: foto.alt }];
   for (const r of foto.recortes ?? []) vistas.push(r);
   const id = foto.id.toUpperCase();
+  // Las tapas de la galería: parada (4:5) y acostada (3:2), encuadradas alrededor de la cara.
+  for (const forma of ['vertical', 'horizontal']) {
+    const tapa = fichas?.[id]?.tapas?.[forma];
+    if (tapa) vistas.push({ id: `tapa-${forma}`, nombre: `Tapa ${forma}`, alt: fichas[id].alt ?? foto.alt, ...enPixeles(tapa, foto) });
+  }
   for (const p of proyectos) {
     for (const d of p.detalles.filter((x) => x.foto === id)) {
       vistas.push({ id: `detalle-${d.rasgo}`, nombre: d.epigrafe, alt: d.alt ?? `Detalle: ${d.epigrafe[0].toLowerCase()}${d.epigrafe.slice(1)}`, ...enPixeles(d.recorte, foto) });
@@ -123,12 +128,13 @@ for (const foto of fotos) {
 
   // Imagen para compartir: 1200 × 630 alrededor del punto de interés, sin agrandar la foto.
   tareas.push(async () => {
-    const preparada = foto.recortes?.find((r) => r.id === 'compartir');
+    const tapa = fichas?.[foto.id.toUpperCase()]?.tapas?.compartir;
+    const preparada = tapa ? enPixeles(tapa, foto) : foto.recortes?.find((r) => r.id === 'compartir');
     const razon = 1200 / 630;
-    const w = preparada ? preparada.ancho : Math.min(W, Math.round(H * razon));
+    const w = preparada ? Math.round(preparada.ancho) : Math.min(W, Math.round(H * razon));
     const h = Math.round(w / razon);
-    const left = preparada ? preparada.x : Math.round(Math.min(W - w, Math.max(0, (foto.foco.x / 100) * W - w / 2)));
-    const top = preparada ? preparada.y : Math.round(Math.min(H - h, Math.max(0, (foto.foco.y / 100) * H - h * 0.45)));
+    const left = preparada ? Math.round(preparada.x) : Math.round(Math.min(W - w, Math.max(0, (foto.foco.x / 100) * W - w / 2)));
+    const top = preparada ? Math.round(preparada.y) : Math.round(Math.min(H - h, Math.max(0, (foto.foco.y / 100) * H - h * 0.45)));
     const datos = await sharp(derecha.data).extract({ left, top, width: Math.min(w, W - left), height: Math.min(h, H - top) }).resize(Math.min(1200, w), Math.round(Math.min(1200, w) / razon), { fit: 'fill' }).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
     const nombre = `${foto.id}-compartir.${huella(datos)}.jpg`;
     entrada.compartir = nombre;

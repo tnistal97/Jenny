@@ -236,6 +236,7 @@
       "creditos": [
         { "rol": "Maquillaje", "nombre": "Jenny Rojas", "cuenta": "@jennyrojas.makeup", "verificado": false },
         { "rol": "En la foto", "nombre": "Cami Mayan", "cuenta": "@camimayan", "verificado": false },
+        { "rol": "Peinado", "nombre": null, "cuenta": null, "verificado": false },
         { "rol": "Fotografía", "nombre": null, "cuenta": null, "verificado": false }
       ],
       "instagram": "https://www.instagram.com/p/DXSTujlltiP/",

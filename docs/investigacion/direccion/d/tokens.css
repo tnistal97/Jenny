@@ -1,0 +1,46 @@
+/* D · Luxury Beauty Experience — «Luz en escalones». Contrastes medidos: ver 03-direccion-de-arte.md */
+@font-face{font-family:"Fahkwang";src:url("../fuentes/fahkwang-latin-200-normal.woff2") format("woff2");font-weight:200;font-display:swap}
+@font-face{font-family:"Fahkwang";src:url("../fuentes/fahkwang-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Fahkwang";src:url("../fuentes/fahkwang-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
+:root{
+  --d-tinta:#0e161b;
+  --d-tinta-media:#2b3a43;
+  --d-claro:#f6f8f8;
+
+  /* Cinco luces. Cada una: campo (fondo del texto) y tres escalones, del más lejano (3) al pegado a la foto (1) */
+  --d-ventana:#a9bdc9; --d-ventana-3:#b9cad4; --d-ventana-2:#cddae1; --d-ventana-1:#e6eef2;
+  --d-sol:#f1da85;     --d-sol-3:#f5e4a3;     --d-sol-2:#f9efc6;     --d-sol-1:#fdf9e9;
+  --d-flash:#d3d5d9;   --d-flash-3:#e1e2e5;   --d-flash-2:#f0f1f2;   --d-flash-1:#ffffff;
+  --d-espejo:#3f3d2b;  --d-espejo-3:#545138;  --d-espejo-2:#77724c;  --d-espejo-1:#aba46f;
+  --d-noche:#020202;   --d-noche-1:#22304c;   /* de noche hay un solo escalón */
+
+  --d-letra:"Fahkwang","Segoe UI",sans-serif;
+  --d-t-titulo:clamp(2.75rem,1.92rem + 3.43vw,5rem);      /* 44 → 80, peso 200 */
+  --d-t-luz:clamp(3.25rem,1.96rem + 5.5vw,7rem);          /* 52 → 112, peso 200 */
+  --d-t-pregunta:clamp(1.875rem,1.44rem + 1.8vw,3.125rem);/* 30 → 50, peso 200 */
+  --d-t-campo:clamp(1.25rem,1.16rem + .38vw,1.5rem);      /* 20 → 24 */
+  --d-t-bajada:clamp(1.0625rem,1rem + .27vw,1.25rem);     /* 17 → 20 */
+  --d-t-texto:1.0625rem;                                  /* 17 */
+  --d-t-menor:.9375rem;                                   /* 15 */
+
+  --d-margen:clamp(1.25rem,.4rem + 3.5vw,3.5rem);         /* 20 → 56 */
+  /* Escalones: 1, 2 y 3,7 veces la base */
+  --d-escalon:clamp(1.0625rem,.62rem + 1.81vw,2.25rem);   /* 17 → 36 */
+
+  --d-curva:cubic-bezier(.3,0,.1,1);
+  --d-lenta:900ms; --d-corta:240ms;
+}
+@media (prefers-reduced-motion:reduce){:root{--d-lenta:0ms;--d-corta:0ms}}
+
+/* La luz: tres franjas planas que salen de la foto y se apagan hacia el texto.
+   --hacia: -1 si la luz sale hacia la izquierda, 1 si sale hacia la derecha. Con .d-luz--dos salen para los dos lados. */
+.d-luz{position:relative;--e:var(--d-escalon);
+  box-shadow:
+    calc(var(--hacia)*1*var(--e))   0 0 0 var(--l1),
+    calc(var(--hacia)*3*var(--e))   0 0 0 var(--l2),
+    calc(var(--hacia)*6.7*var(--e)) 0 0 0 var(--l3)}
+.d-luz--dos{
+  box-shadow:
+    calc(-1*var(--e))   0 0 0 var(--l1), calc(1*var(--e))   0 0 0 var(--l1),
+    calc(-3*var(--e))   0 0 0 var(--l2), calc(3*var(--e))   0 0 0 var(--l2),
+    calc(-6.7*var(--e)) 0 0 0 var(--l3), calc(6.7*var(--e)) 0 0 0 var(--l3)}

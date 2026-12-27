@@ -1,0 +1,35 @@
+/* A · Editorial Beauty — «La línea de cejas». Contrastes medidos: ver 03-direccion-de-arte.md */
+@font-face{font-family:"Noto Serif Display Cond";src:url("../fuentes/noto-serif-display-condensada-latin.woff2") format("woff2");font-weight:300 500;font-display:swap}
+@font-face{font-family:"Schibsted Grotesk Variable";src:url("../fuentes/schibsted-grotesk-latin-wght-normal.woff2") format("woff2");font-weight:400 900;font-display:swap}
+:root{
+  /* Color: el fondo de papel del estudio de F03 sigue en la página */
+  --a-fondo:#b8bdc6;            /* papel de estudio; fondo general */
+  --a-fondo-alto:#d2ced9;       /* campos, sobre lila */
+  --a-lila:#b6b1bf;             /* sombra lila de F03: solo consulta y servicio */
+  --a-tinta:#14131a;            /* texto, logotipo, botón */
+  --a-tinta-media:#33323d;      /* texto secundario */
+  --a-luz:#f2f3f6;              /* texto sobre tinta */
+  --a-filete:#14131a59;         /* línea de cejas y divisiones, nunca texto */
+
+  --a-display:"Noto Serif Display Cond","Noto Serif Display",Georgia,serif;
+  --a-texto:"Schibsted Grotesk Variable",system-ui,sans-serif;
+
+  /* Escala fluida 390 → 1440 */
+  --a-t-titulo:clamp(4.25rem,2.33rem + 7.88vw,9.75rem);   /* 68 → 156 */
+  --a-t-seccion:clamp(3rem,1.9rem + 4.5vw,6rem);          /* 48 → 96 */
+  --a-t-obra:clamp(1.75rem,1.6rem + .61vw,2.25rem);       /* 28 → 36 */
+  --a-t-bajada:clamp(1.1875rem,1.12rem + .3vw,1.375rem);  /* 19 → 22 */
+  --a-t-texto:1.0625rem;                                  /* 17 */
+  --a-t-nota:.9375rem;                                    /* 15 */
+
+  --a-margen:clamp(1.25rem,.32rem + 3.81vw,3.75rem);      /* 20 → 60 */
+  --a-calle:clamp(.5rem,.25rem + 1vw,1.25rem);            /* entre fotos */
+  --a-bloque:clamp(5rem,3.1rem + 7.6vw,10rem);            /* entre secciones */
+
+  /* La regla: altura fija de la línea de cejas dentro de cada fila */
+  --a-linea:clamp(8.5rem,6.55rem + 7.98vw,13.75rem);      /* 136 → 220 */
+
+  --a-curva:cubic-bezier(.2,.7,.1,1);
+  --a-corta:180ms; --a-media:520ms;
+}
+@media (prefers-reduced-motion:reduce){:root{--a-corta:0ms;--a-media:0ms}}

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lámina A · La línea de cejas</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+*{box-sizing:border-box;margin:0}
+html{overflow-x:clip;background:var(--a-fondo);color:var(--a-tinta);-webkit-text-size-adjust:100%}
+body{font:400 var(--a-t-texto)/1.5 var(--a-texto);overflow-x:hidden}
+img{display:block;width:100%;height:auto}
+a{color:inherit}
+svg{fill:currentColor}
+h2,h3{text-wrap:balance;font-family:var(--a-display);font-weight:340;letter-spacing:-.012em;line-height:.94}
+:focus-visible{outline:3px solid var(--a-tinta);outline-offset:4px}
+
+/* Enlace: el subrayado es un trazo que se afina, como el final de un delineado */
+.trazo{text-decoration:none;padding-bottom:7px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M0 1.2C30 .2 70 1 100 3.4C70 3.2 30 4.6 0 5.4Z' fill='%2314131a'/%3E%3C/svg%3E") 0 100%/100% 5px no-repeat;transition:background-size var(--a-corta) var(--a-curva)}
+.trazo:hover{background-size:100% 8px}
+.boton{display:inline-block;background:var(--a-tinta);color:var(--a-luz);font-weight:500;font-size:1.0625rem;line-height:1.2;padding:18px 26px;text-decoration:none;border:0;border-radius:0;cursor:pointer;font-family:inherit}
+.boton:hover{background:#2c2a38}
+
+/* ---------- Portada ---------- */
+.portada{position:relative;aspect-ratio:1440/820;overflow:hidden}
+.portada picture img{position:absolute;inset:0;width:100%;height:auto}
+.portada .nombre{position:absolute;inset:0;width:100%;height:100%}
+.menu{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;padding:20px var(--a-margen) 0;font-size:1.0625rem;font-weight:500}
+.menu ul{display:flex;gap:30px;padding:0;list-style:none}
+.menu a{text-decoration:none;display:block;padding:6px 0}
+.menu a:hover{text-decoration:underline;text-underline-offset:5px}
+.oficio{position:absolute;left:var(--a-margen);bottom:44px;font-family:var(--a-display);font-weight:360;font-size:2.25rem;line-height:1.08;letter-spacing:-.005em}
+.accion{position:absolute;right:var(--a-margen);bottom:44px;display:grid;justify-items:end;gap:22px}
+.nombre .ceja{transition:transform var(--a-corta) var(--a-curva)}
+.nombre:hover g:first-child .ceja{transform:translateY(-34px)}
+.cel{display:none!important}
+
+/* ---------- Fila colgada de la línea ---------- */
+.fila-cabeza{display:flex;align-items:baseline;justify-content:space-between;padding:calc(var(--a-bloque)*.62) var(--a-margen) 0;gap:40px}
+.fila-cabeza h2{font-size:var(--a-t-seccion)}
+.filtros{display:flex;gap:30px;padding:0;list-style:none;font-weight:500}
+.filtros a{text-decoration:none;position:relative;display:block;padding-top:16px}
+.filtros a[aria-current]::before{content:"";position:absolute;left:-4px;right:-4px;top:0;height:11px;background:currentColor;clip-path:path("M0 11C10 3 22 0 34 0 48 0 58 3 66 5L64 11C54 7 44 4.6 33 4.6 20 4.6 9 7 0 11Z")}
+.fila{position:relative;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;display:flex;align-items:flex-start;gap:var(--a-calle);padding:0 var(--a-margen) 0;margin-top:0}
+.fila::before{content:"";position:absolute;left:0;right:0;top:var(--a-linea);border-top:1px solid var(--a-filete)}
+.obra{position:relative;flex:none;width:calc(var(--an)*1vw/14.4);margin-top:calc(var(--a-linea) - var(--an)*1vw/14.4*var(--al)*var(--ceja))}
+.obra h3{font-size:var(--a-t-obra);margin-top:14px;font-weight:360;line-height:1}
+.obra p{font-size:var(--a-t-nota);margin-top:6px;color:var(--a-tinta-media);line-height:1.4}
+.obra a{text-decoration:none}
+
+/* ---------- Ficha ---------- */
+.ficha{padding-top:var(--a-bloque)}
+.franja{display:block;width:100%;object-fit:cover}
+.ficha .cuerpo{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;padding:34px var(--a-margen) 0}
+.ficha h2{grid-column:1/-1;font-size:var(--a-t-titulo);margin-left:-.03em}
+.ficha .entera{grid-column:1/6;margin-top:56px;height:calc(100% - 56px);object-fit:cover}
+.ficha .datos{grid-column:7/13;margin-top:56px;display:flex;flex-direction:column}
+.ficha .datos>p{font-size:var(--a-t-bajada);line-height:1.45;max-width:31em}
+.creditos{margin:44px 0 0;border-top:1px solid var(--a-tinta)}
+.creditos div{display:grid;align-items:baseline;grid-template-columns:9.5em 1fr auto;gap:16px;padding:13px 0;border-bottom:1px solid var(--a-filete)}
+.creditos dt{color:var(--a-tinta-media)}
+.creditos dd{margin:0;font-weight:500}
+.creditos small{font-size:var(--a-t-nota);font-weight:400;color:var(--a-tinta-media)}
+.ficha .detalle{display:grid;grid-template-columns:1fr 1fr;gap:var(--a-calle);margin-top:auto;padding-top:48px}
+.ficha .pedir{margin-top:34px}
+
+/* ---------- Siguientes: franjas de mirada ---------- */
+.miradas{padding-top:var(--a-bloque)}
+.miradas a{display:block;text-decoration:none}
+.miradas h3{font-size:clamp(2rem,1.65rem + 1.4vw,3rem);padding:13px var(--a-margen) 17px;line-height:1}
+.miradas .ventana{height:var(--alto);overflow:hidden;transition:height var(--a-media) var(--a-curva)}
+.miradas .ventana img{height:100%;object-fit:cover;object-position:50% var(--pos)}
+
+.miradas a:hover .ventana,.miradas a:focus-visible .ventana{height:calc(var(--alto)*1.7)}
+
+/* ---------- Servicio y consulta ---------- */
+.consulta{margin-top:var(--a-bloque);background:var(--a-lila);display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;padding:96px var(--a-margen) 104px}
+.oficios{grid-column:1/7;list-style:none;padding:0;font-family:var(--a-display);font-weight:320;font-size:clamp(5rem,2.5rem + 10.2vw,11.5rem);line-height:.94;letter-spacing:-.02em}
+.oficios a{text-decoration:none;position:relative;display:inline-block}
+.oficios li:not([data-activo]) a{color:var(--a-tinta-media)}
+.oficios svg{position:absolute;width:.56em;height:auto;left:.8em;top:.07em}
+.pedido{grid-column:7/13}
+.pedido h2{font-size:clamp(2.25rem,1.9rem + 1.5vw,3.25rem);line-height:1.02;font-weight:360}
+.muestra{aspect-ratio:3.54;object-fit:cover;margin-bottom:34px}
+.pedido>p{font-size:var(--a-t-bajada);line-height:1.45;margin-top:18px;max-width:30em}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:26px 24px;margin-top:38px}
+.campos label{display:block;font-size:var(--a-t-nota);font-weight:500}
+.campos input,.campos select{display:block;width:100%;margin-top:6px;font:400 1.125rem/1.3 var(--a-texto);color:var(--a-tinta);background:var(--a-fondo-alto);border:0;border-bottom:2px solid var(--a-tinta);border-radius:0;padding:14px 14px;height:54px;appearance:none}
+.campos .ancho{grid-column:1/-1}
+.campos .boton{justify-self:start}
+.campos ::placeholder{color:#4a4954;opacity:1}
+
+@media (max-width:760px){
+  .no-celular{display:none!important}
+  .cel{display:block!important}
+  .portada{aspect-ratio:auto;height:844px;display:flex;flex-direction:column}
+  .retrato{position:relative;height:624px;overflow:hidden;background:#b1b5be}
+  .retrato>img{position:absolute;left:0;top:92px;width:100%}
+  .retrato nav{position:relative;display:flex;justify-content:space-between;padding:18px var(--a-margen) 0;font-weight:500}
+  .retrato nav a{text-decoration:none;padding:11px 0;margin:-11px 0}
+  .retrato>svg{position:relative;display:block;width:calc(100% - 28px);margin:12px 14px 0}
+  .oficio{position:static;font-size:1.875rem;padding:24px var(--a-margen) 0;line-height:1.1}
+  .cel.barra{margin-top:auto;display:grid!important;grid-template-columns:1fr auto;background:var(--a-tinta);color:var(--a-luz)}
+  .barra a{color:inherit;text-decoration:none;font-weight:500;padding:19px var(--a-margen);line-height:1.2}
+  .barra a+a{border-left:1px solid #ffffff40}
+
+  .fila-cabeza{display:block}
+  .filtros{gap:24px;margin-top:18px}
+  .obra{width:calc(var(--anc)*1px);margin-top:calc(var(--a-linea) - var(--anc)*1px*var(--al)*var(--ceja))}
+
+  .ficha .cuerpo{display:block;padding-top:22px}
+  .ficha .entera,.ficha .datos{margin-top:30px;height:auto}
+  .creditos div{grid-template-columns:7em 1fr;row-gap:0}
+  .creditos small{grid-column:2}
+  .ficha .detalle{padding-top:34px}
+  .consulta{display:block;padding-top:64px;padding-bottom:72px}
+  .pedido{margin-top:52px}
+  .campos{grid-template-columns:1fr}
+  .campos .boton{width:100%;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<header class="portada">
+  <!-- Escritorio: cinco letras, la cara, cinco letras -->
+  <picture class="no-celular"><img src="../fotos/f03-entera.webp" alt="Mujer de frente con sombra lila metalizada, cejas peinadas hacia arriba, ondas negras y abrigo negro, sobre fondo gris de estudio"></picture>
+  <svg class="nombre no-celular" viewBox="0 0 1440 820" role="img" aria-label="Jenny Rojas"><g transform="translate(58 471) scale(0.221)"><path d="M1.1 240V230H6.8Q35.3 230 54.6 212.9Q74 195.7 84.5 154.7Q95 113.6 95 40.8V-452.9Q95 -484.5 89.7 -500.1Q84.4 -515.7 72 -520.9Q59.6 -526 36.8 -526H28V-536H165.9V15.1Q165.9 105.4 145.8 154.1Q125.7 202.8 91.3 221.4Q56.8 240 13.7 240ZM468.9 10Q381.4 10 334.5 -61.4Q287.6 -132.7 287.6 -262.7Q287.6 -403.7 332.8 -474Q378 -544.2 459.9 -544.2Q538.4 -544.2 579.9 -478.5Q621.5 -412.8 621.5 -296.1V-279.2H357.8Q357.8 -180 372.2 -118.5Q386.6 -57 414.2 -29.2Q441.7 -1.5 481.7 -1.5Q510.7 -1.5 532.1 -14.1Q553.5 -26.7 566.8 -52.5Q580.2 -78.3 585.2 -116.5Q595.4 -113.7 600.9 -106.5Q606.5 -99.4 606.5 -88.5Q606.5 -68.8 591.5 -45.6Q576.5 -22.5 546 -6.2Q515.4 10 468.9 10ZM552 -289.2Q551.7 -373.7 542.5 -427.9Q533.4 -482 513.7 -508.1Q494.1 -534.2 459.9 -534.2Q426.7 -534.2 404.4 -508.4Q382 -482.5 370.5 -428.8Q359.1 -375 357.8 -289.2ZM683.9 0V-10H690.5Q718.5 -10 732.2 -14.9Q745.8 -19.7 750.2 -35.7Q754.5 -51.7 754.5 -83.8V-454.6Q754.5 -486.7 750.2 -501.6Q745.8 -516.5 732.5 -521.3Q719.3 -526 691.9 -526H686.9V-536H823.7V-439H825.7Q834.7 -470.5 850.4 -494.1Q866 -517.6 890.4 -530.9Q914.7 -544.2 948.2 -544.2Q1016.2 -544.2 1047.3 -500.3Q1078.4 -456.5 1078.4 -360.8V-83.8Q1078.4 -51.7 1082.7 -36.1Q1087.1 -20.5 1099.9 -15.2Q1112.6 -10 1138 -10H1142V0H1008.2V-368.4Q1008.2 -445.4 990 -484Q971.9 -522.6 927.1 -522.6Q898.5 -522.6 875.2 -504.1Q851.9 -485.6 838.3 -445.3Q824.7 -405 824.7 -338.8V-82.4Q824.7 -51 829.1 -35.4Q833.5 -19.7 846.7 -14.9Q860 -10 886.4 -10H891.6V0ZM1187.9 0V-10H1194.5Q1222.5 -10 1236.2 -14.9Q1249.8 -19.7 1254.2 -35.7Q1258.5 -51.7 1258.5 -83.8V-454.6Q1258.5 -486.7 1254.2 -501.6Q1249.8 -516.5 1236.5 -521.3Q1223.3 -526 1195.9 -526H1190.9V-536H1327.7V-439H1329.7Q1338.7 -470.5 1354.4 -494.1Q1370 -517.6 1394.4 -530.9Q1418.7 -544.2 1452.2 -544.2Q1520.2 -544.2 1551.3 -500.3Q1582.4 -456.5 1582.4 -360.8V-83.8Q1582.4 -51.7 1586.7 -36.1Q1591.1 -20.5 1603.9 -15.2Q1616.6 -10 1642 -10H1646V0H1512.2V-368.4Q1512.2 -445.4 1494 -484Q1475.9 -522.6 1431.1 -522.6Q1402.5 -522.6 1379.2 -504.1Q1355.9 -485.6 1342.3 -445.3Q1328.7 -405 1328.7 -338.8V-82.4Q1328.7 -51 1333.1 -35.4Q1337.5 -19.7 1350.7 -14.9Q1364 -10 1390.4 -10H1395.6V0ZM1681.2 225.6Q1722.3 225.6 1752.3 217.6Q1782.4 209.5 1804.7 187.9Q1827 166.2 1845.3 127.4Q1863.6 88.6 1881.1 27.2L1712.5 -467.4Q1703.5 -494.2 1697.5 -506.6Q1691.5 -519 1682.9 -522.5Q1674.4 -526 1657 -526H1653.1V-536H1836.1V-526H1830.9Q1798.3 -526 1787 -520.9Q1775.8 -515.8 1775.8 -502.1Q1775.8 -492.6 1780.6 -476Q1785.4 -459.3 1792.6 -436.6L1859.3 -229.4Q1869.6 -195.5 1876.4 -174.5Q1883.1 -153.5 1888.3 -138Q1893.5 -122.5 1898 -105.8Q1902.5 -89.2 1909.1 -65Q1916.4 -92.1 1926.8 -131.7Q1937.3 -171.3 1948.4 -212.4L2011.1 -439.8Q2017.8 -465 2020.9 -480.1Q2023.9 -495.2 2023.9 -503.3Q2023.9 -514.3 2015.7 -520.1Q2007.5 -526 1976.5 -526H1952.7V-536H2090.3V-526H2085.3Q2067.3 -526 2057.2 -520.5Q2047.1 -515 2040.2 -498.8Q2033.4 -482.6 2024.1 -449.3L1891.8 30Q1875.1 91.5 1855.8 131.6Q1836.5 171.7 1813.5 194.3Q1790.5 216.8 1760.5 226.2Q1730.4 235.6 1692.4 235.6H1681.2Z"/><path class="ceja" d="M282.0 -676.0L270.0 -750.0C198.0 -778.0 112.0 -812.0 40.0 -800.0C-36.0 -786.0 -98.0 -736.0 -132.0 -682.0C-84.0 -720.0 -28.0 -748.0 38.0 -750.0C116.0 -752.0 196.0 -714.0 282.0 -676.0Z"/></g><g transform="translate(995 471) scale(0.221)"><path d="M27.3 0V-10H28.3Q57.1 -10 70.7 -14.7Q84.4 -19.5 89.1 -35.2Q93.8 -51 93.8 -82.4V-454.4Q93.8 -486.7 89.5 -501.6Q85.1 -516.5 71.2 -521.3Q57.3 -526 28.9 -526H25.9V-536H163.7V-418.5H165.7Q174.7 -455.4 188.5 -484Q202.2 -512.5 224.3 -529Q246.4 -545.5 278.6 -545.5Q316 -545.5 334.8 -525.8Q353.5 -506.1 353.5 -475.3Q353.5 -447.8 339.3 -432.7Q325 -417.5 297 -417.5Q297 -475.7 288.4 -498.4Q279.7 -521 255 -521Q234.4 -521 217.8 -506Q201.2 -491.1 189.4 -462.1Q177.5 -433.1 171.1 -390.8Q164.7 -348.5 164.7 -292.9V-82.4Q164.7 -51 169.5 -35.2Q174.2 -19.5 189.2 -14.7Q204.2 -10 233.7 -10H244.7V0ZM588.9 10Q503.7 10 456.2 -57.7Q408.6 -125.5 408.6 -267.7Q408.6 -407.2 453.3 -475.7Q498 -544.2 590.9 -544.2Q679.6 -544.2 724.8 -475.2Q769.9 -406.2 769.9 -267.7Q769.9 -124.2 724.1 -57.1Q678.3 10 588.9 10ZM589.9 0Q630.6 0 654.6 -27.3Q678.6 -54.6 688.8 -113.8Q699 -172.9 699 -267.7Q699 -364.5 688.7 -423Q678.4 -481.5 654.4 -507.9Q630.4 -534.2 588.9 -534.2Q549.2 -534.2 525 -507.9Q500.9 -481.5 490.6 -423Q480.3 -364.5 480.3 -267.7Q480.3 -172.6 491.7 -113.6Q503.2 -54.6 527.5 -27.3Q551.7 0 589.9 0ZM815.1 240V230H820.8Q849.3 230 868.6 212.9Q888 195.7 898.5 154.7Q909 113.6 909 40.8V-452.9Q909 -484.5 903.7 -500.1Q898.4 -515.7 886 -520.9Q873.6 -526 850.8 -526H842V-536H979.9V15.1Q979.9 105.4 959.8 154.1Q939.7 202.8 905.3 221.4Q870.8 240 827.7 240ZM1216.1 10Q1163.9 10 1130.9 -28.2Q1097.8 -66.4 1097.8 -141Q1097.8 -218.6 1141.7 -255.8Q1185.5 -293 1276 -297L1340.5 -300V-389.2Q1340.5 -444.4 1332.8 -475.7Q1325.1 -507.1 1308.7 -520.6Q1292.4 -534.2 1265.2 -534.2Q1225 -534.2 1206.7 -502.6Q1188.5 -471 1188.5 -389.9Q1160.3 -389.9 1144.9 -402.9Q1129.5 -415.8 1129.5 -442.9Q1129.5 -473.1 1147.2 -495.7Q1164.8 -518.4 1197.3 -531.3Q1229.7 -544.2 1271.8 -544.2Q1340.7 -544.2 1376 -504.9Q1411.4 -465.6 1411.4 -370.4V-88.6Q1411.4 -54.5 1415.9 -37.8Q1420.4 -21 1430.9 -15.5Q1441.4 -10 1460.4 -10H1462.4V0H1342.5V-100.4H1340.5Q1330.2 -65 1312.3 -40.2Q1294.4 -15.4 1270.2 -2.7Q1246.1 10 1216.1 10ZM1237.7 -10.8Q1268.5 -10.8 1291.4 -33.4Q1314.3 -55.9 1327.4 -94.6Q1340.5 -133.4 1340.5 -181.5V-290L1290.1 -287Q1221.7 -283 1195.2 -246.9Q1168.7 -210.8 1168.7 -140.2Q1168.7 -96.5 1176.3 -67.5Q1183.8 -38.6 1199.2 -24.7Q1214.5 -10.8 1237.7 -10.8ZM1662.8 10Q1614.5 10 1585.2 -6.1Q1555.8 -22.3 1542.9 -47.1Q1529.9 -72 1529.9 -97.2Q1529.9 -116.5 1536.1 -128.6Q1542.3 -140.6 1552.6 -146.4Q1563 -152.1 1574.8 -152.1Q1574.8 -99.3 1583.7 -65.7Q1592.5 -32.2 1612.8 -16.1Q1633 0 1665.7 0Q1710.3 0 1735.6 -28Q1761 -55.9 1761 -113.4Q1761 -146 1751.2 -166.5Q1741.5 -187 1720.5 -204.1Q1699.6 -221.2 1665.4 -242.5Q1628.5 -265.5 1601.1 -286.5Q1573.7 -307.5 1558.6 -335.3Q1543.5 -363 1543.5 -405.6Q1543.5 -472.5 1580 -507.9Q1616.5 -543.2 1680.2 -543.2Q1719.2 -543.2 1745.8 -531Q1772.5 -518.7 1786.2 -497.9Q1799.9 -477 1799.9 -449.7Q1799.9 -425.1 1788 -411.8Q1776.2 -398.5 1753.5 -398.5Q1753.5 -470 1736 -501.6Q1718.5 -533.2 1677.5 -533.2Q1651.5 -533.2 1633 -521.4Q1614.5 -509.5 1604.6 -487.5Q1594.8 -465.5 1594.8 -434Q1594.8 -402 1605.8 -380Q1616.7 -357.9 1639.5 -340Q1662.4 -322 1696.8 -301.2Q1728.1 -283.7 1753.9 -264.2Q1779.6 -244.7 1795.6 -215.5Q1811.5 -186.3 1811.5 -139.4Q1811.5 -70.3 1773.8 -30.1Q1736.1 10 1662.8 10Z"/><path class="ceja" d="M744.0 -676.0L756.0 -750.0C828.0 -778.0 914.0 -812.0 986.0 -800.0C1062.0 -786.0 1124.0 -736.0 1158.0 -682.0C1110.0 -720.0 1054.0 -748.0 988.0 -750.0C910.0 -752.0 830.0 -714.0 744.0 -676.0Z"/></g></svg>
+  <nav class="menu no-celular" aria-label="Principal">
+    <ul><li><a href="#trabajos">Trabajos</a></li><li><a href="#servicios">Servicios</a></li><li><a href="#producciones">Producciones</a></li></ul>
+    <ul><li><a href="#jenny">Sobre Jenny</a></li><li><a href="https://www.instagram.com/jennyrojas.makeup/">Instagram</a></li></ul>
+  </nav>
+  <!-- Celular: el nombre arriba, sobre el mismo fondo de estudio -->
+  <div class="cel retrato">
+    <img src="../fotos/f03-vertical.webp" alt="Mujer de frente con sombra lila metalizada, cejas peinadas hacia arriba y ondas negras, sobre fondo gris de estudio">
+    <nav aria-label="Principal"><a href="#menu">Menú</a><a href="https://www.instagram.com/jennyrojas.makeup/">Instagram</a></nav>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -860 4300 1130" role="img" aria-label="Jenny Rojas"><title>Jenny Rojas</title><path d="M1.1 240V230H6.8Q35.3 230 54.6 212.9Q74 195.7 84.5 154.7Q95 113.6 95 40.8V-452.9Q95 -484.5 89.7 -500.1Q84.4 -515.7 72 -520.9Q59.6 -526 36.8 -526H28V-536H165.9V15.1Q165.9 105.4 145.8 154.1Q125.7 202.8 91.3 221.4Q56.8 240 13.7 240ZM468.9 10Q381.4 10 334.5 -61.4Q287.6 -132.7 287.6 -262.7Q287.6 -403.7 332.8 -474Q378 -544.2 459.9 -544.2Q538.4 -544.2 579.9 -478.5Q621.5 -412.8 621.5 -296.1V-279.2H357.8Q357.8 -180 372.2 -118.5Q386.6 -57 414.2 -29.2Q441.7 -1.5 481.7 -1.5Q510.7 -1.5 532.1 -14.1Q553.5 -26.7 566.8 -52.5Q580.2 -78.3 585.2 -116.5Q595.4 -113.7 600.9 -106.5Q606.5 -99.4 606.5 -88.5Q606.5 -68.8 591.5 -45.6Q576.5 -22.5 546 -6.2Q515.4 10 468.9 10ZM552 -289.2Q551.7 -373.7 542.5 -427.9Q533.4 -482 513.7 -508.1Q494.1 -534.2 459.9 -534.2Q426.7 -534.2 404.4 -508.4Q382 -482.5 370.5 -428.8Q359.1 -375 357.8 -289.2ZM683.9 0V-10H690.5Q718.5 -10 732.2 -14.9Q745.8 -19.7 750.2 -35.7Q754.5 -51.7 754.5 -83.8V-454.6Q754.5 -486.7 750.2 -501.6Q745.8 -516.5 732.5 -521.3Q719.3 -526 691.9 -526H686.9V-536H823.7V-439H825.7Q834.7 -470.5 850.4 -494.1Q866 -517.6 890.4 -530.9Q914.7 -544.2 948.2 -544.2Q1016.2 -544.2 1047.3 -500.3Q1078.4 -456.5 1078.4 -360.8V-83.8Q1078.4 -51.7 1082.7 -36.1Q1087.1 -20.5 1099.9 -15.2Q1112.6 -10 1138 -10H1142V0H1008.2V-368.4Q1008.2 -445.4 990 -484Q971.9 -522.6 927.1 -522.6Q898.5 -522.6 875.2 -504.1Q851.9 -485.6 838.3 -445.3Q824.7 -405 824.7 -338.8V-82.4Q824.7 -51 829.1 -35.4Q833.5 -19.7 846.7 -14.9Q860 -10 886.4 -10H891.6V0ZM1187.9 0V-10H1194.5Q1222.5 -10 1236.2 -14.9Q1249.8 -19.7 1254.2 -35.7Q1258.5 -51.7 1258.5 -83.8V-454.6Q1258.5 -486.7 1254.2 -501.6Q1249.8 -516.5 1236.5 -521.3Q1223.3 -526 1195.9 -526H1190.9V-536H1327.7V-439H1329.7Q1338.7 -470.5 1354.4 -494.1Q1370 -517.6 1394.4 -530.9Q1418.7 -544.2 1452.2 -544.2Q1520.2 -544.2 1551.3 -500.3Q1582.4 -456.5 1582.4 -360.8V-83.8Q1582.4 -51.7 1586.7 -36.1Q1591.1 -20.5 1603.9 -15.2Q1616.6 -10 1642 -10H1646V0H1512.2V-368.4Q1512.2 -445.4 1494 -484Q1475.9 -522.6 1431.1 -522.6Q1402.5 -522.6 1379.2 -504.1Q1355.9 -485.6 1342.3 -445.3Q1328.7 -405 1328.7 -338.8V-82.4Q1328.7 -51 1333.1 -35.4Q1337.5 -19.7 1350.7 -14.9Q1364 -10 1390.4 -10H1395.6V0ZM1681.2 225.6Q1722.3 225.6 1752.3 217.6Q1782.4 209.5 1804.7 187.9Q1827 166.2 1845.3 127.4Q1863.6 88.6 1881.1 27.2L1712.5 -467.4Q1703.5 -494.2 1697.5 -506.6Q1691.5 -519 1682.9 -522.5Q1674.4 -526 1657 -526H1653.1V-536H1836.1V-526H1830.9Q1798.3 -526 1787 -520.9Q1775.8 -515.8 1775.8 -502.1Q1775.8 -492.6 1780.6 -476Q1785.4 -459.3 1792.6 -436.6L1859.3 -229.4Q1869.6 -195.5 1876.4 -174.5Q1883.1 -153.5 1888.3 -138Q1893.5 -122.5 1898 -105.8Q1902.5 -89.2 1909.1 -65Q1916.4 -92.1 1926.8 -131.7Q1937.3 -171.3 1948.4 -212.4L2011.1 -439.8Q2017.8 -465 2020.9 -480.1Q2023.9 -495.2 2023.9 -503.3Q2023.9 -514.3 2015.7 -520.1Q2007.5 -526 1976.5 -526H1952.7V-536H2090.3V-526H2085.3Q2067.3 -526 2057.2 -520.5Q2047.1 -515 2040.2 -498.8Q2033.4 -482.6 2024.1 -449.3L1891.8 30Q1875.1 91.5 1855.8 131.6Q1836.5 171.7 1813.5 194.3Q1790.5 216.8 1760.5 226.2Q1730.4 235.6 1692.4 235.6H1681.2ZM2291.3 0V-10H2292.3Q2321.1 -10 2334.7 -14.7Q2348.4 -19.5 2353.1 -35.2Q2357.8 -51 2357.8 -82.4V-454.4Q2357.8 -486.7 2353.5 -501.6Q2349.1 -516.5 2335.2 -521.3Q2321.3 -526 2292.9 -526H2289.9V-536H2427.7V-418.5H2429.7Q2438.7 -455.4 2452.5 -484Q2466.2 -512.5 2488.3 -529Q2510.4 -545.5 2542.6 -545.5Q2580 -545.5 2598.8 -525.8Q2617.5 -506.1 2617.5 -475.3Q2617.5 -447.8 2603.3 -432.7Q2589 -417.5 2561 -417.5Q2561 -475.7 2552.4 -498.4Q2543.7 -521 2519 -521Q2498.4 -521 2481.8 -506Q2465.2 -491.1 2453.4 -462.1Q2441.5 -433.1 2435.1 -390.8Q2428.7 -348.5 2428.7 -292.9V-82.4Q2428.7 -51 2433.5 -35.2Q2438.2 -19.5 2453.2 -14.7Q2468.2 -10 2497.7 -10H2508.7V0ZM2852.9 10Q2767.7 10 2720.2 -57.7Q2672.6 -125.5 2672.6 -267.7Q2672.6 -407.2 2717.3 -475.7Q2762 -544.2 2854.9 -544.2Q2943.6 -544.2 2988.8 -475.2Q3033.9 -406.2 3033.9 -267.7Q3033.9 -124.2 2988.1 -57.1Q2942.3 10 2852.9 10ZM2853.9 0Q2894.6 0 2918.6 -27.3Q2942.6 -54.6 2952.8 -113.8Q2963 -172.9 2963 -267.7Q2963 -364.5 2952.7 -423Q2942.4 -481.5 2918.4 -507.9Q2894.4 -534.2 2852.9 -534.2Q2813.2 -534.2 2789 -507.9Q2764.9 -481.5 2754.6 -423Q2744.3 -364.5 2744.3 -267.7Q2744.3 -172.6 2755.7 -113.6Q2767.2 -54.6 2791.5 -27.3Q2815.7 0 2853.9 0ZM3079.1 240V230H3084.8Q3113.3 230 3132.6 212.9Q3152 195.7 3162.5 154.7Q3173 113.6 3173 40.8V-452.9Q3173 -484.5 3167.7 -500.1Q3162.4 -515.7 3150 -520.9Q3137.6 -526 3114.8 -526H3106V-536H3243.9V15.1Q3243.9 105.4 3223.8 154.1Q3203.7 202.8 3169.3 221.4Q3134.8 240 3091.7 240ZM3480.1 10Q3427.9 10 3394.9 -28.2Q3361.8 -66.4 3361.8 -141Q3361.8 -218.6 3405.7 -255.8Q3449.5 -293 3540 -297L3604.5 -300V-389.2Q3604.5 -444.4 3596.8 -475.7Q3589.1 -507.1 3572.7 -520.6Q3556.4 -534.2 3529.2 -534.2Q3489 -534.2 3470.7 -502.6Q3452.5 -471 3452.5 -389.9Q3424.3 -389.9 3408.9 -402.9Q3393.5 -415.8 3393.5 -442.9Q3393.5 -473.1 3411.2 -495.7Q3428.8 -518.4 3461.3 -531.3Q3493.7 -544.2 3535.8 -544.2Q3604.7 -544.2 3640 -504.9Q3675.4 -465.6 3675.4 -370.4V-88.6Q3675.4 -54.5 3679.9 -37.8Q3684.4 -21 3694.9 -15.5Q3705.4 -10 3724.4 -10H3726.4V0H3606.5V-100.4H3604.5Q3594.2 -65 3576.3 -40.2Q3558.4 -15.4 3534.2 -2.7Q3510.1 10 3480.1 10ZM3501.7 -10.8Q3532.5 -10.8 3555.4 -33.4Q3578.3 -55.9 3591.4 -94.6Q3604.5 -133.4 3604.5 -181.5V-290L3554.1 -287Q3485.7 -283 3459.2 -246.9Q3432.7 -210.8 3432.7 -140.2Q3432.7 -96.5 3440.3 -67.5Q3447.8 -38.6 3463.2 -24.7Q3478.5 -10.8 3501.7 -10.8ZM3926.8 10Q3878.5 10 3849.2 -6.1Q3819.8 -22.3 3806.9 -47.1Q3793.9 -72 3793.9 -97.2Q3793.9 -116.5 3800.1 -128.6Q3806.3 -140.6 3816.6 -146.4Q3827 -152.1 3838.8 -152.1Q3838.8 -99.3 3847.7 -65.7Q3856.5 -32.2 3876.8 -16.1Q3897 0 3929.7 0Q3974.3 0 3999.6 -28Q4025 -55.9 4025 -113.4Q4025 -146 4015.2 -166.5Q4005.5 -187 3984.5 -204.1Q3963.6 -221.2 3929.4 -242.5Q3892.5 -265.5 3865.1 -286.5Q3837.7 -307.5 3822.6 -335.3Q3807.5 -363 3807.5 -405.6Q3807.5 -472.5 3844 -507.9Q3880.5 -543.2 3944.2 -543.2Q3983.2 -543.2 4009.8 -531Q4036.5 -518.7 4050.2 -497.9Q4063.9 -477 4063.9 -449.7Q4063.9 -425.1 4052 -411.8Q4040.2 -398.5 4017.5 -398.5Q4017.5 -470 4000 -501.6Q3982.5 -533.2 3941.5 -533.2Q3915.5 -533.2 3897 -521.4Q3878.5 -509.5 3868.6 -487.5Q3858.8 -465.5 3858.8 -434Q3858.8 -402 3869.8 -380Q3880.7 -357.9 3903.5 -340Q3926.4 -322 3960.8 -301.2Q3992.1 -283.7 4017.9 -264.2Q4043.6 -244.7 4059.6 -215.5Q4075.5 -186.3 4075.5 -139.4Q4075.5 -70.3 4037.8 -30.1Q4000.1 10 3926.8 10Z"/><path d="M282.0 -676.0L270.0 -750.0C198.0 -778.0 112.0 -812.0 40.0 -800.0C-36.0 -786.0 -98.0 -736.0 -132.0 -682.0C-84.0 -720.0 -28.0 -748.0 38.0 -750.0C116.0 -752.0 196.0 -714.0 282.0 -676.0Z"/><path d="M3008.0 -676.0L3020.0 -750.0C3092.0 -778.0 3178.0 -812.0 3250.0 -800.0C3326.0 -786.0 3388.0 -736.0 3422.0 -682.0C3374.0 -720.0 3318.0 -748.0 3252.0 -750.0C3174.0 -752.0 3094.0 -714.0 3008.0 -676.0Z"/></svg>
+  </div>
+  <p class="oficio">Makeup, hair<br>&amp; brow artist<br class="no-celular"> en Buenos Aires</p>
+  <div class="accion no-celular"><a class="trazo" href="#trabajos">Ver trabajos</a><a class="boton" href="#consulta">Consultar<br>por WhatsApp</a></div>
+  <div class="cel barra"><a href="#consulta">Consultar por WhatsApp</a><a href="#trabajos">Trabajos</a></div>
+</header>
+
+<main>
+<section id="trabajos" aria-labelledby="t-trabajos">
+  <div class="fila-cabeza">
+    <h2 id="t-trabajos">Trabajos</h2>
+    <ul class="filtros"><li><a href="#" aria-current="true">Todos</a></li><li><a href="#">Makeup</a></li><li><a href="#">Hair</a></li><li><a href="#">Brows</a></li></ul>
+  </div>
+  <div class="fila">
+    <figure class="obra" style="--an:430;--anc:236;--al:1.25;--ceja:.218"><a href="#"><img src="../fotos/f04-cara.webp" alt="Mujer de pelo castaño largo mira hacia la ventana; piel con brillo natural"><figcaption><h3>Piel, luz de ventana</h3><p>Pelo: @celerobledo.hs, a verificar</p></figcaption></a></figure>
+    <figure class="obra" style="--an:272;--anc:170;--al:1.3333;--ceja:.144"><a href="#"><img src="../fotos/f05-entera.webp" alt="Mujer de vestido negro de encaje y lentejuelas en un balcón, de noche"><figcaption><h3>Lentejuelas, de&nbsp;noche</h3></figcaption></a></figure>
+    <figure class="obra" style="--an:392;--anc:230;--al:1.3333;--ceja:.259"><a href="#ficha"><img src="../fotos/f10-entera.webp" alt="Mujer con delineado en punta y cejas marcadas se perfila los labios frente a un espejo de mano"><figcaption><h3>Delineado y lápiz</h3></figcaption></a></figure>
+    <figure class="obra" style="--an:236;--anc:180;--al:1.2438;--ceja:.28"><a href="#"><img src="../fotos/f01-entera.webp" alt="Mujer de traje blanco sin mangas con un ramo, al sol"><figcaption><h3>Traje blanco, al&nbsp;sol</h3></figcaption></a></figure>
+    <figure class="obra" style="--an:360;--anc:220;--al:1.3333;--ceja:.207"><a href="#"><img src="../fotos/f02-entera.webp" alt="Mujer de blazer gris sonríe; labio con brillo y pelo largo oscuro"><figcaption><h3>Blazer gris, labio con brillo</h3></figcaption></a></figure>
+  </div>
+</section>
+
+<article class="ficha" id="ficha">
+  <img class="franja" src="../fotos/f10-mirada.webp" alt="Primer plano de las cejas peinadas hacia arriba y el delineado en punta">
+  <div class="cuerpo">
+    <h2>Delineado y lápiz</h2>
+    <img class="entera" src="../fotos/f10-entera.webp" alt="La misma mujer, foto completa, con el lápiz de labios y la paleta con espejo">
+    <div class="datos">
+      <p>Ceja peinada hacia arriba, delineado en punta, rubor alto con brillo en el pómulo y labio malva, perfilado con lápiz.</p>
+      <dl class="creditos">
+        <div><dt>Makeup y cejas</dt><dd>Jenny Rojas</dd></div>
+        <div><dt>En la foto</dt><dd>Cami Mayan</dd><small>a verificar</small></div>
+        <div><dt>Pelo</dt><dd>Falta el crédito</dd></div>
+        <div><dt>Fotografía</dt><dd>Falta el crédito</dd></div>
+        <div><dt>Publicado</dt><dd>18 de abril de 2026</dd><small>a verificar</small></div>
+      </dl>
+      <p class="pedir"><a class="trazo" href="#consulta">Consultar por un look así</a></p>
+      <div class="detalle"><img src="../fotos/f10-pomulo.webp" alt="Detalle del brillo en el pómulo y la punta del delineado"><img src="../fotos/f10-labio.webp" alt="Detalle del labio malva y el lápiz"></div>
+    </div>
+  </div>
+</article>
+
+<nav class="miradas" aria-label="Más trabajos">
+  <a href="#"><div class="ventana" style="--alto:clamp(118px,20vw,288px);--pos:50%"><img src="../fotos/f04-franja.webp" alt=""></div><h3>Piel, luz de ventana</h3></a>
+  <a href="#"><div class="ventana" style="--alto:clamp(96px,14.4vw,208px);--pos:50%"><img src="../fotos/f09-franja.webp" alt=""></div><h3>Labios, con pincel</h3></a>
+  <a href="#"><div class="ventana" style="--alto:clamp(78px,9.8vw,142px);--pos:50%"><img src="../fotos/f03-franja.webp" alt=""></div><h3>Lila, luz de estudio</h3></a>
+</nav>
+
+<section class="consulta" id="consulta" aria-labelledby="t-consulta">
+  <ul class="oficios" id="servicios">
+    <li><a href="#">makeup</a></li><li><a href="#">hair</a></li><li data-activo><a href="#" aria-current="true"><svg viewBox="-190 -110 440 160" aria-hidden="true"><path d="M-176.0 44.0L-164.0 -37.4C-92.0 -68.2 -6.0 -105.6 66.0 -92.4C142.0 -77.0 204.0 -22.0 238.0 34.0C190.0 -4.0 134.0 -35.2 68.0 -37.4C-10.0 -39.6 -90.0 2.2 -176.0 44.0Z"/></svg>brows</a></li>
+  </ul>
+  <div class="pedido">
+    <img class="muestra" src="../fotos/f04-cejas.webp" alt="Detalle de cejas definidas, con el pelo a la vista">
+    <h2 id="t-consulta">Contame la fecha, el lugar y la ocasión.</h2>
+    <p>Con eso te respondo por WhatsApp. Si tenés una foto de referencia, mandala en el mismo mensaje.</p>
+    <form class="campos">
+      <div><label for="f">Fecha</label><input id="f" placeholder="Día y mes"></div>
+      <div><label for="l">Lugar</label><input id="l" placeholder="Barrio o ciudad"></div>
+      <div class="ancho"><label for="o">Ocasión</label><input id="o" placeholder="Evento, producción, contenido"></div>
+      <button class="boton" type="button">Escribir por WhatsApp</button>
+    </form>
+  </div>
+</section>
+</main>
+</body></html>
