@@ -11,6 +11,8 @@ interface Datos {
   lectura: string;
   decision: { letra: string; titulo: string; razones: string[]; prestamos: string[]; condiciones: string[]; desacuerdos: string[] };
 }
+interface Props { sitio?: string }
+const { sitio } = Astro.props;
 const datos: Datos | null = existsSync(ruta) ? JSON.parse(readFileSync(ruta, 'utf8')) : null;
 const nombre = (l: string) => propuestas.find((p) => p.letra === l)?.nombre ?? '';
 ---
@@ -35,6 +37,7 @@ const nombre = (l: string) => propuestas.find((p) => p.letra === l)?.nombre ?? '
 <section data-seccion="decision" hidden>
   <div class="sr-entrada"><h1>{datos ? datos.decision.titulo : 'Recomendación'}</h1>
     {!datos && <p>Se escribe cuando termine la evaluación.</p>}
+    {datos && sitio && <p><a class="sr-boton" href={sitio}>Recorrer el sitio terminado</a></p>}
   </div>
   {datos && (
     <div class="sr-decision">

@@ -1,0 +1,18 @@
+/* Peinado y cejas: dos párrafos, cada uno con su consulta. Cejas muestra un detalle; peinado, nada, porque no hay ninguno suyo confirmado. */
+.oficios { display: grid; }
+.oficio { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.oficio .obra-fotos { --alto: min(42vw, 16.2rem); }
+.oficio-luz { display: none; }
+.oficio-texto { flex: 1; display: grid; align-content: end; justify-items: start; gap: 0.75rem; padding: 1.5rem var(--margen) 2.25rem; }
+.oficio h2 { font-size: var(--t-titulo); }
+.oficio p { max-width: 30em; }
+.oficio .boton { margin-top: 0.5rem; }
+.oficio-peinado { background: var(--d4); color: var(--tinta); --texto: var(--tinta); --inverso: var(--claro); --l1: var(--d1); --l2: var(--d2); --l3: var(--d3); }
+.oficio-cejas { background: var(--campo); color: var(--texto); }
+@media (min-width: 64rem) {
+  .oficios { grid-template-columns: 1fr 1fr; }
+  .oficio .obra-fotos { --alto: min(17.4vw, 16.2rem); }
+  .oficio-texto { gap: 1rem; padding: 2rem var(--margen) 3.25rem; }
+  /* El flash de la foto de al lado también sale para este. */
+  .oficio .oficio-luz { display: block; position: absolute; inset: 0 0 auto auto; width: calc(50vw - min(17.4vw, 16.2rem) * 2.132); height: min(17.4vw, 16.2rem); }
+}

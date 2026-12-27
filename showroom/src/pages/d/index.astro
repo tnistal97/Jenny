@@ -1,0 +1,23 @@
+---
+import { paginas, trabajos } from '@base/contenido';
+import Cierre from '../../propuestas/d/Cierre.astro';
+import DeCerca from '../../propuestas/d/DeCerca.astro';
+import Marco from '../../propuestas/d/Marco.astro';
+import Portada from '../../propuestas/d/Portada.astro';
+import Preguntas from '../../propuestas/d/Preguntas.astro';
+import Recorrido from '../../propuestas/d/Recorrido.astro';
+import Servicios from '../../propuestas/d/Servicios.astro';
+import { colorDe, estos } from '../../propuestas/d/luz';
+
+// La foto de portada: la primera que siga publicada. Si se retira una, entra la que sigue y la página toma su color y su luz.
+const [portada = trabajos[0]!] = estos('piel-satinada', 'cejas-hacia-arriba', 'sombra-lila-metalizada');
+const { seo } = paginas.inicio;
+---
+<Marco titulo={seo.title} descripcion={seo.description} color={colorDe(portada)} pagina="inicio">
+  <Portada trabajo={portada} />
+  <Recorrido portada={portada} />
+  <DeCerca />
+  <Servicios />
+  <Preguntas />
+  <Cierre pagina="inicio" />
+</Marco>

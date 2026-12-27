@@ -1,0 +1,30 @@
+---
+// Tres detalles, los mismos que nombra el texto: un lila, unas cejas y un coral. Cada uno dice de qué trabajo es.
+import { encuadres, paginas, rutas } from '@base/contenido';
+import Foto from '@base/Foto.astro';
+import { estiloDe, estos, luzDe, proporcion } from './luz';
+import './cerca.css';
+const { filosofiaTitulo, filosofia } = paginas.inicio.fields;
+const detalles = ([['sombra-lila-metalizada', 'ojos'], ['cejas-hacia-arriba', 'cejas'], ['labio-coral-a-pincel', 'labios']] as const).flatMap(([slug, rasgo]) => {
+  const vista = `detalle-${rasgo}`;
+  return estos(slug).flatMap((t) => t.detalles.filter((d) => d.rasgo === rasgo && encuadres(d.foto).includes(vista)).slice(0, 1).map((d) => ({ t, d, vista })));
+});
+---
+<section class="cerca" aria-labelledby="t-cerca">
+  <div class="cerca-tope">
+    <h2 id="t-cerca">{filosofiaTitulo}</h2>
+    <p>{filosofia}</p>
+  </div>
+  <div class="cerca-fila">
+    {detalles.map(({ t, d, vista }) => (
+      <article class="obra detalle" style={`${estiloDe(t)};--r:${proporcion(d.foto, vista).toFixed(3)}`}>
+        <div class="obra-fotos detalle-foto">
+          {luzDe(t) === 'flash' && <span class="luz"></span>}
+          <Foto id={d.foto.toLowerCase()} vista={vista} sizes="(min-width: 48rem) 38vw, 92vw" />
+          <span class={luzDe(t) === 'espejo' ? 'luz luz-espejo' : 'luz luz-der'}></span>
+        </div>
+        <div class="obra-texto"><p class="detalle-epigrafe">{d.epigrafe}.</p><p>Detalle de <a href={rutas('d').trabajo(t.slug)}>{t.titulo}</a></p></div>
+      </article>
+    ))}
+  </div>
+</section>

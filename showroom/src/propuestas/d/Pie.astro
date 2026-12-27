@@ -1,0 +1,10 @@
+---
+import { paginas, rutas } from '@base/contenido';
+import Logo from './Logo.astro';
+const r = rutas('d');
+const enlaces = [['Trabajos', r.portfolio], ['Maquillaje', r.servicio('maquillaje')], ['Producciones', r.producciones], ['Sobre Jenny', r.sobre], ['Contacto', r.contacto], ['Instagram', r.instagram], ['Privacidad', r.privacidad]] as const;
+---
+<footer class="pie" id="mapa">
+  <div><Logo decorativo /><p>{paginas.inicio.fields.titulo.split(/ (?=en )/).map((x, i) => <>{i > 0 && ' '}<span class="junto">{x}</span></>)}</p></div>
+  <nav aria-label="Todo el sitio"><ul class="pie-enlaces">{enlaces.map(([n, href]) => <li><a href={href}>{n}</a></li>)}</ul></nav>
+</footer>

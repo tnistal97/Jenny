@@ -1,0 +1,15 @@
+---
+import { rutas } from '@base/contenido';
+import Logo from './Logo.astro';
+interface Props { actual?: string }
+const { actual } = Astro.props;
+const r = rutas('d');
+const secciones = [['Trabajos', r.portfolio], ['Maquillaje', r.servicio('maquillaje')], ['Producciones', r.producciones], ['Sobre Jenny', r.sobre]] as const;
+---
+<div class="cabecera">
+  <a class="marca" href={r.inicio} aria-label="Jenny Rojas, inicio"><Logo decorativo /></a>
+  <nav aria-label="Principal">
+    <ul class="secciones">{secciones.map(([n, href]) => <li><a href={href} aria-current={actual === n ? 'page' : undefined}>{n}</a></li>)}<slot /></ul>
+    <a class="abre-menu" href="#mapa" data-abre="menu" aria-haspopup="dialog">Menú</a>
+  </nav>
+</div>

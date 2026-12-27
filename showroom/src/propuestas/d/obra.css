@@ -1,0 +1,24 @@
+/* Una obra ocupa todo el ancho que le toque. --alto lo pone cada contexto; la foto da su ancho y la luz llena el resto. */
+.obra { position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--campo); color: var(--texto); }
+.obra-fotos { display: grid; grid-auto-flow: column; grid-auto-columns: auto; height: var(--alto); overflow: hidden; }
+/* Si una foto es más ancha que su lugar, se recorta alrededor del punto de interés y la luz conserva un mínimo. */
+.fotos-dia { grid-template-columns: minmax(5%, 1fr) minmax(0, auto); }
+.fotos-flash { grid-template-columns: minmax(5%, 1fr) minmax(0, auto) minmax(5%, 1fr); }
+.fotos-espejo { grid-template-columns: minmax(0, auto) minmax(5%, 1fr) minmax(0, auto); }
+.fotos-noche { grid-template-columns: minmax(0, auto) minmax(5%, 1fr); }
+.obra-fotos img { width: auto; height: var(--alto); max-width: 100%; object-fit: cover; object-position: var(--foco, 50% 50%); }
+.luz.luz-noche { background: linear-gradient(to right, var(--l1) 0 clamp(0.5rem, 2.3vw, 2.5rem), transparent 0); transition: none; }
+.obra-fotos picture { display: contents; }
+.obra-fotos source { display: none; }
+
+.obra-texto { flex: 1; display: grid; align-content: start; gap: 0.5rem 1.5rem; padding: 1.25rem var(--margen) 1.75rem; }
+.obra-texto a { text-decoration: none; }
+.obra-texto :is(h2, h3) a { display: block; margin-block: -0.4375rem; padding-block: 0.4375rem; }
+.obra-texto a::after { content: ''; position: absolute; inset: 0; }
+.obra-texto a:focus-visible { outline: none; }
+.obra:has(a:focus-visible) { outline: 4px solid var(--tinta); outline-offset: -4px; z-index: 1; }
+.obra:is(:hover, :focus-within) .luz { --f1: 30%; --f2: 64%; }
+.obra-luz { white-space: nowrap; font-weight: 500; }
+.obra-luz .glifo { height: 0.8125rem; margin-right: 0.5rem; vertical-align: -0.0625rem; }
+.obra-luz .glifo[data-luz='noche'] { width: 0.5rem; background: var(--l1); }
+.obra-quien { font-size: 1rem; }

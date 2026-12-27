@@ -1,0 +1,13 @@
+---
+// La foto de la ficha: un encuadre para pantallas anchas, otro para el celular, y se abre entera en el visor.
+import { srcFoto, vista } from '@base/contenido';
+import FotoDoble from './FotoDoble.astro';
+interface Props { id: string; ancho: string; angosto: string; abre: string; serie: string; epigrafe: string; credito: string; sizes: string; prioridad?: boolean }
+const { id, ancho, angosto, abre, serie, epigrafe, credito, sizes, prioridad } = Astro.props;
+const v = vista(id, abre);
+const mayor = v.tamanos.at(-1)!;
+---
+<a class="foto-visor" href={srcFoto(mayor.archivos.webp)} data-visor={serie} data-srcset={v.tamanos.map((t) => `${srcFoto(t.archivos.webp)} ${t.ancho}w`).join(', ')} data-ancho={mayor.ancho} data-alto={mayor.alto} data-alt={v.alt} data-epigrafe={epigrafe} data-credito={credito}>
+  <FotoDoble id={id} ancho={ancho} angosto={angosto} sizes={sizes} prioridad={prioridad} />
+  <span class="oculto">Ver a pantalla completa</span>
+</a>

@@ -1,0 +1,66 @@
+---
+import { encuadres, rutas, servicios, trabajos } from '@base/contenido';
+import Foto from '@base/Foto.astro';
+import Cabecera from '../../propuestas/d/Cabecera.astro';
+import Cierre from '../../propuestas/d/Cierre.astro';
+import Fila from '../../propuestas/d/Fila.astro';
+import Marco from '../../propuestas/d/Marco.astro';
+import { colorDe, encuadresDe, estiloDe, estos, focoDe, proporcion, quienHizo, tope } from '../../propuestas/d/luz';
+import '../../propuestas/d/obra.css';
+import '../../propuestas/d/portico.css';
+import '../../propuestas/d/oficios.css';
+
+const r = rutas('d');
+const [maquillaje, peinado, cejas] = ['maquillaje', 'peinado', 'cejas'].map((k) => servicios.find((s) => s.key === k)!) as [typeof servicios[number], typeof servicios[number], typeof servicios[number]];
+const [abre = trabajos[0]!] = estos('labio-rosa-ladrillo', 'cejas-hacia-arriba');
+const { foto, parada } = encuadresDe(abre);
+// Cejas lleva una foto solo si hay un trabajo con ese detalle.
+const conCejas = [...estos('cejas-hacia-arriba'), ...trabajos].find((t) => encuadres(encuadresDe(t).foto).includes('detalle-cejas'));
+const luzCejas = estiloDe(conCejas ?? abre);
+---
+<Marco titulo={maquillaje.seo.title} descripcion={maquillaje.seo.description} color={colorDe(abre)} pagina="maquillaje">
+  <section class="portico" style={`--alto-max:${Math.floor(tope(foto, parada) / proporcion(foto, parada))}px;--r:${proporcion(foto, parada).toFixed(4)}${focoDe(foto, parada)}`}>
+    <Cabecera actual="Maquillaje" />
+    <div class="obra-fotos fotos-flash">
+      <span class="luz luz-entra"></span>
+      <Foto id={foto} vista={parada} sizes="(min-width: 64rem) 507px, 74vw" prioridad />
+      <span class="luz luz-der luz-entra"></span>
+    </div>
+    <div class="portico-texto" id="contenido">
+      <h1>Maquillaje <span class="junto">en Buenos Aires</span></h1>
+      <p>{maquillaje.lead}</p>
+      <a class="boton" href={r.contacto} data-wa={maquillaje.whatsapp} data-contacto>Consultar por maquillaje</a>
+      <p class="portico-credito"><a class="sin-raya" href={r.trabajo(abre.slug)}>{abre.titulo}</a>. {quienHizo(abre)}</p>
+    </div>
+  </section>
+
+  <div class="escalones">
+    {maquillaje.blocks.map((b) => <section><h2>{b.title}</h2><p>{b.text}</p></section>)}
+    <section><h2>Cuánto sale</h2><p>{maquillaje.priceText}</p></section>
+  </div>
+
+  <Fila trabajos={estos('piel-satinada', 'sombra-lila-metalizada', 'labio-coral-a-pincel', 'labio-cacao-de-noche')} />
+
+  <div class="oficios">
+    <section class="oficio oficio-peinado" id="peinado" aria-labelledby="t-peinado">
+      {conCejas && <span class="luz oficio-luz" style={luzCejas}></span>}
+      <div class="oficio-texto">
+        <h2 id="t-peinado">{peinado.name}</h2>
+        <p>{peinado.lead}</p>
+        <p>{peinado.priceText}</p>
+        <a class="boton" href={r.contacto} data-wa={peinado.whatsapp}>Consultar por peinado</a>
+      </div>
+    </section>
+    <section class="oficio oficio-cejas" id="cejas" aria-labelledby="t-cejas" style={luzCejas}>
+      {conCejas && <div class="obra-fotos fotos-noche"><Foto id={encuadresDe(conCejas).foto} vista="detalle-cejas" sizes="(min-width: 64rem) 38vw, 90vw" /><span class="luz luz-der"></span></div>}
+      <div class="oficio-texto">
+        <h2 id="t-cejas">{cejas.name}</h2>
+        <p>{cejas.lead}</p>
+        <p>{cejas.priceText}</p>
+        <a class="boton" href={r.contacto} data-wa={cejas.whatsapp}>Consultar por cejas</a>
+      </div>
+    </section>
+  </div>
+
+  <Cierre pagina="maquillaje" servicio="maquillaje" />
+</Marco>

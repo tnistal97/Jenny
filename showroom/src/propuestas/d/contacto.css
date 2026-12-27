@@ -1,0 +1,16 @@
+/* Las dos salidas, en la primera pantalla: escribirle directo o completar. */
+.contacto { background: var(--dia); }
+/* La cabecera acompaña la luz que se elige abajo. */
+.contacto:has([data-luz='noche']) { background: #020202; }
+.contacto:has([data-luz='noche']) .cabecera { color: var(--claro); }
+.contacto:has([data-luz='flash']) { background: #9f98a4; }
+.contacto .cierre-tope { padding-block: clamp(1rem, 2.6vw, 2.75rem) clamp(1.25rem, 2.2vw, 2.25rem); }
+.contacto .cierre-tope h1 { font-size: var(--t-titulo); }
+.contacto .cierre-tope p { max-width: 36em; }
+.puertas { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.5rem; }
+/* En escritorio las franjas llegan hasta el borde de arriba: suben lo que mide la cabecera. */
+@media (min-width: 79rem) {
+  .contacto .cabecera { position: relative; z-index: 1; }
+  .contacto .cierre-tope { overflow: visible; }
+  .contacto .cierre .cierre-luz { top: -4.25rem; }
+}

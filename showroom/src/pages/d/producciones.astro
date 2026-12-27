@@ -1,0 +1,50 @@
+---
+import { mensajeProduccion, paginas, parrafos, rutas, trabajos } from '@base/contenido';
+import Pedido from '@base/Pedido.astro';
+import Cabecera from '../../propuestas/d/Cabecera.astro';
+import Fila from '../../propuestas/d/Fila.astro';
+import FotoDoble from '../../propuestas/d/FotoDoble.astro';
+import Marco from '../../propuestas/d/Marco.astro';
+import { colorDe, encuadresDe, estos, focoDe, primero, proporcion, quienHizo, tope } from '../../propuestas/d/luz';
+import '../../propuestas/d/obra.css';
+import '../../propuestas/d/portico.css';
+import '../../propuestas/d/producciones.css';
+import '../../propuestas/d/pedido.css';
+
+const { fields, seo } = paginas.producciones;
+const [abre = trabajos[0]!] = estos('sombra-lila-metalizada', 'cejas-hacia-arriba');
+const { foto } = encuadresDe(abre);
+const [ancho, angosto] = [primero(foto, 'panoramica', 'tapa-horizontal'), primero(foto, 'tapa-horizontal')];
+const r = rutas('d');
+---
+<Marco titulo={seo.title} descripcion={seo.description} color={colorDe(abre)} pagina="producciones" fija="pedido">
+  <section class="equipo" style={`--alto-max:${Math.floor(tope(foto, ancho) / proporcion(foto, ancho))}px${focoDe(foto, angosto)}`}>
+    <Cabecera actual="Producciones" />
+    <div class="obra-fotos fotos-flash">
+      <span class="luz luz-entra"></span>
+      <FotoDoble id={foto} ancho={ancho} angosto={angosto} sizes="90vw" prioridad />
+      <span class="luz luz-der luz-entra"></span>
+    </div>
+    <div class="equipo-texto" id="contenido">
+      <h1>{fields.titulo}</h1>
+      <div>
+        <p class="equipo-bajada">{fields.bajada}</p>
+        <a class="boton" href="#pedido" data-contacto>{fields.pedidoTitulo}</a>
+        <p><a class="sin-raya" href={r.trabajo(abre.slug)}>{abre.titulo}</a>. {quienHizo(abre)}</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="escalones">
+    <section><h2>Qué hace falta</h2>{parrafos(fields.como).map((p) => <p>{p}</p>)}</section>
+    <section><h2>{fields.presupuestoTitulo}</h2><p>{fields.presupuesto}</p></section>
+    <section><h2>¿Es para esta semana?</h2><p><a class="enlace" href={r.contacto} data-wa={mensajeProduccion}>Escribirle por WhatsApp</a></p></section>
+  </div>
+
+  <section class="pedido" aria-labelledby="t-pedido">
+    <div class="pedido-tope"><h2 id="t-pedido">{fields.pedidoTitulo}</h2><p>{fields.pedido}</p></div>
+    <Pedido />
+  </section>
+
+  <Fila trabajos={estos('cejas-hacia-arriba', 'rubor-alto-y-linea-corta', 'labio-coral-a-pincel', 'labio-cacao-de-noche')} />
+</Marco>

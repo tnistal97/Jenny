@@ -1,0 +1,19 @@
+---
+import { paginas, parrafos } from '@base/contenido';
+import Cabecera from '../../propuestas/d/Cabecera.astro';
+import Marco from '../../propuestas/d/Marco.astro';
+import { escalera } from '../../propuestas/d/tono';
+import '../../propuestas/d/privacidad.css';
+const { fields, seo } = paginas.privacidad;
+// Cada párrafo empieza con su tema y un punto.
+const partes = parrafos(fields.texto).map((p) => { const corte = p.indexOf('. ') + 1; return [p.slice(0, corte), p.slice(corte).trim()]; });
+// Lo agrega esta propuesta, porque es la que conserva el borrador de una página a otra (ver consulta.ts).
+partes.splice(2, 0, ['Si empezás una consulta.', 'El día, el barrio y lo que escribas quedan en tu navegador, para que no los cargues de nuevo en otra página. Se borran al cerrar la pestaña.']);
+---
+<Marco titulo={seo.title} descripcion={seo.description} color={escalera('#acc3cb')} pagina="privacidad">
+  <section class="privacidad">
+    <Cabecera />
+    <h1 id="contenido">{fields.titulo}</h1>
+    {partes.map(([tema, texto]) => <div class="privacidad-parte"><h2>{tema}</h2><p>{texto}</p></div>)}
+  </section>
+</Marco>

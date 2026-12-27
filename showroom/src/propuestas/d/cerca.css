@@ -1,0 +1,19 @@
+.cerca { background: var(--d1); color: var(--tinta); }
+.cerca-tope { display: grid; gap: 1rem; padding: clamp(2.5rem, 7.6vw, 7.5rem) var(--margen) clamp(1.5rem, 4.4vw, 4.5rem); }
+.cerca h2 { font-size: var(--t-titulo); }
+.cerca-tope p { max-width: 30em; font-size: var(--t-bajada); }
+/* El alto manda y es el mismo para los tres; lo que sobra a lo ancho lo ocupa la luz, en partes iguales. */
+.cerca-fila { --alto: 35vw; display: flex; flex-wrap: wrap; }
+.detalle { flex: 1 1 100%; }
+.detalle .obra-fotos { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.detalle .obra-fotos:has(.luz-espejo) { grid-template-columns: auto minmax(0, 1fr); }
+.detalle .obra-texto { gap: 0.125rem; padding-block: 0.625rem 0.875rem; }
+@media (max-width: 47.99rem) { .detalle-epigrafe { display: none; } .detalle:last-child { --alto: 48vw; } }
+.detalle a { font-weight: 500; }
+@media (min-width: 48rem) {
+  .cerca-tope { grid-template-columns: 1.25fr 1fr; column-gap: 4rem; align-items: end; }
+  .cerca-fila { --alto: min(14.8vw, 15.25rem); flex-wrap: nowrap; }
+  .detalle { flex: 1 1 calc(var(--alto) * var(--r)); }
+  .detalle .obra-texto { padding: 1.25rem 1.5rem 2rem; }
+  .detalle:first-child .obra-texto { padding-left: var(--margen); }
+}

@@ -4,6 +4,8 @@ import '../showroom/showroom.css';
 import { existsSync } from 'node:fs';
 import { paginas, pantallas, propuestas } from '../showroom/catalogo';
 import Evaluacion from '../showroom/Evaluacion.astro';
+// Dónde está la copia navegable del sitio terminado, si se publica junto con el showroom: SITIO=sitio/index.html npm run build
+const sitio = process.env.SITIO;
 const captura = (l: string, t: string) => (existsSync(`public/capturas/${l}-inicio-${t}.jpg`) ? `/capturas/${l}-inicio-${t}.jpg` : null);
 ---
 <!doctype html>
@@ -26,6 +28,7 @@ const captura = (l: string, t: string) => (existsSync(`public/capturas/${l}-inic
         <a href="#comparar" data-ir="comparar">Comparar</a>
         <a href="#evaluacion" data-ir="evaluacion">Evaluación</a>
         <a href="#decision" data-ir="decision">Recomendación</a>
+        {sitio && <a href={sitio}>El sitio terminado</a>}
       </nav>
     </header>
 
@@ -62,7 +65,7 @@ const captura = (l: string, t: string) => (existsSync(`public/capturas/${l}-inic
           <h2>Antes de mirar</h2>
           <ul>
             <li><strong>Son maquetas navegables, no el sitio.</strong> Los formularios no envían nada y los botones de WhatsApp muestran el mensaje: todavía falta el número de Jenny.</li>
-            <li><strong>Las fotos ya estaban publicadas en su web.</strong> Falta el permiso escrito de las personas y de quienes las sacaron. Por eso ningún trabajo lleva nombres.</li>
+            <li><strong>Falta el permiso escrito de cada persona y de quien sacó cada foto.</strong> Siete ya estaban en su web; la del pincel en los labios, nunca. Por eso ningún trabajo lleva nombres y esta página es privada.</li>
             <li><strong>En celular se ve lo que de verdad entra al abrir la página</strong>, descontando las barras del navegador.</li>
           </ul>
         </div>
@@ -81,7 +84,7 @@ const captura = (l: string, t: string) => (existsSync(`public/capturas/${l}-inic
         <div id="escenario"></div>
       </section>
 
-      <Evaluacion />
+      <Evaluacion sitio={sitio} />
     </main>
     <script>
       import '../showroom/showroom';

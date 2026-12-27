@@ -1,0 +1,28 @@
+---
+import { FALTA_JENNY, paginas, parrafos, rutas } from '@base/contenido';
+import Cabecera from '../../propuestas/d/Cabecera.astro';
+import CierreCorto from '../../propuestas/d/CierreCorto.astro';
+import Logo from '../../propuestas/d/Logo.astro';
+import Marco from '../../propuestas/d/Marco.astro';
+import { delDia, estiloDe } from '../../propuestas/d/luz';
+import { escalera } from '../../propuestas/d/tono';
+import '../../propuestas/d/sobre.css';
+const { fields, seo } = paginas['sobre-jenny'];
+const r = rutas('d');
+// Con muchos trabajos, los colores son los de los destacados: con treinta, cada franja quedaría más angosta que su nombre.
+const colores = delDia.length > 9 ? delDia.filter((t) => t.destacado).slice(0, 9) : delDia;
+---
+<Marco titulo={seo.title} descripcion={seo.description} color={{ ...escalera('#acc3cb'), campo: '#eef3f4' }} pagina="sobre-jenny">
+  <section class="sobre">
+    <Cabecera actual="Sobre Jenny" />
+    <h1 id="contenido"><span class="oculto">{fields.titulo}</span><Logo decorativo /></h1>
+    <div class="sobre-texto">
+      <div class="texto">{parrafos(fields.texto).map((p) => <p>{p}</p>)}</div>
+      <p class="falta"><strong>Nota: falta la voz de Jenny.</strong> {FALTA_JENNY}</p>
+    </div>
+  </section>
+  <nav aria-label="Trabajos, por color">
+    <ul class="paleta">{colores.map((t) => <li><a href={r.trabajo(t.slug)} style={estiloDe(t)}>{t.titulo}</a></li>)}</ul>
+  </nav>
+  <CierreCorto pagina="sobre-jenny" />
+</Marco>

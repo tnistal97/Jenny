@@ -1,0 +1,51 @@
+/* El pedido entero en una pantalla: tres escalones para contestar y la tinta para enviar. */
+.pedido { background: var(--dia); color: var(--tinta); --texto: var(--tinta); --inverso: var(--claro); --l1: var(--d1); --l2: var(--d3); --l3: var(--dia); }
+.pedido-tope { display: grid; gap: 0.75rem; padding: clamp(2.75rem, 6.4vw, 6.5rem) var(--margen) clamp(1.5rem, 3vw, 3rem); }
+.pedido h2 { font-size: var(--t-titulo); }
+.pedido-tope p { max-width: 30em; font-size: var(--t-bajada); }
+[data-propuesta='d'] .form-pedido { gap: 0; }
+.pedido .grupo { align-content: start; gap: 1.375rem; padding: 1.25rem var(--margen) 2rem; }
+.pedido .grupo:nth-of-type(1) { background: var(--d1); --caja-campo: var(--d3); } .pedido .grupo:nth-of-type(2) { background: var(--d2); --caja-campo: var(--d1); } .pedido .grupo:nth-of-type(3) { background: var(--d3); --caja-campo: var(--d1); }
+.pedido legend { float: left; width: 100%; }
+.pedido .grupo-titulo { font-size: var(--t-media); font-weight: 200; line-height: 1.08; letter-spacing: -0.022em; }
+.pedido :is(.campo > label:not(.opcion), .campo > legend) { font-weight: 500; }
+.pedido .marca { padding: 0.0625rem 0.375rem; background: var(--dia); font-size: var(--t-menor); white-space: nowrap; }
+.pedido .ayuda { font-size: 1rem; line-height: 1.4; }
+.pedido .campo-doble { grid-template-columns: 1fr; gap: 1.375rem; }
+[data-propuesta='d'] .pedido .campo :is(input:not([type='checkbox'], [type='radio']), textarea) { border: 0; background: var(--caja-campo); font-size: 1.0625rem; box-shadow: inset 0.25rem 0 0 var(--tinta); padding-left: 1rem; -webkit-appearance: none; appearance: none; transition: box-shadow var(--corta) var(--curva); }
+[data-propuesta='d'] .pedido .campo :is(input:not([type='checkbox'], [type='radio']), textarea):focus { box-shadow: inset 0.75rem 0 0 var(--tinta); }
+.pedido input:disabled { opacity: 0.55; }
+.pedido .opciones { gap: 0 1.375rem; }
+.pedido .opcion-suelta { justify-self: start; }
+/* Un error es una franja de tinta debajo de lo que falta. */
+.pedido .error { justify-self: start; padding: 0.375rem 0.75rem; background: var(--tinta); color: var(--claro); font-size: 1rem; line-height: 1.4; }
+.pedido .form-errores { grid-column: 1 / -1; padding: 1.25rem var(--margen); background: var(--tinta-media); color: var(--claro); outline: none; }
+.pedido .form-errores ul { margin-top: 0.5rem; padding-left: 1.125rem; }
+.pedido .form-errores li + li { margin-top: 0.375rem; }
+.pedido .form-errores a { padding: 0.125rem 0.375rem; background: var(--d1); color: var(--tinta); text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+.pedido .form-cierre { position: relative; display: grid; align-content: space-between; justify-items: stretch; gap: 1rem; padding: 1.125rem var(--margen) 1.5rem; background: var(--tinta); color: var(--claro); }
+[data-propuesta='d'] .pedido .form-cierre .boton { display: block; min-height: 3.5rem; padding: 0; background: none; color: inherit; font-size: clamp(2.5rem, 4.3vw, 5rem); font-weight: 200; line-height: 1.05; letter-spacing: -0.028em; text-align: left; box-shadow: none; }
+.pedido .form-cierre .boton::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 var(--d1), inset 0 0 0 var(--d3), inset 0 0 0 var(--dia); transition: box-shadow var(--corta) var(--curva); }
+.pedido .form-cierre .boton:is(:hover, :focus-visible)::after { box-shadow: inset 0.25rem 0 0 var(--d1), inset 0.625rem 0 0 var(--d3), inset 1.125rem 0 0 var(--dia); }
+.pedido .form-cierre .boton:focus-visible { outline: 3px solid var(--claro); outline-offset: 0.25rem; }
+.pedido .form-cierre .ayuda { max-width: 24em; font-size: 1rem; }
+
+.pedido .form-listo[hidden] { display: none; }
+.pedido .form-listo { padding: 2.25rem var(--margen) 3rem; background: var(--d1); }
+.pedido .form-listo h2 { font-size: var(--t-seccion); }
+.pedido .form-listo dt { color: var(--tinta-media); }
+.pedido .form-listo dd { font-weight: 500; }
+
+@media (min-width: 64rem) {
+  .pedido-tope { grid-template-columns: 1.25fr 1fr; column-gap: 4rem; align-items: end; }
+  [data-propuesta='d'] .form-pedido:not(.enviado) { grid-template-columns: repeat(4, 1fr); }
+  .pedido .grupo { padding: 1.75rem 1.5rem 2.25rem 1.75rem; }
+  .pedido .grupo:nth-of-type(1) { padding-left: var(--margen); }
+  .pedido .form-cierre { padding: 1.75rem 1.75rem 2rem; }
+}
+/* Entre medio, tres columnas y la tinta abajo. */
+@media (min-width: 64rem) and (max-width: 78.99rem) {
+  [data-propuesta='d'] .form-pedido:not(.enviado) { grid-template-columns: repeat(3, 1fr); }
+  .pedido .form-cierre { grid-column: 1 / -1; }
+}

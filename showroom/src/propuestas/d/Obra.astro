@@ -1,0 +1,47 @@
+---
+// Un trabajo: la foto con su luz y, debajo, su nombre sobre su color. Es la misma pieza en Inicio, en Trabajos y en la vista
+// compacta; lo único que cambia es el alto. La foto conserva su proporción y la luz ocupa el lugar que sobra: por eso nunca
+// quedan huecos, haya siete trabajos o cuarenta.
+import { rutas, type Trabajo } from '@base/contenido';
+import Foto from '@base/Foto.astro';
+import FotoDoble from './FotoDoble.astro';
+import { encuadresDe, estiloDe, focoDe, luzDe, nombreDeLuz, primero, proporcion, quienHizo } from './luz';
+
+interface Props {
+  trabajo: Trabajo;
+  /** En pantallas anchas usa el encuadre 3:2, si el archivo lo aguanta. Con 'escena', el que mejor muestra la cara. */
+  ancha?: boolean | 'escena';
+  /** Qué parte del ancho de la pantalla ocupa la foto, para elegir el archivo: [escritorio, celular]. */
+  sizes: string;
+  nivel?: 'h2' | 'h3';
+  resumen?: boolean;
+  /** Un renglón en lugar de la luz y el crédito: por qué este trabajo aparece acá. */
+  motivo?: string;
+  class?: string;
+  id?: string;
+}
+const { trabajo: t, ancha = false, nivel: Titulo = 'h3', resumen = false, motivo, class: clase, id } = Astro.props;
+const luz = luzDe(t);
+const { foto, parada, acostada, escena } = encuadresDe(t);
+const enAncho = (ancha === 'escena' && escena) || (ancha && acostada) || parada;
+// Frente al espejo hay dos fotos de la misma sesión: la luz va y vuelve entre las dos.
+const otra = luz === 'espejo' ? t.fotos.map((f) => f.id.toLowerCase()).find((f) => f !== foto) : undefined;
+const sizes = otra ? '(min-width: 48rem) 30vw, 46vw' : Astro.props.sizes;
+---
+<article class:list={['obra', `obra-${luz}`, ancha && 'obra-ancha', clase]} id={id} style={`${estiloDe(t)};--r:${proporcion(foto, enAncho).toFixed(3)}${focoDe(foto, parada)}`} data-rasgos={t.rasgos.join(' ')}>
+  <div class:list={['obra-fotos', `fotos-${luz}`]}>
+    {(luz === 'dia' || luz === 'flash') && <span class="luz"></span>}
+    {enAncho !== parada ? <FotoDoble id={foto} ancho={enAncho} angosto={parada} sizes={sizes} /> : <Foto id={foto} vista={parada} sizes={sizes} />}
+    {luz === 'flash' && <span class="luz luz-der"></span>}
+    {luz === 'espejo' && <span class="luz luz-espejo"></span>}
+    {luz === 'noche' && <span class="luz luz-der luz-noche"></span>}
+    {otra && <Foto id={otra} vista={primero(otra, 'tapa-vertical', 'retrato')} sizes={sizes} />}
+  </div>
+  <div class="obra-texto">
+    <Titulo><a href={rutas('d').trabajo(t.slug)}>{t.titulo}</a></Titulo>
+    <div class="obra-datos">
+      {resumen && <p class="obra-resumen">{t.resumen}</p>}
+      {motivo ? <p class="obra-quien">{motivo}</p> : <p class="obra-quien"><span class="obra-luz"><span class="glifo" data-luz={luz}></span>{nombreDeLuz(t)}.</span> {quienHizo(t)}</p>}
+    </div>
+  </div>
+</article>

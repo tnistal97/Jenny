@@ -1,0 +1,27 @@
+---
+// Los destacados en Inicio, de la mañana a la noche. La mañana es la portada: acá siguen el flash, el espejo y la noche.
+import { destacados, paginas, rutas, type Trabajo } from '@base/contenido';
+import Obra from './Obra.astro';
+import { delDia, encuadresDe, LUCES, luzDe } from './luz';
+import './obra.css';
+import './recorrido.css';
+interface Props { portada: Trabajo }
+const { portada } = Astro.props;
+// Hasta seis, los primeros en el orden que elija Jenny: Inicio no se alarga aunque ella destaque quince.
+const elegidos = destacados.filter((t) => t !== portada).slice(0, 6);
+const quedan = delDia.filter((t) => elegidos.includes(t));
+// Cada luz abre con una foto a todo el ancho, si alguna tiene encuadre horizontal; las demás van de a dos.
+const escenas = LUCES.flatMap((l) => {
+  const suyos = quedan.filter((t) => luzDe(t) === l.id);
+  const abre = suyos.find((t) => encuadresDe(t).acostada) ?? suyos[0];
+  const resto = suyos.filter((t) => t !== abre);
+  return abre ? [{ t: abre, par: false }, ...resto.map((t, i) => ({ t, par: i < resto.length - (resto.length % 2) }))] : [];
+});
+---
+<section class="recorrido" aria-labelledby="t-trabajos">
+  <h2 class="oculto" id="t-trabajos">{paginas.inicio.fields.trabajosTitulo}, de la mañana a la noche</h2>
+  {escenas.map(({ t, par }) => par
+    ? <Obra trabajo={t} class="obra-par" sizes="(min-width: 48rem) 30vw, 46vw" />
+    : <Obra trabajo={t} ancha="escena" resumen class="obra-grande" sizes="(min-width: 48rem) 67vw, 74vw" />)}
+  <p class="recorrido-todos"><a class="boton" href={rutas('d').portfolio}>Ver todos los trabajos</a></p>
+</section>
