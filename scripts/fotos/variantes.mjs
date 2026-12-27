@@ -41,8 +41,10 @@ const CODIFICAR = { avif: (s) => s.avif(AJUSTES.avif), webp: (s) => s.webp(AJUST
 
 const leer = (ruta) => readFile(join(RAIZ, ruta), 'utf8');
 const catalogo = JSON.parse(await leer('contenido/fotos/catalogo.json'));
-const { proyectos, matriz, fotos: fichas } = JSON.parse(await leer('contenido/proyectos.json'));
-const fotos = catalogo.filter((f) => f.autorizacion !== 'no-usar');
+const { proyectos: todos, matriz, fotos: fichas } = JSON.parse(await leer('contenido/proyectos.json'));
+// Sin nadie que diga que el trabajo es de Jenny, no se publica ni se generan sus archivos. El original sigue guardado.
+const proyectos = todos.filter((p) => p.respaldo !== 'ninguno');
+const fotos = catalogo.filter((f) => f.autorizacion !== 'no-usar' && proyectos.some((p) => p.fotos.some((x) => x.id.toLowerCase() === f.id)));
 await mkdir(salida, { recursive: true });
 const existentes = new Set(await readdir(salida));
 
@@ -51,9 +53,12 @@ const enPixeles = ([x, y, ancho, alto], foto) => ({ x: x * foto.ancho, y: y * fo
 
 /** Encuadres de una foto: los del catálogo, los detalles de sus trabajos y los de la comparación por rasgo. */
 function vistasDe(foto) {
-  const vistas = [{ id: 'completa', nombre: 'Foto entera', x: 0, y: 0, ancho: foto.ancho, alto: foto.alto, alt: foto.alt }];
-  for (const r of foto.recortes ?? []) vistas.push(r);
   const id = foto.id.toUpperCase();
+  // «completa» es el encuadre más amplio que se puede mostrar: en dos fotos deja afuera una marca o un nombre.
+  const publicable = fichas?.[id]?.publicable;
+  const vistas = [{ id: 'completa', nombre: 'Foto entera', alt: foto.alt, ...(publicable ? enPixeles(publicable, foto) : { x: 0, y: 0, ancho: foto.ancho, alto: foto.alto }) }];
+  // Un recorte con condición («solo si el peinado es suyo») no se genera hasta que alguien la confirme.
+  for (const r of foto.recortes ?? []) if (!r.condicion) vistas.push(r);
   // Las tapas de la galería: parada (4:5) y acostada (3:2), encuadradas alrededor de la cara.
   for (const forma of ['vertical', 'horizontal']) {
     const tapa = fichas?.[id]?.tapas?.[forma];
@@ -79,11 +84,11 @@ async function enTandas(tareas, limite) {
   await Promise.all(Array.from({ length: limite }, async () => { while (cola.length) await cola.shift()(); }));
 }
 
-/** Dirección con sentido para Google Imágenes: el trabajo, la firma y el encuadre. */
+/** Dirección con sentido para Google Imágenes: el trabajo, la firma y el encuadre. Solo firma lo que se le acredita. */
 const nombreDe = (id) => {
   const p = proyectos.find((x) => x.fotos.some((f) => f.id.toLowerCase() === id));
-  const n = p ? p.fotos.findIndex((f) => f.id.toLowerCase() === id) + 1 : 1;
-  return p ? `${p.slug}-jenny-rojas-${n}` : id;
+  const n = p.fotos.findIndex((f) => f.id.toLowerCase() === id) + 1;
+  return `${p.slug}-${p.oficios.includes('makeup') ? 'maquillaje-jenny-rojas-' : ''}${n}`;
 };
 const huella = (...partes) => createHash('sha256').update(partes.map((x) => (Buffer.isBuffer(x) ? x : JSON.stringify(x))).join('|')).digest('hex').slice(0, 8);
 

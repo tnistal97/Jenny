@@ -31,7 +31,7 @@ export function anchoLegible(id: string, cual = 'completa'): number {
   const ficha = fichas.get(id.toLowerCase());
   const v = vista(id, cual);
   if (!ficha) return v.ancho;
-  const propio = cual === 'completa' ? ficha.mostrarHasta : ficha.recortes.find((r) => r.id === cual)?.mostrarHasta;
+  const propio = ficha.recortes.find((r) => r.id === cual)?.mostrarHasta;
   return propio ?? Math.round(ficha.mostrarHasta * (v.ancho / ficha.ancho));
 }
 /** Un punto de la foto entera (fracciones de 0 a 1), ubicado en un encuadre. Nulo si queda afuera. */
@@ -48,22 +48,24 @@ export function altoDeCeja(id: string, cual = 'completa'): number | null {
   }
   return null;
 }
-/** Lo que pide cada dirección de arte por trabajo: la palabra de B y la luz de D. */
+/** Lo que pide cada dirección de arte por trabajo: la palabra de B (siempre de maquillaje) y la luz de D (la que tiene la foto). */
 export const PALABRA: Record<string, string> = {
-  'sombra-lila-metalizada': 'Lila', 'cejas-a-contrapelo': 'Lápiz', 'labio-coral-a-pincel': 'Coral', 'piel-junto-al-ventanal': 'Ventana',
-  'labio-cacao-y-lentejuelas': 'Noche', 'labio-rosa-ladrillo': 'Rosa', 'rubor-alto-y-linea-corta': 'Trench', 'labio-durazno-y-terracota': 'Blanco', 'sombra-terracota-y-labio-rosa': 'Raya',
+  'sombra-lila-metalizada': 'Lila', 'cejas-hacia-arriba': 'Cejas', 'labio-coral-a-pincel': 'Coral', 'piel-satinada': 'Piel',
+  'labio-cacao-de-noche': 'Cacao', 'labio-rosa-ladrillo': 'Ladrillo', 'rubor-alto-y-linea-corta': 'Línea',
 };
-export type Luz = 'ventana' | 'sol' | 'flash' | 'espejo' | 'noche';
+export type Luz = 'dia' | 'flash' | 'espejo' | 'noche';
+export const LUZ_NOMBRE: Record<Luz, string> = { dia: 'De día', flash: 'Con flash', espejo: 'Frente al espejo', noche: 'De noche' };
 export const LUZ: Record<string, Luz> = {
-  'sombra-lila-metalizada': 'flash', 'cejas-a-contrapelo': 'flash', 'labio-coral-a-pincel': 'espejo', 'piel-junto-al-ventanal': 'ventana',
-  'labio-cacao-y-lentejuelas': 'noche', 'labio-rosa-ladrillo': 'flash', 'rubor-alto-y-linea-corta': 'flash', 'labio-durazno-y-terracota': 'sol', 'sombra-terracota-y-labio-rosa': 'ventana',
+  'piel-satinada': 'dia', 'sombra-lila-metalizada': 'flash', 'cejas-hacia-arriba': 'flash', 'labio-rosa-ladrillo': 'flash', 'rubor-alto-y-linea-corta': 'flash',
+  'labio-coral-a-pincel': 'espejo', 'labio-cacao-de-noche': 'noche',
 };
 export const srcFoto = (archivo: string) => `/fotos/${archivo}`;
 
 // ───────────────────────── trabajos ─────────────────────────
 
 export type Trabajo = (typeof datos.proyectos)[number];
-export const trabajos: Trabajo[] = [...datos.proyectos].sort((a, b) => a.orden - b.orden);
+/** Solo los que alguien acreditó a Jenny. Dos trabajos sin ningún crédito esperan su confirmación. */
+export const trabajos: Trabajo[] = datos.proyectos.filter((p) => p.respaldo !== 'ninguno').sort((a, b) => a.orden - b.orden);
 export const destacados = trabajos.filter((t) => t.destacado);
 export const trabajo = (slug: string): Trabajo => {
   const t = trabajos.find((x) => x.slug === slug);
@@ -91,6 +93,8 @@ export const creditosPendientes = (t: Trabajo) => t.creditos.filter((c) => !c.ve
 // ───────────────────────── textos ─────────────────────────
 
 export const paginas = textos.paginas;
+/** Lo que falta para que la página de Jenny sea suya. En las propuestas se muestra como nota, no como texto del sitio. */
+export const FALTA_JENNY = 'Acá van su historia y su manera de trabajar, con sus palabras. Alcanza con un audio de dos minutos.';
 export const servicios = textos.servicios;
 export const preguntas = textos.preguntas;
 export const instagram = textos.ajustes.contacto.instagram;

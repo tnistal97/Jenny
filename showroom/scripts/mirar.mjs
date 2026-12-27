@@ -15,8 +15,8 @@ const letra = arg('letra', 'a');
 const url = arg('url', 'http://localhost:4400');
 const salida = arg('salida', join('/tmp/claude-0/s/582271660321/scratchpad/mirar', letra));
 const PAGINAS = {
-  inicio: 'index.html', portfolio: 'portfolio.html', trabajo: 'portfolio/sombra-lila-metalizada.html', serie: 'portfolio/labio-coral-a-pincel.html', ficha: 'portfolio/sombra-terracota-y-labio-rosa.html',
-  maquillaje: 'maquillaje.html', peinado: 'peinado.html', cejas: 'cejas.html', producciones: 'producciones.html', sobre: 'sobre-jenny.html', contacto: 'contacto.html', privacidad: 'privacidad.html',
+  inicio: 'index.html', portfolio: 'portfolio.html', trabajo: 'portfolio/sombra-lila-metalizada.html', serie: 'portfolio/labio-coral-a-pincel.html', ficha: 'portfolio/piel-satinada.html',
+  maquillaje: 'maquillaje.html', producciones: 'producciones.html', sobre: 'sobre-jenny.html', contacto: 'contacto.html', privacidad: 'privacidad.html',
 };
 const PANTALLAS = { escritorio: [1440, 900], notebook: [1280, 720], tableta: [820, 1106], iphone: [390, 664], android: [360, 640], ancha: [1920, 1080] };
 const paginas = arg('paginas', Object.keys(PAGINAS).join(',')).split(',');
@@ -79,6 +79,9 @@ for (const pantalla of pantallas) {
         const enPantalla = (e) => { const r = e.getBoundingClientRect(); return visible(e) && r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1; };
         if (![...document.querySelectorAll('[data-wa], a[href*="contacto"], form [type=submit]')].some(enPantalla)) malos.push('primera pantalla: no hay forma de contacto a la vista');
         if (![...document.querySelectorAll('a[href*="portfolio"]')].some(enPantalla)) malos.push('primera pantalla: no hay entrada a los trabajos a la vista');
+        const leido = [...document.querySelectorAll('body *')].filter((e) => e.childElementCount === 0 && e.textContent.trim() && enPantalla(e)).map((e) => e.textContent).join(' ') + [...document.querySelectorAll('h1, header p, main p')].filter(enPantalla).map((e) => e.textContent).join(' ');
+        if (!/buenos aires/i.test(leido) || !/(makeup|maquillaje|maquilladora)/i.test(leido)) malos.push('primera pantalla: no se leen el oficio y la ciudad');
+        if (!/maquillaje[^.]{0,20}jenny rojas/i.test(document.querySelector('main')?.textContent ?? '')) malos.push('portada: nada aclara que la persona de la foto no es Jenny (falta «Maquillaje: Jenny Rojas» junto a la foto)');
       }
       const todo = document.documentElement.outerHTML.toLowerCase();
       for (const n of nombres) if (todo.includes(n.toLowerCase())) malos.push(`aparece un crédito sin verificar: ${n}`);

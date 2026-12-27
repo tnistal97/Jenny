@@ -9,7 +9,7 @@ const opciones = ['Maquillaje', 'Peinado', 'Cejas'];
   {referencia && <p class="form-referencia">Referencia: <strong>{referencia}</strong></p>}
   <fieldset class="campo campo-opciones">
     <legend>¿Qué necesitás?</legend>
-    <p class="ayuda" id={`${id}-que`}>Podés marcar más de una.</p>
+    <p class="ayuda" id={`${id}-que`}>Podés marcar más de una, o ninguna si todavía no sabés.</p>
     <div class="opciones">
       {opciones.map((o) => <label class="opcion"><input type="checkbox" name="servicio" value={o} checked={o.toLowerCase() === servicio.toLowerCase()} /><span>{o}</span></label>)}
     </div>

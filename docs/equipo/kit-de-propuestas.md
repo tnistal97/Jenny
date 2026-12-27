@@ -7,7 +7,8 @@ Antes de escribir código, leé en este orden:
 1. `docs/equipo/brief.md` (datos y reglas comunes).
 2. `docs/investigacion/03-direccion-de-arte.md`, tu dirección completa y «Para construir».
 3. `docs/investigacion/direccion/<letra>/`: `lamina-1440.jpg`, `lamina-390.jpg`, `lamina.html`, `tokens.css`, `logo.svg`, `icono.svg`. **La lámina es el punto de partida, no el techo.**
-4. `docs/investigacion/04-ux-ui.md`, secciones 3 y 4 (estructura de tu letra) y 8 (criterios de aceptación).
+4. `docs/investigacion/04-ux-ui.md`, secciones 4 y 8 (portfolio y criterios de aceptación). **Manda la lámina**: las estructuras de su sección 3 son otra idea para la misma letra y no hay que seguirlas.
+5. `docs/debate/01-critica-del-auditor.md`, secciones 1 y 3: lo que ya se le criticó a tu dirección.
 
 ## Dónde se trabaja
 
@@ -21,9 +22,9 @@ Antes de escribir código, leé en este orden:
 | Archivo en `src/pages/<letra>/` | Dirección | Qué tiene |
 |---|---|---|
 | `index.astro` | `/<letra>/index.html` | Portada, trabajos destacados, su manera de trabajar, servicios, producciones, preguntas, contacto |
-| `portfolio.astro` | `/<letra>/portfolio.html` | Los nueve trabajos, filtros por `categorias`, la matriz «A la misma distancia» si tu dirección la aprovecha |
+| `portfolio.astro` | `/<letra>/portfolio.html` | Los trabajos, filtros por `categorias` (discretos: son pocos trabajos), la matriz «A la misma distancia» si tu dirección la aprovecha |
 | `portfolio/[slug].astro` | `/<letra>/portfolio/<slug>.html` | Una ficha por trabajo (`getStaticPaths` con `trabajos`) |
-| `[servicio].astro` | `/<letra>/maquillaje.html`, `peinado`, `cejas` | Una por servicio (`servicios`) |
+| `maquillaje.astro` | `/<letra>/maquillaje.html` | El servicio y, al final, un párrafo corto para peinado y otro para cejas, cada uno con su consulta. Esas dos no tienen página propia hasta que haya trabajos que las respalden |
 | `producciones.astro` | `/<letra>/producciones.html` | Para marcas y equipos, con el pedido completo |
 | `sobre-jenny.astro` | `/<letra>/sobre-jenny.html` | Quién es y cómo trabaja. **No hay una foto confirmada de Jenny**: se resuelve sin retrato |
 | `contacto.astro` | `/<letra>/contacto.html` | Consulta para clientas y puerta a Producciones |
@@ -44,6 +45,8 @@ Las direcciones salen de `rutas('<letra>')`. No escribas ninguna a mano.
 ## Reglas que no se negocian
 
 **Verdad**
+- **La persona de la foto no es Jenny y tiene que quedar claro en la portada**, con «Maquillaje: Jenny Rojas» junto a la foto. Si el nombre gigante rodea una cara, la gente cree que es ella.
+- La portada tiene que aguantar otra foto: ninguna tiene permiso escrito todavía. Decí en tu informe cuál sería la segunda opción y probala.
 - Ningún nombre ni cuenta de personas, salvo Jenny. Los créditos sin verificar se muestran por rol, sin nombre: «Peinado: de otra persona del equipo» cuando existe `aclaracion`; si no, «a confirmar». Usá `creditosPendientes(t)`.
 - No se inventa nada: ni marcas, ni clientas, ni años, ni precios, ni plazos, ni cifras. No aparece «celebrity» ni «lujo».
 - Los textos son los del kit. Podés elegir cuáles van y en qué orden, y escribir rótulos cortos de interfaz («Ver trabajos», «El siguiente»). No reescribas ni agregues frases en nombre de Jenny. La excepción es la pregunta de portada de D.
@@ -51,12 +54,13 @@ Las direcciones salen de `rutas('<letra>')`. No escribas ninguna a mano.
 - Un detalle se presenta como detalle del mismo trabajo, no como otra foto.
 
 **Fotos**
+- «completa» ya es el encuadre más amplio que se puede mostrar. No recortes a mano desde el original: F02 tiene una marca y un nombre a la vista, y F10 otra marca.
 - Sin filtros, degradés, tintes ni retoques. Ningún texto sobre una cara.
 - Cada encuadre tiene un ancho hasta el que se ve nítido (`anchoLegible`). Tope: ese ancho × 1,35. Si tu idea pide una franja más ancha, elegí otra foto (F03 y F04 dan para todo el ancho) o no la uses.
 - Proporciones fijas: la altura de una foto no depende de la altura de la ventana, salvo la portada.
 
 **Uso**
-- En la primera pantalla de Inicio se ven, sin bajar, una entrada a los trabajos y una forma de contacto: también a 360 × 640 y a 390 × 664. Si no entra, cede el recorte de la foto.
+- En la primera pantalla de Inicio se leen el oficio y la ciudad, y se ven, sin bajar, una entrada a los trabajos y una forma de contacto: también a 360 × 640 y a 390 × 664. Si no entra, cede el recorte de la foto.
 - Texto de 16 px o más; rótulos de 15 px como mínimo. Contraste AA. Lo que se toca mide 44 px o más.
 - Todo funciona con teclado y con el foco a la vista. El menú y los filtros funcionan sin JavaScript (los filtros pueden ser anclas o secciones).
 - `prefers-reduced-motion` se respeta. Una sola idea de movimiento, bien hecha. Nada aparece recién al desplazarse: si el movimiento falla, el contenido está igual.

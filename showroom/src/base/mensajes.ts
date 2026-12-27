@@ -34,11 +34,12 @@ export function codigo(azar: () => number = Math.random): string {
 
 export function armarConsulta(c: Consulta, pagina: string, ref: string): string {
   const cuando = dia(c.fecha);
-  const tema = c.servicios.length ? enumerar(c.servicios.map((s) => s.toLowerCase())) : 'un maquillaje';
+  // Si no marcó nada, no se decide por ella: queda como una consulta abierta.
+  const tema = c.servicios.length ? `Te consulto por ${enumerar(c.servicios.map((s) => s.toLowerCase()))}` : 'Te quiero hacer una consulta';
   const como = c.referencia ? `, en la línea de «${c.referencia}»` : '';
   const partes = [
     c.nombre.trim() ? `Hola Jenny, soy ${c.nombre.trim()}.` : 'Hola Jenny, vengo de tu web.',
-    `Te consulto por ${tema}${cuando ? ` para el ${cuando}` : ''}${c.zona.trim() ? `, en ${c.zona.trim()}` : ''}${como}.`,
+    `${tema}${cuando ? ` para el ${cuando}` : ''}${c.zona.trim() ? `, en ${c.zona.trim()}` : ''}${como}.`,
     oracion(c.detalle),
     cuando ? '¿Podés ese día?' : '¿Cómo trabajás y cuánto sale?',
   ];
