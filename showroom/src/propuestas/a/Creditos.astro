@@ -1,20 +1,25 @@
 ---
-// Quién hizo qué, por rol. Lo que nadie confirmó se dice así, sin nombres.
+// Quién hizo qué, por rol. Lo que nadie confirmó va junto en un renglón al final, sin nombres.
 import { creditosPendientes, mesDe, oficiosDe, type Trabajo } from '@base/contenido';
+import { enumerar } from '@base/mensajes';
 interface Props { t: Trabajo }
 const { t } = Astro.props;
 const mes = mesDe(t);
 const filas: Array<[string, string]> = [
   ...oficiosDe(t).map((o): [string, string] => [o, 'Jenny Rojas']),
-  ...creditosPendientes(t).map((rol): [string, string] => [rol, rol === 'Peinado' && t.aclaracion ? 'de otra persona del equipo' : 'a confirmar']),
+  ...(t.aclaracion ? [['Peinado', 'de otra persona del equipo'] as [string, string]] : []),
   ...(mes ? [['Publicado', mes] as [string, string]] : []),
 ];
+const pendientes = creditosPendientes(t).filter((rol) => !(rol === 'Peinado' && t.aclaracion));
+const faltan = [...pendientes.filter((rol) => rol !== 'En la foto').map((rol) => rol.toLowerCase()), ...(pendientes.includes('En la foto') ? ['quién está en la foto'] : [])];
 ---
 <dl class="creditos">{filas.map(([rol, quien]) => <div><dt>{rol}</dt><dd>{quien}</dd></div>)}</dl>
+{faltan.length > 0 && <p class="faltan">A confirmar: {enumerar(faltan)}.</p>}
 
 <style>
   .creditos { margin: 0; border-bottom: 1px solid; }
   div { display: grid; grid-template-columns: 8.25rem 1fr; gap: 1rem; padding: 0.625rem 0 0.6875rem; border-top: 1px solid; }
   dt { color: var(--tinta-media); }
   dd { font-weight: 500; }
+  .faltan { margin-top: 0.625rem; font-size: var(--t-nota); line-height: 1.4; color: var(--tinta-media); }
 </style>

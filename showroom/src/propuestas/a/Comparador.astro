@@ -30,7 +30,7 @@ const visibles = miradas ? filas.filter((f) => f.id === 'ojos').map((f) => ({ ..
     </header>
   )}
   {visibles.map((f) => (
-    <div class:list={['fila', f.id]} id={miradas ? undefined : f.id} style={`--tope:${f.tope}px;--col:${mayor}px;--linea:${f.linea.toFixed(4)};--parte:${(f.tope / mayor).toFixed(4)}`}>
+    <div class:list={['fila', f.id]} style={`--tope:${f.tope}px;--col:${mayor}px;--linea:${f.linea.toFixed(4)};--parte:${(f.tope / mayor).toFixed(4)}`}>
       <div class="cabeza">
         <Nivel class="d etiqueta"><Titulo texto={f.nombre} linea={f.id === 'ojos'} /></Nivel>
         {miradas && <p>Maquillaje: Jenny Rojas.</p>}
@@ -56,7 +56,6 @@ const visibles = miradas ? filas.filter((f) => f.id === 'ojos').map((f) => ({ ..
   ul { display: flex; margin: 0; padding: 0; list-style: none; }
   .celda { overflow: hidden; aspect-ratio: calc(1 / 0.62); }
   .celda :global(img) { width: 100%; margin-top: calc(var(--sube) * -100%); }
-  .fila { scroll-margin-top: 2rem; }
   li a { display: block; padding: 0.5rem 0 0.625rem; font-size: var(--t-nota); line-height: 1.35; text-decoration: none; }
   li a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 
@@ -81,7 +80,8 @@ const visibles = miradas ? filas.filter((f) => f.id === 'ojos').map((f) => ({ ..
     ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--calle); }
     .celda { width: calc(100% * var(--parte)); }
     .etiqueta { padding-right: 1.5rem; }
-    .fila.ojos .etiqueta { font-size: min(4.4vw, 4.75rem); margin-top: calc(var(--linea) * 0.667 * var(--c) - 0.148em); }
+    /* En un solo renglón: partida, la ceja de «cejas» bajaría y con ella la línea. */
+    .fila.ojos .etiqueta { white-space: nowrap; padding-right: 0; font-size: min(4.4vw, 4.75rem); margin-top: calc(var(--linea) * 0.667 * var(--c) - 0.148em); }
     .fila:not(.ojos) .etiqueta { margin-top: -0.14em; }
   }
 </style>

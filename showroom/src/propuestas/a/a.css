@@ -17,7 +17,8 @@
   --t-bajada: clamp(1.1875rem, 1.11rem + 0.33vw, 1.5rem);
   --t-obra: clamp(1.625rem, 1.45rem + 0.8vw, 2.5rem);
   --t-frase: clamp(2.25rem, 1.6rem + 2.8vw, 4.75rem);
-  --t-titulo: clamp(4.25rem, 1.6rem + 10.6vw, 14rem);
+  /* El primer término es el cuerpo con el que entra «producciones», la palabra más larga: 4,86 cuerpos de ancho. */
+  --t-titulo: min((100vw - 2 * var(--margen)) / 4.92, clamp(4.25rem, 1.6rem + 10.6vw, 14rem));
 
   --margen: clamp(1.125rem, 3.333vw, 4.5rem);
   --calle: clamp(0.5rem, 1.25vw, 1.5rem);
@@ -100,7 +101,11 @@ main { container-type: inline-size; overflow-x: hidden; overflow-x: clip; }
 .form .campo-opciones .ayuda { margin-top: 0.375rem; }
 .form .campo-opciones .opciones { margin-top: 0.625rem; }
 .form .grupo-titulo { font-family: var(--display); font-weight: 360 !important; font-size: var(--t-frase); line-height: 1; letter-spacing: -0.012em; text-transform: lowercase; padding-bottom: 1.5rem; }
-.form .form-errores { padding: 1.25rem; background: var(--tinta); color: var(--papel); }
+.form .form-errores, .form .sin-js { padding: 1.25rem; background: var(--tinta); color: var(--papel); }
+.form .sin-js { margin: 0; font-weight: 500; }
+.form .sin-js a { text-underline-offset: 0.25em; }
+/* El trabajo del que se viene, antes de la primera pregunta. */
+.form .form-referencia { padding: 0.875rem 0 0.9375rem; border: solid; border-width: 1px 0; font-size: var(--t-bajada); line-height: 1.35; font-weight: 500; }
 .form .form-errores ul { margin: 0.5rem 0 0; padding-left: 1.1rem; }
 .form .form-errores a { display: inline-block; padding: 0.375rem 0; }
 .form .form-listo h2 { font-family: var(--display); font-weight: 340; font-size: var(--t-frase); line-height: 1; }

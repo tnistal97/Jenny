@@ -1,5 +1,6 @@
 // Cómo se reparten los trabajos en renglones. Es la cartilla del oculista: uno, dos, y después de a cuatro.
 // Siete entran en tres renglones; treinta, en nueve, siempre hacia abajo. En celular van de a dos.
+// Si al final quedara uno suelto, el segundo renglón es de tres.
 import type { Trabajo } from '@base/contenido';
 import { ceja, proporcion, tope } from './cejas';
 
@@ -54,8 +55,9 @@ export function armar(trabajos: Trabajo[], grande: Modelo, movil: Modelo = PAR, 
 }
 export function enRenglones(trabajos: Trabajo[]): Renglon[] {
   const renglones = [armar(trabajos.slice(0, 1), UNO)];
-  if (trabajos.length > 1) renglones.push(armar(trabajos.slice(1, 3), DOS, { ...PAR, encuadres: [alta, alta] }));
-  for (let i = 3, n = 0; i < trabajos.length; i += 4, n++) renglones.push(armar(trabajos.slice(i, i + 4), CUATRO[n % 2]!));
+  const hasta = trabajos.length % 4 === 0 ? 4 : 3;
+  if (trabajos.length > 1) renglones.push(armar(trabajos.slice(1, hasta), hasta === 4 ? CUATRO[1]! : DOS, { ...PAR, encuadres: [alta, alta] }));
+  for (let i = hasta, n = 0; i < trabajos.length; i += 4, n++) renglones.push(armar(trabajos.slice(i, i + 4), CUATRO[n % 2]!));
   return renglones;
 }
 /** Un renglón elegido a mano, que en celular se desliza. Cada foto: encuadre y ancho en escritorio, encuadre y ancho en celular. */

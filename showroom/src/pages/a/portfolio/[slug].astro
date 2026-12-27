@@ -1,5 +1,5 @@
 ---
-import { mensajeTrabajo, parrafos, relacionados, rutas, siguiente, trabajo, trabajos } from '@base/contenido';
+import { esDeProduccion, mensajeTrabajo, paginas, parrafos, relacionados, rutas, siguiente, trabajo, trabajos } from '@base/contenido';
 import Creditos from '../../../propuestas/a/Creditos.astro';
 import Detalles from '../../../propuestas/a/Detalles.astro';
 import Franja from '../../../propuestas/a/Franja.astro';
@@ -10,8 +10,10 @@ export const getStaticPaths = () => trabajos.map((t) => ({ params: { slug: t.slu
 const t = trabajo(Astro.params.slug);
 const r = rutas('a'), mensaje = mensajeTrabajo(t), sigue = siguiente(t);
 const parecidos = relacionados(t).filter((x) => x.trabajo.slug !== sigue.slug);
+// Un trabajo que busca producciones invita a pedir presupuesto con él como referencia. La consulta de una clienta queda al lado.
+const pedido = esDeProduccion(t) ? { destino: r.pedido(t), accion: paginas.producciones.fields.pedidoTitulo } : null;
 ---
-<Marco titulo={t.seo.titulo} descripcion={t.seo.descripcion} actual="portfolio" mensaje={mensaje}>
+<Marco titulo={t.seo.titulo} descripcion={t.seo.descripcion} actual="portfolio" mensaje={mensaje} {...pedido}>
   <article>
     <Lectura t={t} subtitulo={t.seo.titulo.replace(/ \| Jenny Rojas$/, '')} />
 
@@ -19,7 +21,10 @@ const parecidos = relacionados(t).filter((x) => x.trabajo.slug !== sigue.slug);
       <div class="relato">{parrafos(t.descripcion).map((p) => <p>{p}</p>)}</div>
       <div class="datos">
         <Creditos t={t} />
-        <p class="pedir" data-contacto><a class="boton" href={r.contacto} data-wa={mensaje}>Consultar por un look así</a></p>
+        <p class="pedir" data-contacto>
+          {pedido && <a class="boton" href={pedido.destino}>{pedido.accion}</a>}
+          <a class={pedido ? 'trazo' : 'boton'} href={r.contacto} data-wa={mensaje}>Consultar por un look así</a>
+        </p>
       </div>
     </div>
 
@@ -40,7 +45,7 @@ const parecidos = relacionados(t).filter((x) => x.trabajo.slug !== sigue.slug);
   .aire { margin-top: var(--aire); }
   .cuerpo { padding: clamp(2.5rem, 5vw, 6rem) var(--margen) 0; }
   .relato { font-size: var(--t-bajada); line-height: 1.45; max-width: 32em; }
-  .pedir { margin-top: 1.75rem; }
+  .pedir { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 2rem; margin-top: 1.75rem; }
   .datos { margin-top: 2.25rem; }
   .otros { padding: 2rem var(--margen) 0; }
   .otros ul { padding: 0; margin: 0 0 1rem; list-style: none; }
