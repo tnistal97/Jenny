@@ -105,6 +105,8 @@ export const parrafos = (texto: string) => texto.split(/\n{2,}/).map((p) => p.tr
 export const mensajeGeneral = (pagina: string) => textos.mensajes.general.replace('{pagina}', pagina);
 export const mensajeTrabajo = (t: Trabajo) => textos.mensajes.proyecto.replace('{titulo}', t.titulo).replace('{clave}', t.slug);
 export const mensajeProduccion = textos.mensajes.produccion;
+/** A quien busca una producción le sirve más pedir presupuesto con ese trabajo como referencia que un mensaje de clienta. */
+export const esDeProduccion = (t: Trabajo) => t.audiencia === 'produccion';
 
 // ───────────────────────── rutas ─────────────────────────
 
@@ -116,6 +118,8 @@ export const rutas = (p: Letra) => ({
   trabajo: (slug: string) => `/${p}/portfolio/${slug}.html`,
   servicio: (key: string) => `/${p}/${key}.html`,
   producciones: `/${p}/producciones.html`,
+  /** El pedido de presupuesto, con un trabajo como referencia si se viene de él. */
+  pedido: (t?: Trabajo) => `/${p}/producciones.html${t ? `?trabajo=${encodeURIComponent(t.titulo)}` : ''}#pedido`,
   sobre: `/${p}/sobre-jenny.html`,
   contacto: `/${p}/contacto.html`,
   privacidad: `/${p}/privacidad.html`,

@@ -103,6 +103,12 @@ for (const form of todos<HTMLFormElement>('form[data-form="consulta"]')) {
 }
 
 for (const form of todos<HTMLFormElement>('form[data-form="pedido"]')) {
+  // Quien viene de un trabajo («producciones.html?trabajo=Lila metalizado#pedido») lo lleva como referencia, y lo ve antes de enviar.
+  const visto = new URLSearchParams(location.search).get('trabajo')?.slice(0, 90);
+  if (visto) {
+    form.dataset.referencia = visto;
+    form.prepend(Object.assign(document.createElement('p'), { className: 'form-referencia', textContent: `Referencia: ${visto}` }));
+  }
   const campo = (n: string) => form.querySelector<HTMLInputElement>(`[name="${n}"]`)!;
   const marcar = (n: string, texto: string) => {
     const error = form.querySelector(`#${form.id}-${n}-error`);

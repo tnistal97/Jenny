@@ -1,10 +1,11 @@
 ---
 // Pedido de presupuesto para una producción. En una sola página, con cinco respuestas obligatorias.
 import { DURACIONES, TIPOS_DE_PRODUCCION } from './mensajes';
+import SinJavaScript from './SinJavaScript.astro';
 interface Props { referencia?: string; class?: string; id?: string }
 const { referencia = '', class: clase, id = 'pedido' } = Astro.props;
 ---
-<form class:list={['form', 'form-pedido', clase]} id={id} data-form="pedido" data-referencia={referencia} novalidate>
+<form class:list={['form', 'form-pedido', clase]} id={id} data-form="pedido" data-referencia={referencia} method="dialog" novalidate>
   <div class="form-errores" role="alert" tabindex="-1" hidden></div>
   <fieldset class="grupo">
     <legend class="grupo-titulo">La producción</legend>
@@ -82,6 +83,7 @@ const { referencia = '', class: clase, id = 'pedido' } = Astro.props;
       <textarea id={`${id}-detalle`} name="detalle" rows="5" maxlength="2000" aria-describedby={`${id}-detalle-ayuda`}></textarea>
     </div>
   </fieldset>
+  <SinJavaScript />
   <div class="form-cierre">
     <button type="submit" class="boton">Enviar pedido</button>
     <p class="ayuda">Le llega a Jenny. Hasta que ella te diga que sí, la fecha sigue libre. Usa estos datos solo para responderte.</p>
