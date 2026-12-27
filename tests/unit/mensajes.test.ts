@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizePhone, parseInquiry, readContact } from '@/domain/consultas';
+import { normalizePhone, parseInquiry, phoneText, readContact } from '@/domain/consultas';
 import { clientMessage, CODE, confirmationMessage, findCode, fullRequestMessage, newCode, permissionMessage, productionMessage, quoteMessage, withCode } from '@/domain/mensajes';
 import { PRODUCTION_TYPES } from '@/domain/estados';
 import textos from '@contenido/textos.json';
@@ -30,10 +30,20 @@ describe('mensajes de WhatsApp', () => {
       const m = productionMessage({ type, services: ['Maquillaje'], people, date, name: 'Lucía', company: people ? 'Estudio Ejemplo' : null, location: date ? 'Palermo' : null }, 'K7QF4M');
       expect(m, m).not.toMatch(HUECOS);
       expect(m).toContain('(web: pedido K7QF4M)');
-      const entero = fullRequestMessage({ type, services: ['Maquillaje', 'Cejas'], people, date, name: 'Lucía', duration: people ? 'Jornada (8 h)' : null, detail: date ? 'Dos looks por modelo' : null, reference: people ? 'Lila metalizado' : null });
+      const entero = fullRequestMessage({ type, services: ['Maquillaje', 'Cejas'], people, date, name: 'Lucía', duration: people ? 'Jornada (8 h)' : null, detail: date ? 'Dos looks por modelo' : null, reference: people ? 'Lila metalizado' : null, when: people ? null : 'en marzo', email: date ? 'lu@ejemplo.com' : '', phone: people ? '11 2233-4455' : '' });
       expect(entero, entero).not.toMatch(HUECOS);
       expect(entero).toMatch(/\? \(web: producciones\)$/);
     }
+  });
+  it('el pedido que manda la propia persona dice por dónde contestarle y, sin fecha, más o menos cuándo', () => {
+    const p = { type: 'campana' as const, services: ['Maquillaje'], people: 3, date: null, when: 'en marzo', name: 'Lucía' };
+    expect(fullRequestMessage({ ...p, email: 'lu@ejemplo.com', phone: '11 2233-4455' })).toBe('Hola Jenny, soy Lucía. Estoy armando una campaña: más o menos en marzo, 3 personas, maquillaje. Mi mail es lu@ejemplo.com y mi teléfono, 11 2233-4455. ¿Podés? (web: producciones)');
+    expect(fullRequestMessage({ ...p, email: 'lu@ejemplo.com' })).toContain('Mi mail es lu@ejemplo.com. ¿Podés?');
+  });
+  it('un WhatsApp se lee como se dicta, con las mismas cifras', () => {
+    expect(phoneText('5491122334455')).toBe('+54 9 11 2233-4455');
+    expect(phoneText('5493512233445')).toBe('+54 9 351 223-3445');
+    expect(phoneText('59899123456')).toBe('+59899123456');
   });
   it('si no marcó nada, el mensaje no decide por ella', () => {
     expect(clientMessage({ services: [] }, 'contacto', 'K7QF4M')).toBe('Hola Jenny, vengo de tu web. Te quiero hacer una consulta. ¿Cómo trabajás y cuánto sale? (web: contacto · K7QF4M)');

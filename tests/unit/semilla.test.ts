@@ -1,15 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import datos from '@contenido/proyectos.json';
 import { seedDocuments, seedPhotos, seedSite } from '@/content/semilla';
-import { accionDeTrabajo, menuCompleto } from '@/components/sitio/navegacion';
+import { accionDeTrabajo, cartel, entradas, menuCompleto } from '@/components/sitio/navegacion';
 import { colaboraciones } from '@/components/sitio/Colaboraciones';
 import { CONTENT, photoIdsIn, whatsappSchema } from '@/domain/contenido';
-import { buildSite, disclaimerOf, FILTER_MIN_PROJECTS, pointIn, type SourceDocument, wordFrom } from '@/domain/sitio';
+import { buildSite, disclaimerOf, FILTER_MIN_PROJECTS, type ImageView, type SourceDocument, wordFrom } from '@/domain/sitio';
 
 const previa = seedSite();
 const publico = seedSite('publico');
 const enlace = seedSite('enlace');
 const salida = JSON.stringify(previa);
+
+/** Dónde cae un punto de la foto entera dentro de un encuadre. Nulo si queda afuera. */
+function pointIn(view: Pick<ImageView, 'crop'>, point: { x: number; y: number }) {
+  const c = view.crop ?? { x: 0, y: 0, width: 1, height: 1 };
+  const p = { x: (point.x - c.x) / c.width, y: (point.y - c.y) / c.height };
+  return p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1 ? p : null;
+}
 
 describe('contenido semilla', () => {
   it('cada documento cumple su esquema', () => {
@@ -52,7 +59,7 @@ describe('lo que ve el público', () => {
     expect(enlace.projects).toHaveLength(6);
     expect(enlace.projects.map((p) => p.key)).not.toContain('labio-coral-a-pincel');
     // La de portada ya se veía en el sitio anterior: en una vista previa está, marcada como todas.
-    expect(enlace.pages.inicio.photos.portada?.photo).toMatchObject({ id: 'f10', blocked: true });
+    expect(enlace.pages.inicio.photos.portada?.photo).toMatchObject({ id: 'f03', blocked: true });
   });
   it('la vista previa muestra todo y avisa qué no se puede publicar', () => {
     expect(previa.preview).toBe(true);
@@ -125,7 +132,8 @@ describe('la palabra del cartel', () => {
   it('es la que eligió Jenny; si no eligió, sale del título y nunca falta', () => {
     expect(previa.projects.map((p) => p.word)).toEqual(['Lila', 'Cejas', 'Coral', 'Piel', 'Cacao', 'Ladrillo', 'Línea']);
     expect(['Piel de ventana', 'El rosa', 'Delineado gráfico en dos tonos', 'Contrarreloj y sin espejo', '¿?', ''].map(wordFrom)).toEqual(['Piel', 'rosa', 'Delineado', 'espejo', 'Nuevo', 'Nuevo']);
-    expect(wordFrom('Extraordinariamente').length).toBeLessThanOrEqual(12);
+    // Una larga va entera y la fila la achica: «Extraordinar» no quiere decir nada.
+    expect(['Extraordinariamente', 'Extraordinariamente luminosidad', 'Contrarrevolucionario encantadora'].map(wordFrom)).toEqual(['Extraordinariamente', 'luminosidad', 'encantadora']);
   });
 });
 
@@ -155,11 +163,21 @@ describe('lo que ofrece cada ficha', () => {
     const con = { ...previa, settings: { ...previa.settings, contacto: { ...previa.settings.contacto, whatsapp: '5491122334455' } } };
     expect(accionDeTrabajo(con, t).accion).toMatchObject({ wa: true, texto: 'Escribile por WhatsApp' });
     expect(decodeURIComponent(accionDeTrabajo(con, t).accion.href)).toContain(`vi «${t.title}» en tu web`);
-    expect(accionDeTrabajo(previa, t).accion.href).toBe('/contacto/');
-    expect(accionDeTrabajo(con, { ...t, audience: 'produccion' }).accion).toEqual({ href: `/producciones/?trabajo=${t.key}#pedido`, texto: 'Pedí presupuesto', wa: false });
+    expect(accionDeTrabajo(previa, t)).toMatchObject({ accion: { href: `/contacto/?trabajo=${t.key}` }, otra: null });
+    // El trabajo que busca una producción también lo mira una clienta: siempre puede escribir, con ese trabajo nombrado.
+    const p = accionDeTrabajo(con, { ...t, audience: 'produccion' });
+    expect(p.accion).toEqual({ href: `/producciones/?trabajo=${t.key}#pedido`, texto: 'Pedí presupuesto', wa: false });
+    for (const a of [p.otra!, p.directo]) { expect(a.wa).toBe(true); expect(decodeURIComponent(a.href)).toContain(`vi «${t.title}» en tu web`); }
   });
   it('un servicio entra al menú completo solo si tiene página y se quiso mostrar', () => {
     expect(menuCompleto(previa).map((m) => m.nombre)).toEqual(['Trabajos', 'Servicios', 'Maquillaje', 'Producciones', 'Sobre Jenny', 'Contacto']);
     expect(menuCompleto({ ...previa, services: previa.services.map((s) => ({ ...s, inMenu: true })) }).map((m) => m.nombre)).toHaveLength(6);
+    // Peinado y cejas no tienen página propia todavía: el menú dice dónde están.
+    expect(entradas(previa).find((e) => e.href === '/servicios/')!.nexo).toEqual(['peinado', 'y cejas']);
+  });
+  it('su página no va en el menú corto hasta que haya algo suyo para contar', () => {
+    const conPagina = (c: object) => ({ ...previa, pages: { ...previa.pages, 'sobre-jenny': { ...previa.pages['sobre-jenny'], ...c } } });
+    expect(cartel(previa).jenny).toBeNull();
+    expect(cartel(conPagina({ fields: { ...previa.pages['sobre-jenny'].fields, manera: 'Empiezo por la piel.' } })).jenny).toMatchObject({ palabra: 'Jenny' });
   });
 });

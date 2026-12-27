@@ -112,6 +112,49 @@ test('el visor se abre, avanza con el teclado, se cierra con Atrás y devuelve e
   expect(await page.evaluate(() => (document.activeElement as HTMLElement).dataset.visor !== undefined)).toBe(true);
 });
 
+test('acercar una foto deja la cara a la vista, y desde ahí se llega a los dos bordes', async ({ page }) => {
+  await page.goto(`/portfolio/${trabajos[0]}/`);
+  await page.locator('a[data-visor]').first().click();
+  await page.locator('.visor-acercar').click();
+  const marco = await page.evaluate(() => {
+    const m = document.querySelector<HTMLElement>('.visor-cuadro:not([inert]) .visor-marco')!;
+    const antes = m.scrollLeft; m.scrollLeft = 0;
+    const borde = Math.round(m.querySelector('img')!.getBoundingClientRect().left - m.getBoundingClientRect().left);
+    return { centro: (antes + m.clientWidth / 2) / m.scrollWidth, borde };
+  });
+  expect(marco.centro).toBeCloseTo(0.5, 1);
+  expect(marco.borde, 'a la izquierda queda foto que no se alcanza').toBe(0);
+});
+
+// Un nombre repetido en la misma página anula la transición entera, sin avisar.
+test('al entrar a un trabajo su foto pasa a la ficha: un solo nombre por trabajo en cada página', async ({ page }) => {
+  const nombres = () => page.evaluate(() => [...document.querySelectorAll('body *')].map((e) => getComputedStyle(e).getPropertyValue('view-transition-name')).filter((n) => n && n !== 'none'));
+  for (const ruta of [...PAGINAS]) { await page.goto(ruta); const n = await nombres(); expect(new Set(n).size, ruta).toBe(n.length); }
+  await page.goto('/portfolio/');
+  const enLista = await nombres();
+  await page.goto(`/portfolio/${trabajos[0]}/`);
+  expect(await nombres()).toContain(enLista[0]);
+});
+
+test('en el celular, la barra fija no tapa lo que tiene el foco del teclado', async ({ page }) => {
+  test.skip(page.viewportSize()!.width > 900, 'la acción fija es del celular');
+  for (const ruta of ['/', '/portfolio/', `/portfolio/${trabajos[0]}/`]) {
+    await page.goto(ruta);
+    const tapados: string[] = [];
+    for (let i = 0; i < 45; i++) {
+      await page.keyboard.press('Tab');
+      const malo = await page.evaluate(() => {
+        const e = document.activeElement!, barra = document.querySelector('[data-barra]')!;
+        if (e === document.body || barra.contains(e) || getComputedStyle(barra).visibility === 'hidden') return '';
+        const [a, b] = [e.getBoundingClientRect(), barra.getBoundingClientRect()];
+        return a.height > 0 && a.top >= b.top && a.top < b.bottom ? e.textContent!.trim().slice(0, 40) : '';
+      });
+      if (malo) tapados.push(malo);
+    }
+    expect(tapados, ruta).toEqual([]);
+  }
+});
+
 test('una consulta sin completar nada arma igual un mensaje que se puede mandar', async ({ page }) => {
   await page.goto('/contacto/');
   await page.locator('form.form-consulta button[type=submit]').click();
@@ -131,6 +174,7 @@ test('el pedido marca lo que falta junto a cada campo, no pierde nada y no prome
   await form.getByText('Editorial', { exact: true }).click();
   await form.locator('label.opcion', { hasText: /^Maquillaje$/ }).click();
   await form.getByText('Todavía no está definida', { exact: true }).click();
+  await form.getByLabel('¿Más o menos cuándo?').fill('en marzo');
   await form.getByLabel(/^Tu nombre/).fill('Lucía');
   // Un WhatsApp resuelve la falta de email: el error se va aunque se haya completado el otro campo.
   await expect(form.locator('#pedido-email-error')).not.toBeEmpty();
@@ -147,7 +191,36 @@ test('el pedido marca lo que falta junto a cada campo, no pierde nada y no prome
   await expect(listo).toBeFocused();
   await expect(listo).toContainText('Falta mandarlo');
   await expect(listo).not.toContainText('Recibimos');
-  await expect(listo.locator('blockquote')).toHaveText('Hola Jenny, soy Lucía. Estoy armando una editorial: con fecha a definir, en Palermo, maquillaje. Me gustó «Lila metalizado». ¿Podés? (web: producciones)');
+  await expect(listo.locator('blockquote')).toHaveText('Hola Jenny, soy Lucía. Estoy armando una editorial: más o menos en marzo, en Palermo, maquillaje. Me gustó «Lila metalizado». Mi mail es lucia@example.com. ¿Podés? (web: producciones)');
+  // Con el brief entero pegado, lo que falta hacer sigue a la vista: quien no ve el botón cree que ya lo envió.
+  await page.getByRole('button', { name: 'Corregir el pedido' }).click();
+  await form.getByLabel('Información adicional').fill('Tres looks por modelo, con cambio de pelo entre el segundo y el tercero. '.repeat(20));
+  await form.locator('button[type=submit]').click();
+  await expect(listo.getByRole('heading')).toBeInViewport();
+  await expect(listo.getByRole('button', { name: /^Copiar/ })).toBeInViewport();
+  await listo.getByRole('button', { name: 'Ver entero' }).click();
+  await expect(listo.locator('blockquote')).toContainText('Mi mail es lucia@example.com');
+});
+
+test('desde cualquier trabajo se le puede escribir a Jenny, y la carta ya nombra lo que miraba', async ({ page }) => {
+  // El primer trabajo busca producciones: igual lo ve una clienta.
+  await page.goto(`/portfolio/${trabajos[0]}/`);
+  await page.locator('.ficha').getByRole('link', { name: /^Es para mí/ }).click();
+  await page.waitForURL(`**/contacto/?trabajo=${trabajos[0]}`);
+  const carta = page.locator('form.form-consulta');
+  await expect(carta).toContainText('en la línea de «Lila metalizado»');
+  await carta.locator('[name=zone]').fill('San Isidro, zona norte del Gran Buenos Aires');
+  expect(await carta.evaluate((f) => Math.max(...[...f.querySelectorAll('input, button, p')].map((e) => e.getBoundingClientRect().right)) - innerWidth), 'un lugar largo no ensancha la carta').toBeLessThanOrEqual(0);
+  await carta.locator('button[type=submit]').click();
+  await expect(page.locator('.form-listo blockquote')).toContainText('en la línea de «Lila metalizado».');
+  await page.getByRole('button', { name: 'Volver a la consulta' }).click();
+  await carta.getByRole('button', { name: 'quitar' }).click();
+  await expect(carta).not.toContainText('Lila metalizado');
+  // Desde un servicio sin página propia, el casillero ya viene marcado.
+  await page.goto('/servicios/');
+  await page.getByRole('link', { name: 'Consultar por cejas' }).click();
+  await page.waitForURL('**/contacto/?servicio=cejas');
+  await expect(page.locator('form.form-consulta [name=services][value=brows]')).toBeChecked();
 });
 
 test('el menú del celular se abre, se cierra con Atrás y con Escape, y devuelve el foco', async ({ page }) => {

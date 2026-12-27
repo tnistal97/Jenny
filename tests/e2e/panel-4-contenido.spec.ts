@@ -44,6 +44,26 @@ test('la vista previa abre el sitio adentro del panel, con los borradores, y se 
   await expect.poll(async () => (await context.cookies()).some((c) => c.name === '__prerender_bypass' && c.value !== '')).toBe(false);
 });
 
+test('unir palabras con un trabajo se elige de una lista, y un corchete suelto no se publica', async ({ page }) => {
+  await page.goto('/panel/mas/textos/inicio/');
+  const texto = page.getByLabel('Tu manera de trabajar', { exact: true });
+  const antes = await texto.inputValue();
+  await texto.fill('Una piel que respira. Nada más.');
+  await texto.evaluate((t: HTMLTextAreaElement) => { t.focus(); t.setSelectionRange(0, 8); });
+  await page.getByLabel('Unir unas palabras con un trabajo').selectOption({ label: 'Piel satinada' });
+  await expect(texto).toHaveValue('[Una piel](piel-satinada) que respira. Nada más.');
+  await texto.fill('Una piel](piel-satinada) que respira.');
+  await page.getByRole('button', { name: 'Publicar cambios' }).click();
+  await page.getByRole('dialog', { name: 'Para publicar falta' }).getByRole('button', { name: /quedó un corchete suelto/ }).click();
+  await expect(texto).toBeFocused();
+  await texto.fill('[Una piel](un-trabajo-que-no-existe) que respira.');
+  await page.getByRole('button', { name: 'Publicar cambios' }).click();
+  await expect(page.getByRole('dialog', { name: 'Para publicar falta' })).toContainText('nombra un trabajo que ya no está');
+  await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click();
+  await texto.fill(antes);
+  await expect(guardado(page)).toHaveText('Guardado');
+});
+
 test('la foto de una página se sube desde ahí mismo', async ({ page }) => {
   await page.goto('/panel/mas/textos/sobre-jenny/');
   await page.getByRole('button', { name: 'Elegir una foto: Tu retrato' }).click();
@@ -69,6 +89,8 @@ test('una pregunta nueva: se crea, se completa y se publica', async ({ page }) =
   await page.getByLabel('Respuesta').fill('Sí, en la ciudad. Contame el barrio.');
   await page.getByRole('button', { name: 'Publicar', exact: true }).click();
   await expect(aviso(page)).toContainText('Publicada. Ya se ve en el sitio.');
+  // «Verlo» lleva a donde está, no a una página que no existe.
+  expect(await aviso(page).getByRole('link', { name: 'Verlo' }).getAttribute('href')).toBe('/#preguntas');
   await page.getByRole('link', { name: 'Preguntas', exact: true }).click();
   await expect(page.getByRole('link', { name: /¿Venís a domicilio\?/ })).toContainText('Publicada');
 });
@@ -84,7 +106,7 @@ test('un testimonio sin permiso no se publica', async ({ page }) => {
   await expect(page.getByRole('dialog')).toContainText('Un comentario público no es un permiso');
   await page.getByRole('dialog').getByRole('listitem').getByRole('button').click();
   await page.getByLabel('Me dijo que sí a publicarlo').check();
-  await page.getByLabel(/^Constancia/).fill('Por WhatsApp, el 27 de diciembre');
+  await page.getByLabel(/^Por dónde y cuándo/).fill('Por WhatsApp, el 27 de diciembre');
   await page.getByRole('button', { name: 'Publicar', exact: true }).click();
   await expect(aviso(page)).toContainText('Publicado.');
 });
@@ -123,14 +145,13 @@ test('el WhatsApp se escribe como siempre y queda con el formato que hace falta'
 test('publicar varios cambios juntos desde Inicio', async ({ page }) => {
   for (const clave of ['portfolio', 'producciones']) {
     await page.goto(`/panel/mas/textos/${clave}/`);
-    await page.getByLabel('Bajada').fill(`Texto nuevo de ${clave}.`);
+    await page.getByLabel('Texto debajo del título').fill(`Texto nuevo de ${clave}.`);
     await expect(guardado(page)).toHaveText('Guardado');
   }
   await page.goto('/panel/');
   await page.getByRole('button', { name: /^Publicar los \d+ cambios$/ }).click();
   await expect(aviso(page)).toContainText('Publicado. Ya se ve en el sitio.');
-  // Queda solo Inicio, que espera el permiso de su foto: para el panel no es un cambio sin publicar.
-  expect(await sql("select kind || '/' || key as cual from documents where published is not null and draft <> published and archived_at is null")).toEqual([{ cual: 'pagina/inicio' }]);
+  expect(await sql("select kind || '/' || key as cual from documents where published is not null and draft <> published and archived_at is null")).toEqual([]);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Hola, Jenny' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Publicar/ })).toHaveCount(0);

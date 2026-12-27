@@ -102,7 +102,9 @@ export async function fotos(cuantas: number, lado = 1500): Promise<Array<{ name:
   const { default: sharp } = await import('sharp');
   return Promise.all(Array.from({ length: cuantas }, async (_, i) => {
     const tono = Math.floor(Math.random() * 360);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${lado}" height="${lado * 1.25}"><rect width="100%" height="100%" fill="hsl(${tono} 22% 78%)"/><ellipse cx="50%" cy="38%" rx="22%" ry="21%" fill="hsl(${(tono + 24) % 360} 34% 62%)"/><path d="M0 ${lado * 1.25} Q ${lado / 2} ${lado * 0.62} ${lado} ${lado * 1.25}" fill="hsl(${(tono + 190) % 360} 18% 34%)"/><circle cx="${20 + i * 10}%" cy="8%" r="3%" fill="#fff"/></svg>`;
+    // Con el tono solo, cada tanto salían dos iguales, y el panel reconoce una foto que ya tiene.
+    const sello = Array.from({ length: 6 }, (_, n) => `<rect x="${n * 3}%" y="96%" width="3%" height="4%" fill="hsl(${Math.floor(Math.random() * 360)} 60% 50%)"/>`).join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${lado}" height="${lado * 1.25}"><rect width="100%" height="100%" fill="hsl(${tono} 22% 78%)"/>${sello}<ellipse cx="50%" cy="38%" rx="22%" ry="21%" fill="hsl(${(tono + 24) % 360} 34% 62%)"/><path d="M0 ${lado * 1.25} Q ${lado / 2} ${lado * 0.62} ${lado} ${lado * 1.25}" fill="hsl(${(tono + 190) % 360} 18% 34%)"/><circle cx="${20 + i * 10}%" cy="8%" r="3%" fill="#fff"/></svg>`;
     return { name: `IMG_${4000 + i}.jpg`, mimeType: 'image/jpeg', buffer: await sharp(Buffer.from(svg)).jpeg({ quality: 88 }).toBuffer() };
   }));
 }
@@ -115,7 +117,9 @@ export const test = base.extend<{ vigia: { permitir: (patron: RegExp) => void } 
   context: async ({ context }, seguir) => {
     const esperar = (page: Page) => {
       const ir = page.goto.bind(page);
-      page.goto = async (url, opciones) => { const r = await ir(url, opciones); await page.waitForFunction(() => !location.pathname.startsWith('/panel/') || document.documentElement.dataset.listo !== undefined); return r; };
+      // Al cerrar una hoja, el panel gasta el paso que ella había sumado al historial: recién después se va a otra pantalla.
+      const quieta = () => page.waitForFunction(() => !(history.state as { hoja?: string } | null)?.hoja, undefined, { timeout: 1_000 }).catch(() => {});
+      page.goto = async (url, opciones) => { await quieta(); const r = await ir(url, opciones); await page.waitForFunction(() => !location.pathname.startsWith('/panel/') || document.documentElement.dataset.listo !== undefined); return r; };
     };
     context.on('page', esperar);
     await seguir(context);

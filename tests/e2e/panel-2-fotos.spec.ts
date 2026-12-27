@@ -3,7 +3,7 @@ import { aviso, expect, fotos, guardado, sql, test } from './panel/ayudas';
 
 const direcciones = async (id: string) => (await sql<{ u: string }>("select jsonb_path_query(views, '$[*].files[*].*') #>> '{}' as u from photos where id = $1", [id])).map((x) => x.u).filter((u) => u.startsWith('publicas/')).map((u) => u.replace(/^publicas/, '/media'));
 
-test('retirar son dos toques, y comprueba que ninguna dirección abra', async ({ page, request }) => {
+test('retirar son dos toques, y comprueba que ninguna dirección abra', async ({ page, request, playwright, baseURL }) => {
   const [f] = await sql<{ id: string }>("select p.id from photos p join document_photos d on d.photo_id = p.id join documents x on x.id = d.document_id where x.key = 'labio-rosa-ladrillo' and d.side = 'published'");
   const urls = await direcciones(f!.id);
   expect(urls.length).toBeGreaterThan(10);
@@ -35,6 +35,12 @@ test('retirar son dos toques, y comprueba que ninguna dirección abra', async ({
   await expect(page.getByRole('dialog', { name: 'Para que se vea falta' })).toContainText('Retiraste la foto 1: sacala de este trabajo o recuperala en Fotos.');
   await page.goto('/panel/fotos/?ver=retiradas');
   await expect(page.locator('.muro li')).toHaveCount(1);
+  // Se reconoce cuál es, y esa miniatura es solo del panel.
+  const mini = page.locator('.muro img.retirada');
+  expect(await mini.evaluate(async (i: HTMLImageElement) => { await i.decode(); return i.naturalWidth; })).toBeGreaterThan(200);
+  const afuera = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+  expect((await afuera.get((await mini.getAttribute('src'))!)).status()).toBe(401);
+  await afuera.dispose();
 });
 
 test('una foto retirada vuelve solo si ella lo decide', async ({ page, request, playwright, baseURL }) => {
@@ -69,7 +75,7 @@ test('un permiso necesita su constancia; un «no» la saca en el momento', async
   const aparece = page.getByRole('group', { name: 'Quien aparece' });
   await aparece.getByText('Dijo que sí').click();
   // La nota de la carga inicial dice que falta el permiso: no sirve de constancia.
-  const nota = page.getByLabel(/^Constancia/);
+  const nota = page.getByLabel(/^Quién dijo que sí/);
   await expect(nota).toHaveValue('');
   await expect(page.getByText('Anotá quién dijo que sí, por dónde y cuándo.')).toBeVisible();
   await nota.fill('China, por Instagram, el 27/12');
@@ -98,7 +104,7 @@ test('pedir permiso arma el mensaje y lo abre en WhatsApp', async ({ page }) => 
   await expect(hoja.locator('.mensaje')).toContainText('esta foto que sacaste');
 });
 
-test('punto de interés tocando la foto, y un acercamiento arrastrando', async ({ page }) => {
+test('la cara, tocando la foto, y un acercamiento arrastrando', async ({ page }) => {
   await page.goto('/panel/fotos/');
   const antes = await page.locator('.muro li').count();
   await page.getByLabel('Subir fotos').setInputFiles(await fotos(1, 1800));
@@ -109,9 +115,22 @@ test('punto de interés tocando la foto, y un acercamiento arrastrando', async (
   await foto.tap({ position: { x: caja.width * 0.25, y: caja.height * 0.5 } });
   await expect(guardado(page)).toHaveText('Guardado');
   const id = page.url().split('/').at(-2)!;
-  const [p] = await sql<{ focal_x: number; focal_y: number }>('select focal_x, focal_y from photos where id = $1', [id]);
-  expect(Math.abs(p!.focal_x - 25)).toBeLessThanOrEqual(1);
-  expect(Math.abs(p!.focal_y - 50)).toBeLessThanOrEqual(1);
+  const marca = async () => (await sql<{ x: number; y: number; w: number | null }>('select focal_x as x, focal_y as y, face_width as w from photos where id = $1', [id]))[0]!;
+  const p = await marca();
+  expect(Math.abs(p.x - 25)).toBeLessThanOrEqual(1);
+  expect(Math.abs(p.y - 50)).toBeLessThanOrEqual(1);
+  // El tamaño se guarda sin mover el centro, y los cuatro recortes de abajo se acercan con él.
+  const cerca = page.locator('.muestra img').nth(1);
+  const antesDeAchicar = (await cerca.boundingBox())!.width;
+  await page.getByLabel('Tamaño del círculo').fill('15');
+  await expect.poll(async () => (await marca()).w).toBeCloseTo(0.15, 2);
+  expect(await marca()).toMatchObject({ x: p.x, y: p.y });
+  expect((await cerca.boundingBox())!.width).toBeGreaterThan(antesDeAchicar);
+  // La caja donde se toca tiene la forma exacta de la foto: si no, el dedo marca un lugar y se guarda otro.
+  await page.setViewportSize({ width: 390, height: 500 });
+  const [baja, natural] = [(await foto.boundingBox())!, await foto.locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth / i.naturalHeight)];
+  expect(baja.width / baja.height).toBeCloseTo(natural, 1);
+  await page.setViewportSize({ width: 390, height: 844 });
 
   // Una pausa después de un espacio guarda, pero no le toca lo que está escribiendo.
   const alt = page.getByLabel('Descripción para quien no puede verla');

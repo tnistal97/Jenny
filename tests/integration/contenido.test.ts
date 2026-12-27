@@ -76,7 +76,7 @@ describe('fotos', () => {
     bien(await F.updatePhotos(actor, [f.id], { authorPermission: 'propia' }));
     bien(await publicar());
     const [p] = (await getSite()).projects;
-    expect(p).toMatchObject({ key: 'lila-de-prueba', craftLine: 'Makeup' });
+    expect(p).toMatchObject({ key: 'lila-de-prueba', crafts: ['makeup'] });
     expect(p!.cover.photo.views.completa!.alt).toBe('Una prueba');
     // Aunque el código se salteara el control, la base no lo deja.
     const g = await subir('#706050');
@@ -191,7 +191,7 @@ describe('carga inicial', () => {
     expect(s.pages.inicio.fields.titulo).toContain('Buenos Aires');
     const portada = async () => { const d = (await D.getDocument('pagina', 'inicio'))!; return { id: d.id, draft: d.draft, estado: [d.draft.photos.portada?.photoId, d.published?.photos.portada?.photoId, d.pendingChanges] }; };
     const inicio = await portada();
-    expect(inicio.estado).toEqual([seedUuid('f10'), seedUuid('f10'), false]);
+    expect(inicio.estado).toEqual([seedUuid('f03'), seedUuid('f03'), false]);
     // Con una que no se puede mostrar, la página sale con sus textos y sin ella. El borrador la conserva para cuando llegue el permiso.
     bien(await D.saveDraft(actor, inicio.id, 'pagina', { ...inicio.draft, photos: { portada: { photoId: seedUuid('f09'), view: 'completa' } } }));
     bien(await D.publishDocuments(actor, [inicio.id]));
@@ -220,13 +220,19 @@ describe('carga inicial', () => {
     expect(textos).not.toContain('](cejas-hacia-arriba)');
     expect(textos.split('](cejas-peinadas)').length - 1).toBeGreaterThanOrEqual(enlaces);
     expect((await D.listDocuments('pagina')).every((d) => !d.pendingChanges)).toBe(true);
-    // Mover el punto de interés rehace la imagen para compartir, con otra dirección, y borra la anterior.
+    // Mover la cara rehace la imagen para compartir, con otra dirección, y borra la anterior.
     const compartir = async () => (await getDb().select().from(photos).where(eq(photos.id, seedUuid('f03'))))[0]!.shareFile!;
     const vieja = await compartir();
     bien(await F.updatePhotos(actor, [seedUuid('f03')], { focalX: 40, focalY: 30 }));
     expect(await compartir()).not.toBe(vieja);
     expect((await fileStore().read(await compartir()))!.byteLength).toBeGreaterThan(20_000);
     expect(await fileStore().read(vieja)).toBeNull();
+    // Cambiarle solo el tamaño acerca los recortes del sitio, y no hay imagen que rehacer.
+    const quieta = await compartir();
+    bien(await F.updatePhotos(actor, [seedUuid('f03')], { focalX: 40, focalY: 30, faceWidth: 0.25 }));
+    expect(await compartir()).toBe(quieta);
+    expect((await getSite()).projects.flatMap((p) => p.photos).find((p) => p.photo.id === seedUuid('f03'))!.photo.face).toEqual({ x: 0.4, y: 0.3, width: 0.25 });
+    expect(await F.updatePhotos(actor, [seedUuid('f03')], { faceWidth: 3 })).toMatchObject({ ok: false });
     // Vencido el plazo, desaparecen solas.
     await getDb().update(photos).set({ provisionalUntil: addDays(today(), -1) }).where(eq(photos.provisionalUntil, hasta));
     expect((await getSite()).projects).toHaveLength(0);

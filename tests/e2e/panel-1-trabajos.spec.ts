@@ -46,9 +46,9 @@ test('seis fotos con la red cortada en la tercera, y publicar', async ({ page, c
 
   // Un solo permiso para todas, también para las que todavía no llegaron. Sin constancia no se guarda.
   await grupo(page, 'Quien aparece').getByText('Dijo que sí').click();
-  await grupo(page, /^Quien sacó/).getByText('La sacó Jenny').click();
+  await grupo(page, /^Quien sacó/).getByText('La saqué yo').click();
   await expect(page.getByText('Anotá quién dijo que sí, por dónde y cuándo.')).toBeVisible();
-  await page.getByLabel(/^Constancia/).fill('Lucía, por WhatsApp, el 27 de diciembre');
+  await page.getByLabel(/^Quién dijo que sí/).fill('Lucía, por WhatsApp, el 27 de diciembre');
 
   await expect(page.locator('.avance')).toHaveCount(0, { timeout: 60_000 });
   // Solo la que se cortó se mandó otra vez: las dos que ya habían llegado, no.
@@ -82,19 +82,58 @@ test('publicar sin terminar dice qué falta y lleva a cada lugar', async ({ page
   await expect(hoja.getByRole('listitem')).toHaveText(['Falta el permiso de quien aparece.', 'Falta el permiso de quien sacó la foto.', 'Falta el título.', 'Falta marcar qué mirar primero: ojos y cejas, piel o labios.', 'Falta marcar qué hiciste vos: maquillaje, peinado o cejas.']);
   await hoja.getByRole('button', { name: 'Falta el título.' }).click();
   await expect(page.getByLabel('Título', { exact: true })).toBeFocused();
+
+  // Marcó que dijeron que sí pero no anotó quién: dice justo eso, y lo lleva a ese campo.
+  await grupo(page, /^Quien aparece/).getByText('Dijo que sí').click();
+  await grupo(page, /^Quien sacó/).getByText('La saqué yo').click();
+  await expect(guardado(page)).toHaveText('Sin guardar: revisá lo marcado');
+  await page.getByRole('button', { name: 'Publicar', exact: true }).click();
+  await hoja.getByRole('button', { name: 'Falta anotar quién dijo que sí, por dónde y cuándo.' }).click();
+  await expect(page.getByLabel(/^Quién dijo que sí/)).toBeFocused();
+  // Si el panel se recarga mientras busca la fecha en WhatsApp, lo marcado sigue.
+  await page.reload();
+  await expect(grupo(page, /^Quien aparece/).getByLabel('Dijo que sí')).toBeChecked();
+  await page.getByLabel(/^Quién dijo que sí/).fill('Ella misma, por WhatsApp, hoy');
+  await expect(guardado(page)).toHaveText('Guardado');
+  // Con contar algo alcanza para que pueda aparecer en Google: no hay otro interruptor escondido.
+  await expect(page.getByText('Puede aparecer en Google', { exact: true })).toBeVisible();
 });
 
-test('las fotos se ordenan con botones y la portada cambia, con vuelta atrás', async ({ page }) => {
+test('Atrás cierra la hoja abierta y no se va de la pantalla', async ({ page }) => {
+  const [t] = await sql<{ id: string }>("select id from documents where key = 'piel-de-ventana'");
+  await page.goto('/panel/trabajos/');
+  await page.getByRole('link', { name: /Piel de ventana/ }).click();
+  await expect(page.getByRole('heading', { name: 'Piel de ventana' })).toBeVisible();
+  const aca = page.url();
+  expect(aca).toContain(t!.id);
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole('button', { name: /^Foto 1 de 6/ }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(page.url()).toBe(aca);
+  }
+  // Cerrada con el botón, no deja un paso de más: el próximo Atrás vuelve a la lista.
+  await page.getByRole('button', { name: /^Foto 1 de 6/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.waitForTimeout(300);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/panel\/trabajos\/$/);
+  await expect(page.getByRole('heading', { name: 'Trabajos' })).toBeVisible();
+});
+
+test('las fotos se ordenan con botones y la tapa cambia, con vuelta atrás', async ({ page }) => {
   const [t] = await sql<{ id: string }>("select id from documents where key = 'piel-de-ventana'");
   await page.goto(`/panel/trabajos/${t!.id}/`);
   const orden = async () => (await sql<{ ids: string[] }>("select array(select jsonb_array_elements(draft->'photos')->>'photoId') as ids from documents where id = $1", [t!.id]))[0]!.ids;
   const antes = await orden();
   await page.getByRole('button', { name: /^Foto 2 de 6/ }).click();
   const hoja = page.getByRole('dialog', { name: 'Foto 2 de 6' });
-  await hoja.getByRole('button', { name: 'Que sea la portada' }).click();
+  await hoja.getByRole('button', { name: 'Que sea la tapa' }).click();
   await expect(page.getByRole('dialog', { name: 'Foto 1 de 6' })).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click();
-  await expect(aviso(page)).toContainText('Cambiaste la portada.');
+  await expect(aviso(page)).toContainText('Cambiaste la tapa.');
   await expect(guardado(page)).toHaveText('Guardado');
   expect((await orden())[0]).toBe(antes[1]);
   await expect(page.getByText('Publicado, con cambios sin publicar')).toBeVisible();
@@ -149,6 +188,13 @@ test('la lista se ordena arrastrando o con flechas, y se deshace', async ({ page
   await expect(bajar).toBeFocused();
   await expect.poll(async () => (await sql<{ title: string }>("select draft->>'title' as title from documents where kind = 'proyecto' and archived_at is null order by position limit 1"))[0]!.title).toBe(antes[1]);
   await page.getByRole('button', { name: `Subir ${antes[0]}` }).click();
+  await expect.poll(() => nombres(page)).toEqual(antes);
+  // El último llega arriba de un toque.
+  const ultimo = antes.at(-1)!;
+  await page.locator('.filas > li').last().getByRole('button', { name: `Poner primero ${ultimo}` }).click();
+  await expect.poll(() => nombres(page)).toEqual([ultimo, ...antes.slice(0, -1)]);
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect.poll(() => nombres(page)).toEqual(antes);
 });
 
 test('ocultar se deshace sin publicar lo que estaba a medio escribir', async ({ page }) => {
@@ -284,7 +330,7 @@ test('una foto que llega mientras ordena no se pierde, y la que no se pudo prepa
   const [a, b] = await orden();
 
   await page.getByRole('button', { name: /^Foto 2 de 2/ }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Que sea la portada' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Que sea la tapa' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click();
   await expect.poll(orden).toEqual([b, a]);
   // Llega la tercera y, recién entonces, deshace: la nueva no estaba en el orden anterior y se queda igual.

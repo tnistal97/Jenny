@@ -109,14 +109,14 @@ test('si la sesión se cierra a mitad de un texto, lo dice y no se pierde', asyn
   await entrar(page, 'jenny@example.com');
   await page.goto('/panel/mas/textos/contacto/');
   await contexto.clearCookies();
-  await page.getByLabel('Bajada').fill('Esto no se tiene que perder.');
+  await page.getByLabel('Texto debajo del título').fill('Esto no se tiene que perder.');
   await expect(page.getByText('Se cerró tu sesión. Lo que escribiste quedó en este celular.')).toBeVisible();
   // Después de entrar vuelve a la misma pantalla, y ahí está lo que había escrito.
   await page.getByRole('button', { name: 'Volver a entrar' }).click();
   await entrar(page, 'jenny@example.com', 'jenny', { yaEsta: true, llegaA: /^Contacto$/ });
   await expect(page).toHaveURL(/\/panel\/mas\/textos\/contacto\/$/);
   await page.getByRole('button', { name: 'Recuperarlo' }).click();
-  await expect(page.getByLabel('Bajada')).toHaveValue('Esto no se tiene que perder.');
+  await expect(page.getByLabel('Texto debajo del título')).toHaveValue('Esto no se tiene que perder.');
   await page.getByRole('button', { name: 'Descartar los cambios sin publicar' }).click();
   await contexto.close();
 });

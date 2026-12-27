@@ -37,9 +37,14 @@ test('llega, se responde y se presupuesta', async ({ page, request, context, bas
   const hoja = page.getByRole('dialog', { name: 'Presupuesto' });
   // Sin importe no hay mensaje: avisa en lugar de abrir un chat vacío.
   await hoja.getByText('Mandarlo por WhatsApp').click();
-  await expect(hoja.getByText('Escribí el importe: 80.000')).toBeVisible();
+  await expect(hoja.getByText('Falta el importe. Por ejemplo: 80.000.')).toBeVisible();
   await hoja.getByLabel('Importe').fill('180.000');
   await hoja.getByLabel('Qué incluye').fill('Dos looks por modelo y retoques');
+  // Tocó afuera sin querer: lo escrito sigue ahí.
+  await page.mouse.click(195, 12);
+  await expect(hoja).toHaveCount(0);
+  await page.getByRole('button', { name: 'Armar presupuesto' }).click();
+  await expect(hoja.getByLabel('Importe')).toHaveValue('180.000');
   await expect(hoja.locator('.mensaje')).toHaveText(/^¡Hola, Lucía! Te paso el valor para el .+: \$ 180\.000\. Incluye: Dos looks por modelo y retoques\. Vale hasta el .+\. Si te sirve, avisame y te guardo la fecha\.$/);
   await hoja.getByText('Mandarlo por WhatsApp').click();
   await expect.poll(() => abiertos.length).toBe(2);
