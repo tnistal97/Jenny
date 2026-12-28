@@ -1,0 +1,10 @@
+# Apenas pasa la medianoche de Buenos Aires: una foto con plazo «hasta el 10» no se ve el 11.
+[Unit]
+Description=Jenny Rojas Makeup: tarea diaria (00:10 de Buenos Aires)
+
+[Timer]
+OnCalendar=*-*-* 00:10:00 America/Argentina/Buenos_Aires
+Persistent=true
+
+[Install]
+WantedBy=timers.target

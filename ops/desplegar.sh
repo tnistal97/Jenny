@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# Publica la versión de esta carpeta en el servidor. Se corre desde la PC, en Git Bash:
+#
+#   bash ops/desplegar.sh                  empaqueta, sube, publica y comprueba
+#   bash ops/desplegar.sh --simular        muestra qué haría, sin conectarse ni cambiar nada
+#   bash ops/desplegar.sh --sin-compilar   usa la última compilación para el servidor, si es de estos mismos archivos
+#   bash ops/desplegar.sh --sin-backup     no hace la copia de seguridad previa
+#   bash ops/desplegar.sh --permitir-cambios   publica aunque haya cambios sin confirmar en git
+#
+# Si la versión nueva no arranca o no responde, el servidor vuelve solo a la anterior. La publicación corre en
+# el servidor desprendida de esta conexión: si se corta internet o se cierra esta ventana, termina igual
+# (también la vuelta atrás), y `bash ops/estado.sh` muestra cómo. De a una: si ya hay otra en marcha, esta se
+# niega sin tocar nada.
+# Códigos de salida: 0 publicada · 2 hay cambios sin confirmar · 3 la huella no coincidió · 4 falló y se volvió atrás · 5 falló y la anterior
+# tampoco responde · 6 publicada pero no se ve desde esta PC · 7 había otra en marcha · 8 se cortó la conexión ·
+# 9 el sitio publicado no contesta y no se pudo saber de dónde sale su contenido.
+set -Eeuo pipefail
+
+OPS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RAIZ_REPO="$OPS/.."
+# Las pruebas reemplazan estos dos (JEN_EMPAQUETAR / JEN_PAQUETES) para no depender de una compilación.
+PAQUETES="${JEN_PAQUETES:-$RAIZ_REPO/.next-servidor/paquete}"
+# shellcheck source=local/conexion.sh
+. "$OPS/local/conexion.sh"
+
+simular=0 sin_backup="" permitir=0 empaquetar=()
+for opcion in "$@"; do
+  case $opcion in
+    --simular) simular=1 ;;
+    --sin-compilar) empaquetar+=(--sin-compilar) ;;
+    --sin-backup) sin_backup=--sin-backup ;;
+    --permitir-cambios) permitir=1 ;;
+    *) echo "Opción desconocida: $opcion" >&2; exit 2 ;;
+  esac
+done
+decir() { printf '%s\n' "$*"; }
+
+if (( simular )); then
+  decir "[simular] Miraría en el servidor que no haya otra publicación en marcha y si el contenido ya se maneja desde el panel"
+  decir "[simular] Empaquetaría con: node scripts/empaquetar.mjs ${empaquetar[*]:-}"
+  decir "[simular] Subiría el paquete a $JEN_SERVIDOR:$JEN_ENTRADA/ con la clave $JEN_CLAVE"
+  decir "[simular] En el servidor: comprobar huella → extraer en releases/<fecha>-<commit> → copia de seguridad${sin_backup:+ (omitida)} →"
+  decir "          cambiar el enlace current → reiniciar jennymakeup.service → esperar /api/salud/ → probar https://$JEN_DOMINIO/"
+  decir "          → si algo falla, volver a la versión anterior. Quedan guardadas las últimas 5."
+  decir "          Todo eso corre allá desprendido de esta conexión, y de a una publicación por vez."
+  decir "[simular] Desde esta PC: comprobar https://$JEN_DOMINIO/"
+  exit 0
+fi
+
+if (( ! permitir )) && [[ -n $(git -C "$RAIZ_REPO" status --porcelain 2>/dev/null || true) ]]; then
+  echo "Hay cambios sin confirmar: la versión publicada no correspondería a ningún commit." >&2
+  echo "Confirmalos (git commit) o repetí con --permitir-cambios." >&2
+  exit 2
+fi
+
+decir "== 1. El servidor"
+comprobar_conexion
+versiones en-curso
+# Una vez hecha la carga inicial, las fotos y sus permisos se manejan en el panel: el paquete no lleva ninguna.
+contenido=$(versiones contenido)
+contenido=${contenido//$'\r'/}
+case $contenido in
+  panel) export CONTENIDO=base; decir "El contenido se maneja desde el panel: el paquete no lleva fotos." ;;
+  repositorio) export CONTENIDO=""; decir "Todavía no se hizo la carga inicial: el sitio muestra el contenido del repositorio." ;;
+  *) echo "No se pudo saber de dónde sale el contenido del sitio (respondió «$contenido»)." >&2; exit 9 ;;
+esac
+
+decir "== 2. Paquete"
+( cd "$RAIZ_REPO" && ${JEN_EMPAQUETAR:-node scripts/empaquetar.mjs} "${empaquetar[@]}" )
+ultimo="$PAQUETES/ultimo.txt"
+archivo=$(sed -n 's/^archivo=//p' "$ultimo")
+commit=$(sed -n 's/^commit=//p' "$ultimo")
+huella=$(sed -n 's/^sha256=//p' "$ultimo")
+sucio=$(sed -n 's/^sucio=//p' "$ultimo")
+if [[ $sucio == 1 ]] && (( ! permitir )); then
+  echo "Algún archivo cambió mientras se armaba el paquete: no se publica." >&2
+  exit 2
+fi
+id="$(date -u '+%Y%m%d-%H%M%S')-$commit"
+[[ $sucio == 1 ]] && id="$id-sucio"
+paquete=$(basename "$archivo")
+# Cada intento sube con su propio nombre: dos publicaciones a la vez no se pisan el paquete.
+destino="$JEN_ENTRADA/$id.$$.tar.gz"
+
+decir "== 3. Subida a $JEN_SERVIDOR"
+# Desde su carpeta y por nombre: una ruta de Windows («C:/…») scp la tomaría por el nombre de otra máquina.
+( cd "$PAQUETES" && subir "$paquete" "$destino" )
+
+decir "== 4. Publicación ($id)"
+codigo=0
+versiones_desprendido publicar "$destino" "$huella" "$id" $sin_backup || codigo=$?
+if (( codigo == 8 )); then exit 8; fi
+if (( codigo != 0 )); then
+  echo "La publicación no se completó (código $codigo). Leé el mensaje de arriba." >&2
+  exit "$codigo"
+fi
+
+decir "== 5. Comprobación desde esta PC"
+respuesta=$(${JEN_CURL:-curl} -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://$JEN_DOMINIO/" 2>/dev/null || true)
+if [[ $respuesta == 200 ]]; then
+  decir "https://$JEN_DOMINIO/ responde 200. Publicación terminada: $id"
+else
+  # Desde adentro del servidor el sitio respondió bien, así que la versión está sana: volver atrás no
+  # arreglaría nada. Lo que falla está entre internet y nginx (DNS, certificado, red de esta PC).
+  echo "ATENCIÓN: la versión quedó publicada y responde dentro del servidor, pero desde esta PC https://$JEN_DOMINIO/ devolvió «$respuesta»." >&2
+  echo "Revisá con: bash ops/estado.sh" >&2
+  exit 6
+fi

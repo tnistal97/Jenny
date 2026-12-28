@@ -1,0 +1,16 @@
+# Mira si el sitio responde; después de varias fallas seguidas reinicia SOLO jennymakeup.service.
+[Unit]
+Description=Jenny Rojas Makeup: control de salud
+OnFailure=jennymakeup-aviso@%N.service
+
+[Service]
+Type=oneshot
+ExecStart=@LIB@/salud.sh
+Nice=10
+SyslogIdentifier=jennymakeup-salud
+RuntimeDirectory=jennymakeup-salud
+RuntimeDirectoryPreserve=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=@DATOS@/estado

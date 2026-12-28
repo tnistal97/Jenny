@@ -1,0 +1,87 @@
+# Jenny Rojas Makeup: la aplicación (Next.js) detrás de nginx. Lo instala ops/instalar.sh.
+# Todo lo que limita a este servicio está pensado para que, si algo sale mal, el que pierde es este
+# sitio y nunca los otros del servidor.
+
+[Unit]
+Description=Jenny Rojas Makeup (sitio y panel, 127.0.0.1:@PUERTO@)
+After=network.target postgresql@16-main.service
+# Sin versión publicada no arranca (y no cuenta como falla): pasa entre la instalación y el primer despliegue.
+ConditionPathExists=@APP@/current/server.js
+# Freno: si falla 5 veces en 10 minutos deja de insistir. El control de salud lo vuelve a intentar más tarde.
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=@USUARIO@
+Group=@USUARIO@
+# `current` es un enlace: se resuelve en cada arranque, por eso publicar es cambiar el enlace y reiniciar.
+WorkingDirectory=@APP@/current
+EnvironmentFile=@ETC@/app.env
+Environment=NODE_ENV=production PORT=@PUERTO@ HOSTNAME=127.0.0.1 NEXT_TELEMETRY_DISABLED=1
+Environment=MIGRATIONS_DIR=@APP@/current/drizzle
+# Las migraciones corren antes de atender: si fallan, la versión nueva no arranca y el despliegue vuelve atrás.
+ExecStartPre=@NODE@ scripts/migrate.mjs
+ExecStart=@NODE@ --max-old-space-size=320 server.js
+Restart=always
+RestartSec=10
+TimeoutStartSec=120
+TimeoutStopSec=20
+# Next.js termina con 143 cuando systemd le pide que pare: es un cierre normal y no una falla.
+SuccessExitStatus=143
+SyslogIdentifier=jennymakeup
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=1000
+UMask=0027
+
+# --- Recursos: por debajo de los otros sitios ------------------------------------------------------
+# El servidor se comparte: con un tope por servicio, ninguno puede dejar sin memoria a los demás.
+MemoryHigh=480M
+MemoryMax=640M
+MemorySwapMax=128M
+TasksMax=256
+LimitNOFILE=8192
+CPUWeight=50
+IOWeight=50
+Nice=5
+# Si el sistema se queda sin memoria, el primero en caer es este proceso.
+OOMScoreAdjust=600
+
+# --- Aislamiento -----------------------------------------------------------------------------------
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+# Todo el sistema de solo lectura; la aplicación escribe únicamente las fotos. Las páginas que se renuevan quedan en memoria.
+ProtectSystem=strict
+ReadWritePaths=@DATOS@/uploads
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+# Solo oculta los procesos de otros usuarios. ProcSubset=pid NO: Node lee /proc/cpuinfo y /proc/meminfo.
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RemoveIPC=yes
+KeyringMode=private
+# AF_UNIX: PostgreSQL por socket. AF_NETLINK: lo usa Node para listar interfaces y resolver nombres.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+# @pkey: V8 protege la memoria del JIT con claves de protección y no está en @system-service.
+# Lo no permitido devuelve un error en lugar de matar el proceso.
+SystemCallFilter=@system-service @pkey
+SystemCallErrorNumber=EPERM
+# MemoryDenyWriteExecute NO va: rompe el compilador JIT de Node.
+# Lo de los otros sitios (sus carpetas las encuentra instalar.sh), el correo y los certificados ni siquiera se ven. El socket
+# de /run/postgresql queda accesible.
+InaccessiblePaths=@AJENAS@-/var/lib/postgresql -/etc/letsencrypt -/etc/postfix -/etc/dovecot -/var/mail -/var/vmail -/var/backups
+
+[Install]
+WantedBy=multi-user.target

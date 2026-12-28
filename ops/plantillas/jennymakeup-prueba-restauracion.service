@@ -1,0 +1,15 @@
+# Una vez por semana restaura la última copia en una base temporal, compara y la borra.
+[Unit]
+Description=Jenny Rojas Makeup: prueba semanal de restauración
+After=postgresql@16-main.service
+OnFailure=jennymakeup-aviso@%N.service
+
+[Service]
+Type=oneshot
+ExecStart=@LIB@/probar-restauracion.sh
+Nice=15
+CPUWeight=20
+IOWeight=20
+IOSchedulingClass=idle
+TimeoutStartSec=30min
+SyslogIdentifier=jennymakeup-restauracion
