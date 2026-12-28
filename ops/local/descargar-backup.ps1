@@ -22,6 +22,9 @@ $ErrorActionPreference = "Stop"
 $exportar = "sudo -n /usr/local/lib/jennymakeup/exportar-backup.sh"
 $ssh = @("-i", $Clave, "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=accept-new", "-o", "ConnectTimeout=15", $Servidor)
 
+# El tar de Windows, por su ruta: desde Git Bash se encontraría primero el de Git, que toma «C:» por el nombre de otra máquina.
+$tar = Join-Path $env:SystemRoot "System32\tar.exe"
+
 if (-not (Test-Path $Clave)) { throw "No está la clave SSH $Clave." }
 
 if ($Lista) {
@@ -62,7 +65,7 @@ $esperada = ($esperada -split '\s+')[0]
 $temporal = Join-Path ([System.IO.Path]::GetTempPath()) ("jen-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory $temporal | Out-Null
 try {
-  & tar -xf $parcial -C $temporal "$Copia/base.dump"
+  & $tar -xf $parcial -C $temporal "$Copia/base.dump"
   if ($LASTEXITCODE -ne 0) { Remove-Item -Force -LiteralPath $parcial; throw "El archivo descargado no se puede abrir: se descartó." }
   $real = (Get-FileHash -Algorithm SHA256 (Join-Path $temporal "$Copia\base.dump")).Hash.ToLower()
 } finally {
