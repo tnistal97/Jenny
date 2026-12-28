@@ -17,7 +17,7 @@ Optimización de conversiones · 27/12/2026 · Versión vigente, con [las decisi
 
 ## 1 · Por qué hoy no llega ninguna consulta
 
-Medido en la compilación local del commit `177a4a7`, en un celular de 360×640; el sitio publicado no se pudo abrir. Hoy solo pueden funcionar el mensaje directo de Instagram y, si la dirección es correcta, el email del pie.
+Medido en la compilación local del commit `177a4a7`, en un celular de 360×640. Lo publicado es [exactamente esa versión](../auditoria/produccion-vs-repositorio.md). Hoy solo pueden funcionar el mensaje directo de Instagram y, si la dirección es correcta, el email del pie.
 
 | Qué pasa | Evidencia | Qué se pierde |
 |---|---|---|

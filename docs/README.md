@@ -2,8 +2,8 @@
 
 | # | Lo que pediste | Dónde está |
 |---|---|---|
-| 1 | Auditoría del sitio actual | [`auditoria/01-auditoria-tecnica.md`](auditoria/01-auditoria-tecnica.md). La final del sitio nuevo: [`auditoria/02-auditoria-final.md`](auditoria/02-auditoria-final.md) y [`auditoria/03-seguridad-y-datos.md`](auditoria/03-seguridad-y-datos.md) |
-| 2 | Inventario de Instagram | [`contenido/instagram.md`](contenido/instagram.md) y [`inventario-instagram.csv`](contenido/inventario-instagram.csv). Está incompleto: Instagram no abre desde acá |
+| 1 | Auditoría del sitio actual | [`auditoria/01-auditoria-tecnica.md`](auditoria/01-auditoria-tecnica.md) y [lo publicado contra el repositorio](auditoria/produccion-vs-repositorio.md): son iguales. La final del sitio nuevo: [`auditoria/02-auditoria-final.md`](auditoria/02-auditoria-final.md) y [`auditoria/03-seguridad-y-datos.md`](auditoria/03-seguridad-y-datos.md) |
+| 2 | Inventario de Instagram | [`contenido/instagram.md`](contenido/instagram.md) y [`inventario-instagram.csv`](contenido/inventario-instagram.csv). Está incompleto: Instagram pide iniciar sesión y prohíbe recolectar con programas. Se completa con la descarga oficial, que pide Jenny |
 | 3 | Fotografías elegidas y su autorización | [`contenido/fotografias.md`](contenido/fotografias.md) y [`contenido/autorizaciones.md`](contenido/autorizaciones.md). El estado de cada permiso, en [`catalogo.json`](../contenido/fotos/catalogo.json) |
 | 4 | Cuatro propuestas navegables | [`showroom/`](../showroom/) |
 | 5 | Showroom comparativo | [`showroom/`](../showroom/): se recorren, se comparan y se lee la evaluación |
@@ -14,7 +14,7 @@
 | 10 | Estrategia SEO y comercial | [`estrategia/seo-y-comercial.md`](estrategia/seo-y-comercial.md) y [`estrategia/conversion.md`](estrategia/conversion.md) |
 | 11 | Código en GitHub | El pull request de esta rama |
 | 12 | Documentación técnica | [`tecnica/`](tecnica/) |
-| 13 | Dirección de vista previa | En el pull request, apenas Netlify pueda compilar ([qué lo frena](tecnica/publicacion.md#si-el-pull-request-aparece-en-rojo)). Mientras tanto, una página privada con el showroom y el sitio, que recibió Tomás |
+| 13 | Dirección de vista previa | En el pull request, apenas Netlify pueda compilar ([qué lo frena](tecnica/publicacion.md#si-el-pull-request-aparece-en-rojo)). Mientras tanto, una [página privada](https://claude.ai/artifact/Pwyy4zw89znLCQooCvMAtf) con el showroom y el sitio terminado, que solo abre Tomás |
 | 14 | Plan de publicación y vuelta atrás | [`tecnica/publicacion.md`](tecnica/publicacion.md) |
 
 **Lo que falta para publicar** está en un solo lugar: [`para-jenny.md`](para-jenny.md). Son respuestas y permisos que solo puede dar ella.

@@ -12,9 +12,10 @@
 // (necesita Node 22.21 o posterior). Solo lee: no cambia nada en el sitio.
 //
 // La compilación tiene que salir de la misma versión que se quiere comprobar, por ejemplo:
-//   git worktree add ../jenny-publicado v1.0.0-pre-rediseno
+//   git worktree add --detach ../jenny-publicado 177a4a7
 //   cd ../jenny-publicado && npm ci && npm run build      (la carpeta queda en ../jenny-publicado/out)
-// netlify.toml y .env.example se leen de al lado de esa carpeta.
+// netlify.toml y .env.example se leen de al lado de esa carpeta. En Netlify está cargada la variable de la contraseña
+// vieja del panel: sin ella al compilar, el código del panel sale distinto (`grep ADMIN_PASS .env.example > .env.local`).
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -166,16 +167,18 @@ async function principal() {
   }
 
   // Scripts y estilos. El nombre cambia entre compilaciones del mismo código, porque Webpack numera los
-  // módulos según la carpeta: se comparan por contenido, sin esos números.
+  // módulos según la carpeta: se comparan por contenido, sin esos números. Las tipografías de Google también cambian
+  // solas: next/font les pone un nombre según lo que Google responde ese día, y Google amplía sus rangos de letras.
   const logico = (s) => s.replace(/-[\da-f]{16}(?=\.js$)/, '').replace(/\/[\da-f]{16}(?=\.css$)/, '/estilos');
   const sinNumeros = (t) => t.replace(/\b\d+(?=:function\()|(?<=\b[\w$]\()\d+(?=\))|(?<=\.bind\([\w$],)\d+(?=\))|(?<=\b\w\.s=)\d+/g, '0')
     .split(/,?0:function\(/).sort().join('\n');
+  const sinTipografias = (t) => sinNumeros(t).replace(/(__[A-Za-z_]+_)[\da-f]{6}\b/g, '$1').replace(/unicode-range:[^;}]*/g, 'unicode-range:');
   const literales = (t) => [...t.matchAll(/"((?:[^"\\\n]|\\.){6,400})"/g)]
     .map(([, s]) => s.replace(/\\x([\da-f]{2})|\\u([\da-f]{4})/gi, (_, x, u) => String.fromCharCode(parseInt(x ?? u, 16))));
   const unicos = (campo) => new Map(publicadas.flatMap((p) => p[campo].scripts).map((s) => [logico(s), s]));
   const deProduccion = unicos('pub'), delRepo = unicos('rep');
   const filas = [], imagenesEnScripts = new Set();
-  let version = '';
+  let version = '', soloTipografias = 0;
   const clavePorDefecto = (await deLaVersion('.env.example')).match(/ADMIN_PASS=(\S+)/)?.[1];
   let clave = clavePorDefecto ? 'no está en los scripts públicos' : 'no se revisó: falta .env.example';
   for (const [nombre, ruta] of deProduccion) {
@@ -187,6 +190,7 @@ async function principal() {
     const rep = delRepo.has(nombre) ? await readFile(join(LOCAL, delRepo.get(nombre)), 'utf8').catch(() => null) : null;
     if (rep === null) { filas.push([nombre, 'solo en lo publicado', pub.length, '']); continue; }
     if (pub === rep || sinNumeros(pub) === sinNumeros(rep)) continue;
+    if (sinTipografias(pub) === sinTipografias(rep)) { soloTipografias += 1; continue; }
     filas.push([nombre, 'código distinto', pub.length, rep.length]);
     if (!nombre.includes('/admin/')) {
       lista(`Cadenas de \`${nombre}\` solo en lo publicado`, restar(literales(pub), literales(rep)).slice(0, 25));
@@ -194,7 +198,7 @@ async function principal() {
     }
   }
   for (const nombre of delRepo.keys()) if (!deProduccion.has(nombre)) filas.push([nombre, 'solo en el repositorio', '', '']);
-  anotar('Scripts y estilos', filas.length, filas.length ? `distintos: ${filas.length}` : `mismo código en los ${deProduccion.size}`);
+  anotar('Scripts y estilos', filas.length, filas.length ? `distintos: ${filas.length}` : `mismo código en los ${deProduccion.size}${soloTipografias ? `. En ${soloTipografias} cambia solo el nombre interno de las tipografías de Google` : ''}`);
   if (filas.length) detalle.push('## Scripts y estilos', '', '| Archivo | Resultado | Publicado (caracteres) | Repositorio |', '|---|---|---|---|', ...filas.map((f) => `| ${f.map(celda).join(' | ')} |`), '');
 
   // Fotos: las que se ven, las que nombran los scripts, las de la carpeta local y las del respaldo.

@@ -1,6 +1,6 @@
 # Instagram: qué se pudo ver y cómo completar el inventario
 
-> Documento interno, 27/12/2026, al día con [las decisiones del debate](../debate/02-decisiones.md). Instagram no abre desde esta sesión y no se usaron visores, espejos ni descargadores. Lo que sigue sale del buscador, que muestra extractos: **ninguna página se abrió**. Inventario: [`inventario-instagram.csv`](inventario-instagram.csv).
+> Documento interno, 27/12/2026, al día con [las decisiones del debate](../debate/02-decisiones.md). El perfil pide iniciar sesión y las [reglas de Instagram para programas](https://www.instagram.com/robots.txt) prohíben recolectar datos sin su permiso escrito. Se comprobó una vez, con la red ya habilitada, y se paró ahí: tampoco se usaron visores, espejos ni descargadores. Lo que sigue sale del buscador, que muestra extractos: **ninguna publicación se abrió**. El camino autorizado es la descarga que pide Jenny (punto 3). Inventario: [`inventario-instagram.csv`](inventario-instagram.csv).
 
 ## En diez líneas
 

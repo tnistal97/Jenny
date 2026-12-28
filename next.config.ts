@@ -67,6 +67,10 @@ const config: NextConfig = {
   images: { unoptimized: true },
   // El sitio y el panel tienen cada uno su documento: una dirección que no es de ninguno usa global-not-found.tsx.
   experimental: { agentUpgrade: false, globalNotFound: true, serverActions: { bodySizeLimit: '1mb' } },
+  async redirects() {
+    // El sitio anterior eran archivos sueltos y estas dos direcciones también abrían.
+    return [{ source: '/index.html', destination: '/', permanent: true }, { source: '/portfolio/index.html', destination: '/portfolio/', permanent: true }];
+  },
   async rewrites() {
     // Después de las páginas fijas y los archivos, antes de las que dependen de una clave.
     return { beforeFiles: [], afterFiles: inventadas.flatMap((source) => [{ source, destination: NO_ESTA }, { source: `${source}/`, destination: NO_ESTA }]), fallback: [] };

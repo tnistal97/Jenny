@@ -91,6 +91,10 @@ test('las direcciones viejas siguen llevando a algún lado', async ({ page, requ
   const r = await request.get('/images/portfolio/featured/sofi-fernandez.jpg', { maxRedirects: 0 });
   expect(r.status()).toBe(308);
   expect(r.headers().location).toContain('/portfolio/sombra-lila-metalizada/');
+  for (const [de, a] of [['/index.html', '/'], ['/portfolio/index.html', '/portfolio/']] as const) {
+    const vieja = await request.get(de, { maxRedirects: 0 });
+    expect([vieja.status(), new URL(vieja.headers().location ?? '', 'http://x').pathname], de).toEqual([308, a]);
+  }
   await page.goto('/portfolio/#proj-pr-sofi');
   await page.waitForURL('**/portfolio/sombra-lila-metalizada/');
   for (const ruta of ['/admin/', '/no-existe/', '/portfolio/no-existe/', '/images/portfolio/editorial/editorial-glow.jpg']) expect((await request.get(ruta)).status(), ruta).toBe(404);

@@ -12,7 +12,7 @@ Todo esto lo hace Tomás, una sola vez.
 2. **Copia del sitio actual.** En el sitio → «Deploys» → el publicado → «Download». Guardar el ZIP fuera de Netlify.
 3. **Contenido del panel viejo.** Lo que alguien haya editado en `/admin/` quedó guardado **solo en ese navegador**. En cada equipo donde se haya usado: `/admin/` → «Exportar», y guardar el archivo.
 4. **Fijar la versión.** En «Deploys», «Lock to stop auto publishing» en la versión publicada. Así nada se publica solo mientras se revisa.
-5. **La contraseña vieja del panel** estuvo a la vista en el sitio público. Si se usa en otra cuenta, cambiarla ahí hoy.
+5. **La contraseña vieja del panel** está a la vista en el sitio público. Si se usa en otra cuenta, cambiarla ahí hoy. En Netlify, «Environment variables», borrar `NEXT_PUBLIC_JENNIFER_ADMIN_PASS`: el sitio nuevo no la usa y no tiene por qué seguir ahí.
 
 ## Paso 1 · El sitio público
 

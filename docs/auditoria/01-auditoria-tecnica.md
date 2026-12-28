@@ -1,8 +1,10 @@
 # 01 · Auditoría técnica del sitio actual
 
 > **Informe de la primera ronda.** Se conserva como lo entregó cada especialista. Lo que cambió después está en [`docs/debate/02-decisiones.md`](../debate/02-decisiones.md).
+>
+> **Actualización, 27/12/2026 a las 21:37.** Con la red habilitada se comparó el sitio publicado: **es exactamente el commit `177a4a7`**, así que todo lo que sigue vale para lo que hoy está en línea. [Informe](produccion-vs-repositorio.md).
 
-Especialista en auditoría técnica y arquitectura · 27/12/2026 · Commit auditado: `177a4a7` (`main`, tag `v1.0.0-pre-rediseno`)
+Especialista en auditoría técnica y arquitectura · 27/12/2026 · Commit auditado: `177a4a7` (`main`)
 
 **Cómo leerlo.** *[Medido]*: lo corrí en esta sesión sobre la compilación local. Sin marca: leído en el archivo y la línea. `content.ts` es `src/lib/content.ts`. **(nuevo)**: no estaba en la auditoría anterior (`anamakeup/docs/investigacion/07-auditoria-jenny.md`), que verifiqué contra el código. Netlify está bloqueado: **nada de esto se comprobó en el sitio publicado**. La sección 2 dice cómo hacerlo.
 
@@ -74,7 +76,9 @@ Especialista en auditoría técnica y arquitectura · 27/12/2026 · Commit audit
 
 ## 2. Lo publicado contra el repositorio
 
-**No se pudo comparar.** Lo que se sabe: `main` tiene tres commits, todos entre las 21:16 del 24/06/2026 y las 00:30 del 25/06/2026. El primero es una plantilla para una «Jennifer» ficticia, con «8 años de experiencia» y «300 novias». El repositorio es privado y no hay pull requests.
+**Ya se comparó y no hay diferencias:** mismos textos, enlaces, código, cabeceras y las 71 fotos e ilustraciones, por huella. No hay nada publicado que falte en el respaldo ([informe](produccion-vs-repositorio.md)). Se compiló el 25/06/2026 a las 00:31. La contraseña de ejemplo del panel está en un archivo público: al compilar estaba cargada `NEXT_PUBLIC_JENNIFER_ADMIN_PASS`, casi seguro en las variables de Netlify. Hay que borrarla de ahí.
+
+Lo que se sabía al escribir este informe: `main` tiene tres commits, todos entre las 21:16 del 24/06/2026 y las 00:30 del 25/06/2026. El primero es una plantilla para una «Jennifer» ficticia, con «8 años de experiencia» y «300 novias». El repositorio es privado y no hay pull requests.
 
 `scripts/comparar-produccion.mjs` compara títulos, descripciones, canonical, tarjetas para compartir, datos para Google, textos, enlaces, fotos por huella, cabeceras y código. Tres datos salen solos:
 
@@ -83,8 +87,9 @@ Especialista en auditoría técnica y arquitectura · 27/12/2026 · Commit audit
 - **Si es el mismo código:** los nombres de los scripts cambian con la carpeta donde se compila, así que compara el contenido (nuevo, *[Medido]* con dos compilaciones).
 
 ```bash
-git worktree add ../jenny-publicado v1.0.0-pre-rediseno
-cd ../jenny-publicado && npm ci && npm run build && cd -
+git worktree add --detach ../jenny-publicado 177a4a7
+cd ../jenny-publicado && grep ADMIN_PASS .env.example > .env.local
+npm ci && npm run build && cd -
 node scripts/comparar-produccion.mjs https://portafoliojenny.netlify.app ../jenny-publicado/out --guardar ../fotos-rescatadas
 ```
 

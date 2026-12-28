@@ -198,7 +198,7 @@ Leído en la rama `base/sitio` (`fc4631d`).
 | Cuándo | Cómo | Cuesta |
 |---|---|---|
 | Hasta 30 días después | **Deploys** → el anterior → **Publish deploy**. Vuelve en el momento. El sitio viejo no usa base ni variables | 0 créditos |
-| Más adelante | Subir el ZIP, o revertir a `v1.0.0-pre-rediseno` y publicar | 15 créditos |
+| Más adelante | Subir el ZIP, o revertir al commit `177a4a7` y publicar | 15 créditos |
 | Una migración salió mal | Las migraciones no vuelven. Instantánea en Neon antes de cada una; las que borran, en dos publicaciones | — |
 | Irse de Netlify | `SALIDA=standalone`, `pg_dump` y copiar las fotos a `UPLOADS_DIR`. Hay que ensayarlo una vez antes de cargar cien fotos | Un servidor |
 
