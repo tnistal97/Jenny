@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// El sitio público, compilado como se publica hoy: sin base. El panel tiene las suyas en playwright.panel.config.ts.
+// El sitio público con el contenido del repositorio, sin base y con todas las fotos: así se prueban todas las piezas. Como sale
+// publicado, sin fotos, se prueba en ops/pruebas y en el ensayo del servidor. El panel tiene las suyas en playwright.panel.config.ts.
 const SITIO = 'http://localhost:3410';
 const celular = { ...devices['iPhone 14'], defaultBrowserType: 'chromium' as const, locale: 'es-AR', timezoneId: 'America/Argentina/Buenos_Aires' };
 const escritorio = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, locale: 'es-AR', timezoneId: 'America/Argentina/Buenos_Aires' };

@@ -126,17 +126,22 @@ test('una publicación de Instagram pide un enlace de verdad', async ({ page }) 
 });
 
 test('el WhatsApp se escribe como siempre y queda con el formato que hace falta', async ({ page }) => {
+  const cargado = async () => (await sql<{ w: string | null }>("select published->'values'->>'whatsapp' as w from documents where kind = 'ajuste' and key = 'contacto'"))[0]!.w;
+  expect(await cargado()).toBe('5491154761017');
+  // Si alguien lo borra, el panel lo pide.
+  await page.goto('/panel/mas/ajustes/contacto/');
+  const numero = page.getByLabel('WhatsApp', { exact: true });
+  await numero.fill('');
+  await expect.poll(cargado).toBeNull();
   await page.goto('/panel/');
   await page.getByRole('link', { name: /Tu WhatsApp/ }).click();
-  const numero = page.getByLabel('WhatsApp', { exact: true });
   await numero.fill('11 2345');
   await expect(page.getByText('Escribilo con el código de área: 11 2233 4455.')).toBeVisible();
   await expect(guardado(page)).toHaveText('Sin guardar: revisá lo marcado');
   await numero.fill('11 2345-6789');
   await expect(guardado(page)).toHaveText('Guardado');
   await expect(page.getByRole('link', { name: 'Probar que abre tu chat' })).toHaveAttribute('href', 'https://wa.me/5491123456789');
-  const [a] = await sql<{ w: string }>("select published->'values'->>'whatsapp' as w from documents where kind = 'ajuste' and key = 'contacto'");
-  expect(a!.w).toBe('5491123456789');
+  expect(await cargado()).toBe('5491123456789');
   await page.goto('/panel/');
   await expect(page.getByRole('link', { name: /Tu WhatsApp/ })).toHaveCount(0);
   await expect(page.getByRole('link', { name: /La foto de portada/ })).toBeVisible();

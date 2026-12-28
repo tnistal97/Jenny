@@ -90,7 +90,9 @@ test.describe('carga inicial', () => {
     // Una de las ocho nunca estuvo publicada: esa no se muestra ni por un plazo hasta que haya permiso.
     await expect(page.getByRole('link', { name: /7 fotos se ven por un plazo/ })).toBeVisible();
     await expect(page.getByRole('link', { name: /Una foto no se puede mostrar/ })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Tu WhatsApp/ })).toBeVisible();
+    // El WhatsApp y el mail ya vienen cargados: no se piden. Aparecer en Google sigue siendo una decisión.
+    await expect(page.getByRole('link', { name: /Aparecer en Google/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Tu WhatsApp|Tu email/ })).toHaveCount(0);
     await expect(page.getByLabel('Nuevo trabajo')).toBeAttached();
     const [docs] = await sql<{ n: number; publicados: number }>('select count(*)::int as n, count(published)::int as publicados from documents');
     expect(docs!.publicados).toBe(docs!.n - 1);

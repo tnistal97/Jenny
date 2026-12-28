@@ -270,9 +270,9 @@ comprobar "estado.sh no confunde la última publicación con los intentos que se
 rm -f "$JEN_E/candado_tomado"
 
 echo "== Despliegue: la versión nueva no responde → vuelve sola"
-echo '*' > "$JEN_E/salud_falla"
+echo la-proxima > "$JEN_E/salud_falla"
 # Solo la versión que se está por publicar falla: las anteriores siguen sanas.
-printf '#!/usr/bin/env bash\nif [[ "$*" == "restart jennymakeup.service" && -e "$JEN_E/salud_falla" ]] && grep -qx "\\*" "$JEN_E/salud_falla"; then basename "$(readlink "$JEN_RAIZ/var/www/jennymakeup/current")" > "$JEN_E/salud_falla"; fi\nexec "%s/pruebas/falsos/systemctl" "$@"\n' "$OPS" > "$BASE_TMP/envoltorio/systemctl"
+printf '#!/usr/bin/env bash\nif [[ "$*" == "restart jennymakeup.service" && -e "$JEN_E/salud_falla" ]] && grep -qx la-proxima "$JEN_E/salud_falla"; then basename "$(readlink "$JEN_RAIZ/var/www/jennymakeup/current")" > "$JEN_E/salud_falla"; fi\nexec "%s/pruebas/falsos/systemctl" "$@"\n' "$OPS" > "$BASE_TMP/envoltorio/systemctl"
 comprobar "sale con código 4" sale_con 4 env PATH="$BASE_TMP/envoltorio:$PATH" bash -c "sleep 1; bash '$OPS/desplegar.sh' --permitir-cambios"
 comprobar "el sitio quedó con la versión anterior, corriendo" bash -c "[[ \$(basename \"\$(readlink '$APP/current')\") == '$segunda' && \$(cat '$JEN_E/servicio') == active ]]"
 comprobar "lo explica" contiene "$SALIDA" "quedó funcionando con la anterior"

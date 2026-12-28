@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
-# rsync de mentira (Git Bash no lo trae): copia el contenido de origen/ a destino/. Ignora --link-dest y --chmod.
+# rsync de mentira (Git Bash no lo trae): copia el contenido de origen/ a destino/, menos lo de --exclude=/ruta. Ignora
+# --link-dest y --chmod.
 # Con $JEN_E/rsync_falla copia igual y sale con error, como un rsync que se quedó sin disco a mitad de camino.
 echo "rsync $*" >> "$JEN_E/llamadas.log"
 origen=${*: -2:1} destino=${!#}
 mkdir -p "$destino"
 cp -a "$origen". "$destino"
+for opcion in "$@"; do
+  case $opcion in --exclude=/?*) rm -rf -- "${destino%/}/${opcion#--exclude=/}" ;; esac
+done
 [[ ! -e $JEN_E/rsync_falla ]] || { echo "rsync: fallo de mentira" >&2; exit 23; }
