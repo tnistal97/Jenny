@@ -1,16 +1,12 @@
-// La puerta de marcas y equipos: una foto de set, para qué trabaja y la hoja de producción.
+// La puerta de marcas y equipos: una foto, para qué trabaja, algunos trabajos y el pedido de presupuesto.
 import type { Metadata } from 'next';
-import { Colaboraciones } from '@/components/sitio/Colaboraciones';
-import { Creditos } from '@/components/sitio/Creditos';
-import { Cuadro } from '@/components/sitio/Cuadro';
-import { Titulo } from '@/components/sitio/Letra';
+import { BotonEscribir, BotonLinea } from '@/components/sitio/Boton';
 import { Marco } from '@/components/sitio/Marco';
 import { escribirle, MENSAJE_PRODUCCION, parrafos } from '@/components/sitio/navegacion';
-import { Muestra } from '@/components/sitio/Muestra';
 import { PedidoForm } from '@/components/sitio/PedidoForm';
 import { Preguntas } from '@/components/sitio/Preguntas';
-import { encuadre, plano } from '@/lib/encuadre';
-import { conTilde } from '@/lib/letra';
+import { Retrato } from '@/components/sitio/Retrato';
+import { Tarjeta } from '@/components/sitio/Trabajos';
 import { breadcrumbs } from '@/lib/seo';
 import { siteUrl } from '@/server/env';
 import { getSite } from '@/server/sitio';
@@ -25,39 +21,25 @@ export default async function Producciones() {
   const { email, emailVisible } = site.settings.contacto;
   // Sin una foto elegida, la de un trabajo que busque producciones.
   const deTrabajo = site.projects.find((p) => p.audience === 'produccion') ?? site.projects[0];
-  const foto = photos.foto ?? (deTrabajo && { photo: deTrabajo.cover.photo, view: 'completa', caption: '' });
-  const t = foto && site.projects.find((p) => p.photos.some((f) => f.photo.id === foto.photo.id));
-  const elegida = foto && encuadre(foto.photo, foto.view);
+  const foto = photos.foto ?? (deTrabajo && { photo: deTrabajo.cover.photo, view: 'completa' });
+  const trabajos = [...site.projects].sort((a, b) => Number(b.audience === 'produccion') - Number(a.audience === 'produccion')).slice(0, 3);
   const pedir = fields.pedidoTitulo || 'Pedí presupuesto';
   return (
-    <Marco site={site} ruta="/producciones/" escribir={{ href: '#pedido', texto: pedir, wa: false }}>
-      <header className={foto ? 'set' : 'set sin-foto'}>
-        {foto && elegida && <div className="set-foto"><Cuadro ancho={elegida.forma > 1.9 ? elegida : plano(foto.photo, 2.33)} celular={plano(foto.photo, 1.25)} vw={100} prioridad /></div>}
-        <Titulo texto={fields.titulo || 'Producciones'} />
-        <div className="set-pie">
-          <div className="set-texto">
+    <Marco site={site} ruta="/producciones/" escribir={directo}>
+      <div className={foto ? 'ancho dupla' : 'ancho dupla sin-foto'}>
+        <div>
+          <header className="cima">
+            <p className="etiqueta">Para marcas y equipos</p><h1>{fields.titulo || 'Producciones'}</h1>
             {parrafos(fields.bajada).map((p) => <p className="bajada" key={p}>{p}</p>)}
-            {t && <Creditos t={t} breve />}
-          </div>
-          <div className="set-salidas" data-contacto="">
-            <a className={['boton', 'alta', conTilde(pedir)].filter(Boolean).join(' ')} href="#pedido">{pedir}</a>
-            {directo.wa && <p>¿Es para esta semana? <a className="enlace" href={directo.href} data-wa="">{directo.texto}</a></p>}
-            {email && emailVisible && <p>O por mail: <a className="enlace" href={`mailto:${email}`}>{email}</a></p>}
-          </div>
+            <p className="botones"><BotonLinea href="#pedido">{pedir}</BotonLinea><BotonEscribir accion={directo} /></p>
+            {email && emailVisible && <p className="menor">O por mail: <a className="enlace" href={`mailto:${email}`}>{email}</a></p>}
+          </header>
+          {(fields.como || fields.presupuesto) && <dl className="detalles"><div><dt>{fields.presupuestoTitulo || 'Cómo se presupuesta'}</dt><dd>{[...parrafos(fields.presupuesto), ...parrafos(fields.como)].map((p) => <p key={p}>{p}</p>)}</dd></div></dl>}
         </div>
-      </header>
-
-      <Muestra trabajos={site.projects} arriba={t} />
-
-      <PedidoForm {...destino(site)} bajada={fields.pedido} referencias={Object.fromEntries(site.projects.map((p) => [p.key, p.title]))} />
-
-      {(fields.como || fields.presupuesto) && (
-        <section className="como" aria-labelledby="como">
-          <Titulo nivel="h2" id="como" texto={fields.presupuestoTitulo || 'Cómo se presupuesta'} />
-          <div className="prosa">{fields.presupuesto && <p className="bajada">{fields.presupuesto}</p>}{parrafos(fields.como).map((p) => <p key={p}>{p}</p>)}</div>
-        </section>
-      )}
-      <Colaboraciones trabajos={site.projects} />
+        {foto && <Retrato className="dupla-foto" foto={foto.photo} vista={foto.view} sizes="(min-width: 64rem) 560px, 92vw" prioridad />}
+      </div>
+      {trabajos.length > 1 && <section className="seccion crema" aria-labelledby="trabajos"><div className="ancho"><h2 className="etiqueta" id="trabajos">Trabajos</h2><div className="tarjetas">{trabajos.map((t) => <Tarjeta key={t.key} t={t} nivel="h3" />)}</div></div></section>}
+      <div className="consulta"><PedidoForm {...destino(site)} titulo={pedir} bajada={fields.pedido} referencias={Object.fromEntries(site.projects.map((p) => [p.key, p.title]))} /></div>
       {/* Con una sola pregunta no hay lista: ya está contestada en el texto de arriba. */}
       {site.faqs.filter((f) => f.scope === 'producciones').length > 1 && <Preguntas site={site} de="producciones" />}
       <Ld nodo={{ '@context': 'https://schema.org', ...breadcrumbs(siteUrl(), [['Producciones', '/producciones/']]) }} />

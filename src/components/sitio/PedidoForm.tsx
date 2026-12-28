@@ -10,9 +10,8 @@ import { medir } from '@/lib/medir';
 import { type CampoPedido, type Entrega, type PedidoValores, revisarPedido } from '@/lib/pedido';
 import { Copiar } from './Copiar';
 import { Escrito } from './Escrito';
-import { Palabra } from './Letra';
 
-interface Props { entrega: Entrega; whatsapp: string | null; instagram: string | null; referencias: Record<string, string>; bajada?: string }
+interface Props { entrega: Entrega; whatsapp: string | null; instagram: string | null; referencias: Record<string, string>; titulo: string; bajada?: string }
 type Final = { modo: 'recibido'; ref: string; whatsapp: string | null; resumen: Array<[string, string]>; donde: string } | { modo: 'mensaje'; mensaje: string };
 
 const leer = (form: HTMLFormElement): PedidoValores => {
@@ -24,7 +23,7 @@ const leer = (form: HTMLFormElement): PedidoValores => {
   };
 };
 
-export function PedidoForm({ entrega, whatsapp, instagram, referencias, bajada }: Props) {
+export function PedidoForm({ entrega, whatsapp, instagram, referencias, titulo, bajada }: Props) {
   const form = useRef<HTMLFormElement>(null);
   const aviso = useRef<HTMLDivElement>(null);
   const abierto = useRef(0);
@@ -108,24 +107,24 @@ export function PedidoForm({ entrega, whatsapp, instagram, referencias, bajada }
   return (
     <>
     {final && (
-      <div className="hoja papel form-listo" tabIndex={-1} ref={aviso} data-contacto="">
+      <div className="hoja form-listo" tabIndex={-1} ref={aviso}>
         {final.modo === 'recibido' ? (
           <>
-            <h2 className="titulo titulo-largo alta">Recibimos tu pedido.</h2>
-            <p>Es el {final.ref}. Jenny te responde a {final.donde}. Hasta que ella te diga que sí, la fecha sigue libre.</p>
+            <h2>Recibimos tu pedido.</h2>
+            <p>Es el {final.ref}. Te respondo a {final.donde}. La fecha queda reservada recién cuando te confirmo.</p>
             <dl>{final.resumen.map(([k, x]) => <div key={k}><dt>{k}</dt><dd>{x}</dd></div>)}</dl>
-            {final.whatsapp && <a className="boton alta con-tilde" href={final.whatsapp} data-wa="">Avisarle también por WhatsApp</a>}
+            {final.whatsapp && <a className="boton" href={final.whatsapp} data-wa="">Avisarle también por WhatsApp</a>}
           </>
         ) : (
           <>
-            <h2 className="titulo titulo-largo alta con-tilde">Tu pedido está escrito. Falta mandarlo.</h2>
+            <h2>Tu pedido está escrito. Falta mandarlo.</h2>
             <Escrito texto={final.mensaje} />
             <div className="hoja-salidas">
-              {whatsapp && <a className="boton alta" href={whatsappUrl(whatsapp, final.mensaje)} data-wa="">Mandarlo por WhatsApp</a>}
+              {whatsapp && <a className="boton" href={whatsappUrl(whatsapp, final.mensaje)} data-wa="">Mandarlo por WhatsApp</a>}
               <Copiar texto={final.mensaje} />
               <button type="button" className="enlace" onClick={() => setFinal(null)}>Corregir el pedido</button>
             </div>
-            {!whatsapp && instagram && <p>Copialo y mandáselo por <a className="enlace" href={`https://ig.me/m/${instagram}`}>mensaje de Instagram</a>.</p>}
+            {!whatsapp && instagram && <p>Copialo y mandámelo por <a className="enlace" href={`https://ig.me/m/${instagram}`}>mensaje de Instagram</a>.</p>}
           </>
         )}
       </div>
@@ -133,16 +132,15 @@ export function PedidoForm({ entrega, whatsapp, instagram, referencias, bajada }
     {/* La hoja de una producción: cada dato, en su casillero. Con método y destino: si alguien envía antes de que cargue el
         JavaScript, el servidor contesta igual y los datos no quedan escritos en la dirección de la página. Al enviarla no se
         borra, se esconde. */}
-    <form className="hoja papel form form-pedido" id="pedido" aria-labelledby="pedido-titulo" hidden={!!final} ref={form} onSubmit={enviar} onInput={alEscribir} method="post" action="/api/consultas/" noValidate>
+    <form className="hoja form form-pedido" id="pedido" aria-labelledby="pedido-titulo" hidden={!!final} ref={form} onSubmit={enviar} onInput={alEscribir} method="post" action="/api/consultas/" noValidate>
       <input type="hidden" name="kind" value="produccion" /><input type="hidden" name="page" value="producciones" />
       <div className="hoja-cima">
-        <h2 id="pedido-titulo" className="hoja-titulo"><Palabra texto="Hoja de producción" /></h2>
-        <dl>
+        <h2 id="pedido-titulo">{titulo}</h2>
+        <p>{bajada} <a className="enlace" href="/contacto/">Es para mí, no para una producción</a></p>
+        {(entrega === 'base' || referencia) && <dl>
           {entrega === 'base' && <div><dt>Número de pedido</dt><dd>Sale al enviarla</dd></div>}
           {referencia && <div className="form-referencia"><dt>Referencia</dt><dd>{referencia.titulo} <button type="button" onClick={() => setReferencia(null)}>Quitar</button></dd></div>}
-          <div><dt>Maquillaje</dt><dd className="alta de-jenny">Jenny Rojas</dd></div>
-        </dl>
-        <p>{bajada} <a className="enlace" href="/contacto/">Es para mí, no para una producción</a></p>
+        </dl>}
       </div>
       {resumenErrores.length > 1 && (
         <div className="form-errores" role="alert" tabIndex={-1} ref={aviso}>
@@ -151,7 +149,7 @@ export function PedidoForm({ entrega, whatsapp, instagram, referencias, bajada }
         </div>
       )}
       <fieldset className="parte-hoja">
-        <legend className="alta con-tilde">La producción</legend>
+        <legend>La producción</legend>
         <div className="casillas">
           <fieldset className={casillero('type')} aria-describedby={errores.type && 'pedido-type-error'}>
             <legend>Tipo de producción <span className="marca">obligatorio</span></legend>
@@ -173,7 +171,7 @@ export function PedidoForm({ entrega, whatsapp, instagram, referencias, bajada }
         </div>
       </fieldset>
       <fieldset className="parte-hoja">
-        <legend className="alta con-tilde">Cuándo y dónde</legend>
+        <legend>Cuándo y dónde</legend>
         <div className="casillas">
           <div className={casillero('date', 'medio')}>
             <label htmlFor="pedido-date">Fecha <span className="marca">obligatorio</span></label>
@@ -196,7 +194,7 @@ export function PedidoForm({ entrega, whatsapp, instagram, referencias, bajada }
         </div>
       </fieldset>
       <fieldset className="parte-hoja">
-        <legend className="alta con-tilde">Por dónde te responde</legend>
+        <legend>Por dónde te respondo</legend>
         <div className="casillas">
           <div className={casillero('name', 'medio')}>
             <label htmlFor="pedido-name">Tu nombre <span className="marca">obligatorio</span></label>
@@ -227,9 +225,9 @@ export function PedidoForm({ entrega, whatsapp, instagram, referencias, bajada }
       </fieldset>
       <p className="trampa" aria-hidden="true"><label>No completes este campo <input type="text" name="website" tabIndex={-1} autoComplete="off" /></label></p>
       <div className="hoja-cierre">
-        <button type="submit" className="alta" disabled={enviando}>{enviando ? 'Enviando…' : entrega === 'mensaje' ? 'Armar el pedido' : 'Enviar pedido'}</button>
+        <button type="submit" className="boton" disabled={enviando}>{enviando ? 'Enviando…' : entrega === 'mensaje' ? 'Armar el pedido' : 'Enviar pedido'}</button>
         {falla && <div className="error" role="alert" tabIndex={-1} ref={aviso}>{falla}</div>}
-        <p className="ayuda">{entrega === 'mensaje' ? 'Se arma el mensaje con todos los datos y lo mandás vos.' : 'Al enviar aceptás que Jenny guarde estos datos, en un servidor en Brasil, para responderte.'} <a href="/privacidad/">Privacidad</a></p>
+        <p className="ayuda">{entrega === 'mensaje' ? 'Se arma el mensaje con todos los datos y lo mandás vos.' : 'Al enviar aceptás que guarde estos datos, en un servidor en Brasil, para responderte.'} <a href="/privacidad/">Privacidad</a></p>
       </div>
     </form>
     </>

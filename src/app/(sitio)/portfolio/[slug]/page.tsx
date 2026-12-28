@@ -1,13 +1,9 @@
-// La ficha de un trabajo o, cuando hay trabajos suficientes, la página de un rasgo o de un tipo de trabajo.
+// La página de un trabajo o la de una categoría.
 import type { Metadata } from 'next';
 import { Ficha } from '@/components/sitio/Ficha';
-import { Titulo } from '@/components/sitio/Letra';
 import { Marco } from '@/components/sitio/Marco';
 import { accionDeTrabajo, escribirle, mensajeGeneral } from '@/components/sitio/navegacion';
-import { Enteros } from '@/components/sitio/Obra';
-import { Rasgo, Vistas } from '@/components/sitio/Vistas';
-import { TRAITS } from '@/domain/estados';
-import { TRAIT_KEY } from '@/domain/sitio';
+import { Categorias, Tarjeta } from '@/components/sitio/Trabajos';
 import { breadcrumbs, projectLd } from '@/lib/seo';
 import { siteUrl } from '@/server/env';
 import { getPublishedSite, getSite } from '@/server/sitio';
@@ -35,7 +31,7 @@ export default async function Pagina({ params }: Props) {
   const t = site.projects.find((p) => p.key === slug);
   if (t) {
     return (
-      <Marco site={site} ruta={t.path} escribir={accionDeTrabajo(site, t).directo}>
+      <Marco site={site} ruta={t.path} escribir={accionDeTrabajo(site, t).accion}>
         <Ficha site={site} t={t} url={`${siteUrl()}${t.path}`} />
         <Ld nodo={projectLd(t, siteUrl())} />
       </Marco>
@@ -43,15 +39,16 @@ export default async function Pagina({ params }: Props) {
   }
   const c = site.categories.find((x) => x.key === slug);
   if (!c) return noEsta(`/portfolio/${slug}/`);
-  const rasgo = TRAITS.find((r) => TRAIT_KEY[r] === c.key);
   return (
-    <Marco site={site} ruta={c.path} escribir={escribirle(site, mensajeGeneral(site, c.key))}>
-      <header className="cima">
-        <Titulo texto={c.name} />
-        {!rasgo && c.description && <p className="bajada">{c.description}</p>}
-        <Vistas site={site} actual={c.key} />
-      </header>
-      {rasgo ? <Rasgo site={site} rasgo={rasgo} suelto /> : <Enteros trabajos={site.projects.filter((p) => c.projects.includes(p.key))} />}
+    <Marco site={site} ruta={c.path} escribir={escribirle(site, mensajeGeneral(c.key))}>
+      <div className="ancho">
+        <header className="cima cima-linea">
+          <nav className="migas" aria-label="Dónde estás"><ol><li><a href="/portfolio/">Portfolio</a></li><li aria-current="page">{c.name}</li></ol></nav>
+          <h1>{c.name}</h1>{c.description && <p className="bajada">{c.description}</p>}
+        </header>
+        <Categorias site={site} actual={c.key} />
+        <div className="tarjetas tarjetas-solas">{site.projects.filter((p) => c.projects.includes(p.key)).map((p) => <Tarjeta key={p.key} t={p} />)}</div>
+      </div>
       <Ld nodo={{ '@context': 'https://schema.org', ...breadcrumbs(siteUrl(), [['Portfolio', '/portfolio/'], [c.name, c.path]]) }} />
     </Marco>
   );

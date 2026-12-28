@@ -12,13 +12,13 @@ import { medir, midiendo } from '@/lib/medir';
 import type { Entrega } from '@/lib/pedido';
 import { Copiar } from './Copiar';
 import { Escrito } from './Escrito';
-import { Titulo } from './Letra';
 
 const NOMBRE: Record<Craft, string> = { makeup: 'Maquillaje', hair: 'Peinado', brows: 'Cejas' };
+const CLAVE: Record<string, Craft> = { maquillaje: 'makeup', peinado: 'hair', cejas: 'brows' };
 interface Props { entrega: Entrega; whatsapp: string | null; instagram: string | null; pagina: string; titulo: string; bajada?: string; nivel?: 'h1' | 'h2'; servicio?: Craft; /** Clave → título de cada trabajo: la carta nombra el que venía mirando. */ referencias?: Record<string, string>; id?: string }
 type Final = { modo: 'chat'; url: string; mensaje: string } | { modo: 'recibida'; donde: string } | { modo: 'mensaje'; mensaje: string };
 
-export function ConsultaForm({ entrega, whatsapp, instagram, pagina, titulo, bajada, nivel = 'h2', servicio, referencias, id = 'consulta' }: Props) {
+export function ConsultaForm({ entrega, whatsapp, instagram, pagina, titulo, bajada, nivel: Titulo = 'h2', servicio, referencias, id = 'consulta' }: Props) {
   const form = useRef<HTMLFormElement>(null);
   const aviso = useRef<HTMLDivElement>(null);
   const abierto = useRef(0);
@@ -32,7 +32,7 @@ export function ConsultaForm({ entrega, whatsapp, instagram, pagina, titulo, baj
     abierto.current = Date.now();
     // La página es estática: de dónde viene se lee recién acá. /contacto/?trabajo=piel-satinada, /contacto/?servicio=cejas
     const q = new URLSearchParams(location.search), campo = (selector: string) => form.current?.querySelector<HTMLInputElement>(selector);
-    const oficio = CRAFTS.find((c) => NOMBRE[c].toLowerCase() === q.get('servicio')), casilla = oficio && campo(`[name=services][value=${oficio}]`);
+    const oficio = CLAVE[q.get('servicio') ?? ''], casilla = oficio && campo(`[name=services][value=${oficio}]`);
     if (casilla) casilla.checked = true;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setReferencia(referencias?.[q.get('trabajo') ?? ''] ?? null);
@@ -60,7 +60,7 @@ export function ConsultaForm({ entrega, whatsapp, instagram, pagina, titulo, baj
     }
     if (!guarda) { setFinal({ modo: 'mensaje', mensaje }); return; }
 
-    const faltan = { ...(uno('name') ? {} : { name: 'Escribí tu nombre.' }), ...(uno('contact').length >= 3 ? {} : { contact: 'Dejá un WhatsApp, un email o tu Instagram para que Jenny te pueda responder.' }) };
+    const faltan = { ...(uno('name') ? {} : { name: 'Escribí tu nombre.' }), ...(uno('contact').length >= 3 ? {} : { contact: 'Dejá un WhatsApp, un email o tu Instagram para que te pueda responder.' }) };
     setErrores(faltan);
     if (Object.keys(faltan).length) { form.current.querySelector<HTMLInputElement>(`[name="${Object.keys(faltan)[0]}"]`)?.focus(); return; }
     setEnviando(true);
@@ -81,15 +81,15 @@ export function ConsultaForm({ entrega, whatsapp, instagram, pagina, titulo, baj
   return (
     <>
     {final && (
-      <div className="carta papel form-listo" tabIndex={-1} ref={aviso} data-contacto="">
-        {final.modo === 'recibida' ? <><h2 className="titulo titulo-largo alta">Recibimos tu consulta.</h2><p>Jenny te responde a {final.donde}. Hasta que ella te diga que sí, la fecha sigue libre.</p></> : (
+      <div className="carta form-listo" tabIndex={-1} ref={aviso}>
+        {final.modo === 'recibida' ? <><h2>Recibimos tu consulta.</h2><p>Te respondo a {final.donde}. La fecha queda reservada recién cuando te confirmo.</p></> : (
           <>
-            <h2 className="titulo titulo-largo alta">Falta un paso: enviarlo.</h2>
-            <p>{final.modo === 'chat' ? 'El mensaje quedó escrito en el chat con Jenny. Si no se abrió, probá de nuevo o copialo.' : 'Este es tu mensaje. Copialo y mandáselo a Jenny.'}</p>
+            <h2>Falta un paso: enviarlo.</h2>
+            <p>{final.modo === 'chat' ? 'El mensaje quedó escrito en el chat. Si no se abrió, probá de nuevo o copialo.' : 'Este es tu mensaje. Copialo y mandámelo.'}</p>
             <Escrito texto={final.mensaje} />
             <p className="frase-salidas">
-              {final.modo === 'chat' && <a className="boton alta" href={final.url}>Abrir WhatsApp</a>}
-              {final.modo === 'mensaje' && instagram && <a className="boton alta" href={`https://ig.me/m/${instagram}`}>Abrir Instagram</a>}
+              {final.modo === 'chat' && <a className="boton" href={final.url}>Abrir WhatsApp</a>}
+              {final.modo === 'mensaje' && instagram && <a className="boton" href={`https://ig.me/m/${instagram}`}>Abrir Instagram</a>}
               <Copiar texto={final.mensaje} />
             </p>
           </>
@@ -102,9 +102,9 @@ export function ConsultaForm({ entrega, whatsapp, instagram, pagina, titulo, baj
 
         Con método y destino: si alguien envía antes de que cargue el JavaScript, el servidor contesta igual y los datos no
         quedan escritos en la dirección de la página. */}
-    <form className="carta papel form form-consulta" id={id} hidden={!!final} aria-labelledby={`${id}-titulo`} ref={form} onSubmit={enviar} onInput={corregir} method="post" action="/api/consultas/" noValidate data-contacto="">
+    <form className="carta form form-consulta" id={id} hidden={!!final} aria-labelledby={`${id}-titulo`} ref={form} onSubmit={enviar} onInput={corregir} method="post" action="/api/consultas/" noValidate>
       <input type="hidden" name="kind" value="clienta" /><input type="hidden" name="page" value={pagina} />
-      <div className="carta-titulo"><Titulo nivel={nivel} id={`${id}-titulo`} texto={titulo} />{bajada && <p className="bajada">{bajada}</p>}</div>
+      <div className="carta-titulo"><Titulo id={`${id}-titulo`}>{titulo}</Titulo>{bajada && <p className="bajada">{bajada}</p>}</div>
       <div className="carta-hoja">
       <p className="frase-texto">
         <span>Hola Jenny, soy <label className="hueco nombre"><span className="oculto">Tu nombre</span><input name="name" type="text" placeholder="tu nombre" maxLength={60} autoComplete="given-name" {...error('name')} /></label>.</span>
@@ -116,14 +116,14 @@ export function ConsultaForm({ entrega, whatsapp, instagram, pagina, titulo, baj
         </span>
         <label className="hueco detalle"><span className="oculto">¿Algo más? A qué hora tiene que estar terminado, cuántas personas son o una referencia que te guste.</span><textarea name="detail" rows={1} maxLength={500} placeholder="La hora, cuántas son, una referencia…" /></label>
         <span className="frase-cierre">{cierre}</span>
-        {guarda && <span>Respondeme a <label className="hueco contacto"><span className="oculto">¿Por dónde te responde Jenny? Obligatorio.</span><input name="contact" type="text" placeholder="WhatsApp, mail o Instagram" maxLength={160} {...error('contact')} /></label>.</span>}
+        {guarda && <span>Respondeme a <label className="hueco contacto"><span className="oculto">¿Por dónde te respondo? Obligatorio.</span><input name="contact" type="text" placeholder="WhatsApp, mail o Instagram" maxLength={160} {...error('contact')} /></label>.</span>}
       </p>
       <p className="aviso" id={`${id}-aviso`} role="status">{fecha && fecha < today() ? 'Esa fecha ya pasó. Revisá el día y el año.' : ''}</p>
       {(['name', 'contact', 'general'] as const).map((n) => errores[n] && <p className="error" id={`${id}-${n}-error`} key={n} role="alert">{errores[n]}</p>)}
       <p className="trampa" aria-hidden="true"><label>No completes este campo <input type="text" name="website" tabIndex={-1} autoComplete="off" /></label></p>
       <div className="frase-pie">
-        <button type="submit" className="boton alta" disabled={enviando}>{whatsapp ? 'Escribile por WhatsApp' : guarda ? (enviando ? 'Enviando…' : 'Dejar mi consulta') : 'Armar mi mensaje'}</button>
-        <p className="menor">{whatsapp ? 'Lo que quede vacío no aparece. Se abre el chat con el mensaje escrito y lo podés cambiar antes de enviarlo.' : guarda ? <>Hacen falta tu nombre y por dónde responderte. Al enviar aceptás que Jenny guarde estos datos, en un servidor en Brasil, para responderte. <a className="enlace" href="/privacidad/">Privacidad</a></> : 'Lo que quede vacío no aparece. Se arma el mensaje y se lo mandás vos.'}</p>
+        <button type="submit" className="boton" disabled={enviando}>{whatsapp ? 'Escribime por WhatsApp' : guarda ? (enviando ? 'Enviando…' : 'Dejar mi consulta') : 'Armar mi mensaje'}</button>
+        <p className="menor">{whatsapp ? 'Lo que quede vacío no aparece. Se abre el chat con el mensaje escrito y lo podés cambiar antes de enviarlo.' : guarda ? <>Hacen falta tu nombre y por dónde responderte. Al enviar aceptás que guarde estos datos, en un servidor en Brasil, para responderte. <a className="enlace" href="/privacidad/">Privacidad</a></> : 'Lo que quede vacío no aparece. Se arma el mensaje y me lo mandás vos.'}</p>
       </div>
       </div>
     </form>
