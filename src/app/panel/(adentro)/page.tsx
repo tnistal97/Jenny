@@ -11,6 +11,7 @@ import { hayContenido, leerInicio } from '@/lib/panel/lectura';
 import { diaCompleto, mayuscula, momento, plural, vence } from '@/lib/panel/palabras';
 import { TIPOS, type Editable } from '@/lib/panel/tipos';
 import { requireAdmin } from '@/server/auth';
+import { avisosDelServidor } from '@/server/estado-del-servidor';
 
 export const metadata: Metadata = { title: 'Inicio' };
 
@@ -34,8 +35,9 @@ export default async function Inicio() {
     );
   }
 
+  const servidor = await avisosDelServidor();
   const { nuevas, bloqueadas, plazo, sinPublicar, faltantes, agenda, resumen } = await leerInicio(duena);
-  const nada = nuevas.length === 0 && bloqueadas.length === 0 && !plazo && sinPublicar.length === 0 && faltantes.length === 0;
+  const nada = servidor.length === 0 && nuevas.length === 0 && bloqueadas.length === 0 && !plazo && sinPublicar.length === 0 && faltantes.length === 0;
   const { events } = resumen;
   const contactos: Array<[string, number, string?]> = [
     ['Abrieron WhatsApp', events.whatsapp_click ?? 0, 'Tocaron el botón y se abrió el chat. No sabemos si escribieron.'],
@@ -53,6 +55,13 @@ export default async function Inicio() {
         <section className="seccion">
           <p className="parrafo">No hay nada pendiente. ¿Publicamos un trabajo?</p>
           <div><ElegirFotos className="boton principal archivo">Elegir fotos</ElegirFotos></div>
+        </section>
+      )}
+
+      {servidor.length > 0 && (
+        <section className="seccion">
+          <header><h2>El servidor</h2>{duena && <p className="parrafo suave">No es algo que puedas arreglar desde acá: mostráselo a quien mantiene el sitio.</p>}</header>
+          <ul className="filas">{servidor.map((a) => <li key={a.titulo}><div className="fila"><span className="cuerpo"><b>{a.titulo}</b><span>{a.detalle}</span></span></div></li>)}</ul>
         </section>
       )}
 

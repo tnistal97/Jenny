@@ -64,7 +64,7 @@ async function leerFaltantes(ajustes: Settings, fotos: readonly PanelPhoto[], du
   return [
     ...(staticPhotosOnline() ? [duena
       ? { titulo: 'Avisale a quien mantiene el sitio', detalle: 'Le falta el último paso de la puesta en marcha. Hasta que lo haga, una foto de la carga inicial que retires se puede seguir abriendo con su dirección vieja.', ruta: null }
-      : { titulo: 'Cerrar la puesta en marcha', detalle: 'Las fotos de la carga inicial siguen también en su dirección vieja. Es el paso 8 de la guía de publicación: CONTENIDO=base y volver a publicar.', ruta: null }] : []),
+      : { titulo: 'Cerrar la puesta en marcha', detalle: 'Las fotos de la carga inicial siguen también en su dirección vieja. Alcanza con volver a publicar: bash ops/desplegar.sh.', ruta: null }] : []),
     ...(ajustes.contacto.whatsapp ? [] : [{ titulo: 'Tu WhatsApp', detalle: 'Sin el número, el sitio muestra un formulario en lugar de abrir el chat.', ruta: '/panel/mas/ajustes/contacto/' }]),
     ...(firme ? [] : [{ titulo: 'La foto de portada', detalle: portada ? 'La elegida se muestra por un plazo: en la portada va una con los dos permisos.' : 'Es lo primero que se ve. Va una con los dos permisos.', ruta: '/panel/mas/textos/inicio/' }]),
     ...(ajustes.contacto.email ? [] : [{ titulo: 'Tu email', detalle: 'Las agencias y las productoras escriben por mail.', ruta: '/panel/mas/ajustes/contacto/' }]),
