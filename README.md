@@ -1,5 +1,7 @@
 # Jennifer Makeup Artist — Landing + Portfolio + Admin
 
+> **Diciembre de 2026: el panel `/admin` se quitó.** Tenía la contraseña a la vista de cualquiera y no publicaba nada: guardaba los cambios solo en el navegador de quien editaba. Donde este archivo lo nombra, ya no vale. El contenido se edita en `src/lib/content.ts`.
+
 Sitio premium (estética editorial de belleza) para una maquilladora profesional en
 Capital Federal (CABA). Incluye landing, portfolio filtrable con lightbox, bloque de
 conversión para Google Ads y un panel de administración para editar el contenido sin tocar código.
@@ -28,8 +30,7 @@ Abrir http://localhost:3000 — y http://localhost:3000/admin para el panel.
 Copiá `.env.example` a `.env.local` y ajustá:
 
 ```bash
-NEXT_PUBLIC_JENNIFER_ADMIN_PASS=jennifer2026   # contraseña del panel /admin
-NEXT_PUBLIC_SITE_URL=https://jennifermakeup.com.ar
+NEXT_PUBLIC_SITE_URL=https://portafoliojenny.netlify.app
 NEXT_PUBLIC_GTAG_ID=                            # GA4/Google Ads (G-... o AW-...). Vacío = sin tag.
 NEXT_PUBLIC_GADS_CONVERSION=                    # Label de conversión Ads para el clic de WhatsApp
 ```
