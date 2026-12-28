@@ -120,11 +120,11 @@ await conBaseTemporal(join(carpeta, 'base'), async (DATABASE_URL) => {
     comprobar('La tarea diaria no se deja llamar con otra clave', tarea({ APP_SECRET: 'x'.repeat(64) }).status === 1);
     const hecha = tarea();
     comprobar('La tarea diaria corre', hecha.status === 0, hecha.stderr);
-    const contacto = JSON.stringify({ values: { ...JSON.parse(readFileSync(join(raiz, 'contenido', 'textos.json'), 'utf8')).ajustes.contacto, whatsapp: '5491100000001' } });
+    const contacto = JSON.stringify({ values: { ...JSON.parse(readFileSync(join(raiz, 'contenido', 'textos.json'), 'utf8')).ajustes.contacto, whatsapp: '5491122334455' } });
     const c = new pg.Client({ connectionString: DATABASE_URL });
     await c.connect();
     try { await c.query("insert into documents (kind, key, draft, published, published_at) values ('ajuste', 'contacto', $1, $1, now())", [contacto]); } finally { await c.end(); }
-    comprobar('Con la base cambiada, la tarea diaria renueva las páginas', tarea().status === 0 && (await comoNginx('/privacidad/')).cuerpo.includes('5491100000001'));
+    comprobar('Con la base cambiada, la tarea diaria renueva las páginas', tarea().status === 0 && (await comoNginx('/privacidad/')).cuerpo.includes('5491122334455'));
     comprobar('Ahora el contenido sale del panel', /"contenido":"panel"/.test((await pedir('/api/salud/')).cuerpo));
     paso(`Memoria con todo recorrido: ${memoria(servidor.proceso.pid)} MB`);
     await servidor.apagar();
@@ -132,7 +132,7 @@ await conBaseTemporal(join(carpeta, 'base'), async (DATABASE_URL) => {
     await esperar(`${base}/api/salud/`);
     for (const ruta of ['/privacidad/', '/contacto/']) {
       const r = await comoNginx(ruta);
-      comprobar(`Después de reiniciar, ${ruta} muestra lo de la base y no lo que había al compilar`, r.estado === 200 && r.cuerpo.includes('5491100000001') && !r.cuerpo.includes('5491154761017'), String(r.estado));
+      comprobar(`Después de reiniciar, ${ruta} muestra lo de la base y no lo que había al compilar`, r.estado === 200 && r.cuerpo.includes('5491122334455') && !r.cuerpo.includes('5491154761017'), String(r.estado));
     }
     const errores = servidor.registro.split('\n').filter((l) => /error|⨯/i.test(l));
     comprobar('El registro no tiene errores', errores.length === 0, errores.slice(0, 5).join(' | '));
