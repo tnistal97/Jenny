@@ -54,12 +54,12 @@ test.describe('alta', () => {
   test.describe('adentro', () => {
     test.use({ storageState: SESION });
 
-    test('pasa el contenido al panel sin mostrar ninguna foto', async ({ page }) => {
+    test('pasa el contenido al panel, con las fotos de la primera web', async ({ page }) => {
       test.setTimeout(400_000);
       const tardaron: number[] = [];
       page.on('requestfinished', (r) => { if (r.url().includes('/api/panel/accion/')) tardaron.push(Math.round(r.timing().responseEnd)); });
       await page.goto('/panel/carga/');
-      await expect(page.getByLabel('No mostrar ninguna')).toBeChecked();
+      await expect(page.getByRole('heading', { name: 'Las fotos se siguen viendo' })).toBeVisible();
       await page.getByRole('button', { name: 'Pasar todo al panel' }).click();
       await expect(page.getByRole('heading', { name: 'Listo' })).toBeVisible({ timeout: 360_000 });
       console.log(`Cada paso de la carga, en ms: ${tardaron.join(', ')}`);
@@ -71,7 +71,7 @@ test.describe('alta', () => {
       const { page: visita, quejas } = await visitante(browser);
       await visita.goto('/producciones/#pedido');
       const form = visita.locator('form.form-pedido');
-      await form.getByText('Editorial', { exact: true }).click();
+      await form.locator('label.opcion', { hasText: /^Editorial$/ }).click();
       await form.locator('label.opcion', { hasText: /^Maquillaje$/ }).click();
       await form.locator('[name=date]').fill(addDays(today(), 24));
       await form.getByLabel('Ubicación').fill('Estudio ficticio');
@@ -90,13 +90,15 @@ test.describe('alta', () => {
   });
 
   for (const [donde, opciones] of [['un celular', CELULAR], ['una computadora', { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 }]] as const) {
-    test(`mientras no haya permisos, las páginas se ven bien sin fotos en ${donde}`, async ({ browser }) => {
+    test(`con el contenido en el panel, las páginas se ven bien y con sus fotos en ${donde}`, async ({ browser }) => {
       const { page, quejas } = await visitante(browser, opciones);
       for (const ruta of PAGINAS) {
         expect((await page.goto(ruta))!.status(), ruta).toBe(200);
         await expect(page.locator('h1'), ruta).toHaveCount(1);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${ruta} se desborda a lo ancho`).toBeLessThanOrEqual(0);
-        expect(await page.evaluate(() => [...document.images].map((i) => i.currentSrc || i.src)), `${ruta} no muestra fotos`).toEqual([]);
+        if (['/', '/portfolio/', '/maquillaje/', '/sobre-jenny/'].includes(ruta)) expect(await page.evaluate(() => [...document.images].map((i) => new URL(i.currentSrc || i.src).pathname)), `${ruta} muestra sus fotos`).toContainEqual(expect.stringMatching(/^\/media\//));
+        // Lo que aparece al bajar tiene que haber terminado: a medio aparecer no se puede medir el contraste.
+        await page.addStyleTag({ content: '*, ::before, ::after { transition: none !important; animation: none !important } [data-aparece] { opacity: 1 !important; transform: none !important }' });
         await page.evaluate(axe);
         expect(await page.evaluate(async () => (await (window as unknown as { axe: { run(c: Document, o: object): Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] })).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`)), ruta).toEqual([]);
       }

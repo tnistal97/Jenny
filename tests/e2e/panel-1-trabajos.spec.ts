@@ -263,13 +263,13 @@ test('lo escrito sin conexión no se pierde aunque se cierre el panel', async ({
   await context.setOffline(false);
   const otra = await context.newPage();
   await otra.goto(`/panel/trabajos/${t!.id}/`);
-  await expect(otra.getByLabel('Título', { exact: true })).toHaveValue('Cejas hacia arriba');
+  await expect(otra.getByLabel('Título', { exact: true })).toHaveValue('Cami Mayan');
   await expect(otra.getByText('Quedó algo sin guardar en este celular')).toBeVisible();
   await otra.getByRole('button', { name: 'Recuperarlo' }).click();
   await expect(otra.getByLabel('Título', { exact: true })).toHaveValue('Cejas peinadas');
   await expect(guardado(otra)).toHaveText('Guardado');
   await otra.getByRole('button', { name: 'Descartar los cambios sin publicar' }).click();
-  await expect(otra.getByLabel('Título', { exact: true })).toHaveValue('Cejas hacia arriba');
+  await expect(otra.getByLabel('Título', { exact: true })).toHaveValue('Cami Mayan');
 });
 
 test('si se cierra el panel apenas se escribe, igual se guarda', async ({ page, context }) => {
@@ -282,13 +282,13 @@ test('si se cierra el panel apenas se escribe, igual se guarda', async ({ page, 
   const otra = await context.newPage();
   await otra.goto(`/panel/trabajos/${t!.id}/`);
   await otra.getByRole('button', { name: 'Descartar los cambios sin publicar' }).click();
-  await expect.poll(titulo).toBe('Cejas hacia arriba');
+  await expect.poll(titulo).toBe('Cami Mayan');
 });
 
 test('destacar desde la lista se aplica en el momento si no había otra cosa pendiente', async ({ page }) => {
   await page.goto('/panel/trabajos/');
   await page.getByRole('button', { name: 'Ordenar' }).click();
-  await page.getByRole('button', { name: 'Destacar Línea corta y rubor alto' }).click();
+  await page.getByRole('button', { name: 'Destacar Nude glow' }).click();
   await expect(aviso(page)).toContainText('Destacado.');
   const publicado = async () => (await sql<{ d: string }>("select published->>'featured' as d from documents where key = 'rubor-alto-y-linea-corta'"))[0]!.d;
   expect(await publicado()).toBe('true');
@@ -296,9 +296,9 @@ test('destacar desde la lista se aplica en el momento si no había otra cosa pen
   await expect.poll(publicado).toBe('false');
 
   // Lo cambiaron en otro lado después de abrir la lista: no lo pisa.
-  await expect(page.getByRole('button', { name: 'Destacar Línea corta y rubor alto' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Destacar Nude glow' })).toBeVisible();
   await sql(`update documents set draft = jsonb_set(draft, '{summary}', '"Escrito en la computadora."'), revision = revision + 1 where key = 'rubor-alto-y-linea-corta'`);
-  await page.getByRole('button', { name: 'Destacar Línea corta y rubor alto' }).click();
+  await page.getByRole('button', { name: 'Destacar Nude glow' }).click();
   await expect(aviso(page)).toContainText('Este trabajo se cambió desde otro lado.');
   const [d] = await sql<{ summary: string }>("select draft->>'summary' as summary from documents where key = 'rubor-alto-y-linea-corta'");
   expect(d!.summary).toBe('Escrito en la computadora.');

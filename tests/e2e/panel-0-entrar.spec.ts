@@ -58,44 +58,41 @@ test('el enlace de la invitación sirve una sola vez', async ({ page }) => {
 test.describe('carga inicial', () => {
   test.use({ storageState: SESION });
 
-  test('con el panel vacío es lo primero, propone no mostrar ninguna foto sin permiso y sigue si se corta', async ({ page }) => {
+  test('con el panel vacío es lo primero, dice que las fotos siguen y retoma si se corta', async ({ page }) => {
     await page.goto('/panel/');
     await expect(page.getByRole('heading', { name: 'Primero, la carga inicial' })).toBeVisible();
     await expect(page.getByLabel('Nuevo trabajo')).toHaveCount(0);
     await page.goto('/panel/trabajos/');
     await expect(page).toHaveURL(/\/panel\/carga\/$/);
 
-    // Lo seguro ya viene elegido. Para las pruebas que siguen, alguien decide mostrarlas por un plazo.
-    await expect(page.getByLabel('No mostrar ninguna')).toBeChecked();
-    await page.getByLabel('Mostrarlas hasta otro día').check();
-    await page.getByRole('button', { name: 'Pasar todo al panel' }).click();
-    await expect(page.getByText('Elegí hasta qué día se pueden mostrar.')).toBeVisible();
-    await page.getByLabel('Mostrarlas 30 días').check();
+    // Las fotos de la primera web se siguen viendo, sin nada que elegir. Y dice que el permiso escrito falta.
+    await expect(page.getByRole('heading', { name: 'Las fotos se siguen viendo' })).toBeVisible();
+    await expect(page.getByText('Todavía falta el permiso por escrito')).toBeVisible();
+    await expect(page.getByRole('radio')).toHaveCount(0);
 
-    // La cuarta foto se corta del todo: se ve por dónde va y se retoma.
+    // La quinta foto se corta del todo: se ve por dónde va y se retoma.
     let cortar = true;
     await page.route('**/api/panel/accion/', async (ruta) => {
       const d = ruta.request().postDataJSON() as { accion: string; datos: { id?: string } };
       if (cortar && d.accion === 'importar.foto' && d.datos.id === 'f05') await ruta.abort('connectionreset'); else await ruta.continue();
     });
     await page.getByRole('button', { name: 'Pasar todo al panel' }).click();
-    await expect(page.getByText('Lo que ya pasó no se pierde: van 3 de 8.')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('Lo que ya pasó no se pierde: van 4 de 8.')).toBeVisible({ timeout: 20_000 });
     cortar = false;
     await page.getByRole('button', { name: 'Seguir' }).click();
     await expect(page.getByRole('heading', { name: 'Listo' })).toBeVisible({ timeout: 40_000 });
-    // Un trabajo tiene una foto que nunca estuvo publicada: queda en borrador, y dice por qué.
-    await expect(page.getByText('Quedó algo en borrador')).toBeVisible();
+    await expect(page.getByText('en borrador')).toHaveCount(0);
     await page.getByRole('button', { name: 'Ir al inicio' }).click();
 
-    // Una de las ocho nunca estuvo publicada: esa no se muestra ni por un plazo hasta que haya permiso.
-    await expect(page.getByRole('link', { name: /7 fotos se ven por un plazo/ })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Una foto no se puede mostrar/ })).toBeVisible();
+    // Verse no es tener permiso: queda para pedir, y nada se vence solo.
+    await expect(page.getByRole('link', { name: /A 8 fotos les falta el permiso escrito/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /por un plazo|no se puede/ })).toHaveCount(0);
     // El WhatsApp y el mail ya vienen cargados: no se piden. Aparecer en Google sigue siendo una decisión.
     await expect(page.getByRole('link', { name: /Aparecer en Google/ })).toBeVisible();
     await expect(page.getByRole('link', { name: /Tu WhatsApp|Tu email/ })).toHaveCount(0);
     await expect(page.getByLabel('Nuevo trabajo')).toBeAttached();
     const [docs] = await sql<{ n: number; publicados: number }>('select count(*)::int as n, count(published)::int as publicados from documents');
-    expect(docs!.publicados).toBe(docs!.n - 1);
+    expect(docs!.publicados).toBe(docs!.n);
     await page.goto('/panel/carga/');
     await expect(page.getByText('Ya está hecha')).toBeVisible();
     await expect(aviso(page)).toBeEmpty();

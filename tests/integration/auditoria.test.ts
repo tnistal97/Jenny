@@ -11,7 +11,7 @@ vi.mock('next/headers', () => ({
 vi.mock('next/cache', () => ({ revalidateTag: (t: string) => { next.purgadas.push(t); }, unstable_cache: (f: () => unknown) => f }));
 vi.mock('next/server', () => ({ after: () => {} }));
 vi.mock('next/navigation', () => ({ redirect: (p: string) => { throw new Error(`REDIRECT ${p}`); } }));
-vi.mock('@/content/semilla', async (original) => { const m = await original<typeof import('@/content/semilla')>(); return { ...m, seedPermission: (id: string) => ({ ...m.seedPermission(id), ...next.catalogo[id] }) }; });
+vi.mock('@/content/semilla', async (original) => { const m = await original<typeof import('@/content/semilla')>(); return { ...m, seedPermission: (id: string) => ({ ...m.seedPermission(id), /* sin la decisión de mostrarlas: acá se prueba la regla general */ decision: null, ...next.catalogo[id] }) }; });
 
 const { getDb } = await import('@/db/client');
 const { adminUsers, auditLog, documents, inquiries, photos } = await import('@/db/schema');
