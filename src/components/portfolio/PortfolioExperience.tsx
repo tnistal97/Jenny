@@ -154,7 +154,7 @@ export function PortfolioExperience() {
               </div>
 
               <div className="mt-10 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-                <WhatsAppButton size="lg" message={`Hola Jennifer! Vi "${project.title}" en tu portfolio y quería consultar por un maquillaje similar. ¿Tenés disponibilidad?`}>
+                <WhatsAppButton size="lg" message={`¡Hola Jenny! Vi "${project.title}" en tu portfolio y quería consultar por un maquillaje similar. ¿Tenés disponibilidad?`}>
                   Quiero un look así
                 </WhatsAppButton>
                 <button onClick={backToCategory} className="text-[12px] uppercase tracking-wide2 text-stone transition-colors hover:text-ink">Ver más trabajos</button>

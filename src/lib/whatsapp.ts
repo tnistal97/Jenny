@@ -4,9 +4,16 @@ export function onlyDigits(value: string): string {
   return (value || '').replace(/\D/g, '');
 }
 
-export function buildWhatsAppUrl(number: string, message?: string): string {
+/** Falso mientras falte el número de Jenny: el de la plantilla tiene siete ceros seguidos. */
+export function hasWhatsApp(number: string): boolean {
   const digits = onlyDigits(number);
-  const base = `https://wa.me/${digits}`;
+  return digits.length >= 10 && !/(\d)\1{6}/.test(digits);
+}
+
+/** Sin un número real, lleva al chat de su Instagram. Al cargar el número en content.ts, todo vuelve a WhatsApp. */
+export function buildWhatsAppUrl(number: string, message?: string): string {
+  if (!hasWhatsApp(number)) return 'https://ig.me/m/jennyrojas.makeup';
+  const base = `https://wa.me/${onlyDigits(number)}`;
   if (!message) return base;
   return `${base}?text=${encodeURIComponent(message)}`;
 }

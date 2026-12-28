@@ -5,8 +5,6 @@ import { PortfolioHome } from '@/components/sections/PortfolioHome';
 import { Manifesto } from '@/components/sections/Manifesto';
 import { About } from '@/components/sections/About';
 import { Services } from '@/components/sections/Services';
-import { ConfianEnMi } from '@/components/sections/ConfianEnMi';
-import { Testimonials } from '@/components/sections/Testimonials';
 import { InstagramSection } from '@/components/sections/InstagramSection';
 import { FinalCta } from '@/components/sections/FinalCta';
 
@@ -21,8 +19,6 @@ export default function HomePage() {
         <Manifesto />
         <About />
         <Services />
-        <ConfianEnMi />
-        <Testimonials />
         <InstagramSection />
         <FinalCta />
       </main>

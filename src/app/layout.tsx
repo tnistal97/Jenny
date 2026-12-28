@@ -3,7 +3,6 @@ import { Playfair_Display, Jost } from 'next/font/google';
 import './globals.css';
 import { defaultContent } from '@/lib/content';
 import { ContentProvider } from '@/lib/content-context';
-import { SeoJsonLd } from '@/components/SeoJsonLd';
 import { Analytics } from '@/components/Analytics';
 
 const display = Playfair_Display({
@@ -74,7 +73,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="es-AR" className={`${display.variable} ${sans.variable}`}>
       <body>
         <Analytics />
-        <SeoJsonLd />
         <ContentProvider>{children}</ContentProvider>
       </body>
     </html>

@@ -26,7 +26,7 @@ export function About() {
         <Reveal direction="right">
           <PhotoFrame
             src={about.image}
-            alt="Jennifer, maquilladora profesional, trabajando con sus brochas en CABA"
+            alt="Mujer de traje blanco con un ramo de flores, ondas oscuras y maquillaje de tonos cálidos"
             className="aspect-[4/5] w-full rounded-tr-[3rem] lg:max-w-md"
             sizes="(max-width: 1024px) 100vw, 40vw"
           />

@@ -34,7 +34,7 @@ export function Packages() {
 
 function PackageCard({ pkg }: { pkg: Package }) {
   const { general } = useContent();
-  const href = buildWhatsAppUrl(general.whatsapp, `Hola Jennifer! Quería consultar precio y disponibilidad para "${pkg.name}". ¿Me pasás info?`);
+  const href = buildWhatsAppUrl(general.whatsapp, `¡Hola Jenny! Quería consultar precio y disponibilidad para "${pkg.name}". ¿Me pasás info?`);
   const dark = pkg.featured;
 
   return (
