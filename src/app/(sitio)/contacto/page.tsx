@@ -21,7 +21,7 @@ export default async function Contacto() {
   const { zona, modulos, contacto } = site.settings;
   const instagram = instagramUrl(site);
   const pedir = site.pages.producciones.fields.pedidoTitulo || 'Pedí presupuesto';
-  const wa = escribirle(site, mensajeGeneral('contacto'));
+  const wa = escribirle(site, mensajeGeneral(site, 'contacto'));
   const datos: Array<[string, React.ReactNode]> = [
     // El número, escrito: una productora lo copia a la hoja de llamado o se lo pasa a otra persona.
     ...(contacto.whatsapp ? [['WhatsApp', <a key="w" className="enlace enlace-solo" href={wa.href} data-wa="">{phoneText(contacto.whatsapp)}</a>] as [string, React.ReactNode]] : []),

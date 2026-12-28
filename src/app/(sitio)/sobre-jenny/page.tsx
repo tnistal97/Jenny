@@ -21,7 +21,7 @@ export default async function SobreJenny() {
   const { foto: retrato, fotoTrabajo } = photos;
   const trabajando = fotoTrabajo && encuadre(fotoTrabajo.photo, fotoTrabajo.view);
   const [primero, ...resto] = parrafos(fields.texto);
-  const escribir = escribirle(site, mensajeGeneral('sobre-jenny'));
+  const escribir = escribirle(site, mensajeGeneral(site, 'sobre-jenny'));
   const trabajos = site.projects.slice(0, 8);
   const texto = (t: string[]) => t.map((p) => <p key={p}>{p}</p>);
   return (

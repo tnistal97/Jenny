@@ -17,7 +17,7 @@ export default async function Privacidad() {
   const site = await getSite();
   const { fields } = site.pages.privacidad;
   return (
-    <Marco site={site} ruta="/privacidad/" escribir={escribirle(site, mensajeGeneral('privacidad'))} fondo="papel">
+    <Marco site={site} ruta="/privacidad/" escribir={escribirle(site, mensajeGeneral(site, 'privacidad'))} fondo="papel">
       <div className="privacidad">
         <Titulo texto={fields.titulo || 'Privacidad'} />
         <div className="prosa">{[...parrafos(fields.texto), ...privacyText(site, deliveryMode())].map((p) => <p key={p}>{conTema(p)}</p>)}</div>

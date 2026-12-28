@@ -18,7 +18,7 @@ export default async function PaginaServicios() {
   const { fields } = site.pages.servicios;
   const { produccionesTitulo, producciones, cierreTitulo, cierre } = site.pages.inicio.fields;
   return (
-    <Marco site={site} ruta="/servicios/" escribir={escribirle(site, mensajeGeneral('servicios'))} fondo="papel">
+    <Marco site={site} ruta="/servicios/" escribir={escribirle(site, mensajeGeneral(site, 'servicios'))} fondo="papel">
       <header className="cima"><Titulo texto={fields.titulo || 'Servicios'} />{fields.bajada && <p className="bajada">{fields.bajada}</p>}</header>
       <ListaDeServicios site={site} />
       <ParaProduccion titulo={produccionesTitulo || 'Para una producción'} texto={producciones} accion={site.pages.producciones.fields.pedidoTitulo || 'Pedí presupuesto'} />

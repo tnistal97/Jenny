@@ -7,13 +7,13 @@ import { PRODUCTION_TYPE_LABEL, PRODUCTION_TYPES } from '@/domain/estados';
 import { diaEnPalabras, enumerar, fullRequestMessage, whatsappUrl } from '@/domain/mensajes';
 import { getAttribution } from '@/lib/atribucion';
 import { medir } from '@/lib/medir';
-import { type CampoPedido, type Entrega, enviarANetlify, type PedidoValores, revisarPedido } from '@/lib/pedido';
+import { type CampoPedido, type Entrega, type PedidoValores, revisarPedido } from '@/lib/pedido';
 import { Copiar } from './Copiar';
 import { Escrito } from './Escrito';
 import { Palabra } from './Letra';
 
 interface Props { entrega: Entrega; whatsapp: string | null; instagram: string | null; referencias: Record<string, string>; bajada?: string }
-type Final = { modo: 'recibido'; ref: string | null; whatsapp: string | null; resumen: Array<[string, string]>; donde: string } | { modo: 'mensaje'; mensaje: string };
+type Final = { modo: 'recibido'; ref: string; whatsapp: string | null; resumen: Array<[string, string]>; donde: string } | { modo: 'mensaje'; mensaje: string };
 
 const leer = (form: HTMLFormElement): PedidoValores => {
   const d = new FormData(form);
@@ -77,20 +77,13 @@ export function PedidoForm({ entrega, whatsapp, instagram, referencias, bajada }
     ] satisfies Array<[string, string]>).filter(([, x]) => x);
     setEnviando(true);
     try {
-      if (entrega === 'netlify') {
-        const trampa = (form.current.elements.namedItem('website') as HTMLInputElement | null)?.value ?? '';
-        const listo = await enviarANetlify('pedido', { website: trampa, Producción: PRODUCTION_TYPE_LABEL[tipo], Fecha: v.dateTbd ? aDefinir : v.date, Lugar: v.location, Personas: v.people, Servicios: enumerar(servicios), Duración: duracion ?? '', Nombre: v.name, Marca: v.company, Email: v.email, WhatsApp: v.phone, Detalle: v.detail, Referencia: referencia?.titulo ?? '' });
-        if (!listo) throw new Error('netlify');
-        setFinal({ modo: 'recibido', ref: null, whatsapp: whatsapp && whatsappUrl(whatsapp, mensaje), resumen, donde: v.email || v.phone });
-        return;
-      }
       const r = await fetch('/api/consultas/', {
         method: 'POST', headers: { 'content-type': 'application/json' },
         // Con la fecha sin definir, lo que escribió va con el detalle: Jenny lo lee junto.
         body: JSON.stringify({ kind: 'produccion', ...v, detail: (v.dateTbd && v.when ? `Más o menos ${v.when}. ${v.detail}` : v.detail).slice(0, 2000), date: v.date || null, reference: referencia?.titulo ?? null, page: 'producciones', attribution: getAttribution(), startedAt: abierto.current, website: (form.current.elements.namedItem('website') as HTMLInputElement | null)?.value ?? '' }),
       });
       const datos = (await r.json()) as InquiryResponse;
-      if (datos.ok) { medir('consulta_enviada'); setFinal({ modo: 'recibido', ref: datos.ref, whatsapp: datos.whatsappUrl, resumen, donde: v.email || v.phone }); return; }
+      if (datos.ok) { if (datos.measure) medir('consulta_enviada', datos.ref); setFinal({ modo: 'recibido', ref: datos.ref, whatsapp: datos.whatsappUrl, resumen, donde: v.email || v.phone }); return; }
       if (datos.error.fields) mostrar(Object.entries(datos.error.fields) as Array<[CampoPedido, string]>);
       else setFalla(datos.error.message);
     } catch {
@@ -119,7 +112,7 @@ export function PedidoForm({ entrega, whatsapp, instagram, referencias, bajada }
         {final.modo === 'recibido' ? (
           <>
             <h2 className="titulo titulo-largo alta">Recibimos tu pedido.</h2>
-            <p>{final.ref ? `Es el ${final.ref}. ` : ''}Jenny te responde a {final.donde}. Hasta que ella te diga que sí, la fecha sigue libre.</p>
+            <p>Es el {final.ref}. Jenny te responde a {final.donde}. Hasta que ella te diga que sí, la fecha sigue libre.</p>
             <dl>{final.resumen.map(([k, x]) => <div key={k}><dt>{k}</dt><dd>{x}</dd></div>)}</dl>
             {final.whatsapp && <a className="boton alta con-tilde" href={final.whatsapp} data-wa="">Avisarle también por WhatsApp</a>}
           </>
@@ -236,7 +229,7 @@ export function PedidoForm({ entrega, whatsapp, instagram, referencias, bajada }
       <div className="hoja-cierre">
         <button type="submit" className="alta" disabled={enviando}>{enviando ? 'Enviando…' : entrega === 'mensaje' ? 'Armar el pedido' : 'Enviar pedido'}</button>
         {falla && <div className="error" role="alert" tabIndex={-1} ref={aviso}>{falla}</div>}
-        <p className="ayuda">{entrega === 'mensaje' ? 'Se arma el mensaje con todos los datos y lo mandás vos.' : 'Al enviar aceptás que Jenny guarde estos datos, en servidores de Estados Unidos, para responderte.'} <a href="/privacidad/">Privacidad</a></p>
+        <p className="ayuda">{entrega === 'mensaje' ? 'Se arma el mensaje con todos los datos y lo mandás vos.' : 'Al enviar aceptás que Jenny guarde estos datos, en un servidor en Brasil, para responderte.'} <a href="/privacidad/">Privacidad</a></p>
       </div>
     </form>
     </>

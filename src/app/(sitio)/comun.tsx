@@ -2,7 +2,7 @@
 import 'server-only';
 import type { Metadata, Viewport } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import type { Site } from '@/domain/sitio';
+import { pageInGoogle, type Site } from '@/domain/sitio';
 import type { PageKey } from '@/domain/paginas';
 import { PAGES } from '@/domain/paginas';
 import { buildMetadata, ldJson, type PageMeta } from '@/lib/seo';
@@ -17,7 +17,7 @@ export const enPapel: Viewport = { width: 'device-width', initialScale: 1, viewp
 export const metadatos = (site: Site, m: PageMeta): Metadata => buildMetadata(siteUrl(), isProduction() && !site.preview && site.settings.sitio.indexable, m);
 export async function metadatosDePagina(key: PageKey, foto?: PageMeta['photo']): Promise<Metadata> {
   const site = await getSite();
-  return metadatos(site, { ...site.pages[key].seo, path: PAGES[key].path, photo: foto, ...(key === 'inicio' ? { searchConsole: site.settings.medicion.searchConsole } : {}) });
+  return metadatos(site, { ...site.pages[key].seo, index: pageInGoogle(site, key), path: PAGES[key].path, photo: foto, ...(key === 'inicio' ? { searchConsole: site.settings.medicion.searchConsole } : {}) });
 }
 export const Ld = ({ nodo }: { nodo: Parameters<typeof ldJson>[0] }) => <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(nodo) }} />;
 /** Lo que necesitan los dos formularios. */

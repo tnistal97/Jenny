@@ -28,14 +28,6 @@ export function revisarPedido(v: PedidoValores): Array<[CampoPedido, string]> {
 /**
  * A dónde va un pedido:
  * - base: lo guarda el servidor y Jenny lo ve en el panel.
- * - netlify: lo reciben los formularios de Netlify, que avisan por mail.
  * - mensaje: el sitio no guarda nada. Arma el mensaje y lo manda la persona: nunca dice «recibimos».
  */
-export type Entrega = 'base' | 'netlify' | 'mensaje';
-
-export async function enviarANetlify(formulario: 'pedido' | 'consulta', datos: Record<string, string>): Promise<boolean> {
-  try {
-    const r = await fetch('/__forms.html', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ 'form-name': formulario, ...datos }).toString() });
-    return r.ok;
-  } catch { return false; }
-}
+export type Entrega = 'base' | 'mensaje';

@@ -214,6 +214,7 @@ export const SETTINGS = {
     ga4Id: z.string().regex(/^(G-[A-Z0-9]{6,14})?$/, 'Formato: G-XXXXXXXXXX').nullable().default(null).transform((v) => v || null),
     googleAdsId: z.string().regex(/^(AW-\d{6,14})?$/, 'Formato: AW-123456789').nullable().default(null).transform((v) => v || null),
     googleAdsLeadLabel: z.string().regex(/^[\w-]{0,40}$/).nullable().default(null).transform((v) => v || null),
+    googleAdsWhatsappLabel: z.string().regex(/^[\w-]{0,40}$/).nullable().default(null).transform((v) => v || null),
     searchConsole: z.string().regex(/^[\w-]{0,80}$/).nullable().default(null).transform((v) => v || null),
   }),
   sitio: z.object({

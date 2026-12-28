@@ -9,7 +9,7 @@ import { clientMessage, newCode, whatsappUrl } from '@/domain/mensajes';
 import { getAttribution } from '@/lib/atribucion';
 import { today } from '@/lib/fechas';
 import { medir, midiendo } from '@/lib/medir';
-import { type Entrega, enviarANetlify } from '@/lib/pedido';
+import type { Entrega } from '@/lib/pedido';
 import { Copiar } from './Copiar';
 import { Escrito } from './Escrito';
 import { Titulo } from './Letra';
@@ -52,7 +52,7 @@ export function ConsultaForm({ entrega, whatsapp, instagram, pagina, titulo, baj
     const mensaje = clientMessage({ services: services.map((s) => NOMBRE[s]), date: uno('date'), zone: uno('zone'), detail: uno('detail'), name: uno('name'), reference: referencia }, pagina, codigo);
     if (whatsapp) {
       const url = whatsappUrl(whatsapp, mensaje);
-      medir('whatsapp_click', codigo);
+      medir('consulta_whatsapp', codigo);
       setFinal({ modo: 'chat', url, mensaje });
       // En el mismo toque: si no, el navegador de Instagram lo bloquea.
       location.href = url;
@@ -65,14 +65,9 @@ export function ConsultaForm({ entrega, whatsapp, instagram, pagina, titulo, baj
     if (Object.keys(faltan).length) { form.current.querySelector<HTMLInputElement>(`[name="${Object.keys(faltan)[0]}"]`)?.focus(); return; }
     setEnviando(true);
     try {
-      if (entrega === 'netlify') {
-        if (!(await enviarANetlify('consulta', { website: uno('website'), Servicios: services.map((s) => NOMBRE[s]).join(', '), Fecha: uno('date'), Zona: uno('zone'), Nombre: uno('name'), Contacto: uno('contact'), Detalle: uno('detail'), Referencia: referencia ?? '' }))) throw new Error('netlify');
-        setFinal({ modo: 'recibida', donde: uno('contact') });
-        return;
-      }
       const r = await fetch('/api/consultas/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'clienta', services, date: uno('date') || null, zone: uno('zone'), detail: uno('detail'), name: uno('name'), contact: uno('contact'), reference: referencia, page: pagina, attribution: getAttribution(), startedAt: abierto.current, website: uno('website') }) });
       const datos = (await r.json()) as InquiryResponse;
-      if (datos.ok) { medir('consulta_enviada'); setFinal({ modo: 'recibida', donde: uno('contact') }); } else setErrores(datos.error.fields ?? { general: datos.error.message });
+      if (datos.ok) { if (datos.measure) medir('consulta_enviada', datos.ref); setFinal({ modo: 'recibida', donde: uno('contact') }); } else setErrores(datos.error.fields ?? { general: datos.error.message });
     } catch { setErrores({ general: 'No pudimos enviarlo. Lo que escribiste sigue acá: probá de nuevo.' }); } finally { setEnviando(false); }
   }
 
@@ -128,7 +123,7 @@ export function ConsultaForm({ entrega, whatsapp, instagram, pagina, titulo, baj
       <p className="trampa" aria-hidden="true"><label>No completes este campo <input type="text" name="website" tabIndex={-1} autoComplete="off" /></label></p>
       <div className="frase-pie">
         <button type="submit" className="boton alta" disabled={enviando}>{whatsapp ? 'Escribile por WhatsApp' : guarda ? (enviando ? 'Enviando…' : 'Dejar mi consulta') : 'Armar mi mensaje'}</button>
-        <p className="menor">{whatsapp ? 'Lo que quede vacío no aparece. Se abre el chat con el mensaje escrito y lo podés cambiar antes de enviarlo.' : guarda ? <>Hacen falta tu nombre y por dónde responderte. Al enviar aceptás que Jenny guarde estos datos, en servidores de Estados Unidos, para responderte. <a className="enlace" href="/privacidad/">Privacidad</a></> : 'Lo que quede vacío no aparece. Se arma el mensaje y se lo mandás vos.'}</p>
+        <p className="menor">{whatsapp ? 'Lo que quede vacío no aparece. Se abre el chat con el mensaje escrito y lo podés cambiar antes de enviarlo.' : guarda ? <>Hacen falta tu nombre y por dónde responderte. Al enviar aceptás que Jenny guarde estos datos, en un servidor en Brasil, para responderte. <a className="enlace" href="/privacidad/">Privacidad</a></> : 'Lo que quede vacío no aparece. Se arma el mensaje y se lo mandás vos.'}</p>
       </div>
       </div>
     </form>

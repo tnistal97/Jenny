@@ -1,9 +1,11 @@
 // El documento: cabecera, menú, pie y acción fija del celular. De noche se mira y en papel se escribe: cada página elige.
 import type { ReactNode } from 'react';
+import { phoneText } from '@/domain/pedidos';
 import type { Site } from '@/domain/sitio';
+import { SITE_NAME } from '@/lib/seo';
 import { conTilde } from '@/lib/letra';
 import { AvisoPrevio } from './AvisoPrevio';
-import { type Accion, cartel, type Entrada, entrada, entradas, escribile, instagramUrl } from './navegacion';
+import { type Accion, cartel, type Entrada, entrada, entradas, escribile, escribirle, instagramUrl, mensajeGeneral } from './navegacion';
 import { Nombre } from './Nombre';
 
 /** Una entrada del menú: el nexo en chico y la palabra alta. Todo junto es el enlace. */
@@ -31,7 +33,7 @@ export function Marco({ site, ruta, escribir, fondo = 'noche', conPortada = fals
   const es = (href: string) => href === ruta;
   const instagram = instagramUrl(site);
   const { trabajos, paraVos, producciones, jenny } = cartel(site);
-  const { tiktok, links, email, emailVisible } = site.settings.contacto;
+  const { tiktok, links, email, emailVisible, whatsapp } = site.settings.contacto;
   const todas = entradas(site);
   const redes: Array<{ nombre: string; href: string }> = [
     ...(instagram ? [{ nombre: 'Instagram', href: instagram }] : []), ...(tiktok ? [{ nombre: 'TikTok', href: `https://www.tiktok.com/@${tiktok}` }] : []),
@@ -65,7 +67,7 @@ export function Marco({ site, ruta, escribir, fondo = 'noche', conPortada = fals
 
       <footer className="pie noche" id="pie">
         <nav aria-label="Todas las páginas">{lista('cartel', true)}</nav>
-        <p>Jenny Rojas, makeup, hair &amp; brow artist en {site.settings.zona.city || 'Buenos Aires'}{email && emailVisible && <>. <a className="enlace" href={`mailto:${email}`}>{email}</a></>}</p>
+        <p>{SITE_NAME}. Makeup, hair &amp; brow artist en {site.settings.zona.city || 'Buenos Aires'}{whatsapp && <>. WhatsApp <a className="enlace" href={escribirle(site, mensajeGeneral(site, 'pie')).href} data-wa="">{phoneText(whatsapp)}</a></>}{email && emailVisible && <>. <a className="enlace" href={`mailto:${email}`}>{email}</a></>}</p>
       </footer>
 
       <dialog className="menu noche" id="menu" aria-label="Menú">

@@ -10,7 +10,7 @@ export const DURATIONS = ['media', 'jornada', 'varios', 'no-se'] as const;
 export const DURATION_LABEL: Record<(typeof DURATIONS)[number], string> = { media: 'Media jornada (4 h)', jornada: 'Jornada (8 h)', varios: 'Más de un día', 'no-se': 'Todavía no sé' };
 
 export type InquiryResponse =
-  | { ok: true; ref: string; /** Mensaje para avisarle también por WhatsApp. */ message: string; whatsappUrl: string | null }
+  | { ok: true; ref: string; /** Falso si es un envío repetido o parece automático: no se cuenta como consulta. */ measure: boolean; /** Mensaje para avisarle también por WhatsApp. */ message: string; whatsappUrl: string | null }
   | { ok: false; error: { code: 'validacion' | 'demasiados_intentos' | 'servidor'; message: string; fields?: Record<string, string> } };
 
 /** Reconoce qué dejó la persona en un solo campo de contacto. */

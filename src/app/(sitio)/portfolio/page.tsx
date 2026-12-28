@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> { return metadatosDe
 export default async function Portfolio() {
   const site = await getSite();
   const { fields } = site.pages.portfolio;
-  const escribir = escribirle(site, mensajeGeneral('portfolio'));
+  const escribir = escribirle(site, mensajeGeneral(site, 'portfolio'));
   const conPagina = new Set(site.categories.map((c) => c.key));
   return (
     <Marco site={site} ruta="/portfolio/" escribir={escribir}>

@@ -116,6 +116,9 @@ export const FILTER_MIN_PER_CATEGORY = 4;
 /** Trabajos propios que necesita un servicio para tener su página. */
 export const MIN_PER_SERVICE = 3;
 
+/** Una página fija se le ofrece a Google si está marcada. Trabajos, además, recién cuando hay alguno para mirar: vacía no le sirve a nadie. */
+export const pageInGoogle = (site: Pick<Site, 'pages' | 'projects'>, key: PageKey): boolean => site.pages[key].seo.index && (key !== 'portfolio' || site.projects.length > 0);
+
 export interface SourceDocument { id: string; kind: DocumentKind; key: string; data: unknown }
 
 const MENUDAS = new Set(['a', 'al', 'con', 'de', 'del', 'el', 'en', 'la', 'las', 'los', 'para', 'por', 'sin', 'un', 'una', 'y']);

@@ -45,7 +45,7 @@ export default async function Pagina({ params }: Props) {
   if (!c) return noEsta(`/portfolio/${slug}/`);
   const rasgo = TRAITS.find((r) => TRAIT_KEY[r] === c.key);
   return (
-    <Marco site={site} ruta={c.path} escribir={escribirle(site, mensajeGeneral(c.key))}>
+    <Marco site={site} ruta={c.path} escribir={escribirle(site, mensajeGeneral(site, c.key))}>
       <header className="cima">
         <Titulo texto={c.name} />
         {!rasgo && c.description && <p className="bajada">{c.description}</p>}

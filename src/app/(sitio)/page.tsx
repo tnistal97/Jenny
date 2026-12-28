@@ -34,7 +34,7 @@ export default async function Inicio() {
   const { pedidoTitulo, pedido } = site.pages.producciones.fields;
   const a = aficheDeInicio(site);
   const lista = elegidos(site, a?.imagen.photo.id);
-  const escribir = escribirle(site, mensajeGeneral('inicio'));
+  const escribir = escribirle(site, mensajeGeneral(site, 'inicio'));
   return (
     <Marco site={site} ruta="/" escribir={escribir} conPortada>
       <Portada site={site} a={a} titulo={fields.titulo ?? ''} escribir={escribir} />

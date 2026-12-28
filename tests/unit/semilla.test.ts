@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import datos from '@contenido/proyectos.json';
+import textos from '@contenido/textos.json';
 import { seedDocuments, seedPhotos, seedSite } from '@/content/semilla';
-import { accionDeTrabajo, cartel, entradas, menuCompleto } from '@/components/sitio/navegacion';
+import { accionDeTrabajo, cartel, entradas, mensajeGeneral, menuCompleto } from '@/components/sitio/navegacion';
 import { colaboraciones } from '@/components/sitio/Colaboraciones';
 import { CONTENT, photoIdsIn, whatsappSchema } from '@/domain/contenido';
-import { buildSite, disclaimerOf, FILTER_MIN_PROJECTS, type ImageView, type SourceDocument, wordFrom } from '@/domain/sitio';
+import { buildSite, disclaimerOf, FILTER_MIN_PROJECTS, type ImageView, pageInGoogle, type SourceDocument, wordFrom } from '@/domain/sitio';
 
 const previa = seedSite();
 const publico = seedSite('publico');
@@ -39,6 +40,25 @@ describe('contenido semilla', () => {
   it('ningún archivo firma un peinado ajeno, y los encuadres con condición no se generan', () => {
     expect(salida).not.toMatch(/-(pelo|ondas)-\d/);
     for (const f of seedPhotos()) expect(Object.keys(f.views)).not.toContain('pelo');
+  });
+});
+
+describe('por dónde se le escribe', () => {
+  it('son los datos que confirmó el dueño, y ninguno de relleno', () => {
+    expect(publico.settings.contacto).toMatchObject({ whatsapp: '5491154761017', email: 'jennrojas.makeup@gmail.com', emailVisible: true, instagram: 'jennyrojas.makeup', tiktok: null });
+    expect(JSON.stringify(textos)).not.toMatch(/0000000|@example|@ejemplo/);
+  });
+});
+
+describe('sin ninguna foto con permiso', () => {
+  it('ningún texto ni mensaje dice que hay trabajos para mirar', () => {
+    expect(mensajeGeneral(publico, 'inicio')).toBe('Hola Jenny, encontré tu web y quiero hacerte una consulta. ¿Qué necesitás saber? (web: inicio)');
+    expect(mensajeGeneral(previa, 'inicio')).toContain('estuve viendo tus trabajos');
+    const { portfolio: _, ...paginas } = publico.pages;
+    expect(JSON.stringify([paginas, publico.services, publico.faqs, textos.mensajes.general])).not.toMatch(/mir[aá] (los|sus|sus) trabajos|trabajos reales|trabajos de este sitio|primeros planos|viendo tus trabajos/i);
+  });
+  it('a Google se le ofrece la página de trabajos recién cuando hay alguno', () => {
+    expect([pageInGoogle(publico, 'portfolio'), pageInGoogle(previa, 'portfolio'), pageInGoogle(publico, 'inicio')]).toEqual([false, true, true]);
   });
 });
 
@@ -163,7 +183,8 @@ describe('lo que ofrece cada ficha', () => {
     const con = { ...previa, settings: { ...previa.settings, contacto: { ...previa.settings.contacto, whatsapp: '5491122334455' } } };
     expect(accionDeTrabajo(con, t).accion).toMatchObject({ wa: true, texto: 'Escribile por WhatsApp' });
     expect(decodeURIComponent(accionDeTrabajo(con, t).accion.href)).toContain(`vi «${t.title}» en tu web`);
-    expect(accionDeTrabajo(previa, t)).toMatchObject({ accion: { href: `/contacto/?trabajo=${t.key}` }, otra: null });
+    const sin = { ...previa, settings: { ...previa.settings, contacto: { ...previa.settings.contacto, whatsapp: null } } };
+    expect(accionDeTrabajo(sin, t)).toMatchObject({ accion: { href: `/contacto/?trabajo=${t.key}` }, otra: null });
     // El trabajo que busca una producción también lo mira una clienta: siempre puede escribir, con ese trabajo nombrado.
     const p = accionDeTrabajo(con, { ...t, audience: 'produccion' });
     expect(p.accion).toEqual({ href: `/producciones/?trabajo=${t.key}#pedido`, texto: 'Pedí presupuesto', wa: false });

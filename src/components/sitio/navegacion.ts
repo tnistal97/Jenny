@@ -44,7 +44,8 @@ export function escribirle(site: Site, mensaje: string, desde: { trabajo?: strin
   const de = new URLSearchParams(desde).toString();
   return whatsapp ? { href: whatsappUrl(whatsapp, mensaje), texto: 'Escribile por WhatsApp', wa: true } : { href: `/contacto/${de && `?${de}`}`, texto: 'Escribile a Jenny', wa: false };
 }
-export const mensajeGeneral = (pagina: string) => `Hola Jenny, estuve viendo tus trabajos en la web y quiero hacerte una consulta. ¿Qué necesitás saber? (web: ${pagina})`;
+/** Mientras ninguna foto tenga permiso no hay trabajos a la vista: el mensaje no puede decir que los estuvo mirando. */
+export const mensajeGeneral = (site: Pick<Site, 'projects'>, pagina: string) => `Hola Jenny, ${site.projects.length ? 'estuve viendo tus trabajos en la web' : 'encontré tu web'} y quiero hacerte una consulta. ¿Qué necesitás saber? (web: ${pagina})`;
 export const mensajeTrabajo = (titulo: string, clave: string) => `Hola Jenny, vi «${titulo}» en tu web y me gustaría un maquillaje en esa línea. ¿Qué necesitás saber? (web: ${clave})`;
 /**
  * Lo que ofrece la ficha: escribirle o, si es de los que busca una producción, el pedido con ese trabajo como referencia. En ese
