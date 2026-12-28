@@ -179,15 +179,15 @@ if (cache) await espejar(salida, cache, archivos);
 let publicadas = '';
 if (publicar) {
   // En producción, una foto sin permiso no llega a tener dirección. Cuando el contenido vive en la base, ninguna.
-  const produccion = process.env.CONTEXT ? process.env.CONTEXT === 'production' : process.env.APP_ENV === 'produccion';
+  const produccion = process.env.APP_ENV === 'produccion';
   const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
   // Un «no» vale en todos lados. El plazo provisorio, solo para lo que ya se veía en el sitio anterior y nunca en el sitio
   // publicado sin panel: nadie lo haría cumplir.
   const dijoQueNo = ({ permiso: p }) => p?.persona === 'rechazada' || p?.autor === 'rechazada';
   const permitida = ({ permiso: p, autorizacion }) => !!p
     && ((['autorizada', 'no_aparece'].includes(p.persona) && ['autorizada', 'propia'].includes(p.autor)) || (!produccion && autorizacion === 'publicada-antes' && (p.hasta ?? '') >= hoy));
-  // Una vista previa en internet la abre cualquiera que tenga la dirección: ahí no se estrena ninguna foto.
-  const enInternet = !!process.env.NETLIFY;
+  // Una copia de prueba en internet la abre cualquiera que tenga la dirección: ahí no se estrena ninguna foto.
+  const enInternet = process.env.APP_ENV === 'prueba';
   const van = process.env.CONTENIDO === 'base' ? [] : fotos.filter((f) => !dijoQueNo(f)).filter((f) => permitida(f) || (!produccion && (!enInternet || f.autorizacion === 'publicada-antes')));
   const nombres = van.flatMap((f) => [indice[f.id].compartir, ...Object.values(indice[f.id].vistas).flatMap((v) => v.tamanos.flatMap((t) => Object.values(t.archivos)))]);
   await espejar(salida, publicar, [...new Set(nombres)]);

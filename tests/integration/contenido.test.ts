@@ -95,7 +95,7 @@ describe('fotos', () => {
     const r = bien(await F.retirePhoto(actor, f.id, 'Lo pidió la persona'));
     expect(r.documents).toEqual(['para-retirar']);
     expect(r.urls.length).toBeGreaterThan(2);
-    expect(avisos.purgas).toEqual([['sitio', { expire: 0 }], [`foto-${f.id}`, { expire: 0 }]]);
+    expect(avisos.purgas).toEqual([['sitio', { expire: 0 }]]);
     expect((await getSite()).projects.map((p) => p.key)).not.toContain('para-retirar');
     expect(await fileStore().read(archivo)).toBeNull();
     expect(await F.photoOfFile(archivo)).toBeNull();
@@ -113,8 +113,8 @@ describe('fotos', () => {
     expect((await F.getPhoto(f.id))!.blockers).toEqual([]);
     avisos.purgas.length = 0;
     bien(await F.updatePhotos(actor, [f.id], { subjectPermission: 'rechazada' }));
-    // Sale de las páginas y su dirección deja de estar en la red.
-    expect(avisos.purgas).toEqual([[`foto-${f.id}`, { expire: 0 }], ['sitio', { expire: 0 }]]);
+    // Sale de las páginas en el momento: la próxima visita ya no la ve.
+    expect(avisos.purgas).toEqual([['sitio', { expire: 0 }]]);
     expect((await F.getPhoto(f.id))!.blockers).toEqual(['rechazada']);
   });
   it('un acercamiento se suma y se quita sin tocar la foto entera', async () => {

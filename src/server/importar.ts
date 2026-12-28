@@ -36,17 +36,18 @@ export async function importState(): Promise<ImportState> {
 }
 
 /**
- * Pasa una foto con lo que ya se sabe de sus permisos: también un «sí» a medias y, sobre todo, un «no». Si falta alguno y
- * nadie dijo que no, `until` es la fecha hasta la que se muestra mientras se consigue por escrito: la elige quien hace la
- * carga, porque es una decisión y no un valor por defecto.
+ * Pasa una foto con lo que ya se sabe de sus permisos: también un «sí» a medias y, sobre todo, un «no». Si falta alguno, entra al
+ * panel y no se ve en el sitio hasta tenerlo. `until` es la excepción, solo para las que ya se veían en el sitio anterior: hasta
+ * qué día se muestran mientras se consigue por escrito. La elige quien hace la carga, porque es una decisión y no un valor por
+ * defecto.
  */
 export async function importPhoto(actor: Actor, seedId: string, until: string | null): Promise<Result> {
   const permiso = seedPermission(seedId);
   const completo = isFullyAllowed({ subject: permiso.persona, author: permiso.autor }) && permiso.constancia !== null;
   const conNo = permiso.persona === 'rechazada' || permiso.autor === 'rechazada';
   // El plazo es para lo que ya se veía y nadie objetó.
-  const conPlazo = !completo && permiso.antes && !conNo;
-  if (conPlazo && (!until || !isValidDate(until) || until < today() || until > addDays(today(), PROVISIONAL_MAX_DAYS))) return fail('validacion', `Elegí hasta qué día se pueden mostrar mientras conseguís los permisos: hasta ${PROVISIONAL_MAX_DAYS} días.`);
+  const conPlazo = until !== null && !completo && permiso.antes && !conNo;
+  if (conPlazo && (!isValidDate(until) || until < today() || until > addDays(today(), PROVISIONAL_MAX_DAYS))) return fail('validacion', `Elegí hasta qué día se pueden mostrar mientras conseguís los permisos: hasta ${PROVISIONAL_MAX_DAYS} días.`);
   const foto = seedPhotos().find((f) => f.id === seedId);
   if (!foto) return fail('no_encontrada', 'Esa foto no está en la carga inicial.');
   const db = getDb();
@@ -72,7 +73,7 @@ export async function importPhoto(actor: Actor, seedId: string, until: string | 
     id, alt: foto.views.completa?.alt ?? null, focalX: Math.round(foto.face.x * 100), focalY: Math.round(foto.face.y * 100), faceWidth: foto.face.width, views, masterFile, shareFile: foto.share ? await copiar(foto.share) : null,
     hash: f ? huella(f.archivo) : null, width: foto.views.completa?.width, height: foto.views.completa?.height, sourceUrl: f?.publicacion?.url ?? null,
     subjectPermission: conConstancia(permiso.persona), authorPermission: conConstancia(permiso.autor), provisionalUntil: conPlazo ? until : null,
-    permissionNote: [permiso.constancia, conPlazo && `Ya estaba publicada en la web anterior. Falta la constancia. Se muestra hasta el ${formatDayShort(until!)} por decisión de ${actor.name} (${formatDayShort(today())}).`].filter(Boolean).join(' ') || null,
+    permissionNote: [permiso.constancia, conPlazo && `Ya estaba publicada en la web anterior. Falta la constancia. Se muestra hasta el ${formatDayShort(until)} por decisión de ${actor.name} (${formatDayShort(today())}).`].filter(Boolean).join(' ') || null,
   }).onConflictDoNothing();
   await audit({ actor, action: 'importar.foto', entity: 'photo', entityId: id, detail: { origen: seedId, hasta: conPlazo ? until : null } });
   return ok(undefined);
