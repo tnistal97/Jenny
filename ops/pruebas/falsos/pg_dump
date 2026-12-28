@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+echo "pg_dump $*" >> "$JEN_E/llamadas.log"
+[[ -e $JEN_E/pg_dump_falla ]] && exit 1
+while (( $# )); do [[ $1 == -f ]] && destino=$2; shift; done
+echo "PGDMP de mentira $(date +%s%N)" > "$destino"

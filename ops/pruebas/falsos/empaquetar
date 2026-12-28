@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Empaquetador de mentira: un paquete mínimo, distinto cada vez, y el mismo ultimo.txt que deja scripts/empaquetar.mjs.
+echo "empaquetar CONTENIDO=${CONTENIDO:-}" >> "$JEN_E/llamadas.log"
+etapa="$JEN_PAQUETES/etapa"
+rm -rf "$etapa"
+mkdir -p "$etapa/scripts"
+echo '// aplicación de mentira' > "$etapa/server.js"
+echo '// migraciones de mentira' > "$etapa/scripts/migrate.mjs"
+printf '{\n  "version": "2.0.0",\n  "commit": "abcdef0123",\n  "fecha": "%s"\n}\n' "$(date -u '+%FT%TZ')" > "$etapa/VERSION.json"
+tar -czf "$JEN_PAQUETES/jennymakeup.tar.gz" -C "$etapa" .
+printf 'archivo=%s\nnombre=jennymakeup\ncommit=abcdef0123\nsha256=%s\nsucio=0\n' "$JEN_PAQUETES/jennymakeup.tar.gz" "$(sha256sum "$JEN_PAQUETES/jennymakeup.tar.gz" | cut -d' ' -f1)" > "$JEN_PAQUETES/ultimo.txt"

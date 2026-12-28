@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+[[ $1 == -Tf && -n ${WINDIR:-} ]] || exec /usr/bin/mv "$@"
+[[ -e $3 || -L $3 ]] && { cmd //c rmdir "$(cygpath -w "$3")" > /dev/null 2>&1 || rm -rf "$3"; }
+exec /usr/bin/mv "$2" "$3"

@@ -7,6 +7,15 @@ const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.mi
 const trabajos = datos.proyectos.filter((p) => p.respaldo !== 'ninguno').map((p) => p.slug);
 const PAGINAS = ['/', '/portfolio/', '/servicios/', '/maquillaje/', '/producciones/', '/sobre-jenny/', '/contacto/', '/privacidad/', `/portfolio/${trabajos[0]}/`, `/portfolio/${trabajos[2]}/`];
 
+/** WhatsApp no se abre de verdad: se anota a dónde iba y la página queda como la encuentra quien vuelve del chat. */
+async function sinSalir(page: Page) {
+  const chats: string[] = [];
+  await page.route('https://wa.me/**', (ruta) => { chats.push(ruta.request().url()); return ruta.fulfill({ status: 204 }); });
+  return chats;
+}
+const NUMERO = '/5491154761017';
+const texto = (chat: string) => { const u = new URL(chat); return u.pathname === NUMERO ? u.searchParams.get('text') : `otro número: ${u.pathname}`; };
+
 /** Junta lo que un navegador se queja en silencio: errores, archivos que faltan y violaciones de la política. */
 function escuchar(page: Page) {
   const malos: string[] = [];
@@ -159,10 +168,16 @@ test('en el celular, la barra fija no tapa lo que tiene el foco del teclado', as
   }
 });
 
-test('una consulta sin completar nada arma igual un mensaje que se puede mandar', async ({ page }) => {
+test('una consulta sin completar nada abre igual el chat de Jenny, con un mensaje que se puede mandar', async ({ page }) => {
+  const chats = await sinSalir(page);
   await page.goto('/contacto/');
   await page.locator('form.form-consulta button[type=submit]').click();
-  await expect(page.locator('.form-listo blockquote')).toHaveText(/^Hola Jenny, vengo de tu web\. Te quiero hacer una consulta\. ¿Cómo trabajás y cuánto sale\? \(web: contacto/);
+  const mensaje = /^Hola Jenny, vengo de tu web\. Te quiero hacer una consulta\. ¿Cómo trabajás y cuánto sale\? \(web: contacto/;
+  await expect.poll(() => chats.map(texto)).toEqual([expect.stringMatching(mensaje)]);
+  // Al volver, el mensaje sigue ahí por si el chat no se abrió.
+  const listo = page.locator('.form-listo');
+  await expect(listo.locator('blockquote')).toHaveText(mensaje);
+  expect(texto((await listo.getByRole('link', { name: 'Abrir WhatsApp' }).getAttribute('href'))!)).toMatch(mensaje);
 });
 
 test('el pedido marca lo que falta junto a cada campo, no pierde nada y no promete haber llegado', async ({ page }) => {
@@ -195,22 +210,25 @@ test('el pedido marca lo que falta junto a cada campo, no pierde nada y no prome
   await expect(listo).toBeFocused();
   await expect(listo).toContainText('Falta mandarlo');
   await expect(listo).not.toContainText('Recibimos');
-  await expect(listo.locator('blockquote')).toHaveText('Hola Jenny, soy Lucía. Estoy armando una editorial: más o menos en marzo, en Palermo, maquillaje. Me gustó «Lila metalizado». Mi mail es lucia@example.com. ¿Podés? (web: producciones)');
+  const escrito = 'Hola Jenny, soy Lucía. Estoy armando una editorial: más o menos en marzo, en Palermo, maquillaje. Me gustó «Lila metalizado». Mi mail es lucia@example.com. ¿Podés? (web: producciones)';
+  await expect(listo.locator('blockquote')).toHaveText(escrito);
+  expect(texto((await listo.getByRole('link', { name: 'Mandarlo por WhatsApp' }).getAttribute('href'))!)).toBe(escrito);
   // Con el brief entero pegado, lo que falta hacer sigue a la vista: quien no ve el botón cree que ya lo envió.
   await page.getByRole('button', { name: 'Corregir el pedido' }).click();
   await form.getByLabel('Información adicional').fill('Tres looks por modelo, con cambio de pelo entre el segundo y el tercero. '.repeat(20));
   await form.locator('button[type=submit]').click();
   await expect(listo.getByRole('heading')).toBeInViewport();
-  await expect(listo.getByRole('button', { name: /^Copiar/ })).toBeInViewport();
+  await expect(listo.getByRole('link', { name: 'Mandarlo por WhatsApp' })).toBeInViewport();
   await listo.getByRole('button', { name: 'Ver entero' }).click();
   await expect(listo.locator('blockquote')).toContainText('Mi mail es lucia@example.com');
 });
 
-test('desde cualquier trabajo se le puede escribir a Jenny, y la carta ya nombra lo que miraba', async ({ page }) => {
+test('desde cualquier trabajo se le puede escribir a Jenny, y el mensaje ya nombra lo que miraba', async ({ page }) => {
+  await sinSalir(page);
   // El primer trabajo busca producciones: igual lo ve una clienta.
   await page.goto(`/portfolio/${trabajos[0]}/`);
-  await page.locator('.ficha').getByRole('link', { name: /^Es para mí/ }).click();
-  await page.waitForURL(`**/contacto/?trabajo=${trabajos[0]}`);
+  expect(texto((await page.locator('.ficha').getByRole('link', { name: 'Es para mí: escribile por WhatsApp' }).getAttribute('href'))!)).toContain('vi «Lila metalizado» en tu web');
+  await page.goto(`/contacto/?trabajo=${trabajos[0]}`);
   const carta = page.locator('form.form-consulta');
   await expect(carta).toContainText('en la línea de «Lila metalizado»');
   await carta.locator('[name=zone]').fill('San Isidro, zona norte del Gran Buenos Aires');
@@ -220,10 +238,10 @@ test('desde cualquier trabajo se le puede escribir a Jenny, y la carta ya nombra
   await page.getByRole('button', { name: 'Volver a la consulta' }).click();
   await carta.getByRole('button', { name: 'quitar' }).click();
   await expect(carta).not.toContainText('Lila metalizado');
-  // Desde un servicio sin página propia, el casillero ya viene marcado.
+  // Desde un servicio sin página propia se le escribe directo; la carta también lo entiende, con el casillero ya marcado.
   await page.goto('/servicios/');
-  await page.getByRole('link', { name: 'Consultar por cejas' }).click();
-  await page.waitForURL('**/contacto/?servicio=cejas');
+  expect(texto((await page.getByRole('link', { name: 'Consultar por cejas' }).getAttribute('href'))!)).toMatch(/cejas/);
+  await page.goto('/contacto/?servicio=cejas');
   await expect(page.locator('form.form-consulta [name=services][value=brows]')).toBeChecked();
 });
 
@@ -282,6 +300,7 @@ test('los trabajos se miran enteros o por rasgo, cada vista tiene su dirección 
 });
 
 test('la consulta es una carta: la fecha cambia la pregunta final y una fecha pasada se avisa', async ({ page }) => {
+  await sinSalir(page);
   await page.goto('/maquillaje/');
   const form = page.locator('form.form-consulta');
   await expect(form.locator('[name=services][value=makeup]')).toBeChecked();

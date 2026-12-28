@@ -1,3 +1,4 @@
+# Comprobaciones en cada cambio. No publica nada y no usa secretos: se publica a mano, con ops/desplegar.sh.
 name: Pruebas
 
 on:
@@ -11,6 +12,9 @@ permissions:
 concurrency:
   group: pruebas-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
   sitio:
@@ -27,24 +31,23 @@ jobs:
     env:
       TEST_DATABASE_URL: postgres://jenny:jenny@127.0.0.1:5432/postgres
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-      - uses: actions/cache@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .next/cache
           key: next-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'contenido/**') }}
           restore-keys: next-${{ hashFiles('package-lock.json') }}-
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
       - run: npm run test:integracion
       - run: npm run build
 
-  # El sitio como se publica hoy, sin base, en celular y escritorio; y el panel entero, con su base, desde un celular.
+  # El sitio público en celular y escritorio, con su contenido de ejemplo; y el panel entero, con su base, desde un celular.
   navegador:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -59,13 +62,50 @@ jobs:
     env:
       E2E_DATABASE_URL: postgres://jenny:jenny@127.0.0.1:5432/jenny_e2e
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:e2e
       - run: npm run test:e2e:panel
+
+  # Lo que corre en el servidor: los guiones, las plantillas y el paquete tal como se sube.
+  servidor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Sintaxis de los guiones
+        run: |
+          for archivo in ops/*.sh ops/local/*.sh ops/servidor/*.sh ops/pruebas/*.sh ops/pruebas/falsos/*; do bash -n "$archivo"; done
+          for archivo in ops/*.mjs ops/servidor/*.mjs ops/pruebas/*.mjs scripts/*.mjs; do node --check "$archivo"; done
+      - name: ShellCheck
+        run: shellcheck -x -P ops ops/*.sh ops/local/*.sh ops/servidor/*.sh
+      - name: Unidades de systemd y regla de sudoers
+        run: |
+          mkdir -p /tmp/unidades
+          for plantilla in ops/plantillas/jennymakeup*; do
+            sed -e 's|@NODE@|/usr/bin/env|g' -e 's|@USUARIO@|www-data|g' -e 's|@PUERTO@|3300|g' -e 's|@AJENAS@||g' \
+                -e 's|@APP@|/var/www/jennymakeup|g' -e 's|@DATOS@|/var/lib/jennymakeup|g' -e 's|@COPIAS@|/var/backups/jennymakeup|g' \
+                -e 's|@ETC@|/etc/jennymakeup|g' -e 's|@LIB@|/usr/bin|g' "$plantilla" > "/tmp/unidades/$(basename "$plantilla")"
+          done
+          if grep -l '@[A-Z0-9_]*@' /tmp/unidades/*; then echo "Quedó un marcador sin reemplazar"; exit 1; fi
+          systemd-analyze verify /tmp/unidades/*.service /tmp/unidades/*.timer 2>&1 | tee /tmp/verificar.txt || true
+          # Falla si systemd no reconoce una directiva o un valor de nuestras unidades.
+          if grep -E 'jennymakeup[^ ]*:[0-9]+: ' /tmp/verificar.txt; then exit 1; fi
+          sed -e 's|@SYSTEMCTL@|/usr/bin/systemctl|g' -e 's|@JOURNALCTL@|/usr/bin/journalctl|g' \
+              -e 's|@LIB@|/usr/local/lib/jennymakeup|g' -e 's|@DEPLOY@|jennymakeup-deploy|g' ops/plantillas/sudoers > /tmp/sudoers
+          sudo visudo -cf /tmp/sudoers
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - name: Instalar, publicar, copiar y volver atrás en un servidor de mentira
+        run: bash ops/pruebas/probar.sh
+      - name: Armar el paquete
+        run: node scripts/empaquetar.mjs
+      - name: El paquete arranca y no deja ver lo que no debe
+        run: node ops/pruebas/probar-paquete.mjs

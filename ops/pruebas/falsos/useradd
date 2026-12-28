@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Anota el usuario (el último argumento) y, si se pidió, le crea la carpeta personal dentro de la raíz de prueba.
+echo "useradd $*" >> "$JEN_E/llamadas.log"; echo "${!#}" >> "$JEN_E/usuarios"
+casa="" crear=0
+while (( $# )); do case $1 in --home-dir) casa=$2; shift ;; --create-home) crear=1 ;; esac; shift; done
+if (( crear )) && [[ -n $casa ]]; then mkdir -p "$JEN_RAIZ$casa"; fi

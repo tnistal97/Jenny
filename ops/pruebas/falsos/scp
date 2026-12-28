@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+echo "scp $*" >> "$JEN_E/llamadas.log"
+origen=${*: -2:1} destino=${!#}
+cp "$origen" "$JEN_RAIZ${destino#*:}"
+[[ -e $JEN_E/subida_corrupta ]] && echo basura >> "$JEN_RAIZ${destino#*:}"
+exit 0

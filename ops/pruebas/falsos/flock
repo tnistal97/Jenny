@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# El candado está libre, salvo que exista $JEN_E/candado_tomado (hay otro trabajo en marcha).
+[[ ! -e $JEN_E/candado_tomado ]]

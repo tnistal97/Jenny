@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# sshd -T: la configuración efectiva. Por defecto, la de un servidor sin restricciones; $JEN_E/sshd.txt la reemplaza.
+echo "sshd $*" >> "$JEN_E/llamadas.log"
+if [[ -e $JEN_E/sshd.txt ]]; then cat "$JEN_E/sshd.txt"; else printf 'pubkeyauthentication yes\nauthorizedkeysfile .ssh/authorized_keys .ssh/authorized_keys2\n'; fi

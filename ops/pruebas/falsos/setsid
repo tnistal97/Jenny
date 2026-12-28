@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Git Bash no trae setsid. Para probar la lógica alcanza con correr el comando.
+exec "$@"

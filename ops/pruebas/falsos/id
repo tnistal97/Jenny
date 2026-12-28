@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+case "$*" in
+  -u) echo "${FALSO_UID:-0}" ;;
+  -un) echo "${FALSO_USUARIO:-root}" ;;
+  "-Gn "*) echo "$2" ;;
+  *) echo "uid=0(root)" ;;
+esac

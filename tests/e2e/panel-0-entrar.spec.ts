@@ -58,16 +58,19 @@ test('el enlace de la invitación sirve una sola vez', async ({ page }) => {
 test.describe('carga inicial', () => {
   test.use({ storageState: SESION });
 
-  test('con el panel vacío es lo primero, pide hasta qué día y sigue si se corta', async ({ page }) => {
+  test('con el panel vacío es lo primero, propone no mostrar ninguna foto sin permiso y sigue si se corta', async ({ page }) => {
     await page.goto('/panel/');
     await expect(page.getByRole('heading', { name: 'Primero, la carga inicial' })).toBeVisible();
     await expect(page.getByLabel('Nuevo trabajo')).toHaveCount(0);
     await page.goto('/panel/trabajos/');
     await expect(page).toHaveURL(/\/panel\/carga\/$/);
 
+    // Lo seguro ya viene elegido. Para las pruebas que siguen, alguien decide mostrarlas por un plazo.
+    await expect(page.getByLabel('No mostrar ninguna')).toBeChecked();
+    await page.getByLabel('Mostrarlas hasta otro día').check();
     await page.getByRole('button', { name: 'Pasar todo al panel' }).click();
     await expect(page.getByText('Elegí hasta qué día se pueden mostrar.')).toBeVisible();
-    await page.getByLabel('30 días').check();
+    await page.getByLabel('Mostrarlas 30 días').check();
 
     // La cuarta foto se corta del todo: se ve por dónde va y se retoma.
     let cortar = true;
