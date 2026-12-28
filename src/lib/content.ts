@@ -189,19 +189,6 @@ export const defaultContent: SiteContent = {
         images: [img('gl-1', '/images/portfolio/beauty/glam-luminoso.jpg', 'Resultado')],
       },
       {
-        id: 'pr-editorial-glow',
-        title: 'Editorial glow',
-        categoryId: 'cat-editorial',
-        description:
-          'Un look editorial más oscuro y sofisticado: piel con glow, mirada ahumada y acabado de campaña.',
-        location: 'Producción, CABA',
-        date: '2024',
-        eventType: 'Editorial',
-        featured: true,
-        credits: ['Makeup · Jenny Rojas'],
-        images: [img('eg-1', '/images/portfolio/editorial/editorial-glow.jpg', 'Beauty shot')],
-      },
-      {
         id: 'pr-soft-glam',
         title: 'Soft glam',
         categoryId: 'cat-beauty',
@@ -301,14 +288,9 @@ export const defaultContent: SiteContent = {
   testimonials: {
     eyebrow: 'Lo que dicen',
     title: 'Lo que dicen en Instagram.',
-    rating: '5.0',
+    rating: '',
     ratingLabel: 'Comentarios reales de su Instagram',
-    items: [
-      { id: 't1', name: '@barbymencia', role: 'Comunidad', source: 'Instagram', quote: '¡Increíble, Jenny! Sos la reina. Ese talento. 🔥👏' },
-      { id: 't2', name: '@sammrld', role: 'Clienta', source: 'Instagram', quote: 'Sos talentosa, amorosa, increíble. Tu trabajo es magia. 💝' },
-      { id: 't3', name: '@celerobledo.hs', role: 'Peinadora', source: 'Instagram', quote: 'Amo trabajar con ustedes. ❤️' },
-      { id: 't4', name: '@atriomaria', role: 'Clienta', source: 'Instagram', quote: 'Jenny, te amo. Sos una genia. 😍' },
-    ],
+    items: [],
   },
 
   faq: {
@@ -368,6 +350,6 @@ export const defaultContent: SiteContent = {
       'Jenny Rojas makeup',
     ],
     ogImage: '/images/portfolio/look-1.jpg',
-    siteUrl: 'https://jennyrojas.com.ar',
+    siteUrl: 'https://portafoliojenny.netlify.app',
   },
 };
