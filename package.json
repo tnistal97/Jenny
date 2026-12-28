@@ -27,6 +27,10 @@
     "pretest": "npm run fotos",
     "pretypecheck": "npm run fotos",
     "listo": "tsx scripts/listo-para-publicar.ts",
+    "publicar": "node scripts/ops.mjs desplegar",
+    "estado": "node scripts/ops.mjs estado",
+    "volver": "node scripts/ops.mjs volver",
+    "verificar": "node ops/verificar.mjs https://jennymakeup.com",
     "respaldo": "tsx --env-file-if-exists=.env.local --conditions=react-server scripts/respaldo.ts",
     "restaurar": "tsx --env-file-if-exists=.env.local --conditions=react-server scripts/restaurar.ts"
   },
