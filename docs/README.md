@@ -17,6 +17,8 @@
 | 13 | Dirección de vista previa | En el pull request, apenas Netlify pueda compilar ([qué lo frena](tecnica/publicacion.md#si-el-pull-request-aparece-en-rojo)). Mientras tanto, una [página privada](https://claude.ai/artifact/Pwyy4zw89znLCQooCvMAtf) con el showroom y el sitio terminado, que solo abre Tomás |
 | 14 | Plan de publicación y vuelta atrás | [`tecnica/publicacion.md`](tecnica/publicacion.md) |
 
-**Lo que falta para publicar** está en un solo lugar: [`para-jenny.md`](para-jenny.md). Son respuestas y permisos que solo puede dar ella.
+**Antes que todo, el sitio de hoy.** Sus botones van a un WhatsApp que no existe. El arreglo está en [su propio pull request](https://github.com/tnistal97/Jenny/pull/2), listo para integrar.
+
+**Lo que falta para publicar** el sitio nuevo está en un solo lugar: [`para-jenny.md`](para-jenny.md). Son respuestas y permisos que solo puede dar ella.
 
 **Cómo se trabajó.** Diez especialistas investigaron por separado, un auditor criticó sus informes y cada uno defendió lo suyo: [`debate/`](debate/). Los informes de la primera ronda quedaron en [`investigacion/`](investigacion/); cuando algo ahí no coincide con [las decisiones](debate/02-decisiones.md), valen las decisiones.

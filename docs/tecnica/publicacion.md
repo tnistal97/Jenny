@@ -4,6 +4,14 @@ El sitio nuevo sale en dos pasos: primero el sitio público, sin base ni claves;
 
 > **Integrar el pull request a `main` publica.** Hay una traba a propósito: si faltan permisos de fotos o una forma de contacto, la compilación de producción se corta con un mensaje claro y **sigue en línea la versión anterior**.
 
+## Primero, el arreglo del sitio actual
+
+Está en [su propio pull request](https://github.com/tnistal97/Jenny/pull/2) y no depende de este rediseño. Si se integra antes, el del rediseño va a mostrar conflictos en los archivos que reemplaza. Se resuelven quedándose con el sitio nuevo, y solo si en `main` no entró nada más que ese arreglo:
+
+```bash
+git fetch origin && git switch claude/upbeat-hamilton-144wng && git merge -s ours origin/main && git push
+```
+
 ## Antes de tocar nada
 
 Todo esto lo hace Tomás, una sola vez.
@@ -79,7 +87,7 @@ El 27 de diciembre de 2026 los dos controles fallaron **sin llegar a arrancar**.
 | Qué se ve | Qué es | Qué hacer |
 |---|---|---|
 | En «sitio» y «navegador»: *The job was not started because recent account payments have failed or your spending limit needs to be increased* | La cuenta de GitHub tiene un pago rechazado o llegó a su límite | GitHub → «Settings» → «Billing & plans». Después, en el pull request, «Re-run all jobs» |
-| «Deploy Preview failed», a los pocos segundos | Netlify no llegó a compilar. Lo más probable, sin confirmar: en un repositorio privado [solo compila lo que suben autores que reconoce](https://docs.netlify.com/deploy/deploy-overview/), y estos commits los firmó el agente. También puede ser un límite del plan | Abrir el registro desde el pull request: dice el motivo. Si es el autor, quien es dueño del equipo aprueba el pedido en «Deploys». En el plan gratis puede que no lo permita |
+| «Deploy Preview failed», a los pocos segundos | Netlify no llegó a compilar. No es el código: pasa igual con el arreglo urgente, que es el sitio de siempre con un cambio chico. Lo más probable, sin confirmar: en un repositorio privado [solo compila lo que suben autores que reconoce](https://docs.netlify.com/deploy/deploy-overview/), y estos commits los firmó el agente. También puede ser un límite del plan | Abrir el registro desde el pull request: dice el motivo. Si es el autor, quien es dueño del equipo aprueba el pedido en «Deploys». En el plan gratis puede que no lo permita |
 
 ## Volver atrás
 

@@ -11,7 +11,7 @@
 5. **Ninguna foto respalda peinado ni cejas.** En F03 y F04 el pelo es de otra persona, y el crédito de F10 dice «maquillaje». Esos dos oficios tienen página propia recién con tres trabajos.
 6. **No hay retrato de Jenny.** F01 se usó como si lo fuera y nadie lo confirmó.
 7. F02 y F10 se muestran con un encuadre que deja afuera una marca y un nombre.
-8. **F08 sigue en `main`, de donde sale el sitio publicado.** El arreglo que la baja está listo ([`arreglo-urgente.mjs`](../../scripts/arreglo-urgente.mjs)) y lo autoriza Tomás.
+8. **F08 sigue en `main`, de donde sale el sitio publicado.** La baja el [arreglo urgente](https://github.com/tnistal97/Jenny/pull/2), que integra Tomás.
 9. En F09 asoma otra mano en el borde izquierdo y se adivina a alguien en el espejo: no se sabe quiénes estaban.
 10. Todas son copias bajadas de Instagram. Los originales que más cambian el resultado: F03, F04, F10, F07 y F05.
 

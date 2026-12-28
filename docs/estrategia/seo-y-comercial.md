@@ -6,7 +6,7 @@ Versión vigente al 27/12/2026, con [las decisiones del equipo](../debate/02-dec
 
 ## En diez líneas
 
-1. **El sitio publicado le informa mal a Google:** declara 12 reseñas que no existen y dice que el original es otro dominio. El arreglo está listo y espera el sí de Tomás.
+1. **El sitio publicado le informa mal a Google:** declara 12 reseñas que no existen y dice que el original es otro dominio. El arreglo está en [su propio pull request](https://github.com/tnistal97/Jenny/pull/2) y lo integra Tomás.
 2. **Siete trabajos, cada uno con su dirección.** Hoy ninguno la tiene: el portfolio publicado le muestra a Google cinco portadas de categoría y nada más.
 3. **Páginas:** Inicio, Portfolio, Servicios, Maquillaje, Producciones, Sobre Jenny, Contacto y Privacidad. Las preguntas van dentro de Inicio. Peinado y Cejas van dentro de Servicios; su página aparece sola, con tres trabajos que las respalden.
 4. **Un trabajo entra a Google cuando Jenny contó algo** que la foto no dice. Hoy, ninguno.
@@ -24,13 +24,13 @@ Versión vigente al 27/12/2026, con [las decisiones del equipo](../debate/02-dec
 | 1 | Dirección canónica, mapa del sitio e imagen para compartir apuntan a `jennyrojas.com.ar`; `.env.example` dice `jennifermakeup.com.ar` | `content.ts:371`, `layout.tsx:25`, `sitemap.ts:4`, `.env.example:7` | Google puede no mostrar la dirección publicada, y quien registre ese dominio recibe la señal. Si no responde, el enlace se comparte sin foto | Arreglo urgente |
 | 2 | Valoración 5,0 con 12 reseñas; cuatro comentarios de Instagram como reseñas de cinco estrellas, uno de una colega | `SeoJsonLd.tsx:32-43` | Google [no muestra las reseñas que controla el propio negocio](https://developers.google.com/search/docs/appearance/structured-data/review-snippet) y desde julio prohíbe por escrito [las falsas](https://www.seroundtable.com/google-review-snippets-guidelines-update-41754.html). Puede ser [publicidad engañosa](https://abogados.com.ar/publicidad-prohibida-el-caso-de-la-publicidad-encubierta/30231): que lo vea un abogado | Arreglo urgente |
 | 3 | Solo para Google: seis preguntas de la plantilla (seña, prueba, «2 a 6 meses»), el teléfono `+5491100000000` y un `BeautySalon` en «Capital Federal» | `SeoJsonLd.tsx:11-58`, `content.ts:319-324` | Promesas, un contacto y un salón que no constan, y [datos que la visitante no ve](https://developers.google.com/search/docs/appearance/structured-data/sd-policies) | Arreglo urgente |
-| 4 | F01 se describe como «Jennifer, maquilladora profesional, trabajando con sus brochas», y cada trabajo arma un mensaje que saluda a «Jennifer» | `About.tsx:29`, `PortfolioExperience.tsx:157` | Nombre ajeno y una escena que no está en la foto | **Falta en el arreglo** |
+| 4 | F01 se describe como «Jennifer, maquilladora profesional, trabajando con sus brochas», y cada trabajo arma un mensaje que saluda a «Jennifer» | `About.tsx:29`, `PortfolioExperience.tsx:157` | Nombre ajeno y una escena que no está en la foto | Arreglo urgente |
 | 5 | Cada clic de WhatsApp está programado como conversión | `analytics.ts:23-31` | Con anuncios prendidos, Google aprendería a comprar clics | Sitio nuevo |
 | 6 | Los ocho trabajos viven detrás de un `#` y el mapa del sitio tiene una sola página | `PortfolioExperience.tsx:30-45`, `sitemap.ts:8` | Google, en general, [no indexa lo que va después del `#`](https://developers.google.com/search/docs/crawling-indexing/url-structure) | Sitio nuevo |
 | 7 | La imagen para compartir dice 1200 × 630 y es de 1440 × 1920 y 483 KB | `layout.tsx:47` | Recorte imprevisible, o sin foto, en WhatsApp | Sitio nuevo |
 | 8 | `/admin` está bloqueado en robots y lleva `noindex` | `robots.ts:11`, `admin/page.tsx:6` | [Se anulan entre sí](https://developers.google.com/search/docs/crawling-indexing/block-indexing), y robots publica dónde está el panel | Arreglo urgente |
 
-**El arreglo urgente** (`scripts/arreglo-urgente.mjs`) está preparado y sin aplicar, porque toca `main`. Lo compilé en una copia: corrige las filas marcadas, lleva los botones al Instagram de Jenny mientras falte su número y saca F08 y `/admin/`. Le falta la fila 4. Y si Netlify tiene cargada la variable `NEXT_PUBLIC_SITE_URL`, le gana a la dirección corregida: hay que mirarla antes.
+**El arreglo urgente** está en [su propio pull request](https://github.com/tnistal97/Jenny/pull/2), sin integrar: publicarlo lo decide Tomás. Corrige las filas marcadas, lleva los botones al Instagram de Jenny mientras falte su número y saca F08 y `/admin/`. Si Netlify tiene cargada la variable `NEXT_PUBLIC_SITE_URL`, le gana a la dirección corregida: hay que mirarla antes.
 
 ## 2. Mapa de páginas y búsquedas
 
