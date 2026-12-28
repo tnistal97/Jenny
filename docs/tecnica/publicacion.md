@@ -74,7 +74,7 @@ El 27 de diciembre de 2026 los dos controles fallaron **sin llegar a arrancar**.
 | Qué se ve | Qué es | Qué hacer |
 |---|---|---|
 | En «sitio» y «navegador»: *The job was not started because recent account payments have failed or your spending limit needs to be increased* | La cuenta de GitHub tiene un pago rechazado o llegó a su límite | GitHub → «Settings» → «Billing & plans». Después, en el pull request, «Re-run all jobs» |
-| «Deploy Preview failed», a los pocos segundos | Netlify no llegó a compilar. En un repositorio privado suele ser que no reconoce a quien hizo los commits; también puede ser un límite del plan | Abrir el registro desde el pull request: dice el motivo. Aprobar a quien contribuye o volver a desplegar a mano |
+| «Deploy Preview failed», a los pocos segundos | Netlify no llegó a compilar. Lo más probable, sin confirmar: en un repositorio privado [solo compila lo que suben autores que reconoce](https://docs.netlify.com/deploy/deploy-overview/), y estos commits los firmó el agente. También puede ser un límite del plan | Abrir el registro desde el pull request: dice el motivo. Si es el autor, quien es dueño del equipo aprueba el pedido en «Deploys». En el plan gratis puede que no lo permita |
 
 ## Volver atrás
 

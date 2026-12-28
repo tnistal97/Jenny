@@ -15,6 +15,20 @@ Sin estas respuestas el sitio nuevo no se publica: la compilación de producció
 >
 > Y si tenés los originales de esas fotos en el celular o te los pueden pasar, mejor: las que hay son de Instagram y pierden detalle.
 
+**Cuando conteste eso, su Instagram.** La web tiene cuatro publicaciones y ella va por más de cuarenta: falta todo lo que hizo desde junio. Instagram no deja verlo sin iniciar sesión ni copiarlo con programas, así que lo baja ella, con la descarga oficial. No hace falta su contraseña.
+
+> Para sumar lo que hiciste desde junio necesito una copia de tus publicaciones. La hace Instagram:
+>
+> 1. En tu perfil: menú ☰ → **Centro de cuentas** → **Tu información y permisos** → **Exportar tu información** → **Crear exportación**.
+> 2. Elegí tu cuenta y **Exportar al dispositivo**.
+> 3. Dejá marcadas solo tus publicaciones y reels. Sacá mensajes, contactos y todo lo demás.
+> 4. Desde el principio, formato **JSON**, calidad **alta**.
+> 5. Te avisan por mail cuando está. Tenés cuatro días para bajarla: subila a una carpeta de Drive compartida conmigo.
+>
+> No me pases tu contraseña: no hace falta.
+
+Qué se hace con ese archivo está en [`contenido/instagram.md`](contenido/instagram.md), punto 3.
+
 ## 2. Foto por foto
 
 Cada foto necesita **dos permisos por escrito**: el de la persona que aparece y el de quien la sacó. Los mensajes para pedirlos están en `docs/contenido/autorizaciones.md`.
