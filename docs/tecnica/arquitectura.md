@@ -28,6 +28,7 @@ Las páginas públicas se arman una vez y quedan guardadas: se vuelven a armar c
 | `src/app/panel/` | El panel |
 | `src/app/api/` | Consultas, señales de contacto y las acciones del panel |
 | `drizzle/` | Las migraciones. `0001_reglas.sql` tiene las reglas que la base hace cumplir sola |
+| `ops/` | El servidor: instalación, publicación, vuelta atrás, copias de seguridad y sus pruebas |
 | `showroom/` | Las cuatro propuestas de diseño. Es otro proyecto: no se publica con el sitio |
 
 ## Cómo se arma un trabajo nuevo
