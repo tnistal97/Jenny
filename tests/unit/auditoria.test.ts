@@ -19,7 +19,7 @@ describe('M5 · la página de privacidad dice lo que el sitio hace', () => {
     expect(dice(con({ googleAdsId: 'AW-123456789' }), 'base')).toContain('sin tu nombre ni tu contacto');
   });
   it('con el panel cuenta la cookie, el origen, los plazos y lo que Jenny anota de un chat', () => {
-    expect(dice(site, 'base')).toMatch(/puede anotar en su agenda privada[\s\S]*desde dónde llegaste[\s\S]*Una propia, que dura noventa días[\s\S]*doce meses[\s\S]*hasta que pidas que se borre/);
+    expect(dice(site, 'base')).toMatch(/puede anotar en su agenda privada[\s\S]*desde dónde llegaste[\s\S]*Una propia, que dura noventa días[\s\S]*doce meses[\s\S]*hasta que pidas que se borre[\s\S]*copias de seguridad[\s\S]*seis meses/);
     expect(dice(site, 'base')).not.toContain('Google');
   });
   it('con un código de Google lo nombra y deja de decir que no hay cookies', () => {
