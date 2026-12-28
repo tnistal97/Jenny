@@ -17,7 +17,9 @@ import { audit, type Actor } from '../auditoria';
 import { mediaUrl, refreshSite, sharpOf } from '../sitio';
 import { fileStore } from './almacen';
 import { type PhotoBlocker, photoBlockers } from './permisos';
-import { buildMaster, type Crop, MAX_PART_BYTES, MAX_UPLOAD_BYTES, renderShare, renderThumbnail, renderView } from './procesar';
+import type { Crop } from './procesar';
+import { buildMaster, renderShare, renderThumbnail, renderView } from './taller';
+import { MAX_PART_BYTES, MAX_UPLOAD_BYTES } from './topes';
 
 export type PhotoRow = typeof photos.$inferSelect;
 const NO_ESTA = fail('no_encontrada', 'Esa foto ya no existe.');

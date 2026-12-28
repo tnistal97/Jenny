@@ -4,14 +4,12 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import { fail, ok, type Result } from '@/domain/resultado';
+import { MAX_UPLOAD_BYTES } from './topes';
 
 // El servidor tiene un procesador y la memoria justa: un hilo y nada guardado entre pedidos.
 sharp.concurrency(1);
 sharp.cache(false);
 
-/** El panel manda la foto en partes de este tamaño como máximo: con mala señal, se repite una parte y no la foto entera. */
-export const MAX_PART_BYTES = 3 * 1024 * 1024;
-export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 const MAX_PIXELS = 50_000_000;
 /** Lado mayor de la foto base. Conserva los 12 MP de un iPhone: de ahí salen los acercamientos de ojos y piel. */
 export const MASTER_SIDE = 4096;
@@ -56,7 +54,8 @@ export async function buildMaster(data: Uint8Array): Promise<Result<Master>> {
       .resize({ width: MASTER_SIDE, height: MASTER_SIDE, fit: 'inside', withoutEnlargement: true })
       .flatten({ background: '#ffffff' })
       .toColourspace('srgb')
-      .jpeg({ quality: 92, chromaSubsampling: '4:4:4' })
+      // Sin la segunda pasada: ahorraba un poco de disco y pedía 140 MB más de memoria. La imagen es la misma.
+      .jpeg({ quality: 92, chromaSubsampling: '4:4:4', optimiseCoding: false })
       .toBuffer({ resolveWithObject: true });
     return ok({
       data: jpeg, width: info.width, height: info.height,
@@ -85,8 +84,8 @@ export function cropToPixels(crop: Crop | null, width: number, height: number) {
 export async function renderView(master: Uint8Array, crop: Crop | null): Promise<RenderedView> {
   const meta = await sharp(master).metadata();
   const caja = cropToPixels(crop, meta.width, meta.height);
-  const { data, info } = await sharp(master).extract(caja).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  const base = () => sharp(data, { raw: { width: info.width, height: info.height, channels: 3 } });
+  // Cada tamaño sale del archivo y no de la foto entera descomprimida: es el mismo resultado sin tener 36 MB esperando.
+  const base = () => sharp(master).extract(caja).removeAlpha();
   const anchos = [...new Set([...WIDTHS.filter((w) => w < caja.width * 0.94), Math.min(caja.width, WIDTHS.at(-1)!)])];
   const files: RenderedFile[] = [];
   for (const ancho of anchos) {

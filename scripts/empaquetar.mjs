@@ -180,7 +180,7 @@ paso(`Páginas ya armadas que no viajan: ${armadas}`);
 // ---------------------------------------------------------------------------------------------------
 const { build } = await import('esbuild');
 const scriptsIncluidos = [];
-for (const fuente of ['scripts/migrate.ts', 'scripts/admin-invite.ts']) {
+for (const fuente of ['scripts/migrate.ts', 'scripts/admin-invite.ts', 'scripts/procesar-foto.ts']) {
   const destino = `scripts/${fuente.split('/').pop().replace(/\.ts$/, '.mjs')}`;
   await build({
     entryPoints: [join(raiz, fuente)], outfile: join(etapa, destino), absWorkingDir: raiz,
@@ -344,7 +344,7 @@ for (const ruta of archivos) {
     if (rastros.some((r) => contenido.includes(r))) problemas.push(`ruta de esta máquina dentro de ${rel}`);
   }
 }
-for (const requerido of ['server.js', 'VERSION.json', 'scripts/migrate.mjs', 'scripts/admin-invite.mjs', 'drizzle/meta/_journal.json', `${COMPILACION}/BUILD_ID`, 'node_modules/next/package.json']) {
+for (const requerido of ['server.js', 'VERSION.json', 'scripts/migrate.mjs', 'scripts/admin-invite.mjs', 'scripts/procesar-foto.mjs', 'drizzle/meta/_journal.json', `${COMPILACION}/BUILD_ID`, 'node_modules/next/package.json']) {
   if (!existsSync(join(etapa, requerido))) problemas.push(`falta ${requerido}`);
 }
 if (elf < 2) problemas.push('faltan los binarios de sharp para linux-x64');

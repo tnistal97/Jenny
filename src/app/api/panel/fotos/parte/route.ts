@@ -3,7 +3,7 @@
 import { fail } from '@/domain/resultado';
 import { requireAdminApi } from '@/server/auth';
 import { storePart } from '@/server/fotos/gestion';
-import { MAX_PART_BYTES } from '@/server/fotos/procesar';
+import { MAX_PART_BYTES } from '@/server/fotos/topes';
 import { privateJson, readBody } from '@/server/peticion';
 
 export async function PUT(request: Request) {

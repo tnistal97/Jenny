@@ -466,13 +466,15 @@ correr "Recorrido de Jenny y de una visitante" recorrido alta && ok "invitación
 if curl -fsS http://127.0.0.1:3300/api/salud/ | grep -q '"contenido":"panel"'; then ok "desde ahora el contenido sale del panel"; else falla "después de la carga inicial, el contenido no sale del panel"; fi
 correr "verificar.mjs, con el contenido en el panel" node ops/verificar.mjs "https://$DOMINIO" && ok "la revisión del sitio pasa entera también así" || falla "con el contenido en el panel, la revisión del sitio encontró fallas"
 igual "sin permisos no se ve ninguna foto" "$(mia 'SELECT count(*) FROM publishable_photos')" 0
-# Una tanda de fotos no puede dejar el servicio pegado a su tope de memoria: ahí el sistema lo frena y todo se traba.
+# Una tanda de fotos no puede dejar el servicio pegado a su tope de memoria: cada una se prepara en un proceso aparte, que la devuelve.
 antes=$(pid_de jennymakeup)
 correr "Un trabajo con seis fotos de 12 megapíxeles, publicado" recorrido trabajo && ok "se cargan, se publican y la visitante las ve" || falla "la tanda de fotos falló"
 sleep 3
 tomada=$(($(systemctl show jennymakeup.service -p MemoryCurrent --value) / 1048576)); pico=$(($(systemctl show jennymakeup.service -p MemoryPeak --value) / 1048576))
 printf '    ..     memoria después de la tanda: %s MB · pico: %s MB\n' "$tomada" "$pico"
-if ((tomada < 480)); then ok "la memoria quedó por debajo del freno del servicio"; else falla "después de la tanda el servicio se quedó con $tomada MB"; fi
+if ((tomada < 350)); then ok "la memoria de las fotos volvió al sistema"; else falla "después de la tanda el servicio se quedó con $tomada MB"; fi
+if ((pico < 560)); then ok "y en el peor momento quedó lejos del tope de 640"; else falla "la tanda llegó a $pico MB, casi el tope"; fi
+igual "ningún proceso se cortó por falta de memoria" "$(awk '$1 == "oom_kill" {print $2}' "/sys/fs/cgroup$(systemctl show jennymakeup.service -p ControlGroup --value)/memory.events")" 0
 igual "sin reiniciarse" "$(pid_de jennymakeup)" "$antes"
 
 # ======================================================================================================

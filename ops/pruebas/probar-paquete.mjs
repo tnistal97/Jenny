@@ -11,7 +11,9 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { deserialize } from 'node:v8';
 import pg from 'pg';
+import sharp from 'sharp';
 import { conBaseTemporal, puertoLibre } from '../../scripts/base-temporal.mjs';
 import { arrancar, esperar, extraer, raiz, sharpDeEstaMaquina, ultimoPaquete } from './paquete.mjs';
 
@@ -49,6 +51,9 @@ await conBaseTemporal(join(carpeta, 'base'), async (DATABASE_URL) => {
   comprobar('Las migraciones del paquete corren', migrar.status === 0, migrar.stderr);
   const prueba = "const s=require('sharp');const b=s({create:{width:64,height:48,channels:3,background:'#A8193A'}});Promise.all([b.clone().avif().toBuffer(),b.clone().webp().toBuffer()]).then(([a,w])=>console.log(a.length>0&&w.length>0))";
   comprobar('sharp hace AVIF y WebP', correr(['-e', prueba]).stdout.trim() === 'true');
+  const foto = await sharp({ create: { width: 900, height: 1200, channels: 3, background: '#A8193A' } }).jpeg().toBuffer();
+  const aparte = spawnSync(process.execPath, ['scripts/procesar-foto.mjs', '{"tarea":"base"}'], { cwd: app, env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot }, input: foto, maxBuffer: 32 * 1024 * 1024 });
+  comprobar('Las fotos se preparan en un proceso aparte, sin la base ni las claves', aparte.status === 0 && deserialize(aparte.stdout).data?.height === 1200, String(aparte.stderr).slice(0, 500));
   const invitar = correr(['scripts/admin-invite.mjs', '--email=persona@example.com', '--nombre=Persona Ficticia']);
   comprobar('El enlace de invitación sale con la dirección del sitio', invitar.stdout.includes(`${DIRECCION}/panel/invitacion/#`), invitar.stderr);
 

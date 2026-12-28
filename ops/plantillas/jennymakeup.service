@@ -36,9 +36,12 @@ UMask=0027
 
 # --- Recursos: por debajo de los otros sitios ------------------------------------------------------
 # El servidor se comparte: con un tope por servicio, ninguno puede dejar sin memoria a los demás.
-MemoryHigh=480M
+# Sin MemoryHigh a propósito: al pasarlo, el sistema no corta el proceso sino que lo frena hasta casi detenerlo, y el sitio queda
+# colgado en lugar de reiniciarse en diez segundos.
 MemoryMax=640M
 MemorySwapMax=128M
+# Cada foto se prepara en un proceso aparte (src/server/fotos/taller.ts). Si el que se pasa es ese, el sitio sigue.
+OOMPolicy=continue
 TasksMax=256
 LimitNOFILE=8192
 CPUWeight=50
