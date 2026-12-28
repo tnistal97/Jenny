@@ -1,0 +1,22 @@
+---
+// «A la misma distancia»: ojos, piel y labios de cinco trabajos, a la misma escala. Cada trabajo trae su color y su luz.
+import { categorias, encuadres, matriz, paginas, rutas } from '@base/contenido';
+import Foto from '@base/Foto.astro';
+import { delDia, estiloDe, estos, luzDe } from './luz';
+import './comparacion.css';
+const { comparadorTitulo, comparador } = paginas.portfolio.fields;
+const columnas = matriz.trabajos.flatMap((m) => estos(m.slug).map((t) => ({ t, foto: m.foto.toLowerCase() }))).filter(({ foto }) => matriz.rasgos.every((r) => encuadres(foto).includes(`rasgo-${r}`))).sort((a, b) => delDia.indexOf(a.t) - delDia.indexOf(b.t));
+---
+<section class="comparar" id="comparar" aria-labelledby="t-comparar">
+  <div class="comparar-tope"><h2 id="t-comparar">{comparadorTitulo}</h2><p>{comparador}</p></div>
+  <ul class="comparar-rasgos" aria-hidden="true">{categorias.map((c) => <li id={`comparar-${c.id}`}>{c.nombre}</li>)}</ul>
+  <ul class="comparar-trabajos">
+    {columnas.map(({ t, foto }) => (
+      <li class="obra" style={estiloDe(t)}>
+        <h3><a href={rutas('d').trabajo(t.slug)}>{t.titulo}</a></h3>
+        <div class="comparar-fotos">{matriz.rasgos.map((r) => <Foto id={foto} vista={`rasgo-${r}`} sizes="(min-width: 64rem) 166px, 30vw" />)}</div>
+        <span class:list={['luz', luzDe(t) === 'espejo' ? 'luz-espejo' : 'luz-der']}></span>
+      </li>
+    ))}
+  </ul>
+</section>

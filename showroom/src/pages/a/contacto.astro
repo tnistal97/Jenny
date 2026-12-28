@@ -1,0 +1,66 @@
+---
+import Consulta from '@base/Consulta.astro';
+import { mensajeGeneral, paginas, preguntas, rutas, trabajo } from '@base/contenido';
+import { ceja, proporcion, tope } from '../../propuestas/a/cejas';
+import Encuadre from '../../propuestas/a/Encuadre.astro';
+import Marco from '../../propuestas/a/Marco.astro';
+import Titulo from '../../propuestas/a/Titulo.astro';
+import Preguntas from '../../propuestas/a/Preguntas.astro';
+const p = paginas.contacto, r = rutas('a'), pr = paginas.producciones.fields, t = trabajo('piel-satinada');
+---
+<Marco titulo={p.seo.title} descripcion={p.seo.description} actual="contacto" mensaje={null} cierre={false}>
+  <header class="cabeza">
+    <h1 class="d"><Titulo texto={p.fields.titulo} /></h1>
+    <p>{p.fields.bajada}</p>
+  </header>
+
+  <div class="puertas">
+    <section class="consulta">
+      <h2 class="d"><Titulo texto="Consultas" /></h2>
+      <p class="directo" data-contacto><a class="boton" href={r.contacto} data-wa={mensajeGeneral('contacto')}>Escribirle directo</a></p>
+      <p class="o">O completá lo que sepas y el mensaje se arma solo.</p>
+      <Consulta pagina="contacto" />
+    </section>
+    <section class="produccion">
+      <h2 class="d"><Titulo texto={paginas.inicio.fields.produccionesTitulo} /></h2>
+      <p>{pr.bajada}</p>
+      <p><a class="boton" href={`${r.producciones}#pedido`}>{pr.pedidoTitulo}</a></p>
+      <p class="instagram"><a class="trazo" href={r.instagram}>Instagram</a></p>
+      <figure style={`--p:${proporcion('f04', 'ojos').toFixed(4)};--c:${ceja('f04', 'ojos').toFixed(4)};--t:${tope('f04', 'ojos')}px`}>
+        <a href={r.trabajo(t.slug)}><Encuadre id="f04" grande="ojos" sizes="(min-width: 900px) 419px, 90vw" /></a>
+        <figcaption>{t.titulo}. Maquillaje: Jenny Rojas.</figcaption>
+      </figure>
+      <div class="dudas"><Preguntas lista={preguntas.filter((q) => q.scope === 'general')} /></div>
+    </section>
+  </div>
+</Marco>
+
+<style>
+  .cabeza { padding: clamp(1rem, 3vw, 4rem) var(--margen) 0; }
+  h1 { font-size: var(--t-titulo); }
+  .cabeza p { margin-top: 1.5rem; font-size: var(--t-bajada); line-height: 1.4; max-width: 30em; }
+  h2 { font-size: var(--t-frase); }
+  .consulta { background: var(--lila); padding: clamp(2.25rem, 4.5vw, 5.5rem) var(--margen); }
+  .directo { margin-top: 1.5rem; }
+  .o { margin: 1.25rem 0 2rem; }
+  .produccion { padding: clamp(2.5rem, 4.5vw, 5.5rem) var(--margen) 0; }
+  .produccion p { margin-top: 1.25rem; font-size: var(--t-bajada); line-height: 1.4; }
+  .produccion .instagram { font-size: var(--t-texto); }
+  figure { position: relative; isolation: isolate; margin-top: 3.5rem; max-width: var(--t); }
+  figure::before { content: ''; position: absolute; z-index: -1; left: -100vw; right: -100vw; top: calc(var(--p) * var(--c) * min(100cqi - 2 * var(--margen), var(--t))); height: 1px; background: currentColor; }
+  figure :global(img) { width: 100%; }
+  figcaption { padding-top: 0.5rem; font-size: var(--t-nota); }
+  .puertas { margin-top: clamp(2.5rem, 5vw, 6rem); }
+  .dudas { margin: 4rem calc(var(--margen) * -1) 0; }
+  .dudas :global(.preguntas) { display: block; }
+  .dudas :global(h2) { margin-bottom: 1.25rem; }
+  .dudas :global(.preguntas p) { margin: 0; font-size: var(--t-texto); }
+  @media (min-width: 900px) {
+    h1 { font-size: 9.9vw; white-space: nowrap; }
+    .cabeza p { margin-top: 3.25vw; }
+    .puertas { display: grid; grid-template-columns: 7fr 5fr; }
+    .consulta :global(.form) { max-width: 38rem; }
+    .produccion { container-type: inline-size; }
+    figure::before { left: calc(var(--margen) * -1); right: -100vw; }
+  }
+</style>

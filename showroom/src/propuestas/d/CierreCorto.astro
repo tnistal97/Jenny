@@ -1,0 +1,14 @@
+---
+// El final de las páginas que invitan a mirar: la misma barra de la portada.
+import { paginas } from '@base/contenido';
+import Barra from './Barra.astro';
+import './cierre-corto.css';
+interface Props { pagina: string; referencia?: string; texto?: string }
+const { cierreTitulo, cierre } = paginas.inicio.fields;
+const { pagina, referencia, texto = cierre } = Astro.props;
+---
+<section class="cierre-corto" id="consulta" aria-labelledby="t-consulta">
+  <h2 id="t-consulta">{cierreTitulo}</h2>
+  <p>{texto}</p>
+  <Barra pagina={pagina} referencia={referencia} id="cierre" />
+</section>

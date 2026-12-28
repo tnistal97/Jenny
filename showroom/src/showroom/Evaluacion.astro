@@ -1,0 +1,50 @@
+---
+// Los puntajes y las razones salen de docs/evaluacion/puntajes.json, que escriben los evaluadores.
+import { existsSync, readFileSync } from 'node:fs';
+import { propuestas } from './catalogo';
+const ruta = '../docs/evaluacion/puntajes.json';
+interface Datos {
+  criterios: Array<{ id: string; nombre: string; peso: number }>;
+  niveles: Record<string, Record<string, { nivel: number; razon: string }>>;
+  totales: Record<string, number>;
+  orden: string[];
+  lectura: string;
+  decision: { letra: string; titulo: string; razones: string[]; prestamos: string[]; condiciones: string[]; desacuerdos: string[] };
+}
+interface Props { sitio?: string }
+const { sitio } = Astro.props;
+const datos: Datos | null = existsSync(ruta) ? JSON.parse(readFileSync(ruta, 'utf8')) : null;
+const nombre = (l: string) => propuestas.find((p) => p.letra === l)?.nombre ?? '';
+---
+<section data-seccion="evaluacion" hidden>
+  <div class="sr-entrada"><h1>Cómo las evaluó el equipo</h1>
+    <p>{datos ? datos.lectura : 'La evaluación todavía está en curso.'}</p>
+  </div>
+  {datos && (
+    <div class="sr-tabla-marco"><table class="sr-tabla">
+      <thead><tr><th scope="col">Criterio</th><th scope="col">Peso</th>{propuestas.map((p) => <th scope="col">{p.letra.toUpperCase()}<span>{p.nombre}</span></th>)}</tr></thead>
+      <tbody>
+        {datos.criterios.map((c) => (
+          <tr><th scope="row">{c.nombre}</th><td>{c.peso}</td>
+            {propuestas.map((p) => { const n = datos.niveles[p.letra]?.[c.id]; return <td data-l={p.letra.toUpperCase()}>{n && <><b>{String(n.nivel).replace('.', ',')}</b><small>{n.razon}</small></>}</td>; })}
+          </tr>
+        ))}
+      </tbody>
+      <tfoot><tr><th scope="row">Total sobre 100</th><td></td>{propuestas.map((p) => <td data-l={p.letra.toUpperCase()}><b>{String(datos.totales[p.letra]).replace('.', ',')}</b></td>)}</tr></tfoot>
+    </table></div>
+  )}
+</section>
+<section data-seccion="decision" hidden>
+  <div class="sr-entrada"><h1>{datos ? datos.decision.titulo : 'Recomendación'}</h1>
+    {!datos && <p>Se escribe cuando termine la evaluación.</p>}
+    {datos && sitio && <p><a class="sr-boton" href={sitio}>Recorrer el sitio terminado</a></p>}
+  </div>
+  {datos && (
+    <div class="sr-decision">
+      <div><h2>Por qué {datos.decision.letra.toUpperCase()}, {nombre(datos.decision.letra)}</h2><ul>{datos.decision.razones.map((r) => <li>{r}</li>)}</ul></div>
+      <div><h2>Qué toma de las otras</h2><ul>{datos.decision.prestamos.map((r) => <li>{r}</li>)}</ul></div>
+      <div><h2>Qué necesita de Jenny</h2><ul>{datos.decision.condiciones.map((r) => <li>{r}</li>)}</ul></div>
+      <div><h2>Desacuerdos que quedaron</h2><ul>{datos.decision.desacuerdos.map((r) => <li>{r}</li>)}</ul></div>
+    </div>
+  )}
+</section>

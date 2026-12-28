@@ -1,0 +1,72 @@
+---
+// La foto y sus notas. Cada nota tiene su línea, que sale del borde de la foto a la altura exacta de lo que nombra. La de
+// las cejas es la línea de cejas, recta; las demás bajan con la misma curva que la cola de la ceja en el logotipo.
+import FotoVisor from '@base/FotoVisor.astro';
+import type { Trabajo } from '@base/contenido';
+import { leer } from './lectura';
+import Titulo from './Titulo.astro';
+interface Props { t: Trabajo; subtitulo: string }
+const { t, subtitulo } = Astro.props;
+const l = leer(t);
+const n = l.filas.length;
+// Las filas ocupan justo lo que hay entre la línea de cejas y el pie de la foto. Todo se mide en alturas de foto.
+const fila = (1 - l.ceja) / (n - l.antes);
+const renglonY = (i: number) => l.ceja + (i - l.antes) * fila;
+const arriba = Math.min(0, renglonY(0));
+---
+<div class:list={['lectura', { apaisada: l.apaisada }]} style={`--p:${l.prop.toFixed(4)};--c:${l.ceja.toFixed(4)};--t:${l.tope}px;--fila:${fila.toFixed(4)};--antes:${l.antes}`}>
+  <header>
+    <h1 class="d"><Titulo texto={t.titulo} /></h1>
+    <p>{subtitulo}</p>
+  </header>
+  <div class="foto">
+    <FotoVisor id={l.id} vista={l.encuadre} abre="completa" serie={t.slug} epigrafe={t.titulo} credito="Maquillaje: Jenny Rojas" sizes={`(min-width: 1200px) ${l.apaisada ? 51 : 44}vw, (min-width: 900px) 50vw, 100vw`} prioridad />
+  </div>
+  <svg class="colas" viewBox={`0 ${arriba * 1000} 100 ${(1 - arriba) * 1000}`} preserveAspectRatio="none" aria-hidden="true" style={`--arriba:${arriba.toFixed(4)}`}>
+    {l.filas.map((f, i) => <path d={`M0 ${f.y * 1000}C46 ${f.y * 1000} 40 ${renglonY(i) * 1000} 100 ${renglonY(i) * 1000}`} />)}
+  </svg>
+  <dl class="notas">
+    {l.filas.map((f) => <div><dt class="d">{f.rasgo}</dt><dd>{f.texto}</dd></div>)}
+  </dl>
+</div>
+
+<style>
+  h1 { font-size: var(--t-titulo); text-wrap: balance; }
+  header p { font-size: var(--t-bajada); line-height: 1.35; }
+  .foto :global(img) { width: 100%; }
+  dl { margin: 0; }
+  dt { font-size: 1.75rem; font-weight: 380; line-height: 1; }
+  .colas { display: none; }
+
+  @media (max-width: 899.98px) {
+    .lectura { display: flex; flex-direction: column; }
+    .foto { order: -1; width: min(100%, var(--t)); }
+    header { padding: 1.5rem var(--margen) 0; }
+    header p { margin-top: 1.125rem; }
+    .notas { margin: 1.75rem var(--margen) 0; border-bottom: 1px solid; }
+  }
+  @media (max-width: 1199.98px) {
+    .notas > div { display: grid; grid-template-columns: 7.25rem 1fr; gap: 0.75rem; align-items: baseline; padding: 0.75rem 0 0.875rem; border-top: 1px solid; }
+  }
+  @media (min-width: 900px) {
+    .lectura { --an: min(46cqi, var(--t)); --h: calc(var(--an) * var(--p)); display: grid; grid-template-columns: var(--an) 1fr; column-gap: 2.5rem; padding: 0 var(--margen); }
+    header { grid-area: 1 / 2; align-self: end; min-height: calc(var(--h) * var(--c)); display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 1.5rem; }
+    header p { margin-top: 1.75rem; }
+    .foto { grid-area: 2 / 1; margin-top: calc(var(--h) * var(--c) * -1); }
+    .notas { grid-area: 2 / 2; }
+    h1 { font-size: clamp(4rem, 8.6vw, 11rem); }
+    .apaisada h1 { font-size: clamp(3.25rem, 6.2vw, 8rem); }
+  }
+  @media (min-width: 1200px) {
+    .lectura { --an: min(43cqi, var(--t)); --colas: 8.5cqi; grid-template-columns: var(--an) var(--colas) 1fr; column-gap: 0; }
+    .lectura.apaisada { --an: min(51cqi, var(--t)); }
+    header, .notas { grid-column: 3; }
+    .colas { display: block; grid-area: 2 / 2; width: 100%; height: calc(var(--h) * (1 - var(--arriba))); margin-top: calc(var(--h) * (var(--arriba) - var(--c))); overflow: visible; }
+    .colas { translate: 0 0.5px; }
+    .colas path { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .notas { margin-top: calc(var(--antes) * var(--h) * var(--fila) * -1); margin-right: calc(var(--margen) * -1); }
+    header { padding-bottom: calc(1.5rem + var(--antes) * var(--h) * var(--fila)); }
+    .notas > div { display: grid; grid-template-columns: 8.25rem minmax(0, 24rem); column-gap: 1rem; align-content: start; align-items: baseline; height: calc(var(--h) * var(--fila)); padding-top: 0.75rem; border-top: 1px solid; }
+    dd { line-height: 1.4; }
+  }
+</style>

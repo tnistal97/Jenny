@@ -1,0 +1,30 @@
+.recorrido { display: grid; grid-template-columns: 1fr 1fr; background: #020202; }
+.recorrido .obra { --alto: 90vw; grid-column: 1 / -1; }
+.recorrido h3 { font-size: var(--t-titulo); }
+.recorrido .obra-espejo { --alto: 52vw; }
+.recorrido .obra-par { --alto: 54vw; grid-column: auto; }
+.recorrido .obra-par h3 { font-size: 1.875rem; }
+.recorrido-todos { grid-column: 1 / -1; padding: 0.25rem var(--margen) 2.25rem; --texto: var(--claro); --inverso: var(--tinta); --l1: #663932; --l2: #020202; --l3: #020202; }
+
+@media (max-width: 47.99rem) {
+  .recorrido .obra-resumen, .recorrido .obra-par .obra-luz { display: none; }
+  .recorrido .obra-texto { gap: 0.625rem; padding-block: 1rem 1.375rem; }
+}
+@media (min-width: 48rem) {
+  .recorrido .obra-grande { --alto: min(44vw, 46rem, 78vw / var(--r)); }
+  .recorrido .obra-espejo { --alto: min(36.6vw, 43.5rem); }
+  .recorrido .obra-par { --alto: min(36.5vw, 39.5rem); }
+  .recorrido .obra-par h3 { font-size: var(--t-seccion); }
+  .recorrido .obra-texto { gap: 0.875rem; padding-block: 1.75rem 2.75rem; }
+  .recorrido .obra-grande .obra-texto { grid-template-columns: 1.25fr 1fr; align-items: start; column-gap: 4rem; padding-bottom: 3.5rem; }
+  .recorrido .obra-grande .obra-datos { display: grid; gap: 1rem; padding-top: 0.875rem; }
+  .recorrido .obra-resumen { font-size: var(--t-bajada); }
+}
+/* De noche el campo es parte de la foto: el nombre va al costado, en lo negro. */
+@media (min-width: 64rem) {
+  .recorrido .obra-noche { flex-direction: row; }
+  .recorrido .obra-noche .obra-fotos { grid-template-columns: auto clamp(0.5rem, 2.3vw, 2.5rem); }
+  .recorrido .obra-noche .obra-texto { grid-template-columns: 1fr; align-content: end; padding: 0 var(--margen) 2.25rem clamp(1.5rem, 2.8vw, 3.5rem); }
+  .recorrido .obra-noche h3 { font-size: clamp(2.25rem, 4.3vw, 5rem); }
+  .recorrido-todos { padding-block: 3rem 3.5rem; }
+}

@@ -1,0 +1,59 @@
+/* Base común: normaliza y resuelve accesibilidad. No define ningún aspecto: eso es de cada propuesta. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 5rem; }
+body { margin: 0; min-height: 100vh; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
+ul[class], ol[class] { padding: 0; list-style: none; }
+img, video, svg { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend { padding: 0; }
+h1, h2, h3 { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+dialog { color: inherit; }
+
+.oculto { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.saltar { position: absolute; left: 1rem; top: -4rem; z-index: 100; padding: 0.75rem 1rem; background: #fff; color: #000; }
+.saltar:focus { top: 1rem; }
+.foto-visor { display: block; cursor: zoom-in; }
+html.con-capa { overflow: hidden; }
+[hidden] { display: none !important; }
+
+/* Formularios: estructura mínima. */
+.form { display: grid; gap: 1.5rem; }
+.campo { display: grid; gap: 0.375rem; align-content: start; }
+.campo label, .campo legend { font-weight: 600; }
+.ayuda { font-size: 0.9375rem; }
+.campo input:not([type='checkbox'], [type='radio']), .campo textarea { width: 100%; min-height: 3rem; padding: 0.625rem 0.75rem; font-size: 1rem; border: 1px solid; border-radius: 0; background: transparent; }
+.campo textarea { resize: vertical; }
+.opciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.opcion { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; cursor: pointer; font-weight: 400 !important; }
+.opcion input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: currentColor; }
+.marca { font-weight: 400; font-size: 0.875rem; }
+.grupo { display: grid; gap: 1.5rem; }
+.error:empty, .aviso:empty { display: none; }
+.campo-doble { display: grid; gap: 1.5rem; }
+.form-cierre { display: grid; gap: 0.75rem; justify-items: start; }
+.form.enviado > :not(.form-listo) { display: none; }
+.form-listo { display: grid; gap: 1rem; justify-items: start; outline: none; }
+.form-listo dl { display: grid; grid-template-columns: auto 1fr; gap: 0.375rem 1.25rem; }
+.form-errores { outline-offset: 0.5rem; }
+@media (min-width: 40rem) { .campo-doble { grid-template-columns: 1fr 1fr; } }
+
+/* Hoja de demostración. */
+.hoja { width: min(32rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.5rem; border: 0; border-radius: 0; background: var(--hoja-fondo, #fff); color: var(--hoja-tinta, #111); font-family: inherit; }
+.hoja::backdrop { background: rgb(0 0 0 / 0.55); }
+.hoja[open] { display: grid; gap: 1rem; }
+.hoja blockquote { padding: 1rem; background: var(--hoja-mensaje, #eef0ee); font-size: 1rem; line-height: 1.5; }
+.hoja-rotulo { font-size: 0.9375rem; }
+.hoja-acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.hoja-acciones button { min-height: 2.75rem; }
+.hoja-estado:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+.sin-js { margin: 0 0 1rem; }

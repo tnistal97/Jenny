@@ -1,0 +1,28 @@
+---
+// Una fila justificada: las fotos y la palabra miden lo mismo de alto, y el alto sale del ancho disponible.
+import { vista } from '@base/contenido';
+import Cuadro from './Cuadro.astro';
+import { sumar, topeDe, type Pieza, type Toma } from './fila';
+import { cifra } from './letra';
+import Palabra from './Palabra.astro';
+interface Props { pieza: Pieza; /** Parte del ancho de la ventana que ocupa la fila, de 0 a 1. */ parte?: number; prioridad?: boolean }
+const { pieza, parte = 1, prioridad = false } = Astro.props;
+const { ancho, celular, sube } = sumar(pieza);
+const r = (t: Toma) => { const v = vista(t.foto, t.celular); return cifra(v.ancho / v.alto); };
+const estilo = (t: Toma) => {
+  const a = ancho.partes.get(t)!;
+  const c = celular.partes.get(t);
+  return `--r:${a.r};--antes:${a.antes};--rc:${c?.r ?? r(t)};--antesc:${c?.antes ?? 0}${t.borde ? `;--topec:${Math.floor(topeDe(t.foto, t.celular))}px` : ''}`;
+};
+---
+<div class="pasada" style={`--suma:${ancho.suma};--tope:${ancho.tope}px;--sumac:${celular.suma};--topec:${celular.tope}px;--sube:${sube}`}>
+  {pieza.items.map((item) => item === 'palabra'
+    ? <Palabra texto={pieza.palabra} como="p" oculta class={pieza.items[0] === 'palabra' ? 'primera' : undefined} />
+    : (
+      <div class:list={['cuadro', item.borde && 'borde']} style={estilo(item)}>
+        <Cuadro foto={item.foto} ancho={item.ancho} celular={item.celular} prioridad={prioridad}
+          sizes={`${Math.ceil((ancho.partes.get(item)!.r / ancho.suma) * parte * 100)}vw`}
+          sizesCelular={`${item.borde ? 100 : Math.ceil((r(item) / celular.suma) * 100)}vw`} />
+      </div>
+    ))}
+</div>

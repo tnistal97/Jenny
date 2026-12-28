@@ -1,0 +1,129 @@
+---
+// El documento de la propuesta C: cabecera con la firma colgada, menú, pie y acción fija en celular.
+import Base from '@base/Base.astro';
+import './estilos.css';
+import { mensajeGeneral } from '@base/contenido';
+import Firma from './Firma.astro';
+import { ESCRIBIR, menu, r } from './navegacion';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  /** Nombre corto de la página: va al final del mensaje de WhatsApp. */
+  pagina: string;
+  /** Mensaje de la acción fija, si la página tiene uno propio. */
+  mensaje?: string;
+  /** Otra acción fija, cuando lo que conviene no es escribir: pedir presupuesto. */
+  accion?: { nombre: string; href: string };
+  /** En Inicio firma la portada: la cabecera queda en el menú, al costado de la foto. El número es el ancho de la foto,
+   *  en las unidades de la portada. */
+  portada?: boolean | number;
+  clase?: string;
+}
+const { titulo, descripcion, pagina, mensaje = mensajeGeneral(pagina), accion, portada = false, clase } = Astro.props;
+const aca = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '');
+const actual = (href: string) => (href.replace(/\.html$/, '').replace(/\/index$/, '') === aca ? 'page' : undefined);
+const icono = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><rect width="1000" height="1000" fill="#d5dece"/><path fill="none" stroke="#131315" stroke-width="92" d="M662 -40L566 583C540 742 458 818 318 858"/></svg>')}`;
+---
+<Base propuesta="c" titulo={titulo} descripcion={descripcion} color="#d5dece" precargar={['/tipografias/ysabeau-latin-wght-normal.woff2']} clase={clase}>
+  <link slot="cabeza" rel="icon" type="image/svg+xml" href={icono} />
+  {portada ? (
+    <header class="cabeza-portada" style={`--borde:${portada === true ? 1567 : portada}`}>
+      <nav class="tira" aria-label="Principal"><a href="#pie" data-abre="menu">Menú</a><a href={r.producciones}>Producciones</a></nav>
+      <nav class="indice" aria-label="Principal"><ul>{[...menu, { nombre: 'Instagram', href: r.instagram }].map((m) => <li><a href={m.href}>{m.nombre}</a></li>)}</ul></nav>
+    </header>
+  ) : (
+    <header class="cabeza">
+      <a class="cabeza-firma" href={r.inicio} aria-label="Jenny Rojas, ir al inicio"><Firma chica asta={1.5} /></a>
+      <nav aria-label="Principal">
+        {menu.map((m) => <a href={m.href} aria-current={actual(m.href)}>{m.nombre}</a>)}
+      </nav>
+      <a class="abre" href="#pie" data-abre="menu">Menú</a>
+    </header>
+  )}
+  <main id="contenido"><slot /></main>
+
+  <footer class="pie" id="pie">
+    <a class="pie-marca" href={r.inicio} aria-label="Jenny Rojas, ir al inicio"><Firma asta={1.05} /></a>
+    <nav aria-label="Todas las páginas">
+      <ul class="pie-lista">
+        {menu.map((m) => <li><a href={m.href} aria-current={actual(m.href)}>{m.nombre}</a></li>)}
+        <li><a href={r.instagram}>Instagram</a></li>
+        <li><a href={r.privacidad} aria-current={actual(r.privacidad)}>Privacidad</a></li>
+      </ul>
+    </nav>
+  </footer>
+
+  <dialog class="menu" id="menu" aria-label="Menú">
+    <Firma chica asta={1.5} class="menu-firma" />
+    <button type="button" class="menu-cierra" data-cierra>Cerrar</button>
+    <nav aria-label="Menú">
+      <ul class="menu-lista">
+        {menu.map((m) => <li><a href={m.href} aria-current={actual(m.href)}>{m.nombre}</a></li>)}
+      </ul>
+      <a class="menu-ig" href={r.instagram}>Instagram</a>
+    </nav>
+  </dialog>
+
+  <div class="barra" data-barra>
+    {accion ? <a class="barra-escribir" href={accion.href}>{accion.nombre}</a> : <a class="barra-escribir" href={r.contacto} data-wa={mensaje}>{ESCRIBIR}</a>}
+    {actual(r.portfolio) !== 'page' && <a class="barra-trabajos" href={r.portfolio}>Trabajos</a>}
+  </div>
+</Base>
+
+<style is:global>
+  .cabeza { position: relative; display: flex; align-items: flex-start; justify-content: space-between; height: 6rem; padding: 0 var(--margen); }
+  .cabeza-firma { flex: none; display: block; margin-left: -.15rem; }
+  .cabeza-firma .firma { width: 11.75rem; }
+  .cabeza nav { display: flex; gap: clamp(1rem, 2.1vw, 2rem); padding-top: 1.7rem; }
+  .cabeza nav a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+  .cabeza nav a:hover, .cabeza nav a[aria-current], .pie-lista a:hover, .pie-lista a[aria-current], .menu-lista a[aria-current] {
+    text-decoration: underline; text-decoration-thickness: var(--trazo); text-underline-offset: .4em;
+  }
+  .abre, .tira { display: none; }
+
+  .cabeza-portada { container-type: inline-size; position: relative; z-index: 1; }
+  .indice { position: absolute; top: clamp(.75rem, 1.6cqw, 1.5rem); left: calc(var(--borde) * min(100cqw, 1625px) * .00035936 + clamp(0px, 100cqw - 1625px, 170px) + clamp(1.75rem, 3.6cqw, 3.25rem)); }
+  .indice ul { padding: 0; list-style: none; }
+  .indice a { display: inline-flex; align-items: center; min-height: clamp(1.75rem, 2.4cqw, 2.25rem); text-decoration: none; }
+  .indice a:hover { text-decoration: underline; text-decoration-thickness: var(--trazo); text-underline-offset: .35em; }
+  @media (max-width: 76rem) { .indice ul { columns: 2; column-gap: 3rem; } }
+
+  .pie { padding: 0 var(--margen) 3rem; margin-top: var(--bloque); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2rem 4rem; }
+  .pie-marca .firma { width: min(100%, 34rem); }
+  .pie-lista { columns: 2; column-gap: 4rem; }
+  .pie-lista a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+
+  .menu { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0 var(--margen) 2rem; border: 0; background: var(--espejo-hondo); color: var(--tinta); }
+  .menu[open] { display: block; }
+  .menu::backdrop { background: var(--espejo-hondo); }
+  .menu-firma { width: 9.5rem; }
+  .menu-cierra { position: absolute; top: .4rem; right: calc(var(--margen) - .75rem); min-height: 2.75rem; padding: 0 .75rem; border: 0; background: none; font-weight: 600; }
+  .menu nav { margin-top: 1.25rem; }
+  .menu-lista a { display: flex; align-items: center; min-height: 3.5rem; font-size: 2.375rem; font-weight: 300; line-height: 1.05; letter-spacing: -.012em; text-decoration: none; }
+  .menu-ig { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: 1rem; text-decoration: underline; text-decoration-thickness: var(--trazo); text-underline-offset: .3em; }
+
+  .barra { display: none; }
+  @media (max-width: 61.99rem) {
+    .cabeza { height: 3.75rem; }
+    .cabeza-firma .firma { width: 8.25rem; }
+    .cabeza nav, .indice { display: none; }
+    .tira { display: flex; justify-content: space-between; height: 3rem; padding: 0 var(--margen); font-weight: 600; }
+    .tira a { display: flex; align-items: center; text-decoration: none; }
+    .abre { display: inline-flex; align-items: center; min-height: 3rem; font-weight: 600; text-decoration: none; }
+    .barra {
+      position: fixed; inset: auto 0 0; z-index: 20; display: grid; grid-template-columns: 1fr auto; padding-bottom: env(safe-area-inset-bottom);
+      background: var(--labio); color: #fff; font-weight: 600; visibility: hidden;
+    }
+    .barra.visible { visibility: visible; }
+    html.con-capa .barra, html.con-visor .barra { visibility: hidden; }
+    .barra a { display: flex; align-items: center; min-height: 3.5rem; padding: 0 var(--margen) .15rem; text-decoration: none; }
+    .barra-trabajos { background: var(--tinta); color: var(--espejo); }
+  }
+  @media (min-width: 41rem) and (max-height: 32rem) { .tira { display: none; } .indice { display: block; } .indice ul { column-gap: 1.75rem; } }
+  @media (max-width: 47.99rem) {
+    .pie { grid-template-columns: 1fr; padding-bottom: 5.5rem; }
+    .pie-lista { column-gap: 1.5rem; }
+  }
+  @media print { .barra { display: none; } }
+</style>

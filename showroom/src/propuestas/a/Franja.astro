@@ -1,0 +1,51 @@
+---
+// Una franja anuncia un trabajo. Va de las cejas a lo que nombra el título: si dice «coral», se ven los labios.
+// Usa el ancho entero de un encuadre y se detiene donde la foto dejaría de verse nítida: por eso no todas llegan al borde.
+import { rutas, type Trabajo } from '@base/contenido';
+import Encuadre from './Encuadre.astro';
+import { ceja, enEncuadre, proporcion, tope } from './cejas';
+import Titulo from './Titulo.astro';
+interface Props { t: Trabajo; rotulo: string }
+const { t, rotulo } = Astro.props;
+const r = rutas('a'), id = t.portada.toLowerCase();
+const encuadre = id === 'f03' ? 'panoramica' : 'tapa-horizontal';
+const linea = ceja(id, encuadre), prop = proporcion(id, encuadre);
+const claves: Record<string, RegExp> = { ojos: /ojos|delineado|pestañas/i, piel: /piel|rubor/i, labios: /labios/i };
+const nombra = /labio|coral|rosa/i.test(t.titulo) ? 'labios' : /piel|rubor/i.test(t.titulo) ? 'piel' : 'ojos';
+const hasta = Math.max(...t.notas.filter((n) => n.foto === t.portada && claves[nombra]!.test(n.rasgo)).map((n) => enEncuadre(id, encuadre, n.punto[1]!)));
+// Aire arriba y abajo, en alturas de foto.
+const desde = Math.max(0, linea - 0.17), fin = Math.min(1, hasta + (nombra === 'labios' ? 0.2 : 0.17));
+---
+<div class="franja" style={`--t:${tope(id, encuadre)}px;--p:${prop.toFixed(4)};--desde:${desde.toFixed(4)};--alto:${(fin - desde).toFixed(4)};--linea:${((linea - desde) / (fin - desde)).toFixed(4)}`}>
+  <div class="ventana"><Encuadre id={id} grande={encuadre} sizes="(min-width: 900px) 66vw, 100vw" /></div>
+  <div class="texto">
+    <p>{rotulo}</p>
+    <h2 class="d"><a href={r.trabajo(t.slug)}><Titulo texto={t.titulo} /></a></h2>
+  </div>
+</div>
+
+<style>
+  .franja { position: relative; isolation: isolate; }
+  .ventana { position: relative; overflow: hidden; width: var(--an); aspect-ratio: calc(1 / (var(--p) * var(--alto))); }
+  .ventana :global(img) { position: absolute; left: 0; top: calc(var(--desde) / var(--alto) * -100%); width: 100%; }
+  h2 { font-size: var(--t-frase); line-height: 1; }
+  h2 a { display: block; padding: 0.25rem 0; margin: -0.25rem 0; text-decoration: none; }
+  h2 a::after { content: ''; position: absolute; inset: 0; }
+  h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.12em; }
+  h2 a:focus-visible { outline: 0; }
+  h2 a:focus-visible::after { outline: 2px solid; outline-offset: -2px; }
+  .texto p { font-size: var(--t-bajada); }
+  @media (max-width: 899.98px) {
+    .franja { --an: min(100%, var(--t)); }
+    .texto { padding: 1rem var(--margen) 0; }
+  }
+  @media (min-width: 900px) {
+    .franja { --an: min(66cqi, var(--t)); display: grid; grid-template-columns: 1fr var(--an); }
+    .ventana { grid-area: 1 / 2; }
+    /* El título cuelga de la línea; el rótulo, apoyado encima. */
+    .texto { grid-area: 1 / 1; display: grid; align-content: start; padding: 0 2rem 0 var(--margen); margin-top: calc(var(--an) * var(--p) * var(--alto) * var(--linea)); }
+    .texto p { position: absolute; margin-top: -2.4em; }
+    h2 { padding-top: 0.24em; }
+    .franja::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: calc(var(--an) * var(--p) * var(--alto) * var(--linea)); height: 1px; background: currentColor; }
+  }
+</style>

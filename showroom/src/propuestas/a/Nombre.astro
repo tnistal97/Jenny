@@ -1,0 +1,12 @@
+---
+// El logotipo en una línea. Las dos cejas van aparte: al pasar por encima se levanta una sola.
+import { CHICO, GRANDE } from './nombre';
+interface Props { chico?: boolean; class?: string }
+const { chico = false, class: clase } = Astro.props;
+const n = chico ? CHICO : GRANDE;
+const x = n.anchoJenny + (chico ? 200 : 185);
+---
+<svg class:list={['nombre', clase]} viewBox={`${n.puntaJenny} -850 ${x + n.anchoRojas - 30 - n.puntaJenny} 1096`} role="img" aria-label="Jenny Rojas">
+  <path d={n.jenny} /><path class="ceja" d={n.cejaJenny} />
+  <g transform={`translate(${x})`}><path d={n.rojas} /><path class="ceja ceja-alza" d={n.cejaRojas} /></g>
+</svg>

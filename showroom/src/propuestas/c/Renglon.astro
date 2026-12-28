@@ -1,0 +1,29 @@
+---
+// Un trabajo en un renglón: el rasgo de cerca, la línea, el nombre y el color. Es la lectura rápida.
+import type { Trabajo } from '@base/contenido';
+import { notaPrincipal, type Nota } from './dibujo';
+import Lupa from './Lupa.astro';
+import { r } from './navegacion';
+interface Props { t: Trabajo; nota?: Nota; /** Lo que va debajo del nombre. Si falta, el texto de la nota. */ texto?: string; nivel?: 'h2' | 'h3' }
+const { t, nota = notaPrincipal(t), texto = nota.texto, nivel: Titulo = 'h3' } = Astro.props;
+---
+<article class="renglon" style={nota.tono ? `--t:${nota.tono}` : undefined}>
+  <Lupa nota={nota} lado={136} acerca={0.62} />
+  <Titulo class="renglon-nombre"><a href={r.trabajo(t.slug)}>{t.titulo}</a>{nota.tono && <i class="tono" aria-hidden="true"></i>}</Titulo>
+  <p>{texto}</p>
+</article>
+
+<style is:global>
+  .renglon { --lupa: 6.5rem; position: relative; display: grid; grid-template-columns: var(--lupa) 1fr; grid-template-rows: calc(var(--lupa) / 2) auto; column-gap: 1.125rem; }
+  .renglon .lupa { grid-row: 1 / 3; width: var(--lupa); }
+  .renglon-nombre { display: flex; align-items: flex-end; padding: 0 1.5rem .3rem 0; font-size: clamp(1.5rem, 1.35rem + .6vw, 2rem); line-height: 1; }
+  .renglon-nombre::before { content: ''; position: absolute; left: var(--lupa); right: 0; top: calc(var(--lupa) / 2); border-top: var(--trazo) solid var(--tinta); }
+  .renglon-nombre a { display: inline-flex; align-items: flex-end; min-height: 2.75rem; text-decoration: none; }
+  .renglon-nombre a::after { content: ''; position: absolute; inset: 0; }
+  .renglon-nombre a:focus-visible { outline: 0; }
+  .renglon:has(a:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 6px; }
+  .renglon:hover .renglon-nombre::before { border-top-width: 3px; margin-top: -.75px; }
+  .renglon .tono { position: absolute; right: 0; top: calc(var(--lupa) / 2); translate: 0 -50%; }
+  .renglon p { margin-top: .55rem; font-size: 1.125rem; line-height: 1.3; font-style: italic; }
+  @media (min-width: 62rem) { .renglon { --lupa: 8.5rem; column-gap: 1.375rem; } }
+</style>

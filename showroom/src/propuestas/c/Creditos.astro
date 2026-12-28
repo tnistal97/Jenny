@@ -1,0 +1,26 @@
+---
+// Quién hizo qué, con la misma clave que la carta: línea llena, Jenny; cortada, otra persona. Lo que falta confirmar va
+// una sola vez, en letra chica, y solo donde se pide.
+import type { Trabajo } from '@base/contenido';
+import { enumerar } from '@base/mensajes';
+import { creditosDe } from './dibujo';
+interface Props { t: Trabajo; faltan?: boolean }
+const { t, faltan = false } = Astro.props;
+const creditos = creditosDe(t);
+const FALTA: Record<string, string> = { 'En la foto': 'quién está en la foto', Peinado: 'quién peinó', Fotografía: 'quién sacó la foto' };
+const pendientes = creditos.filter((c) => c.de === 'falta').map((c) => FALTA[c.rol] ?? c.rol.toLowerCase());
+---
+<dl class="creditos">
+  {creditos.filter((c) => c.de !== 'falta').map((c) => <div class={c.de}><dt>{c.rol}</dt><dd>{c.quien}</dd></div>)}
+</dl>
+{faltan && pendientes.length > 0 && <p class="menor pendientes">A confirmar: {enumerar(pendientes)}.</p>}
+
+<style>
+  .creditos { display: grid; gap: .9rem; margin: 0; }
+  .creditos div { position: relative; padding-left: 4.25rem; line-height: 1.3; }
+  .creditos div::before { content: ''; position: absolute; left: 0; top: .72em; width: 3rem; border-top: var(--trazo) solid var(--tinta); }
+  .otra::before { border-image: repeating-linear-gradient(90deg, var(--tinta) 0 6px, transparent 6px 10.5px) 1; }
+  dt { font-size: var(--t-menor); color: var(--tinta-media); }
+  dd { margin: 0; }
+  .pendientes { max-width: 22em; margin-top: 1.25rem; }
+</style>

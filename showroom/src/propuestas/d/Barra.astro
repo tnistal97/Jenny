@@ -1,0 +1,16 @@
+---
+// La consulta en una barra: el día primero. Es un formulario de verdad, se manda aunque no se complete nada y en ningún
+// lado dice que la fecha queda tomada. En el celular quedan el día y el botón.
+import SinJavaScript from '@base/SinJavaScript.astro';
+import CampoFecha from './CampoFecha.astro';
+interface Props { pagina: string; id?: string; referencia?: string; fija?: boolean; class?: string }
+const { pagina, id = 'barra', referencia, fija = false, class: clase } = Astro.props;
+---
+<form class:list={['barra', fija && 'barra-fija', clase]} id={id} method="dialog" data-form="consulta" data-pagina={pagina} data-referencia={referencia} data-contacto={fija ? undefined : ''} data-barra={fija ? '' : undefined} aria-label={fija ? 'Consulta rápida, siempre a mano' : 'Consulta rápida'} novalidate>
+  <p class="aviso" role="status"></p>
+  <CampoFecha id={`${id}-fecha`} etiqueta="¿Para qué día?" />
+  <div class="celda solo-ancho"><label for={`${id}-zona`}>¿En qué zona?</label><input id={`${id}-zona`} name="zona" type="text" maxlength="80" autocomplete="off" placeholder="Barrio o localidad" /></div>
+  <div class="celda solo-ancho"><label for={`${id}-detalle`}>¿Para qué ocasión?</label><input id={`${id}-detalle`} name="detalle" type="text" maxlength="500" autocomplete="off" placeholder="Evento, fotos, video" /></div>
+  <button type="submit">Consultar<span class="solo-ancho">&nbsp;por WhatsApp</span></button>
+  <SinJavaScript />
+</form>

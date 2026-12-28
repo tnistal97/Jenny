@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lámina C · El pincel firma</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+*{box-sizing:border-box;margin:0}
+html{background:var(--c-espejo);color:var(--c-tinta);-webkit-text-size-adjust:100%;overflow-x:clip}
+body{font:430 var(--c-t-texto)/1.45 var(--c-letra);font-feature-settings:"lnum"}
+img{display:block;width:100%;height:auto}
+a{color:inherit}
+h2,h3{font-weight:300;line-height:1.02;letter-spacing:-.012em;text-wrap:balance}
+em{font-style:italic}
+:focus-visible{outline:3px solid var(--c-tinta);outline-offset:5px}
+.boton{display:inline-block;background:var(--c-labio);color:#fff;font:600 1.25rem/1.2 var(--c-letra);padding:18px 26px 20px;text-decoration:none;border:0;border-radius:0;cursor:pointer}
+.boton:hover{background:var(--c-tinta);color:var(--c-espejo)}
+.cel{display:none!important}
+
+/* ---------- Portada ---------- */
+.portada{position:relative;aspect-ratio:1440/900}
+.portada .foto{position:absolute;left:0;top:0;width:62.5%}
+.portada .firma{position:absolute;inset:0;width:100%;height:100%;fill:var(--c-tinta);pointer-events:none}
+.portada .lado{position:absolute;left:66%;right:var(--c-margen);top:0;height:67%;display:flex;flex-direction:column;justify-content:space-between;padding-top:30px}
+.menu{list-style:none;padding:0;font-size:1.375rem;line-height:1.55;justify-self:start}
+.menu a{text-decoration:none;display:inline-block}
+.menu a:hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px}
+.lado p{font-size:clamp(1.875rem,2.85vw,2.75rem);line-height:1.12;font-weight:300;letter-spacing:-.01em;text-wrap:balance}
+.lado .boton{margin-top:28px}
+
+/* El asta baja desde la punta del pincel y después aparece el resto del nombre. Solo transform y opacity.
+   Para capturar la página completa hay que pedir movimiento reducido: si no, la entrada vuelve a empezar */
+@media (prefers-reduced-motion:no-preference){
+  .asta{transform-box:fill-box;transform-origin:50% 0;animation:baja var(--c-dibujo) var(--c-curva) 200ms backwards}
+  .resto{animation:sigue 480ms var(--c-curva) 760ms backwards}
+}
+@keyframes baja{from{transform:scaleY(0)}}
+@keyframes sigue{from{opacity:0;transform:translateX(-14px)}}
+
+/* ---------- Trabajos: el título se escribe a la altura de lo que hay que mirar ---------- */
+.trabajos{padding-top:calc(var(--c-bloque)*.7);position:relative}
+.obra{position:relative;width:calc(var(--an)*1%);margin-left:calc(var(--desde)*1%);margin-top:calc(var(--sube)*1vw)}
+.obra .linea{position:absolute;top:calc(var(--y)*1%);height:0;border-top:var(--c-trazo) solid var(--c-linea-foto);box-shadow:0 var(--c-trazo) 0 var(--c-tinta)}
+.obra .fuera{position:absolute;bottom:calc(100% - var(--y)*1%);width:calc(var(--texto)*1vw);border-bottom:var(--c-trazo) solid var(--c-tinta);padding-bottom:9px}
+.obra .fuera h3{font-size:var(--c-t-obra);display:flex;align-items:center;gap:14px}
+.obra .pie{position:absolute;top:calc(var(--y)*1%);width:calc(var(--texto)*1vw);padding-top:12px;font-size:var(--c-t-menor);line-height:1.4;color:var(--c-tinta-media)}
+.der .linea{left:calc(var(--x)*1%);right:0}
+.der .fuera,.der .pie{left:100%}
+.der .fuera{padding-left:28px}.der .pie{padding-left:28px}
+.izq .linea{left:0;right:calc(100% - var(--x)*1%)}
+.izq .fuera,.izq .pie{right:100%}
+.izq .fuera{padding-right:28px}
+.anillo{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:15px;height:15px;border:var(--c-trazo) solid var(--c-linea-foto);border-radius:50%;translate:-50% -50%;box-shadow:0 0 0 var(--c-trazo) var(--c-tinta)}
+.tono{flex:none;display:inline-block;width:19px;height:19px;border-radius:50%;background:var(--t)}
+.obra a{text-decoration:none}
+
+/* ---------- Ficha anotada ---------- */
+.ficha{padding-top:var(--c-bloque)}
+.ficha h2{font-size:var(--c-t-titulo);padding:0 var(--c-margen)}
+.anotada{position:relative;width:44%;margin:48px auto 0}
+.nota{position:absolute;bottom:calc(100% - var(--y)*1%);font:italic 400 var(--c-t-nota)/1.18 var(--c-letra);display:flex;align-items:flex-end;padding-bottom:8px}
+.nota span{display:block;width:100%}
+.nota .fin{position:absolute;bottom:-7.5px;width:15px;height:15px;border:var(--c-trazo) solid var(--c-linea-foto);border-radius:50%;box-shadow:0 0 0 var(--c-trazo) var(--c-tinta)}
+.nota.i .fin{left:calc(100% + 44vw*var(--x)/100)}
+.nota.d .fin{right:calc(100% + 44vw*(100 - var(--x))/100)}
+.nota::before,.nota::after{content:"";position:absolute;bottom:0;border-bottom:var(--c-trazo) var(--trazo,solid)}
+.nota::before{border-color:var(--c-tinta)}
+.nota::after{border-color:var(--c-linea-foto);box-shadow:0 var(--c-trazo) 0 var(--sombra,var(--c-tinta))}
+.nota.i{right:100%;width:calc(28vw - var(--c-margen))}
+.nota.i::before{left:0;right:0}
+.nota.i::after{left:100%;width:calc(44vw*var(--x)/100)}
+.nota.d{left:100%;width:calc(28vw - var(--c-margen));padding-left:26px}
+.nota.d::before{left:0;right:0}
+.nota.d::after{right:100%;width:calc(44vw*(100 - var(--x))/100)}
+.nota .tono{margin:0 10px -2px 0}
+.quien{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:20px 40px;margin:52px var(--c-margen) 0}
+.quien div{min-width:0}
+.quien dt{font-size:var(--c-t-menor);color:var(--c-tinta-media);display:flex;align-items:center;gap:12px}
+.quien dt i{display:block;width:44px;border-top:var(--c-trazo) var(--trazo,solid) var(--c-tinta)}
+.quien dd{margin:2px 0 0;font-size:1.5rem;line-height:1.25}
+.quien small{font-size:var(--c-t-menor);color:var(--c-tinta-media)}
+
+/* ---------- Oficio ---------- */
+.oficio{padding-top:var(--c-bloque);display:grid;grid-template-columns:62.5% 1fr;align-items:end}
+.medido{position:relative}
+.medido svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--c-linea-foto);stroke-width:2.2}
+.medido circle{fill:var(--c-linea-foto);stroke:none}
+.oficio .texto{padding:0 var(--c-margen) 0 44px}
+.oficio h2{font-size:var(--c-t-titulo)}
+.oficio p{margin-top:16px;max-width:24em}
+.oficio p+p{margin-top:22px}
+.oficio a{text-decoration-thickness:1.5px;text-underline-offset:6px}
+
+/* ---------- Consulta: el mensaje se completa ---------- */
+.consulta{margin-top:var(--c-bloque);background:var(--c-espejo-hondo);padding:80px var(--c-margen) 88px}
+.consulta .frase{font-size:var(--c-t-frase);font-weight:300;line-height:1.62;max-width:25em;letter-spacing:-.008em}
+.consulta input,.consulta select{font:italic 400 .92em/1.1 var(--c-letra);color:var(--c-tinta);background:none;border:0;border-bottom:2px solid var(--c-tinta);border-radius:0;padding:0 6px 2px;appearance:none;height:1.3em;vertical-align:baseline}
+.consulta ::placeholder{color:var(--c-tinta-media);opacity:1}
+.enviar{display:flex;align-items:center;gap:28px;margin-top:38px}
+.enviar p{max-width:25em}
+
+@media (max-width:760px){
+  .no-cel{display:none!important}
+  .cel{display:block!important}
+  .portada{aspect-ratio:auto;height:844px;display:flex;flex-direction:column}
+  .arriba.cel{display:flex!important;justify-content:space-between;height:52px;padding:0 var(--c-margen);font-weight:600}
+  .arriba a{text-decoration:none;padding:11px 0}
+  /* La foto arranca 40 px más abajo que su borde: el dibujo del pincel baja lo mismo (52 - 40 = 12) */
+  .portada .foto{position:relative;width:100%;height:calc(100vw*1180/840 - 40px);object-fit:cover;object-position:50% 100%}
+  .portada .firma{top:12px;height:auto;aspect-ratio:390/844}
+  .soy{position:absolute;left:var(--c-margen);top:590px;width:104px;font-size:1.125rem;line-height:1.24}
+  .barra.cel{margin-top:auto;position:relative;display:grid!important;grid-template-columns:1fr auto;background:var(--c-labio);color:#fff;font-weight:600}
+  .barra a{text-decoration:none;padding:16px var(--c-margen) 19px;line-height:1.2}
+  .barra a+a{background:var(--c-tinta);color:var(--c-espejo)}
+
+  /* La línea sale de la foto, baja por el costado y termina subrayando el título */
+  .trabajos{display:grid;gap:64px}
+  .obra{width:calc(100% - 56px);margin:0}
+  .obra.izq{margin-left:56px}
+  .obra .fuera,.obra .pie{position:relative;inset:auto;width:auto;padding-left:0;padding-right:0}
+  .obra .fuera{border-bottom:0;padding:16px 0 0}
+  .obra .pie{padding-top:18px}
+  .obra.der .fuera,.obra.der .pie{margin-left:var(--c-margen)}
+  .obra.izq .fuera,.obra.izq .pie{margin-right:var(--c-margen)}
+  .conjunto,.marco{position:relative}
+  .obra .fuera{padding-bottom:12px}
+  .obra .pie{padding-top:10px}
+  .obra.der .fuera{margin-right:-28px;border-bottom:var(--c-trazo) solid var(--c-tinta)}
+  .obra.izq .fuera{margin-left:-28px;padding-left:28px;border-bottom:var(--c-trazo) solid var(--c-tinta)}
+  .obra .baja{position:absolute;top:calc((100vw - 56px)*var(--al)*var(--y)/100);bottom:0;width:28px;border-top:var(--c-trazo) solid var(--c-tinta)}
+  .obra.der .baja{left:100%;border-right:var(--c-trazo) solid var(--c-tinta)}
+  .obra.izq .baja{right:100%;border-left:var(--c-trazo) solid var(--c-tinta)}
+
+  .anotada{width:100%;margin-top:26px}
+  .nota{position:relative;inset:auto!important;bottom:auto;width:auto!important;margin:0 var(--c-margen);padding:13px 0 12px!important;align-items:center;border-bottom:var(--c-trazo) var(--trazo,solid) var(--c-tinta)}
+  .nota::before,.nota::after{content:none}
+  .quien{grid-template-columns:1fr 1fr;margin-top:36px;gap:22px 18px}
+  .quien dd{font-size:1.25rem}.quien small{display:block}
+  .oficio{display:block}
+  .medido{overflow:hidden;height:232px}
+  .medido img,.medido svg{position:absolute;width:203%;height:auto;left:-51.5%;top:0;inset-block:0;max-width:none}
+  .medido svg{stroke-width:4}
+  .oficio .texto{padding:28px var(--c-margen) 0}
+  .consulta{padding-top:52px;padding-bottom:60px}
+  .consulta .frase{line-height:1.7}
+  .enviar{display:block}.enviar .boton{width:100%}.enviar p{margin-top:18px}
+}
+</style>
+</head>
+<body>
+<header class="portada">
+  <nav class="arriba cel" aria-label="Principal"><a href="#menu">Menú</a><a href="https://www.instagram.com/jennyrojas.makeup/">Instagram</a></nav>
+  <img class="foto no-cel" src="../fotos/f09-entera.webp" alt="Una mano con un pincel pinta los labios de una mujer de pelo cobrizo y buzo marrón">
+  <img class="foto cel" src="../fotos/f09-celular.webp" alt="Una mano con un pincel pinta los labios de una mujer de pelo cobrizo y buzo marrón">
+  <svg class="firma no-cel" viewBox="0 0 1440 900" role="img" aria-label="Jenny Rojas"><path class="asta" d="M368.91 826.25L420.89 490.14L431.69 490.14L380.25 827.05Q378.59 838.07 375.26 846.07Q371.92 854.05 367.03 859.56Q362.13 865.05 355.79 868.68Q349.46 872.29 341.80 874.68L338.96 867.41Q345.29 865.01 350.25 861.67Q355.19 858.31 358.85 853.56Q362.51 848.83 365.01 842.08Q367.50 835.32 368.91 826.25Z"/><path class="resto" d="M441.15 837.48Q431.35 837.48 424.51 832.72Q417.67 827.96 414.81 819.38Q411.96 810.81 413.72 799.38Q415.66 787.69 422.08 777.82Q428.49 767.94 437.88 761.98Q447.27 756.01 458.16 756.01Q465.54 756.01 469.62 758.79Q473.7 761.57 475.15 765.78Q476.6 769.99 475.89 774.59Q474.75 782.54 467.58 788.55Q460.4 794.56 448.62 798.6Q436.84 802.65 421.66 804.8L421.54 798.25Q434.7 796.07 444.39 792.53Q454.08 788.98 459.72 784.42Q465.35 779.86 466.17 775.07Q466.46 773.2 465.85 770.69Q465.23 768.19 462.9 766.26Q460.56 764.33 455.27 764.33Q447.33 764.33 440.88 769.29Q434.43 774.25 430.12 782.09Q425.81 789.93 424.14 798.68Q422.66 807.74 424.21 814.57Q425.77 821.4 430.54 825.25Q435.32 829.11 442.86 829.11Q447.72 829.11 453.38 827.04Q459.03 824.98 464.38 820.14L468.78 825.66Q464.79 829.49 460.21 832.2Q455.64 834.91 450.92 836.2Q446.21 837.48 441.15 837.48ZM552.09 836.92Q548.67 836.92 546.24 835.43Q543.82 833.94 542.96 830.85Q542.1 827.75 543 822.96L550.72 782.09Q552.14 774.67 550.17 770.12Q548.19 765.57 542.32 765.57Q536.11 765.57 529.33 771.03Q522.56 776.5 516.39 786.17Q510.23 795.84 505.54 808.6Q500.86 821.37 498.81 836H491.36Q494.6 817.94 500.31 803.31Q506.03 788.68 513.42 778.26Q520.81 767.83 529.08 762.24Q537.35 756.64 545.59 756.64Q551.46 756.64 555.48 759.51Q559.51 762.38 561.01 768.07Q562.51 773.76 560.78 782.23L553.15 820.39Q552.42 823.92 553.17 825.95Q553.91 827.99 556.57 827.99Q559.85 827.99 563.19 825.32Q566.54 822.65 570.77 818.19L574.81 822.62Q568.87 829.3 563.21 833.11Q557.55 836.92 552.09 836.92ZM488.74 836 501.83 757.56H511.56L498.63 836ZM650.7 836.92Q647.28 836.92 644.85 835.43Q642.43 833.94 641.57 830.85Q640.71 827.75 641.61 822.96L649.33 782.09Q650.75 774.67 648.78 770.12Q646.8 765.57 640.93 765.57Q634.72 765.57 627.94 771.03Q621.17 776.5 615 786.17Q608.84 795.84 604.15 808.6Q599.47 821.37 597.42 836H589.97Q593.21 817.94 598.92 803.31Q604.64 788.68 612.03 778.26Q619.42 767.83 627.69 762.24Q635.96 756.64 644.2 756.64Q650.07 756.64 654.09 759.51Q658.12 762.38 659.62 768.07Q661.12 773.76 659.39 782.23L651.76 820.39Q651.03 823.92 651.78 825.95Q652.52 827.99 655.18 827.99Q658.46 827.99 661.8 825.32Q665.15 822.65 669.38 818.19L673.42 822.62Q667.48 829.3 661.82 833.11Q656.16 836.92 650.7 836.92ZM587.35 836 600.44 757.56H610.17L597.24 836ZM677.17 890.91 672.15 881.4Q684.86 874.06 695.79 864.53Q706.72 855 715.15 843.55Q723.58 832.1 729.13 819.37Q734.69 806.64 736.84 793.1Q738.1 784.6 738.16 775.71Q738.23 766.83 737.02 757.56H748.39Q749.22 764.85 749.05 772.09Q748.88 779.33 747.73 786.81Q745.26 802.18 738.89 817.13Q732.52 832.08 723.09 845.71Q713.66 859.34 701.97 870.84Q690.27 882.34 677.17 890.91ZM716.99 845.69Q714.34 828.76 708.64 812.87Q702.94 796.98 695.61 783.27Q688.28 769.57 680.66 759.41L690.97 756.09Q698.27 766.28 704.99 779.7Q711.71 793.11 716.84 808.06Q721.98 823.01 724.14 838.01ZM816.68 836 836.15 710.98H861.84Q872.46 710.98 880.34 713.87Q888.22 716.76 893.04 721.85Q897.85 726.95 899.61 733.91Q901.37 740.87 899.77 748.88Q898.31 756.79 894.12 762.95Q889.94 769.1 883.88 773.31Q877.83 777.51 870.44 779.7Q863.05 781.88 854.83 781.88H829.76L830.97 772.85H857.2Q865.66 772.85 872.14 769.64Q878.61 766.44 882.79 760.79Q886.96 755.15 888.3 748.07Q890.56 735.62 882.94 727.84Q875.31 720.05 859.9 720.05H846.26L828.05 836ZM906.1 837.6Q899.59 837.6 895.08 834.65Q890.58 831.71 886.55 825.93Q882.53 820.15 877.29 812.04L856.34 778.38L866.31 775.02L888.07 808.5Q892.84 815.72 896.23 820.32Q899.62 824.91 902.75 827.05Q905.88 829.2 909.76 829.2Q911.42 829.2 913.39 828.91Q915.37 828.63 917.55 827.87L919.29 835.09Q915.14 836.57 911.94 837.08Q908.75 837.6 906.1 837.6ZM957.1 837.44Q947.22 837.44 940.78 832.47Q934.34 827.5 931.74 818.88Q929.13 810.25 930.66 799.4Q932.46 786.95 938.43 777.12Q944.4 767.3 953.44 761.71Q962.47 756.12 972.98 756.12Q982.71 756.12 989.18 760.96Q995.64 765.8 998.37 774.29Q1001.1 782.78 999.41 793.87Q997.68 805.82 991.82 815.74Q985.96 825.67 977.03 831.55Q968.11 837.44 957.1 837.44ZM959.15 829.38Q966.89 829.38 973.02 824.6Q979.15 819.81 983.2 811.84Q987.25 803.86 988.51 794.47Q990.43 781.53 986.02 772.85Q981.61 764.18 971.12 764.18Q964.04 764.18 957.84 768.45Q951.63 772.73 947.33 780.47Q943.03 788.21 941.55 798.71Q939.69 812.72 944.47 821.05Q949.25 829.38 959.15 829.38ZM1018.61 837.94 1030.79 757.56H1041.12L1028.83 839.02Q1025.48 861.37 1015.84 873.91Q1006.2 886.45 990.91 891L988.43 885.64Q1000.17 880.58 1007.94 869.05Q1015.71 857.52 1018.61 837.94ZM1040.22 733.44Q1037.71 733.44 1035.83 732.27Q1033.95 731.1 1033.05 729.07Q1032.14 727.05 1032.43 724.62Q1032.75 721.37 1034.96 719.24Q1037.18 717.11 1040.6 717.11Q1043.11 717.11 1044.95 718.32Q1046.79 719.53 1047.7 721.55Q1048.6 723.57 1048.33 726.18Q1048 729.34 1045.78 731.39Q1043.56 733.44 1040.22 733.44ZM1076.53 837.09Q1065.96 837.09 1060.9 829.05Q1055.83 821 1057.31 809.84Q1058.93 798.86 1064.92 789.24Q1070.92 779.62 1080.01 772.34Q1089.11 765.07 1100.04 761Q1110.96 756.92 1122.44 756.92Q1125.11 756.92 1127.12 757.1Q1129.14 757.28 1130.83 757.56L1120.96 820.19Q1119.73 828.17 1124.82 828.17Q1127.98 828.17 1131.48 825.37Q1134.98 822.56 1139.13 818.19L1143.09 822.71Q1136.89 829.48 1131.62 833.2Q1126.35 836.92 1121.06 836.92Q1117.64 836.92 1115.2 835.43Q1112.77 833.94 1111.85 830.79Q1110.94 827.63 1111.75 822.75L1117.13 789.83L1123.17 783.37Q1121.47 793.74 1116.94 803.35Q1112.41 812.95 1105.97 820.59Q1099.54 828.23 1091.94 832.66Q1084.35 837.09 1076.53 837.09ZM1079.92 828.25Q1086.03 828.25 1092.14 824.23Q1098.25 820.21 1103.42 813.59Q1108.6 806.97 1112.22 798.99Q1115.85 791 1117.09 783.18L1120.39 761.68L1126.06 766.14Q1124.85 765.86 1123.13 765.76Q1121.42 765.67 1119.81 765.67Q1110.65 765.67 1101.93 768.96Q1093.2 772.25 1086 778.15Q1078.8 784.05 1073.97 792.12Q1069.15 800.19 1067.89 809.84Q1066.8 818.73 1070.34 823.49Q1073.88 828.25 1079.92 828.25ZM1172.61 837.35Q1164.59 837.35 1158.63 834.52Q1152.66 831.68 1149.27 828.25L1155.83 821.28Q1158.5 824.37 1163.25 826.7Q1167.99 829.03 1173.59 829.03Q1180.35 829.03 1184.34 825.52Q1188.33 822.01 1189.02 817.11Q1189.87 811.87 1186.97 808.07Q1184.08 804.27 1179.45 801Q1174.81 797.73 1170.25 794.11Q1165.68 790.49 1163.08 785.57Q1160.48 780.65 1161.67 773.58Q1162.97 765.7 1169.31 760.91Q1175.65 756.12 1185.75 756.12Q1191.95 756.12 1196.89 757.82Q1201.84 759.51 1205.44 761.88L1199.9 769.64Q1197.47 767.12 1193.5 765.6Q1189.53 764.09 1185.01 764.09Q1178.66 764.09 1175.1 766.96Q1171.54 769.82 1170.8 774.03Q1170 778.81 1172.92 782.45Q1175.84 786.09 1180.52 789.36Q1185.19 792.64 1189.81 796.4Q1194.43 800.16 1197.18 805.24Q1199.92 810.31 1198.67 817.68Q1197.21 826.22 1190.49 831.78Q1183.77 837.35 1172.61 837.35Z"/></svg>
+  <svg class="firma cel" viewBox="0 0 390 844" role="img" aria-label="Jenny Rojas"><path class="asta" d="M136.66 626.72L156.23 484.71L166.91 484.71L142.80 627.15Q141.90 633.12 140.10 637.46Q138.29 641.78 135.64 644.77Q132.98 647.75 129.55 649.72Q126.11 651.67 121.96 652.97L120.42 649.03Q123.85 647.73 126.54 645.92Q129.22 644.09 131.20 641.52Q133.19 638.95 134.54 635.30Q135.89 631.63 136.66 626.72Z"/><path class="resto" d="M175.82 632.8Q170.51 632.8 166.8 630.22Q163.09 627.64 161.54 622.99Q159.99 618.34 160.95 612.15Q162 605.81 165.48 600.46Q168.96 595.11 174.05 591.87Q179.14 588.64 185.04 588.64Q189.04 588.64 191.25 590.15Q193.47 591.65 194.25 593.94Q195.04 596.22 194.65 598.71Q194.04 603.02 190.14 606.28Q186.25 609.54 179.87 611.73Q173.48 613.92 165.25 615.09L165.19 611.53Q172.32 610.35 177.58 608.43Q182.83 606.51 185.88 604.04Q188.94 601.57 189.38 598.97Q189.54 597.95 189.21 596.6Q188.87 595.24 187.61 594.19Q186.34 593.15 183.48 593.15Q179.17 593.15 175.67 595.83Q172.18 598.52 169.84 602.77Q167.5 607.03 166.6 611.77Q165.79 616.68 166.64 620.38Q167.48 624.09 170.07 626.17Q172.66 628.26 176.74 628.26Q179.38 628.26 182.45 627.14Q185.51 626.02 188.41 623.4L190.8 626.4Q188.63 628.47 186.15 629.94Q183.67 631.41 181.12 632.11Q178.56 632.8 175.82 632.8ZM235.96 632.5Q234.11 632.5 232.79 631.69Q231.47 630.88 231.01 629.21Q230.54 627.53 231.03 624.93L235.22 602.77Q235.99 598.76 234.92 596.29Q233.84 593.82 230.66 593.82Q227.3 593.82 223.62 596.78Q219.95 599.74 216.61 604.98Q213.27 610.23 210.73 617.15Q208.19 624.07 207.07 632H203.04Q204.79 622.21 207.89 614.28Q210.99 606.35 215 600.7Q219 595.05 223.49 592.01Q227.97 588.98 232.43 588.98Q235.62 588.98 237.8 590.53Q239.98 592.09 240.79 595.17Q241.61 598.26 240.67 602.85L236.54 623.54Q236.14 625.45 236.54 626.55Q236.95 627.66 238.39 627.66Q240.17 627.66 241.98 626.21Q243.79 624.76 246.08 622.34L248.28 624.75Q245.06 628.37 241.99 630.43Q238.92 632.5 235.96 632.5ZM201.62 632 208.72 589.48H213.99L206.98 632ZM289.42 632.5Q287.56 632.5 286.25 631.69Q284.93 630.88 284.47 629.21Q284 627.53 284.49 624.93L288.67 602.77Q289.45 598.76 288.37 596.29Q287.3 593.82 284.12 593.82Q280.75 593.82 277.08 596.78Q273.41 599.74 270.07 604.98Q266.72 610.23 264.18 617.15Q261.64 624.07 260.53 632H256.49Q258.25 622.21 261.35 614.28Q264.45 606.35 268.45 600.7Q272.46 595.05 276.94 592.01Q281.42 588.98 285.89 588.98Q289.08 588.98 291.26 590.53Q293.44 592.09 294.25 595.17Q295.06 598.26 294.13 602.85L289.99 623.54Q289.6 625.45 290 626.55Q290.41 627.66 291.85 627.66Q293.62 627.66 295.44 626.21Q297.25 624.76 299.54 622.34L301.74 624.75Q298.51 628.37 295.45 630.43Q292.38 632.5 289.42 632.5ZM255.07 632 262.17 589.48H267.44L260.44 632ZM303.76 661.77 301.04 656.61Q307.93 652.63 313.86 647.47Q319.79 642.3 324.36 636.09Q328.93 629.89 331.94 622.98Q334.95 616.08 336.11 608.75Q336.79 604.14 336.83 599.32Q336.87 594.5 336.21 589.48H342.37Q342.82 593.43 342.73 597.35Q342.64 601.28 342.02 605.33Q340.68 613.67 337.23 621.77Q333.77 629.88 328.66 637.26Q323.55 644.65 317.21 650.89Q310.87 657.12 303.76 661.77ZM325.35 637.25Q323.92 628.08 320.83 619.46Q317.74 610.84 313.76 603.42Q309.79 595.99 305.66 590.48L311.25 588.68Q315.2 594.21 318.85 601.48Q322.49 608.75 325.27 616.85Q328.06 624.96 329.23 633.09ZM137.33 720.58 147.88 652.81H161.81Q167.57 652.81 171.84 654.37Q176.11 655.94 178.72 658.7Q181.33 661.46 182.29 665.24Q183.24 669.01 182.37 673.35Q181.58 677.64 179.31 680.98Q177.04 684.31 173.76 686.59Q170.48 688.87 166.47 690.06Q162.47 691.24 158.01 691.24H144.42L145.08 686.35H159.29Q163.88 686.35 167.39 684.61Q170.9 682.87 173.16 679.81Q175.43 676.75 176.15 672.91Q177.38 666.16 173.25 661.94Q169.11 657.72 160.76 657.72H153.36L143.49 720.58ZM185.8 721.44Q182.27 721.44 179.83 719.85Q177.39 718.25 175.21 715.12Q173.03 711.99 170.19 707.59L158.83 689.34L164.23 687.52L176.03 705.67Q178.62 709.59 180.45 712.08Q182.29 714.57 183.99 715.73Q185.68 716.89 187.78 716.89Q188.68 716.89 189.76 716.74Q190.83 716.58 192.01 716.17L192.95 720.09Q190.7 720.89 188.97 721.17Q187.24 721.44 185.8 721.44ZM213.45 721.36Q208.09 721.36 204.6 718.67Q201.11 715.97 199.7 711.3Q198.29 706.62 199.11 700.74Q200.09 693.99 203.33 688.66Q206.57 683.34 211.46 680.31Q216.36 677.28 222.06 677.28Q227.33 677.28 230.84 679.9Q234.34 682.52 235.82 687.12Q237.3 691.73 236.39 697.74Q235.45 704.22 232.27 709.6Q229.1 714.98 224.26 718.17Q219.42 721.36 213.45 721.36ZM214.56 716.99Q218.76 716.99 222.08 714.4Q225.41 711.81 227.6 707.48Q229.79 703.16 230.48 698.07Q231.52 691.05 229.13 686.35Q226.74 681.65 221.05 681.65Q217.22 681.65 213.85 683.96Q210.49 686.28 208.15 690.48Q205.82 694.67 205.02 700.36Q204.01 707.96 206.6 712.48Q209.19 716.99 214.56 716.99ZM246.8 721.63 253.4 678.06H259L252.34 722.21Q250.52 734.33 245.29 741.13Q240.07 747.93 231.78 750.39L230.44 747.49Q236.8 744.75 241.01 738.5Q245.22 732.25 246.8 721.63ZM258.51 664.98Q257.15 664.98 256.13 664.35Q255.11 663.71 254.62 662.61Q254.13 661.52 254.29 660.2Q254.46 658.44 255.66 657.28Q256.86 656.13 258.72 656.13Q260.08 656.13 261.08 656.79Q262.07 657.44 262.56 658.54Q263.05 659.63 262.91 661.05Q262.73 662.76 261.53 663.87Q260.32 664.98 258.51 664.98ZM278.19 721.17Q272.47 721.17 269.72 716.81Q266.97 712.45 267.77 706.4Q268.65 700.44 271.9 695.23Q275.15 690.01 280.08 686.07Q285.01 682.13 290.94 679.92Q296.86 677.71 303.08 677.71Q304.53 677.71 305.62 677.81Q306.71 677.91 307.63 678.06L302.28 712.01Q301.61 716.33 304.37 716.33Q306.08 716.33 307.98 714.81Q309.88 713.3 312.13 710.92L314.28 713.37Q310.92 717.04 308.06 719.06Q305.2 721.08 302.33 721.08Q300.48 721.08 299.16 720.27Q297.84 719.46 297.34 717.75Q296.85 716.04 297.29 713.4L300.2 695.55L303.48 692.05Q302.56 697.67 300.1 702.88Q297.65 708.09 294.16 712.23Q290.67 716.37 286.55 718.77Q282.43 721.17 278.19 721.17ZM280.03 716.38Q283.34 716.38 286.65 714.2Q289.97 712.02 292.77 708.43Q295.58 704.84 297.54 700.52Q299.51 696.19 300.18 691.95L301.97 680.29L305.04 682.71Q304.39 682.56 303.46 682.51Q302.53 682.45 301.66 682.45Q296.69 682.45 291.96 684.24Q287.23 686.02 283.33 689.22Q279.42 692.42 276.81 696.79Q274.19 701.17 273.51 706.4Q272.92 711.22 274.84 713.8Q276.76 716.38 280.03 716.38ZM330.28 721.31Q325.93 721.31 322.7 719.78Q319.47 718.24 317.63 716.38L321.18 712.6Q322.63 714.28 325.2 715.54Q327.78 716.8 330.81 716.8Q334.47 716.8 336.64 714.9Q338.8 713 339.17 710.34Q339.63 707.5 338.06 705.44Q336.5 703.38 333.99 701.61Q331.47 699.83 329 697.87Q326.52 695.91 325.11 693.24Q323.71 690.57 324.35 686.74Q325.05 682.47 328.49 679.87Q331.93 677.28 337.4 677.28Q340.76 677.28 343.44 678.2Q346.12 679.11 348.08 680.4L345.08 684.61Q343.76 683.24 341.6 682.42Q339.45 681.6 337 681.6Q333.56 681.6 331.63 683.15Q329.7 684.7 329.3 686.99Q328.87 689.58 330.45 691.55Q332.03 693.52 334.57 695.3Q337.1 697.07 339.6 699.11Q342.11 701.15 343.6 703.9Q345.09 706.65 344.41 710.65Q343.61 715.28 339.97 718.29Q336.33 721.31 330.28 721.31Z"/></svg>
+  <div class="lado no-cel">
+    <ul class="menu"><li><a href="#trabajos">Trabajos</a></li><li><a href="#oficio">Servicios</a></li><li><a href="#">Producciones</a></li><li><a href="#">Sobre mí</a></li><li><a href="https://www.instagram.com/jennyrojas.makeup/">Instagram</a></li></ul>
+    <div><p>Trabajo en makeup, hair y brows, en Buenos Aires.</p><a class="boton" href="#consulta">Escribime por WhatsApp</a></div>
+  </div>
+  <p class="soy cel">Makeup, hair y&nbsp;brows en Buenos Aires</p>
+  <div class="barra cel"><a href="#consulta">Escribime por WhatsApp</a><a href="#trabajos">Trabajos</a></div>
+</header>
+
+<main>
+<section class="trabajos" id="trabajos" aria-label="Trabajos">
+  <article class="obra der" style="--an:57;--desde:0;--sube:0;--x:57.4;--y:35.4;--texto:40;--al:0.6669"><a href="#">
+    <div class="conjunto"><div class="marco"><img src="../fotos/f03-entera.webp" alt="Mujer de frente con sombra lila metalizada, ondas negras y abrigo negro, sobre fondo gris"><i class="linea"></i><i class="anillo"></i></div><i class="baja cel"></i>
+    <div class="fuera"><h3><span class="tono" style="--t:#b6b1bf"></span>Lila, luz de estudio</h3></div></div>
+    <p class="pie">Pelo: @mauromaxdebrito, a verificar</p></a>
+  </article>
+  <article class="obra izq" style="--an:29;--desde:71;--sube:-20;--x:31;--y:71.6;--texto:37;--al:1.3343"><a href="#">
+    <div class="conjunto"><div class="marco"><img src="../fotos/f06-entera.webp" alt="Mujer con brushing cobrizo y buzo marrón, frente a un espejo con luz"><i class="linea"></i><i class="anillo"></i></div><i class="baja cel"></i>
+    <div class="fuera"><h3><span class="tono" style="--t:#7f5a3d"></span>Cobrizo, frente al espejo</h3></div></div>
+    <p class="pie">Pelo: falta el crédito</p></a>
+  </article>
+  <article class="obra der" style="--an:30;--desde:5;--sube:-7.4;--x:53.8;--y:31.6;--texto:33;--al:1.3333"><a href="#">
+    <div class="conjunto"><div class="marco"><img src="../fotos/f02-entera.webp" alt="Mujer de blazer gris sonríe, con brillo en los labios"><i class="linea"></i><i class="anillo"></i></div><i class="baja cel"></i>
+    <div class="fuera"><h3><span class="tono" style="--t:#b05457"></span>Labio con brillo</h3></div></div>
+    </a>
+  </article>
+  <article class="obra izq" style="--an:31;--desde:66;--sube:-22;--x:33;--y:27.6;--texto:28;--al:1.3333"><a href="#">
+    <div class="conjunto"><div class="marco"><img src="../fotos/f10-entera.webp" alt="Mujer con delineado en punta y cejas marcadas se perfila los labios frente a un espejo de mano"><i class="linea"></i><i class="anillo"></i></div><i class="baja cel"></i>
+    <div class="fuera"><h3><span class="tono" style="--t:#493733"></span>Delineado y lápiz</h3></div></div>
+    </a>
+  </article>
+</section>
+
+<article class="ficha" id="ficha">
+  <h2>Piel, luz de ventana</h2>
+  <figure class="anotada">
+    <img src="../fotos/f04-busto.webp" alt="Mujer de pelo castaño largo y musculosa negra mira hacia un ventanal">
+    <p class="nota i" style="--x:36;--y:23.7"><span><b class="tono" style="--t:#49312b"></b>Ceja definida, con el pelo a la vista</span><i class="fin no-cel"></i></p>
+    <p class="nota i" style="--x:41;--y:32.6"><span><b class="tono" style="--t:#e59b8a"></b>Brillo en el pómulo</span><i class="fin no-cel"></i></p>
+    <p class="nota i" style="--x:22;--y:77;--trazo:dashed;--sombra:transparent"><span><b class="tono" style="--t:#6a4f43"></b>Ondas sueltas en las puntas</span><i class="fin no-cel"></i></p>
+    <p class="nota d" style="--x:60.4;--y:26.9"><span><b class="tono" style="--t:#935b4a"></b>Párpado limpio, delineado corto</span><i class="fin no-cel"></i></p>
+    <p class="nota d" style="--x:54.6;--y:39.6"><span><b class="tono" style="--t:#b25758"></b>Labio rosado, satinado</span><i class="fin no-cel"></i></p>
+  </figure>
+  <dl class="quien">
+    <div><dt><i></i>Makeup</dt><dd>Jenny Rojas</dd></div>
+    <div><dt><i style="--trazo:dashed"></i>Pelo</dt><dd>@celerobledo.hs <small>a verificar</small></dd></div>
+    <div><dt>En la foto</dt><dd>Caro Calvagni <small>a verificar</small></dd></div>
+    <div><dt>Fotografía</dt><dd>Falta el crédito</dd></div>
+  </dl>
+</article>
+
+<section class="oficio" id="oficio">
+  <div class="medido"><img src="../fotos/f03-mirada.webp" alt="Primer plano de las cejas y los ojos, con tres líneas de medición a cada lado">
+    <svg viewBox="0 0 1600 470" aria-hidden="true">
+      <path d="M751 365L747 178M751 365L653 140M751 365L608 168M850 362L855 178M850 362L958 140M850 362L1001 165"/>
+      <circle cx="747" cy="178" r="6"/><circle cx="653" cy="140" r="6"/><circle cx="608" cy="168" r="6"/><circle cx="855" cy="178" r="6"/><circle cx="958" cy="140" r="6"/><circle cx="1001" cy="165" r="6"/>
+    </svg></div>
+  <div class="texto"><h2>Brows</h2><p>Dónde empieza, dónde sube y dónde termina: tres puntos que se miden en cada cara.</p><p><a href="#consulta">Consultar por brows</a></p></div>
+</section>
+
+<section class="consulta" id="consulta" aria-label="Consulta">
+  <form>
+    <p class="frase">Hola Jenny, soy <input aria-label="Tu nombre" placeholder="tu nombre" style="width:7.2em">. Busco <input aria-label="Qué buscás" value="makeup y brows" style="width:7em"> para el <input aria-label="Fecha" placeholder="día y mes" style="width:5em">, en <input aria-label="Lugar" placeholder="barrio o ciudad" style="width:7em">.</p>
+    <div class="enviar"><button class="boton" type="button">Mandar por WhatsApp</button><p>Así me llega tu mensaje. Lo podés cambiar antes de mandarlo.</p></div>
+  </form>
+</section>
+</main>
+</body></html>

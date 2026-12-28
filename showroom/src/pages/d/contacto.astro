@@ -1,0 +1,24 @@
+---
+import { mensajeGeneral, paginas, rutas } from '@base/contenido';
+import Cabecera from '../../propuestas/d/Cabecera.astro';
+import Cierre from '../../propuestas/d/Cierre.astro';
+import Marco from '../../propuestas/d/Marco.astro';
+import { escalera } from '../../propuestas/d/tono';
+import '../../propuestas/d/contacto.css';
+const { fields, seo } = paginas.contacto;
+const r = rutas('d');
+---
+<Marco titulo={seo.title} descripcion={seo.description} color={escalera('#acc3cb')} pagina="contacto" fija="nada">
+  <div class="contacto">
+    <Cabecera actual="Contacto" />
+    <div id="contenido">
+      <Cierre pagina="contacto" titulo={fields.titulo} texto={fields.bajada} nivel="h1">
+        <ul class="puertas">
+          <li><a class="enlace" href={r.contacto} data-wa={mensajeGeneral('contacto')}>Escribirle directo</a></li>
+          <li><a class="enlace" href={r.instagram}>Instagram</a></li>
+          <li><a class="enlace" href={`${r.producciones}#pedido`}>Pedido para una producción</a></li>
+        </ul>
+      </Cierre>
+    </div>
+  </div>
+</Marco>

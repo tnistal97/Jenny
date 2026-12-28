@@ -1,0 +1,41 @@
+---
+// Sin retrato: no hay ninguna foto confirmada de Jenny. La página es su firma, que cuelga del borde de la ventana.
+import { FALTA_JENNY, mensajeGeneral, paginas, parrafos } from '@base/contenido';
+import Firma from '../../propuestas/c/Firma.astro';
+import Marco from '../../propuestas/c/Marco.astro';
+import Mensaje from '../../propuestas/c/Mensaje.astro';
+import { r } from '../../propuestas/c/navegacion';
+const { fields, seo } = paginas['sobre-jenny'];
+---
+<Marco titulo={seo.title} descripcion={seo.description} pagina="sobre-jenny" clase="de-firma">
+  <h1 class="gran-firma"><span class="oculto">{fields.titulo}</span><Firma asta={1.8} /></h1>
+  <div class="sobre">
+    <div class="sobre-texto prosa">{parrafos(fields.texto).map((p) => <p>{p}</p>)}</div>
+    <aside class="falta">
+      <p><strong>Nota para Jenny</strong></p>
+      <p>{FALTA_JENNY}</p>
+    </aside>
+    <p class="sobre-salidas"><a class="enlace" href={r.portfolio}>Ver los trabajos</a><a class="enlace" href={r.producciones}>Para una producción</a></p>
+  </div>
+  <Mensaje mensaje={mensajeGeneral('sobre-jenny')} />
+</Marco>
+
+<style>
+  .gran-firma { max-width: 100rem; padding: 0 calc(var(--margen) * .8); }
+  .gran-firma :global(.firma) { width: 100%; }
+  .sobre { display: grid; gap: 2.5rem; padding: 2.5rem var(--margen) 0; }
+  .sobre-texto { max-width: 27em; font-size: 1.5rem; line-height: 1.4; }
+  /* Lo que falta va con línea cortada: todavía no lo dijo ella. */
+  .falta { align-self: start; max-width: 24em; padding: 1.25rem 0; border-block: var(--trazo) solid; border-image: repeating-linear-gradient(90deg, var(--tinta) 0 6px, transparent 6px 10.5px) 1; }
+  .falta p + p { margin-top: .25rem; font-style: italic; }
+  .sobre-salidas { display: flex; flex-wrap: wrap; gap: .5rem 2.5rem; }
+  .sobre-salidas a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  :global(.de-firma .cabeza) { position: absolute; inset: 0 0 auto; z-index: 1; }
+  :global(.de-firma .cabeza-firma) { visibility: hidden; }
+  :global(.de-firma .pie-marca) { visibility: hidden; }
+  @media (max-width: 61.99rem) { :global(.de-firma .cabeza) { justify-content: flex-end; } }
+  @media (min-width: 62rem) {
+    .sobre { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); padding-top: 1rem; padding-left: calc(var(--margen) + min(9.5cqw, 9.5rem)); }
+    .sobre-salidas { grid-column: 1; }
+  }
+</style>

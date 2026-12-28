@@ -1,0 +1,14 @@
+---
+// Igual que FotoVisor.astro del kit, para fotos dentro de una fila que se desliza: se cargan de entrada, porque el
+// navegador no adelanta las diferidas que están fuera del ancho y al deslizar aparecería un hueco. Sin `data-srcset`:
+// con él, el visor estira los recortes chicos hasta el ancho de la pantalla; así se ven a su tamaño real.
+import { srcFoto, vista } from '@base/contenido';
+import Encuadre from './Encuadre.astro';
+interface Props { id: string; encuadre: string; sizes: string; serie: string; epigrafe: string; credito: string }
+const { id, encuadre, sizes, serie, epigrafe, credito } = Astro.props;
+const v = vista(id, encuadre), mayor = v.tamanos.at(-1)!;
+---
+<a class="foto-visor" href={srcFoto(mayor.archivos.webp)} data-visor={serie} data-ancho={mayor.ancho} data-alto={mayor.alto} data-alt={v.alt} data-epigrafe={epigrafe} data-credito={credito}>
+  <Encuadre id={id} grande={encuadre} sizes={sizes} enFila />
+  <span class="oculto">Ver a pantalla completa</span>
+</a>

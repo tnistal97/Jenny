@@ -1,0 +1,38 @@
+---
+// El título a los dos lados de la cara, colgado a la altura de las cejas: «maquillaje» de un lado, «para producciones» del
+// otro. La misma foto y las mismas cuentas que Apertura.astro.
+import { paginas, rutas, trabajo } from '@base/contenido';
+import Encuadre from './Encuadre.astro';
+const titulo = paginas.producciones.fields.titulo, t = trabajo('sombra-lila-metalizada'), r = rutas('a');
+const [primera, ...resto] = titulo.split(' ');
+const j = primera!.lastIndexOf('j');
+---
+<div class="cabeza">
+  <h1 class="d">
+    <span class="oculto">{titulo}</span>
+    <span class="uno" aria-hidden="true">{primera!.slice(0, j)}<span class="jota">j</span>{primera!.slice(j + 1)}</span>
+    <span class="dos" aria-hidden="true">{resto.join(' ')}</span>
+  </h1>
+  <div class="foto"><Encuadre id="f03" grande="panoramica" movil="tapa-vertical" sizes="100vw" prioridad /></div>
+  <p><a href={r.trabajo(t.slug)}>{t.titulo}</a>. Maquillaje: Jenny Rojas. {t.aclaracion}</p>
+</div>
+
+<style>
+  .cabeza { position: relative; }
+  .foto :global(img) { width: 100%; }
+  p { padding: 0.75rem var(--margen) 0; font-size: var(--t-nota); line-height: 1.4; }
+  p a { text-underline-offset: 0.25em; }
+  .uno, .dos { display: block; }
+  @media (max-width: 899.98px) {
+    h1 { position: relative; isolation: isolate; padding: 0.5rem var(--margen) 1.25rem; font-size: var(--t-titulo); line-height: 0.98; }
+    .dos { font-size: 0.72em; }
+  }
+  @media (min-width: 900px) {
+    /* «maquillaje» termina justo donde empieza el pelo: su cola llega y la línea sigue del otro lado, desde la misma jota. */
+    .uno, .dos { position: absolute; z-index: 1; top: calc(17.7vw - 0.148em); }
+    .uno { left: var(--margen); font-size: 8.1vw; }
+    .uno .jota::after { display: none; }
+    .uno .jota::before { content: ''; position: absolute; left: calc(64.8vw - var(--margen) - 3.23em); top: calc(0.369em - 0.5px); width: 40vw; height: 1px; background: currentColor; }
+    .dos { left: 69.5vw; right: var(--margen); font-size: 5.4vw; }
+  }
+</style>

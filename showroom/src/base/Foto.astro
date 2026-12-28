@@ -1,0 +1,38 @@
+---
+// Una foto con todos sus tamaños. No recorta por CSS salvo que se pida `cubrir`: los encuadres ya vienen hechos.
+import { anchoLegible, foto, srcFoto, vista } from './contenido';
+
+interface Props {
+  id: string;
+  /** Encuadre: 'completa', 'retrato', 'cara', 'ojos'… Ver contenido/fotos/catalogo.json */
+  vista?: string;
+  /** Ancho que ocupa en pantalla, para que el navegador elija el archivo justo. */
+  sizes: string;
+  /** Solo para la foto principal de la primera pantalla. */
+  prioridad?: boolean;
+  /** Llena su contenedor (object-fit: cover) alrededor del punto de interés. */
+  cubrir?: boolean;
+  /** Vacío si la foto es decorativa o ya está descripta al lado. */
+  alt?: string;
+  class?: string;
+}
+const { id, vista: cual = 'completa', sizes, prioridad = false, cubrir = false, alt, class: clase } = Astro.props;
+const v = vista(id, cual);
+const { foco } = foto(id);
+const mayor = v.tamanos.at(-1)!;
+const estilo = [`background-color:${v.color}`, ...(cubrir ? ['width:100%', 'height:100%', 'object-fit:cover', cual === 'completa' ? `object-position:${foco.x}% ${foco.y}%` : ''] : [])].filter(Boolean).join(';');
+---
+<img
+  src={srcFoto(mayor.archivos.webp)}
+  srcset={v.tamanos.map((t) => `${srcFoto(t.archivos.webp)} ${t.ancho}w`).join(', ')}
+  sizes={sizes}
+  width={mayor.ancho}
+  height={mayor.alto}
+  alt={alt ?? v.alt}
+  loading={prioridad ? 'eager' : 'lazy'}
+  fetchpriority={prioridad ? 'high' : undefined}
+  decoding={prioridad ? 'sync' : 'async'}
+  class:list={['foto', clase]}
+  style={estilo}
+  data-hasta={anchoLegible(id, cual)}
+/>

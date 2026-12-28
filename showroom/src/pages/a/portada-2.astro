@@ -1,0 +1,10 @@
+---
+// La otra portada: F03 con el nombre a los costados de la cara. Sin enlace; se compara con la del inicio.
+import { paginas } from '@base/contenido';
+import Marco from '../../propuestas/a/Marco.astro';
+import PortadaCara from '../../propuestas/a/PortadaCara.astro';
+const p = paginas.inicio;
+---
+<Marco titulo={p.seo.title} descripcion={p.seo.description} portada>
+  <PortadaCara />
+</Marco>

@@ -1,0 +1,96 @@
+---
+// La consulta es una frase para completar: el mensaje que le llega a Jenny, escrito con sus huecos. Los nombres de los
+// campos son los de Consulta.astro, así que se arma y se manda igual. Nada es obligatorio.
+import SinJavaScript from '@base/SinJavaScript.astro';
+import { ESCRIBIR } from './navegacion';
+interface Props { pagina: string; servicio?: string; id?: string; titulo: string; bajada?: string; nivel?: 'h1' | 'h2'; class?: string }
+const { pagina, servicio = '', id = 'consulta', titulo, bajada, nivel: Titulo = 'h2', class: clase } = Astro.props;
+const opciones = ['Maquillaje', 'Peinado', 'Cejas'];
+---
+<form class:list={['frase', clase]} id={id} data-form="consulta" data-pagina={pagina} data-contacto method="dialog" novalidate>
+  <div class="frase-titulo">
+    <Titulo>{titulo}</Titulo>
+    {bajada && <p>{bajada}</p>}
+  </div>
+  <p class="frase-texto">
+    <span>Hola Jenny, soy <label class="hueco nombre"><span class="oculto">Tu nombre</span><input name="nombre" type="text" placeholder="tu nombre" maxlength="60" autocomplete="given-name" /></label>.</span>
+    <span>Te consulto por<span role="group" aria-label="¿Qué necesitás? Podés marcar más de una, o ninguna si todavía no sabés.">{opciones.map((o) => <Fragment>{' '}<label class="elige"><input type="checkbox" name="servicio" value={o} checked={o.toLowerCase() === servicio.toLowerCase()} /><span>{o.toLowerCase()}</span></label></Fragment>)}</span></span>
+    <span><span class="tramo">para el <label class="hueco dia"><span class="oculto">¿Para cuándo? Si todavía no hay fecha, dejalo vacío.</span><input name="fecha" type="date" aria-describedby={`${id}-aviso`} /><span class="pista" aria-hidden="true">día y mes</span></label>,</span>{' '}
+    <span class="tramo">en <label class="hueco zona"><span class="oculto">¿En qué zona sería? Barrio o localidad, sin la dirección.</span><input name="zona" type="text" placeholder="barrio o localidad" maxlength="80" autocomplete="off" /></label>.</span></span>
+    <label class="hueco detalle"><span class="oculto">¿Algo más? A qué hora tiene que estar terminado, cuántas personas son o una referencia que te guste.</span><textarea name="detalle" rows="1" maxlength="500" placeholder="La hora, cuántas son, una referencia…"></textarea></label>
+    <span class="frase-cierre">¿Cómo trabajás y cuánto sale?</span>
+  </p>
+  <p class="aviso" id={`${id}-aviso`} role="status"></p>
+  <SinJavaScript />
+  <div class="frase-pie">
+    <button type="submit" class="boton">{ESCRIBIR}</button>
+    <p class="menor">Lo que quede vacío no aparece. Se abre el chat con el mensaje escrito y lo podés cambiar antes de enviarlo.</p>
+  </div>
+</form>
+
+<script>
+  // Dos detalles que el navegador no resuelve solo: un campo de fecha vacío no se entiende dentro de una frase, y la
+  // última pregunta del mensaje depende de si hay fecha. Sin esto, el campo muestra el formato del sistema.
+  for (const form of document.querySelectorAll<HTMLFormElement>('.frase')) {
+    const fecha = form.querySelector<HTMLInputElement>('[name="fecha"]')!;
+    const cierre = form.querySelector('.frase-cierre')!;
+    const pintar = () => {
+      fecha.closest('.dia')!.classList.toggle('vacio', !fecha.value);
+      cierre.textContent = fecha.value ? '¿Podés ese día?' : '¿Cómo trabajás y cuánto sale?';
+    };
+    fecha.addEventListener('input', pintar);
+    fecha.addEventListener('change', pintar);
+    fecha.addEventListener('click', () => { try { fecha.showPicker(); } catch { /* se escribe a mano */ } });
+    addEventListener('pageshow', pintar);
+    pintar();
+  }
+</script>
+
+<style>
+  .frase { padding: clamp(3.5rem, 7vw, 6.5rem) var(--margen); background: var(--espejo-hondo); }
+  .frase-titulo { display: grid; gap: .5rem; }
+  .frase-titulo :global(:is(h1, h2)) { font-size: var(--t-nombre); }
+  .frase-texto > span { display: block; }
+  .frase-texto { max-width: 25em; margin-top: 1.5rem; font-size: var(--t-frase); font-weight: 300; line-height: 1.62; letter-spacing: -.008em; text-wrap: wrap; }
+
+  .hueco { position: relative; display: inline-block; max-width: 100%; }
+  .hueco input, .hueco textarea {
+    display: inline-block; max-width: 100%; height: 1.42em; margin: 0; padding: 0 .12em; border: 0; border-bottom: 2px solid var(--tinta); border-radius: 0; background: none;
+    font: italic 400 .94em / 1.3 var(--letra); letter-spacing: 0; color: var(--tinta); vertical-align: baseline; appearance: none; field-sizing: content;
+  }
+  .hueco ::placeholder, .pista { color: var(--tinta-media); opacity: 1; }
+  .hueco :is(input, textarea):focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  .nombre input { width: 6em; }
+  .zona input { width: 9em; }
+  .dia input { width: 5.9em; text-align: left; }
+  .dia input::-webkit-date-and-time-value { text-align: left; }
+  @supports (field-sizing: content) { .nombre input { width: auto; min-width: 4.5em; } .zona input { width: auto; min-width: 7.8em; } }
+  .detalle { display: block; }
+  .detalle textarea { display: block; width: 100%; height: auto; min-height: 1.42em; resize: none; overflow: hidden; }
+  .pista { position: absolute; left: .12em; bottom: .1em; font: italic 400 .94em / 1.42 var(--letra); letter-spacing: 0; pointer-events: none; }
+  .vacio:not(:focus-within) input { color: transparent; }
+  /* Todo el campo abre el calendario: el ícono sobra dentro de una frase. */
+  :global(html.js) .dia input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .dia:not(.vacio) .pista, .dia:focus-within .pista { display: none; }
+  :global(html:not(.js)) .pista { display: none; }
+  :global(html:not(.js)) .dia input { width: 8em; }
+
+  /* Las opciones son palabras de la frase. Llevan cuadrado y no anillo: se puede marcar más de una. */
+  .elige { display: inline-flex; align-items: baseline; gap: .2em; margin-left: .22em; cursor: pointer; }
+  .elige input { flex: none; align-self: center; width: max(1.125rem, .5em); height: max(1.125rem, .5em); margin: .08em 0 0; border: 2px solid var(--tinta); border-radius: 0; background: none; appearance: none; cursor: pointer; }
+  .elige input:checked { background: var(--tilde); }
+  .elige span { border-bottom: 2px solid transparent; font-style: italic; font-weight: 400; line-height: 1.25; }
+  .elige:hover span { border-color: rgb(19 19 21 / .35); }
+  .elige input:checked + span { border-color: var(--tinta); }
+  .elige input:focus-visible { outline-offset: 4px; }
+
+  .aviso { margin-top: 1rem; font-weight: 600; }
+  .frase-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2.25rem; }
+  .frase-pie .menor { max-width: 27em; }
+  @media (max-width: 40.99rem) {
+    .frase-texto { line-height: 1.66; }
+    .elige { margin: 0 .35em 0 0; }
+    .tramo { display: block; white-space: nowrap; }
+    .frase-pie .boton { width: 100%; }
+  }
+</style>

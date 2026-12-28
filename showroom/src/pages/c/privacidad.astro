@@ -1,0 +1,20 @@
+---
+import { paginas, parrafos } from '@base/contenido';
+import Marco from '../../propuestas/c/Marco.astro';
+const { fields, seo } = paginas.privacidad;
+/** Cada párrafo empieza con su tema, hasta el primer punto. */
+const temas = parrafos(fields.texto).map((p) => { const i = p.indexOf('. ') + 1; return { tema: p.slice(0, i), texto: p.slice(i) }; });
+---
+<Marco titulo={seo.title} descripcion={seo.description} pagina="privacidad">
+  <div class="privacidad">
+    <h1 class="titulo">{fields.titulo}</h1>
+    <div class="prosa">{temas.map((t) => <p><strong>{t.tema}</strong>{t.texto}</p>)}</div>
+  </div>
+</Marco>
+
+<style>
+  .privacidad { display: grid; gap: 2rem; padding: .5rem var(--margen) 0; }
+  .prosa { max-width: 32em; }
+  .prosa > * + * { margin-top: 1.35em; }
+  @media (min-width: 62rem) { .privacidad { grid-template-columns: 5fr 7fr; } .prosa { padding-top: 1.5rem; } }
+</style>

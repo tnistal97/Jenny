@@ -1,0 +1,16 @@
+---
+// La firma colgada del borde de arriba: el asta de la jota entra desde afuera, como el pincel en la portada.
+import { colgada, colgadaChica } from './firma';
+interface Props {
+  /** Cuánto asta se ve, en alturas de letra sobre la línea de base. */
+  asta?: number;
+  /** Trazo más firme para tamaños chicos. */
+  chica?: boolean;
+  class?: string;
+}
+const { asta = 1.45, chica = false, class: clase } = Astro.props;
+const d = chica ? colgadaChica : colgada;
+const [izq, , der, abajo] = d.caja as [number, number, number, number];
+const sube = Math.round(asta * 500);
+---
+<svg class:list={['firma', clase]} viewBox={`${izq} ${-sube} ${der - izq} ${sube + abajo}`} aria-hidden="true" fill="currentColor"><path d={d.asta} /><path d={d.resto} /></svg>

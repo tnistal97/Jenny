@@ -1,0 +1,71 @@
+---
+import { paginas, preguntas, rutas, servicios } from '@base/contenido';
+import Cierre from '../../propuestas/b/Cierre.astro';
+import Cuadro from '../../propuestas/b/Cuadro.astro';
+import { topeDe } from '../../propuestas/b/fila';
+import Marco from '../../propuestas/b/Marco.astro';
+import { deInicio, filasDe } from '../../propuestas/b/montaje';
+import Palabra from '../../propuestas/b/Palabra.astro';
+import Portada from '../../propuestas/b/Portada.astro';
+import Reparto from '../../propuestas/b/Reparto.astro';
+import Tablero from '../../propuestas/b/Tablero.astro';
+const p = paginas.inicio;
+const f = p.fields;
+const r = rutas('b');
+const enlace = (key: string) => (key === 'maquillaje' ? r.servicio('maquillaje') : `${r.servicio('maquillaje')}#${key}`);
+---
+<Marco titulo={p.seo.title} descripcion={p.seo.description} pagina="inicio" conPortada>
+  <Portada />
+
+  <section class="inicio-trabajos" aria-labelledby="t-trabajos">
+    <h2 class="oculto" id="t-trabajos">{f.trabajosTitulo}</h2>
+    <Tablero filas={filasDe(deInicio)} />
+    <a class="boton alta" href={r.portfolio}>Todos los trabajos</a>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-cerca">
+    <div class="encabezado">
+      <h2 class="alta" id="t-cerca">{f.filosofiaTitulo}</h2>
+      <p>{f.filosofia}</p>
+    </div>
+    <Reparto pagina="inicio" />
+  </section>
+
+  <section class="para-vos" aria-labelledby="t-vos">
+    <div class="vos-fila" style={`--tope:${Math.floor(topeDe('f02', 'tapa-horizontal') / 1.5)}px`}>
+      <div class="vos-foto"><Cuadro foto="f02" ancho="tapa-horizontal" celular="tapa-vertical" sizes="62vw" sizesCelular="48vw" /></div>
+      <h2 class="vos-titulo" id="t-vos"><span class="vos-nexo">para</span> <Palabra texto="Vos" /></h2>
+    </div>
+    <div class="servicios">
+      {servicios.map((s) => (
+        <div>
+          <h3><a class="alta" href={enlace(s.key)}>{s.name}</a></h3>
+          <p>{s.lead}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="papel de-produccion" aria-labelledby="t-produccion">
+    <h2 class="oculto" id="t-produccion">{f.produccionesTitulo}</h2>
+    <div class="produccion-fila">
+      <p class="produccion-titulo" aria-hidden="true"><span>para una</span><Palabra texto="Producción" /></p>
+      <div class="produccion-texto">
+        <p class="bajada">{f.producciones}</p>
+        <a class="boton alta con-tilde" href={`${r.producciones}#pedido`}>{paginas.producciones.fields.pedidoTitulo}</a>
+      </div>
+    </div>
+    <p class="oculto">Lo que se pide:</p>
+    <ul class="casilleros">
+      {['Tipo de producción', '¿Qué necesitás?', 'Fecha', 'Tu nombre', 'Email o WhatsApp'].map((x) => <li>{x}</li>)}
+    </ul>
+    <p class="casilleros-pie">{paginas.producciones.fields.pedido}</p>
+  </section>
+
+  <section class="seccion preguntas" aria-labelledby="t-preguntas">
+    <h2 class="alta" id="t-preguntas">{paginas.preguntas.fields.titulo}</h2>
+    <dl>{preguntas.map((q) => <div><dt>{q.question}</dt><dd>{q.answer}</dd></div>)}</dl>
+  </section>
+
+  <Cierre pagina="inicio" />
+</Marco>

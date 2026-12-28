@@ -1,0 +1,13 @@
+---
+// Una foto con un encuadre para pantallas anchas y otro para el celular. El navegador baja uno solo.
+import { anchoLegible, srcFoto, vista } from '@base/contenido';
+interface Props { id: string; ancho: string; angosto: string; sizes: string; class?: string; prioridad?: boolean }
+const { id, ancho, angosto, sizes, class: clase, prioridad = false } = Astro.props;
+const [a, b] = [vista(id, ancho), vista(id, angosto)];
+const lista = (v: typeof a) => v.tamanos.map((t) => `${srcFoto(t.archivos.webp)} ${t.ancho}w`).join(', ');
+const [mayorA, mayorB] = [a.tamanos.at(-1)!, b.tamanos.at(-1)!];
+---
+<picture>
+  <source media="(min-width: 48rem)" srcset={lista(a)} sizes={sizes} width={mayorA.ancho} height={mayorA.alto} />
+  <img src={srcFoto(mayorB.archivos.webp)} srcset={lista(b)} sizes={sizes} width={mayorB.ancho} height={mayorB.alto} alt={b.alt} loading={prioridad ? 'eager' : 'lazy'} fetchpriority={prioridad ? 'high' : undefined} decoding="async" class:list={['foto', clase]} style={`background-color:${b.color}`} data-hasta={Math.max(anchoLegible(id, ancho), anchoLegible(id, angosto))} />
+</picture>

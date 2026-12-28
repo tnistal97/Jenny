@@ -1,0 +1,20 @@
+.servicios-lista { color: var(--tinta); }
+.servicios-lista li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0.375rem 1rem; padding: 0.875rem var(--margen) 1.125rem; overflow: hidden; }
+.servicios-lista p { grid-column: 1 / -1; grid-row: 2; }
+.servicios-lista li:nth-child(1) { background: var(--d2); } .servicios-lista li:nth-child(2) { background: var(--d3); } .servicios-lista li:nth-child(3) { background: var(--d4); } .servicios-lista li:nth-child(4) { background: var(--dia); }
+.servicios-lista h3 { font-size: clamp(2.125rem, 10.5vw, 2.75rem); line-height: 1; }
+.servicios-lista a { text-decoration: none; }
+.servicios-lista a::after { content: ''; position: absolute; inset: 0; z-index: 2; }
+.servicios-lista a:focus-visible { outline: none; }
+.servicios-lista li:has(a:focus-visible) { outline: 4px solid var(--tinta); outline-offset: -4px; }
+.servicios-accion { font-weight: 500; }
+/* Al pasar, la luz entra desde el borde, sin llegar al texto. */
+.servicios-luz { position: absolute; inset: 0 0 0 auto; width: min(6.4vw, 7.5rem); background: linear-gradient(to left, var(--d1) var(--f1), rgb(252 253 253 / .6) 0 var(--f2), rgb(252 253 253 / .28) 0); --f1: 14.93%; --f2: 44.78%; clip-path: inset(0 0 0 100%); transition: clip-path 500ms var(--curva); }
+.servicios-lista li:is(:hover, :focus-within) .servicios-luz { clip-path: inset(0); }
+@media (min-width: 64rem) {
+  .servicios-lista h3 { font-size: clamp(3.75rem, 6vw, 6.75rem); }
+  .servicios-lista li { grid-template-columns: 7fr 4fr 2.4fr; align-items: center; column-gap: 2.5rem; min-height: 11.5vw; padding-block: 1.5rem; }
+  .servicios-lista p { grid-column: 2; grid-row: 1; }
+  .servicios-accion .solo-ancho { display: inline; }
+  .servicios-accion { justify-self: start; position: relative; z-index: 1; }
+}

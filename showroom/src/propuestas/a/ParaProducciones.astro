@@ -1,0 +1,37 @@
+---
+// Una franja a todo el ancho (F04 tiene resolución de sobra) y, debajo, la entrada para marcas y equipos.
+import { paginas, rutas, trabajo } from '@base/contenido';
+import Encuadre from './Encuadre.astro';
+import Titulo from './Titulo.astro';
+const p = paginas.inicio.fields, r = rutas('a'), t = trabajo('piel-satinada');
+---
+<section class="producciones">
+  <figure>
+    <div class="ventana"><Encuadre id="f04" grande="horizontal" movil="tapa-horizontal" sizes="100vw" /></div>
+    <figcaption><p><a href={r.trabajo(t.slug)}>{t.titulo}</a>. Maquillaje: Jenny Rojas. {t.aclaracion}</p></figcaption>
+  </figure>
+  <div class="texto">
+    <h2 class="d"><Titulo texto={p.produccionesTitulo} /></h2>
+    <div>
+      <p>{p.producciones}</p>
+      <a class="boton" href={`${r.producciones}#pedido`}>{paginas.producciones.fields.pedidoTitulo}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  figure { position: relative; }
+  .ventana { overflow: hidden; aspect-ratio: 2.7; }
+  figcaption a { text-underline-offset: 0.25em; }
+  figcaption a::after { content: ''; position: absolute; inset: 0; }
+  figure :global(img) { width: 100%; margin-top: -3.6%; }
+  figcaption { padding: 0.75rem var(--margen) 0; font-size: var(--t-nota); }
+  .texto { padding: clamp(2.5rem, 6vw, 7rem) var(--margen) 0; }
+  h2 { font-size: var(--t-frase); }
+  .texto p { margin: 1rem 0 1.75rem; font-size: var(--t-bajada); line-height: 1.4; max-width: 25em; }
+  @media (max-width: 899.98px) { .ventana { aspect-ratio: 1.55; } figure :global(img) { margin-top: 0; } }
+  @media (min-width: 900px) {
+    .texto { display: grid; grid-template-columns: 7fr 5fr; column-gap: var(--calle); }
+    .texto p { margin-top: 0.25rem; }
+  }
+</style>

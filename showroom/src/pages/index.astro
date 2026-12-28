@@ -1,0 +1,94 @@
+---
+import '../base/base.css';
+import '../showroom/showroom.css';
+import { existsSync } from 'node:fs';
+import { paginas, pantallas, propuestas } from '../showroom/catalogo';
+import Evaluacion from '../showroom/Evaluacion.astro';
+// Dónde está la copia navegable del sitio terminado, si se publica junto con el showroom: SITIO=sitio/index.html npm run build
+const sitio = process.env.SITIO;
+const captura = (l: string, t: string) => (existsSync(`public/capturas/${l}-inicio-${t}.jpg`) ? `/capturas/${l}-inicio-${t}.jpg` : null);
+---
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Jenny Rojas · Cuatro propuestas</title>
+    <meta name="claude:search" content={`Showroom con cuatro propuestas de diseño para el sitio de una makeup, hair & brow artist de Buenos Aires. Se recorren en escritorio y celular, se comparan lado a lado y se lee la evaluación del equipo. Portfolio, propuestas web, comparador de diseños.${sitio ? " Incluye la copia navegable del sitio terminado." : ""}`} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="preload" as="font" type="font/woff2" href="/tipografias/instrument-sans-latin-wght-normal.woff2" crossorigin />
+  </head>
+  <body class="showroom" data-vista="portada">
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="sr-cabecera">
+      <a class="sr-marca" href="#portada" data-ir="portada">Jenny Rojas <span>Cuatro propuestas</span></a>
+      <nav aria-label="Showroom">
+        {sitio && <a href={sitio}>El sitio terminado</a>}
+        <a href="#portada" data-ir="portada">Propuestas</a>
+        <a href="#ver" data-ir="ver">Recorrer</a>
+        <a href="#comparar" data-ir="comparar">Comparar</a>
+        <a href="#evaluacion" data-ir="evaluacion">Evaluación</a>
+        <a href="#decision" data-ir="decision">Recomendación</a>
+      </nav>
+    </header>
+
+    <main id="contenido">
+      <section data-seccion="portada">
+        <div class="sr-entrada">
+          <h1>El mismo trabajo, contado de cuatro maneras</h1>
+          <p>Las cuatro usan las mismas fotos, los mismos textos y el mismo formulario. Lo que cambia es la idea. Entrá a cada una, mirala en el celular y después comparalas.</p>
+          {sitio && <p class="sr-acciones"><a class="sr-boton" href={sitio}>Ver el sitio terminado</a> Está hecho con la B, la que eligió el equipo.</p>}
+        </div>
+        <ol class="sr-propuestas">
+          {propuestas.map((p) => {
+            const [e, c] = [captura(p.letra, 'escritorio'), captura(p.letra, 'iphone')];
+            return (
+              <li style={`--fondo:${p.color};--tinta:${p.tinta}`}>
+                <a class="sr-capturas" href={`#ver-${p.letra}-inicio-escritorio`} data-ir="ver" data-letra={p.letra} aria-label={`Recorrer la propuesta ${p.letra.toUpperCase()}`}>
+                  {e && <img src={e} width="1440" height="900" alt={`Portada de la propuesta ${p.letra.toUpperCase()} en escritorio`} />}
+                  {c && <img class="sr-cel" src={c} width="780" height="1328" alt="" loading="lazy" />}
+                </a>
+                <div class="sr-datos">
+                  <p class="sr-pedido">{p.letra.toUpperCase()} · {p.pedido}</p>
+                  <h2>{p.nombre}</h2>
+                  <p>{p.idea}</p>
+                  <p class="sr-mirar"><strong>Qué mirar:</strong> {p.mirar}</p>
+                  <p class="sr-acciones">
+                    <a class="sr-boton" href={`#ver-${p.letra}-inicio-escritorio`} data-ir="ver" data-letra={p.letra} data-pantalla="escritorio">Ver en escritorio</a>
+                    <a class="sr-boton sr-boton-2" href={`#ver-${p.letra}-inicio-iphone`} data-ir="ver" data-letra={p.letra} data-pantalla="iphone">Ver en celular</a>
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+        <div class="sr-notas">
+          <h2>Antes de mirar</h2>
+          <ul>
+            <li><strong>Son maquetas navegables, no el sitio.</strong> Los formularios no envían nada y los botones de WhatsApp muestran el mensaje: todavía falta el número de Jenny.</li>
+            <li><strong>Falta el permiso escrito de cada persona y de quien sacó cada foto.</strong> Siete ya estaban en su web; la del pincel en los labios, nunca. Por eso ningún trabajo lleva nombres y esta página es privada.</li>
+            <li><strong>En celular se ve lo que de verdad entra al abrir la página</strong>, descontando las barras del navegador.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="visor" hidden aria-label="Visor de propuestas">
+        <form class="sr-controles">
+          <fieldset><legend>Propuesta</legend>
+            <div class="sr-letras">{propuestas.map((p) => <label title={p.nombre}><input type="radio" name="letra" value={p.letra} /><span>{p.letra.toUpperCase()}</span></label>)}</div>
+          </fieldset>
+          <label class="sr-campo">Página <select id="pagina">{paginas.map((p) => <option value={p.id}>{p.nombre}</option>)}</select></label>
+          <label class="sr-campo">Pantalla <select id="pantalla">{pantallas.map((p) => <option value={p.id}>{p.nombre}</option>)}</select></label>
+          <label class="sr-juntas"><input type="checkbox" id="juntas" checked /> Mover todas juntas</label>
+          <output id="escala"></output>
+        </form>
+        <div id="escenario"></div>
+      </section>
+
+      <Evaluacion sitio={sitio} />
+    </main>
+    <script>
+      import '../showroom/showroom';
+    </script>
+  </body>
+</html>

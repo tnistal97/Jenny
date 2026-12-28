@@ -1,0 +1,127 @@
+/* D · Luz en escalones. La forma de las franjas dice la luz; el color sale de la foto (ver luz.ts y tono.ts).
+   Reglas del sistema: ni una línea (se separa por escalones), Fahkwang 200 nunca por debajo de 30 px y un solo
+   gesto de movimiento: las franjas se abren. */
+@font-face { font-family: 'Fahkwang'; src: url('/tipografias/fahkwang-latin-200-normal.woff2') format('woff2'); font-weight: 200; font-display: swap; }
+@font-face { font-family: 'Fahkwang'; src: url('/tipografias/fahkwang-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Fahkwang'; src: url('/tipografias/fahkwang-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+/* Mientras carga: una letra del sistema, ensanchada para que los renglones corten en el mismo lugar. */
+@font-face { font-family: 'Fahkwang reserva'; src: local('Arial'), local('Roboto'), local('Helvetica'); size-adjust: 113%; ascent-override: 89%; descent-override: 26%; line-gap-override: 0%; }
+
+@property --f1 { syntax: '<percentage>'; inherits: true; initial-value: 14.93%; }
+@property --f2 { syntax: '<percentage>'; inherits: true; initial-value: 44.78%; }
+
+[data-propuesta='d'] {
+  --tinta: #0e161b;
+  --tinta-media: #2b3a43;
+  --claro: #f6f8f8;
+  /* La consulta es siempre de día: cuatro escalones, del blanco a la tinta. */
+  --d1: #fcfdfd; --d2: #eef3f4; --d3: #dde7ea; --d4: #cddbe0; --d5: #bfd1d7; --d6: #b5cad1; --dia: #acc3cb;
+
+  --t-pregunta: clamp(2.75rem, 5.5vw, 6.5rem);
+  --t-titulo: clamp(2.5rem, 5.1vw, 5.75rem);
+  --t-seccion: clamp(2.375rem, 4.2vw, 4.5rem);
+  --t-media: clamp(1.875rem, 2.5vw, 2.5rem);
+  --t-bajada: clamp(1.0625rem, 0.95rem + 0.36vw, 1.3125rem);
+  --t-texto: 1.0625rem;
+  --t-menor: 0.9375rem;
+
+  --margen: clamp(1.25rem, 0.4rem + 3.5vw, 4rem);
+  --e: clamp(0.875rem, 0.3rem + 1.95vw, 2.75rem);
+  --aire: clamp(4rem, 8.4vw, 8.5rem);
+
+  /* Valores de respaldo para navegadores sin @property. */
+  --f1: 14.93%; --f2: 44.78%;
+
+  --curva: cubic-bezier(.3, 0, .1, 1);
+  --lenta: 900ms;
+  --corta: 260ms;
+
+  --visor-fondo: var(--campo); --visor-tinta: var(--texto); --visor-tenue: var(--texto);
+  --claridad: #fcfdfd;
+  --hoja-fondo: var(--d1); --hoja-tinta: var(--tinta); --hoja-mensaje: var(--d3);
+}
+
+[data-propuesta='d'] body { background: var(--campo); color: var(--texto); font: 400 var(--t-texto)/1.55 'Fahkwang', 'Fahkwang reserva', Verdana, sans-serif; }
+[data-propuesta='d'] :is(h1, h2, h3) { font-weight: 200; line-height: 1.05; letter-spacing: -0.028em; }
+[data-propuesta='d'] :focus-visible { outline: 3px solid var(--texto); outline-offset: 3px; }
+[data-propuesta='d'] .saltar { background: var(--tinta); color: var(--claro); }
+/* Partes que no se separan: los renglones cortan por el sentido. */
+.junto { display: inline-block; }
+
+/* ── La luz ───────────────────────────────────────────────────────────────
+   Un elemento vacío pegado a la foto. --hacia es el lado contrario a la foto.
+   Las franjas miden 1, 2 y 3,7 partes. */
+.luz { display: block; min-width: 0; background: linear-gradient(var(--hacia, to left), var(--l1) var(--f1), var(--l2) 0 var(--f2), var(--l3) 0); transition: --f1 var(--lenta) var(--curva), --f2 var(--lenta) var(--curva); }
+.luz.luz-der { --hacia: to right; }
+/* Frente al espejo: va y vuelve. */
+.luz.luz-espejo { background: linear-gradient(to right, var(--l1) calc(var(--f1) * .7), var(--l2) 0 calc(var(--f2) * .7), var(--l3) 0 calc(100% - var(--f2) * .7), var(--l2) 0 calc(100% - var(--f1) * .7), var(--l1) 0); }
+/* Al entrar, la luz de la foto principal se abre una vez. Si la animación falla, ya está abierta. */
+.luz-entra { animation: abrir var(--lenta) var(--curva) backwards; }
+@keyframes abrir { from { --f1: 0%; --f2: 0%; } }
+a:is(:hover, :focus-visible) .luz { --f1: 30%; --f2: 64%; }
+
+/* Glifo: la misma forma, en chico. Sirve de clave en los índices y al lado de cada trabajo. */
+.glifo { flex: none; display: inline-block; width: 1.75rem; height: 1.25rem; background: linear-gradient(to right, var(--l1) 30%, var(--l2) 0 64%, var(--l3) 0); }
+.glifo[data-luz='flash'] { width: 2.25rem; background: linear-gradient(to right, var(--l3) 18%, var(--l2) 0 38%, #fff 0 62%, var(--l2) 0 82%, var(--l3) 0); }
+.glifo[data-luz='espejo'] { width: 2.25rem; background: linear-gradient(to right, var(--l1) 15%, var(--l2) 0 32%, var(--l3) 0 68%, var(--l2) 0 85%, var(--l1) 0); }
+.glifo[data-luz='noche'] { width: 2.25rem; background: linear-gradient(to right, var(--l1) 26%, var(--campo) 0); }
+
+/* ── Piezas ─────────────────────────────────────────────────────────────── */
+/* El botón suelta su propia luz, y al pasar se abre. */
+[data-propuesta='d'] .boton { display: inline-flex; align-items: center; min-height: 3.5rem; padding: 0.75rem 1.625rem; border: 0; border-radius: 0; background: var(--texto); color: var(--inverso); font: 500 var(--t-texto)/1.25 inherit; font-family: inherit; text-decoration: none; box-shadow: 8px 0 0 var(--l1), 22px 0 0 var(--l2), 44px 0 0 var(--l3); transition: box-shadow var(--corta) var(--curva); }
+[data-propuesta='d'] .boton:is(:hover, :focus-visible) { box-shadow: 18px 0 0 var(--l1), 42px 0 0 var(--l2), 76px 0 0 var(--l3); }
+/* Un enlace está iluminado: el texto va sobre la franja más clara. Sin subrayado, porque no hay líneas. */
+.enlace { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.875rem; background: var(--claridad); color: var(--tinta); text-decoration: none; box-shadow: 0 0 0 var(--l2), 0 0 0 var(--l3); transition: box-shadow var(--corta) var(--curva); }
+.enlace:is(:hover, :focus-visible) { box-shadow: 10px 0 0 var(--l2), 24px 0 0 var(--l3); }
+.texto > * + * { margin-top: 1em; }
+.texto { max-width: 36em; }
+.texto a:not([class]) { padding: 0.1em 0.3em; background: var(--l1); color: var(--tinta); text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* ── Cabecera, menú y pie ───────────────────────────────────────────────── */
+.cabecera { container-type: inline-size; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 2.25rem; padding: 1.5rem var(--margen) 0; }
+.cabecera .marca { display: flex; align-items: center; min-height: 2.75rem; }
+.cabecera .marca svg { width: clamp(9.5rem, 7.4rem + 8.6vw, 15.5rem); }
+.cabecera nav ul { position: relative; display: flex; flex-wrap: wrap; gap: 0 clamp(1.25rem, 1.95vw, 2.25rem); }
+.cabecera nav a { display: flex; align-items: center; min-height: 2.75rem; font-size: clamp(1rem, 1.18vw, 1.125rem); text-decoration: none; }
+.cabecera nav li a:is(:hover, [aria-current]) { background: var(--claridad); color: var(--tinta); box-shadow: -0.5rem 0 0 var(--claridad), 0.5rem 0 0 var(--claridad); }
+.cabecera nav .abre-menu { display: none; padding: 0 0.25rem 0 1rem; }
+/* Al lado de una foto el menú no entra en un renglón: Contacto sube al del nombre y termina donde termina el menú. */
+@container (max-width: 43.99rem) { .cabecera .secciones li:last-child { position: absolute; right: 0; bottom: calc(100% + 0.25rem); } }
+@media (max-width: 78.99rem) {
+  .cabecera { flex-wrap: nowrap; justify-content: space-between; padding-top: 0.25rem; }
+  .cabecera nav ul { display: none; }
+  .cabecera nav .abre-menu { display: flex; }
+}
+
+.menu { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--tinta); color: var(--tinta); }
+.menu[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.menu::backdrop { background: var(--tinta); }
+.menu-tope { display: flex; justify-content: space-between; align-items: center; padding: 0.25rem var(--margen); background: var(--dia); }
+.menu-tope svg { width: 9.5rem; }
+.menu-tope button { min-height: 2.75rem; padding: 0 0.25rem 0 1rem; border: 0; background: none; }
+/* Las secciones, apiladas de la más clara a la tinta. */
+.menu ul { display: grid; grid-auto-rows: 1fr; min-height: 0; overflow: auto; }
+.menu li { display: grid; min-height: 3.5rem; }
+.menu li a { display: flex; align-items: center; padding: 0.25rem var(--margen); font-weight: 200; font-size: clamp(1.875rem, 5.4vh, 2.75rem); line-height: 1.05; letter-spacing: -0.028em; text-decoration: none; }
+.menu li:nth-child(1) { background: var(--d1); } .menu li:nth-child(2) { background: var(--d2); } .menu li:nth-child(3) { background: var(--d3); } .menu li:nth-child(4) { background: var(--d4); } .menu li:nth-child(5) { background: var(--dia); }
+.menu li:last-child { background: var(--tinta); color: var(--claro); }
+.menu li a:is(:hover, :focus-visible) { box-shadow: inset 0.75rem 0 0 var(--tinta); }
+.menu li:last-child a:is(:hover, :focus-visible) { box-shadow: inset 0.75rem 0 0 var(--claro); }
+.menu li a:focus-visible, .menu-tope :focus-visible { outline: 3px solid currentColor; outline-offset: -6px; }
+
+.pie { display: grid; gap: 1.5rem; padding: clamp(2rem, 5vw, 5rem) var(--margen) 2.5rem; background: var(--dia); color: var(--tinta); --texto: var(--tinta); --l1: var(--d1); }
+.pie svg { width: clamp(11rem, 9rem + 8vw, 17rem); }
+.pie p { margin-top: 0.875rem; }
+.pie ul { display: flex; flex-wrap: wrap; gap: 0 2rem; }
+.pie ul a { display: flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+.pie ul a:hover { background: var(--d1); box-shadow: -0.5rem 0 0 var(--d1), 0.5rem 0 0 var(--d1); }
+@media (min-width: 64rem) { .pie { grid-template-columns: 1fr auto; align-items: end; } }
+@media (max-width: 47.99rem) { .pie { padding-bottom: 4.625rem; } }
+
+/* La hoja que muestra el mensaje también suelta su luz. */
+[data-propuesta='d'] .hoja { width: min(34rem, calc(100vw - 2.5rem)); padding: 1.75rem; line-height: 1.5; box-shadow: 0.75rem 0 0 var(--d3), 2rem 0 0 var(--d5); --texto: var(--tinta); --inverso: var(--claro); --l1: var(--d3); --l2: var(--d4); --l3: var(--dia); }
+[data-propuesta='d'] .hoja::backdrop { background: rgb(14 22 27 / 0.62); }
+[data-propuesta='d'] .hoja h2 { font-size: var(--t-media); }
+.hoja-acciones [data-cierra] { min-height: 3.5rem; margin-left: 2.75rem; padding: 0 1.25rem; border: 0; background: var(--d3); color: var(--tinta); }
+.hoja-acciones [data-cierra]:hover { background: var(--d5); }
+@media (max-width: 29.99rem) { .hoja-acciones [data-cierra] { margin-left: 0; } }

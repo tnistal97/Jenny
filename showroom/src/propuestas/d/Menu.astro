@@ -1,0 +1,10 @@
+---
+import { rutas } from '@base/contenido';
+import Logo from './Logo.astro';
+const r = rutas('d');
+const filas = [['Trabajos', r.portfolio], ['Maquillaje', r.servicio('maquillaje')], ['Producciones', r.producciones], ['Sobre Jenny', r.sobre], ['Instagram', r.instagram], ['Consultar', r.contacto]] as const;
+---
+<dialog class="menu" id="menu" aria-label="Menú">
+  <div class="menu-tope"><Logo decorativo /><button type="button" data-cierra>Cerrar</button></div>
+  <ul class="menu-filas">{filas.map(([n, href]) => <li><a href={href}>{n}</a></li>)}</ul>
+</dialog>

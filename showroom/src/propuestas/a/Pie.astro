@@ -1,0 +1,49 @@
+---
+// El pie es el cierre: la última palabra grande es la invitación a escribir.
+import { mensajeGeneral, paginas, rutas } from '@base/contenido';
+import { todo } from './menu';
+import Titulo from './Titulo.astro';
+interface Props { pagina: string; mensaje?: string; cierre?: boolean }
+const { pagina, mensaje = mensajeGeneral(pagina), cierre = true } = Astro.props;
+const r = rutas('a');
+const { cierreTitulo, cierre: texto } = paginas.inicio.fields;
+---
+<footer class="pie" id="pie">
+  {cierre && (
+    <section class="cierre" data-contacto aria-labelledby="cierre-t">
+      <h2 class="d" id="cierre-t"><Titulo texto={cierreTitulo} linea /></h2>
+      <p>{texto}</p>
+      <p class="acciones">
+        <a class="boton claro" href={r.contacto} data-wa={mensaje}>Consultar por WhatsApp</a>
+        <a class="trazo claro" href={r.contacto}>Completar los datos</a>
+      </p>
+    </section>
+  )}
+  <nav aria-label="Pie">
+    <ul>{todo.map((x) => <li><a href={x.href}>{x.nombre}</a></li>)}</ul>
+    <ul><li><a href={r.instagram}>Instagram</a></li><li><a href={r.privacidad}>{paginas.privacidad.fields.titulo}</a></li></ul>
+  </nav>
+</footer>
+
+<style>
+  .pie { container-type: inline-size; position: relative; isolation: isolate; margin-top: var(--aire); padding: clamp(3.5rem, 6.5vw, 8rem) var(--margen) clamp(1rem, 2vw, 2rem); background: var(--tinta); color: var(--papel); overflow-x: clip; }
+  /* En dos renglones, la ceja necesita más aire arriba. */
+  h2 { font-size: var(--t-titulo); line-height: 1.12; }
+  .cierre > p { margin-top: 1.5rem; font-size: var(--t-bajada); line-height: 1.4; max-width: 24em; }
+  .cierre .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 2rem; max-width: none; font-size: var(--t-texto); }
+  .boton.claro { background: var(--papel); color: var(--tinta); }
+  .boton.claro:hover { background: var(--campo); }
+  nav { display: grid; gap: 0.5rem 2rem; }
+  .cierre + nav { margin-top: clamp(3.5rem, 7vw, 8rem); }
+  ul { display: flex; flex-wrap: wrap; gap: 0 1.75rem; padding: 0; margin: 0; list-style: none; }
+  nav a { display: flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+  nav a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+  @media (max-width: 899.98px) { .pie { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); } }
+  @media (min-width: 900px) {
+    h2 { font-size: 13.4vw; line-height: 0.92; white-space: nowrap; margin-top: -0.06em; }
+    .cierre { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+    h2 { grid-column: 1 / -1; }
+    .cierre > p, .cierre .acciones { margin-top: 3vw; }
+    nav { grid-template-columns: 1fr auto; }
+  }
+</style>

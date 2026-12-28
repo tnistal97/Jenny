@@ -1,0 +1,61 @@
+/* Trabajos. Un solo muro, sin huecos ni líneas: las filas se arman solas porque la luz de cada foto toma lo que sobra. */
+.tope { background: var(--dia); color: var(--tinta); }
+.tope-fila { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.25rem 1rem; padding: 0 var(--margen) 0.5rem; }
+.tope h1 { font-size: clamp(2.5rem, 5.1vw, 5.75rem); }
+.tope nav { grid-column: 1 / -1; }
+.tope-luces { display: grid; grid-template-columns: repeat(4, 1fr); margin-inline: -0.25rem; }
+.tope-luces a { display: grid; align-content: center; gap: 0.25rem; min-height: 3.25rem; padding: 0 0.25rem; font-size: var(--t-menor); line-height: 1.25; text-decoration: none; }
+.tope-luces a:is(:hover, :focus-visible) { background: var(--d1); }
+.tope-luces .largo { display: none; }
+
+/* Todas juntas: el mismo marcado, visto desde más lejos. Funciona sin JavaScript. */
+@supports not selector(:has(a)) { .tope-fila .opcion { display: none; } }
+.muro { --minimo: 2.75rem; display: flex; flex-wrap: wrap; background: var(--d1); }
+.muro .obra { flex: 1 1 calc(var(--alto) * var(--r) + 2 * var(--minimo)); scroll-margin-top: 0.5rem; }
+.muro .obra-espejo { flex-basis: calc(var(--alto) * (var(--r) + 0.8) + 2 * var(--minimo)); }
+.muro h2 { font-size: var(--t-media); }
+.muro .obra-texto { gap: 0.375rem; padding: 1rem 1.25rem 1.5rem; }
+/* Al llegar desde una luz de la portada, se abren las franjas de todos los trabajos con esa luz. */
+.muro:has(#dia:target) .obra-dia .luz, .muro:has(#flash:target) .obra-flash .luz, .muro:has(#espejo:target) .obra-espejo .luz { --f1: 30%; --f2: 64%; }
+
+/* Lo que sobra al final de la última fila no es un hueco: es una invitación. Si no sobra nada, es una franja entera. */
+.muro-cierre { flex: 1000 1 17rem; display: grid; align-content: end; justify-items: start; gap: 0.625rem; padding: 1.75rem var(--margen); background: var(--d3); color: var(--tinta); --texto: var(--tinta); --l1: var(--d1); --l2: var(--d2); --l3: var(--d2); }
+.muro-cierre p { max-width: 30em; }
+.muro-cierre .enlace { margin-top: 0.375rem; }
+.muro-cierre .muro-nota { margin-top: 0.75rem; font-size: var(--t-menor); }
+
+.trabajos:has(#juntas:checked) .muro { --alto: 38vw; --minimo: 0rem; }
+.trabajos:has(#juntas:checked) .obra-texto { gap: 0; padding: 0.5rem 0.75rem 0.25rem; }
+.trabajos:has(#juntas:checked) :is(.obra-luz, .obra-resto) { display: none; }
+.trabajos:has(#juntas:checked) .obra-quien { padding-bottom: 0.625rem; font-size: var(--t-menor); line-height: 1.35; }
+.trabajos:has(#juntas:checked) .obra h2 a { min-height: 2.75rem; }
+.trabajos:has(#juntas:checked) .obra h2 { font-size: 1rem; font-weight: 500; line-height: 1.3; letter-spacing: 0; }
+.trabajos:has(#juntas:checked) .luz { animation: abrir var(--lenta) var(--curva) backwards; }
+
+@media (max-width: 47.99rem) {
+  .muro { --alto: 90vw; }
+  .muro .obra { flex-basis: 100%; }
+  .muro .obra-par { --alto: 54vw; flex-basis: 50%; }
+  .muro .obra-par .obra-luz { display: none; }
+  .muro .obra-espejo { --alto: 52vw; }
+  .muro .obra-texto { padding-inline: var(--margen); }
+  .trabajos:has(#juntas:checked) .muro .obra { --alto: 37vw; flex-basis: 33.333%; }
+  .trabajos:has(#juntas:checked) .muro .obra-espejo { flex-basis: 66.666%; }
+}
+/* En tableta, la misma composición que en escritorio, a escala. */
+@media (min-width: 48rem) {
+  .muro { --alto: 36.5vw; --minimo: 0.75rem; }
+  .trabajos:has(#juntas:checked) .muro { --alto: 20vw; --minimo: 0.75rem; }
+}
+@media (min-width: 64rem) {
+  .muro { --alto: min(33.2vw, 38rem); --minimo: clamp(1rem, 3vw, 2.75rem); }
+  .trabajos:has(#juntas:checked) .muro { --alto: min(15.4vw, 18rem); --minimo: 2rem; }
+  .trabajos:has(#juntas:checked) .obra-texto { padding: 0.75rem 1rem 0.25rem; }
+  .trabajos:has(#juntas:checked) .obra h2 { font-size: 1.0625rem; }
+  .tope-fila { grid-template-columns: 1fr auto auto; column-gap: clamp(1.25rem, 2.4vw, 2.75rem); align-items: end; padding-top: 1.5rem; padding-bottom: 1.25rem; }
+  .tope nav { grid-column: auto; }
+  .tope-luces { display: flex; gap: clamp(1rem, 2vw, 2.25rem); margin: 0; }
+  .tope-luces a { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-size: 1rem; }
+  .tope-luces .corto { display: none; }
+  .tope-luces .largo { display: inline; }
+}

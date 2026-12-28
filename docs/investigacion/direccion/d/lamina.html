@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lámina D · Luz en escalones</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+*{box-sizing:border-box;margin:0}
+html{background:var(--d-ventana);color:var(--d-tinta);-webkit-text-size-adjust:100%;overflow-x:clip}
+body{font:400 var(--d-t-texto)/1.55 var(--d-letra)}
+p{text-wrap:pretty}
+img{display:block;width:100%;height:100%;object-fit:cover}
+a{color:inherit}
+h1,h2,h3{font-weight:200;line-height:1.06;letter-spacing:-.028em;text-wrap:balance}
+:focus-visible{outline:4px solid var(--d-tinta);outline-offset:4px}
+/* El botón suelta su propia luz: tres franjas a la derecha */
+.boton{display:inline-block;background:var(--b,var(--d-tinta));color:var(--bt,var(--d-claro));font:500 1.0625rem/1.25 var(--d-letra);padding:22px 28px;border:0;border-radius:0;text-decoration:none;cursor:pointer;box-shadow:10px 0 0 var(--l1),26px 0 0 var(--l2),52px 0 0 var(--l3);transition:box-shadow var(--d-corta) var(--d-curva)}
+.boton:hover{box-shadow:18px 0 0 var(--l1),46px 0 0 var(--l2),92px 0 0 var(--l3)}
+.ventana{--f:var(--d-ventana);--l1:var(--d-ventana-1);--l2:var(--d-ventana-2);--l3:var(--d-ventana-3)}
+.sol{--f:var(--d-sol);--l1:var(--d-sol-1);--l2:var(--d-sol-2);--l3:var(--d-sol-3)}
+.flash{--f:var(--d-flash);--l1:var(--d-flash-1);--l2:var(--d-flash-2);--l3:var(--d-flash-3)}
+.espejo{--f:var(--d-espejo);--c:var(--d-claro);--l1:var(--d-espejo-1);--l2:var(--d-espejo-2);--l3:var(--d-espejo-3)}
+.noche{--f:var(--d-noche);--c:var(--d-claro);--l1:var(--d-noche-1);--l2:var(--d-noche);--l3:var(--d-noche)}
+
+/* ---------- Portada ---------- */
+.portada{height:900px;display:grid;grid-template-rows:88px 1fr auto;background:var(--f);overflow:hidden}
+.cabeza{display:flex;justify-content:space-between;align-items:center;padding:0 var(--d-margen)}
+.cabeza svg{display:block;width:232px;height:auto}
+.cabeza ul{display:flex;gap:34px;list-style:none;padding:0}
+.cabeza a{text-decoration:none;display:block;padding:8px 0}
+.cabeza li a:hover{box-shadow:-10px 0 0 var(--l1),10px 0 0 var(--l1);background:var(--l1)}
+.escena{display:grid;grid-template-columns:1fr 44.5%;min-height:0}
+.escena .foto{min-height:0;--hacia:-1}
+.escena .foto img{object-position:50% 30%}
+.pregunta{align-self:end;padding:0 0 46px var(--d-margen);max-width:min(560px,calc(55.5vw - 6.7*var(--d-escalon) - 6px));position:relative}
+.pregunta h1{font-size:var(--d-t-titulo)}
+.pregunta p{font-size:var(--d-t-bajada);margin-top:22px;max-width:21.5em}
+.luces{display:grid;grid-template-columns:auto auto;justify-content:start;gap:16px 34px;list-style:none;padding:0;margin-top:34px}
+.luces a{display:flex;align-items:center;gap:13px;text-decoration:none}
+.muestra{flex:none;width:9px;height:24px;margin-right:27px;background:var(--l1);box-shadow:9px 0 0 var(--l2),18px 0 0 var(--l3),27px 0 0 var(--f)}
+.luces a[aria-current]{font-weight:500}
+.luces a:not([aria-current]):hover{text-decoration:underline;text-underline-offset:6px}
+
+/* La barra: cuatro franjas, de la más clara a la tinta. Sin líneas */
+.barra{display:grid;grid-template-columns:1fr 1fr 1.25fr auto}
+.barra>div{padding:18px 24px 21px 28px}
+.barra>div:first-child{padding-left:var(--d-margen)}
+.barra label{display:block;font-size:var(--d-t-menor);font-weight:500}
+.barra input{display:block;width:100%;border:0;border-radius:0;background:none;font:400 1.25rem/1.3 var(--d-letra);color:var(--d-tinta);padding:2px 0 0;outline-offset:8px}
+.barra ::placeholder{color:var(--d-tinta-media);opacity:1}
+.barra>:nth-child(1){background:#fcfdfd}.barra>:nth-child(2){background:#eaf0f3}.barra>:nth-child(3){background:#d6e1e7}
+.barra .boton{box-shadow:none;display:flex;align-items:center;padding:0 var(--d-margen) 0 34px}
+.barra .boton:hover{background:#22323b}
+
+/* ---------- Trabajos: una luz por pantalla, de la mañana a la noche ---------- */
+.luz{display:grid;height:min(48.6vw,820px);min-height:600px;background:var(--f);color:var(--c,var(--d-tinta));text-decoration:none;overflow:hidden}
+.luz .rotulo{align-self:end;padding:0 var(--d-margen) 44px;position:relative}
+.luz h3{font-size:var(--d-t-luz)}
+.luz p{margin-top:12px;font-size:var(--d-t-bajada)}
+.luz .foto{min-height:0;transition:box-shadow var(--d-lenta) var(--d-curva)}
+.luz:hover .foto,.luz:focus-visible .foto{--e:calc(var(--d-escalon)*1.35)}
+.luz.dos:hover .foto{--e:calc(var(--d-escalon)*.8)}
+.luz.der{grid-template-columns:1fr var(--an)}.luz.der .foto{--hacia:-1;order:2}
+.luz.izq{grid-template-columns:var(--an) 1fr}.luz.izq .foto{--hacia:1}
+.luz.izq .rotulo{padding-left:calc(6.7*var(--d-escalon) + 40px)}
+.luz.noche .rotulo{padding-left:calc(var(--d-escalon) + 40px)}
+.luz.dos{grid-template-columns:1fr var(--an) 1fr}
+.luz.dos .foto{--e:calc(var(--d-escalon)*.65)}
+.luz.dos .rotulo+.foto+.rotulo{padding-left:0;justify-self:end;max-width:15em}
+
+/* ---------- Ficha ---------- */
+.ficha{display:grid;grid-template-columns:43% 1fr;background:#94a0a8;--l1:#dfe4e6;--l2:#c3cbd0;--l3:#a9b4bb;overflow:hidden}
+.ficha .foto{--hacia:1;height:min(62vw,900px)}
+.ficha .datos{align-self:center;padding:0 var(--d-margen) 0 calc(6.7*var(--d-escalon) + 56px);position:relative}
+.ficha h2{font-size:var(--d-t-titulo)}
+.ficha .datos>p{font-size:var(--d-t-bajada);margin-top:22px;max-width:24em}
+.quien{display:grid;grid-template-columns:auto 1fr;gap:8px 30px;margin:32px 0 44px}
+.quien dd{margin:0;font-weight:500}
+
+/* ---------- Servicio y consulta: la barra, abierta ---------- */
+.servicio .tope{background:var(--f);display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:end;padding:120px var(--d-margen) 56px}
+.servicio h2{font-size:var(--d-t-luz);grid-column:1/-1}
+.servicio .tope p{font-size:var(--d-t-bajada);max-width:25em;margin-top:26px}
+.abierta{display:grid;grid-template-columns:repeat(4,1fr)}
+.abierta>div,.abierta>button{min-height:348px;padding:34px 24px 36px 30px;display:flex;flex-direction:column;justify-content:space-between;text-align:left}
+.abierta>:first-child{padding-left:var(--d-margen)}
+.abierta>:nth-child(1){background:#fcfdfd}.abierta>:nth-child(2){background:#eaf0f3}.abierta>:nth-child(3){background:#d6e1e7}
+.abierta label,.abierta b{font-weight:200;font-size:var(--d-t-pregunta);line-height:1.1;letter-spacing:-.022em}
+.abierta input{border:0;border-radius:0;width:100%;font:400 var(--d-t-campo)/1.3 var(--d-letra);background:none;color:var(--d-tinta);padding:0;outline-offset:14px}
+.abierta ::placeholder{color:var(--d-tinta-media);opacity:1}
+.abierta button{border:0;border-radius:0;background:var(--d-tinta);color:var(--d-claro);font:400 var(--d-t-campo)/1.3 var(--d-letra);cursor:pointer}
+.abierta button:hover{background:#22323b}
+
+@media (max-width:760px){
+  .no-cel{display:none!important}
+  .portada{height:844px;grid-template-rows:64px auto 1fr auto}
+  .cabeza svg{width:170px}
+  .cabeza a.cel{padding:11px 0}
+  .escena{display:contents}
+  .escena .foto{margin-left:112px;order:2}
+  .pregunta{padding:12px var(--d-margen) 24px;max-width:none}
+  .luces{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0;margin:0;padding:18px var(--d-margen) 20px;order:3}
+  .portada{grid-template-rows:64px auto 1fr auto auto}
+  .luces a{gap:8px}
+  .muestra{width:5px;height:20px;margin-right:15px;box-shadow:5px 0 0 var(--l2),10px 0 0 var(--l3),15px 0 0 var(--f)}
+  .barra{grid-template-columns:1fr auto;order:4}
+  .barra>div{padding:12px 16px 13px var(--d-margen)}
+  .barra .boton{padding:0 var(--d-margen) 0 22px}
+
+  .luz,.luz.der,.luz.izq,.luz.dos{display:block;height:auto;min-height:0}
+  .luz .foto{height:418px}
+  .luz.der .foto{margin-left:calc(100% - 278px)}
+  .luz.izq .foto{margin-right:calc(100% - 278px)}
+  .luz.dos .foto{margin:0 72px}
+  .luz .rotulo,.luz.izq .rotulo,.luz.noche .rotulo{padding:20px var(--d-margen) 34px}
+  .luz.dos .rotulo+.foto+.rotulo{padding:0 var(--d-margen) 34px;max-width:none}
+  .luz.dos .rotulo:first-child{padding:0}
+  .luz.dos{display:flex;flex-direction:column}
+  .luz.dos .foto{order:-1}.luz.dos .rotulo{align-self:stretch}.luz.dos .rotulo:first-child{padding:20px var(--d-margen) 0}
+  .luz p{margin-top:6px}
+  .ficha{display:block}
+  .ficha .foto{height:auto;aspect-ratio:3/4;margin-right:112px}
+  .ficha .datos{padding:34px var(--d-margen) 60px}
+  .quien{gap:8px 22px;margin:26px 0 36px}
+  .servicio .tope{display:block;padding:64px var(--d-margen) 36px}
+  .servicio .tope p{margin-top:18px}
+  .abierta{grid-template-columns:1fr}
+  .abierta>div,.abierta>button{min-height:0;gap:10px;padding:20px var(--d-margen) 22px}
+}
+@media (min-width:761px){.cel{display:none!important}}
+</style>
+</head>
+<body>
+<header class="portada ventana">
+  <div class="cabeza"><a href="#" aria-label="Jenny Rojas, inicio"><svg fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 -800 6117 1060" role="img" aria-label="Jenny Rojas"><title>Jenny Rojas</title><path d="M15 -172H144Q146 -107 178.5 -77Q211 -47 271 -47Q327 -47 356.5 -83.5Q386 -120 386 -193V-700H533V-213Q533 -104 465.5 -47Q398 10 270 10Q147 10 82 -37.5Q17 -85 15 -172ZM1109 -157H1195Q1177 -78 1107 -34Q1037 10 934 10Q849 10 786 -21Q723 -52 689 -109Q655 -166 655 -243Q655 -321 689 -379Q723 -437 785.5 -468.5Q848 -500 932 -500Q1060 -500 1130 -434Q1200 -368 1202 -246H765V-241Q765 -144 810.5 -89.5Q856 -35 942 -35Q1010 -35 1053.5 -67Q1097 -99 1109 -157ZM768 -291H1096Q1086 -371 1045 -413Q1004 -455 935 -455Q865 -455 822 -412Q779 -369 768 -291ZM1319 -490H1411V-404Q1435 -448 1485.5 -474Q1536 -500 1599 -500Q1696 -500 1752 -449.5Q1808 -399 1808 -313V0H1716V-323Q1716 -388 1680 -423.5Q1644 -459 1578 -459Q1502 -459 1456.5 -409.5Q1411 -360 1411 -279V0H1319ZM1938 -490H2011V-402Q2036 -448 2087 -474Q2138 -500 2203 -500Q2300 -500 2356 -450Q2412 -400 2412 -314V0H2339V-324Q2339 -389 2299.5 -426Q2260 -463 2190 -463Q2109 -463 2060 -412.5Q2011 -362 2011 -279V0H1938ZM2488 163 2514 120Q2526 135 2543.5 144Q2561 153 2580 153Q2610 153 2644 127Q2678 101 2701 63Q2724 25 2724 -8Q2724 -35 2707 -66L2482 -490H2548L2762 -74L2965 -490H3004L2758 15Q2717 100 2670.5 144Q2624 188 2574 188Q2552 188 2528 181Q2504 174 2488 163ZM3918 -4V0H3848Q3832 -18 3818.5 -44.5Q3805 -71 3787 -117Q3756 -198 3725 -238.5Q3694 -279 3648 -295Q3636 -294 3610 -294H3400V0H3340V-700H3610Q3746 -700 3819.5 -647.5Q3893 -595 3893 -497Q3893 -420 3847 -370.5Q3801 -321 3714 -304Q3754 -286 3782.5 -247.5Q3811 -209 3838 -141Q3858 -88 3876.5 -57Q3895 -26 3918 -4ZM3612 -332Q3718 -332 3775.5 -374.5Q3833 -417 3833 -497Q3833 -577 3775.5 -619.5Q3718 -662 3612 -662H3400V-332ZM3982 -245Q3982 -321 4016 -378.5Q4050 -436 4112.5 -468Q4175 -500 4257 -500Q4339 -500 4401.5 -468Q4464 -436 4498.5 -378.5Q4533 -321 4533 -245Q4533 -169 4498.5 -111.5Q4464 -54 4401.5 -22Q4339 10 4257 10Q4175 10 4112.5 -22Q4050 -54 4016 -111.5Q3982 -169 3982 -245ZM4459 -245Q4459 -346 4405 -404.5Q4351 -463 4257 -463Q4163 -463 4109.5 -404.5Q4056 -346 4056 -245Q4056 -144 4109.5 -86Q4163 -28 4257 -28Q4351 -28 4405 -86Q4459 -144 4459 -245ZM4669 -613Q4669 -641 4688 -658Q4707 -675 4737 -675Q4767 -675 4786 -658Q4805 -641 4805 -613Q4805 -585 4786 -568Q4767 -551 4737 -551Q4707 -551 4688 -568Q4669 -585 4669 -613ZM4512 149 4540 100Q4566 141 4609 141Q4651 141 4670.5 100.5Q4690 60 4690 -26V-490H4782V-46Q4782 67 4740.5 125.5Q4699 184 4620 184Q4553 184 4512 149ZM4931 -140Q4931 -217 4992.5 -257.5Q5054 -298 5172 -298H5313V-333Q5313 -392 5278 -423.5Q5243 -455 5177 -455Q5114 -455 5076 -425Q5038 -395 5031 -339H4947Q4957 -417 5019 -458.5Q5081 -500 5185 -500Q5301 -500 5362 -454Q5423 -408 5423 -322V-162Q5423 -74 5438 0H5335Q5324 -44 5321 -80Q5291 -34 5243 -12Q5195 10 5135 10Q5034 10 4982.5 -29Q4931 -68 4931 -140ZM5313 -180V-254H5203Q5041 -254 5041 -141Q5041 -87 5071.5 -60Q5102 -33 5160 -33Q5227 -33 5270 -75Q5313 -117 5313 -180ZM5550 -141H5649Q5658 -91 5696 -64.5Q5734 -38 5801 -38Q5863 -38 5899.5 -63Q5936 -88 5936 -130Q5936 -195 5799 -216Q5672 -236 5617 -270Q5562 -304 5562 -362Q5562 -426 5624 -463Q5686 -500 5802 -500Q5914 -500 5980.5 -462Q6047 -424 6057 -353H5959Q5949 -401 5911 -426.5Q5873 -452 5814 -452Q5757 -452 5725 -433.5Q5693 -415 5693 -381Q5693 -361 5703.5 -347.5Q5714 -334 5744 -323.5Q5774 -313 5833 -303Q5954 -283 6010.5 -244.5Q6067 -206 6067 -142Q6067 -67 5997.5 -28.5Q5928 10 5798 10Q5692 10 5629.5 -28.5Q5567 -67 5550 -141Z"/></svg></a>
+    <nav aria-label="Principal"><ul class="no-cel"><li><a href="#trabajos">Trabajos</a></li><li><a href="#servicio">Servicios</a></li><li><a href="#">Producciones</a></li><li><a href="#">Sobre Jenny</a></li></ul><a class="cel" href="#menu">Menú</a></nav></div>
+  <div class="escena">
+    <div class="pregunta">
+      <h1>¿Con qué luz te&nbsp;van a&nbsp;ver?</h1>
+      <p class="no-cel">Un maquillaje de día no se arma igual que uno de noche. Contame dónde y cuándo, y partimos de ahí.</p>
+      <ul class="luces no-cel">
+        <li class="ventana"><a href="#" aria-current="true"><i class="muestra"></i>De día</a></li>
+        <li class="sol"><a href="#sol"><i class="muestra"></i>Al sol</a></li>
+        <li class="flash"><a href="#flash"><i class="muestra"></i>Con flash</a></li>
+        <li class="noche"><a href="#noche"><i class="muestra"></i>De noche</a></li>
+      </ul>
+    </div>
+    <div class="foto d-luz"><img src="../fotos/f04-retrato.webp" alt="Mujer de pelo castaño largo, con piel luminosa, junto a un ventanal"></div>
+    <ul class="luces cel">
+      <li class="ventana"><a href="#" aria-current="true"><i class="muestra"></i>Día</a></li>
+      <li class="sol"><a href="#sol"><i class="muestra"></i>Sol</a></li>
+      <li class="flash"><a href="#flash"><i class="muestra"></i>Flash</a></li>
+      <li class="noche"><a href="#noche"><i class="muestra"></i>Noche</a></li>
+    </ul>
+  </div>
+  <form class="barra" aria-label="Consulta rápida">
+    <div><label for="d1">Fecha</label><input id="d1" placeholder="¿Qué día es?"></div>
+    <div class="no-cel"><label for="d2">Lugar</label><input id="d2" placeholder="Barrio o ciudad"></div>
+    <div class="no-cel"><label for="d3">Ocasión</label><input id="d3" placeholder="Evento, producción, contenido"></div>
+    <a class="boton" href="#servicio">Consultar<span class="no-cel">&nbsp;por WhatsApp</span></a>
+  </form>
+</header>
+
+<main>
+<section id="trabajos" aria-label="Trabajos, según la luz">
+  <a class="luz izq sol" id="sol" href="#" style="--an:46%"><div class="foto d-luz"><img src="../fotos/f01-busto.webp" alt="Mujer de traje blanco con un ramo, al sol"></div><div class="rotulo"><h3>Al sol</h3><p>Traje blanco y ramo</p></div></a>
+  <a class="luz dos flash" id="flash" href="#" style="--an:37%"><div class="rotulo"><h3>Con flash</h3></div><div class="foto d-luz d-luz--dos"><img src="../fotos/f02-retrato.webp" alt="Mujer de blazer gris sonríe, con brillo en los labios"></div><div class="rotulo"><p>Blazer gris, labio con brillo</p></div></a>
+  <a class="luz der espejo" href="#" style="--an:43%"><div class="foto d-luz"><img src="../fotos/f06-retrato.webp" alt="Mujer con brushing cobrizo, delante de un espejo con luz"></div><div class="rotulo"><h3>Con luz de&nbsp;espejo</h3><p>Cobrizo y rubor</p></div></a>
+  <a class="luz izq noche" id="noche" href="#" style="--an:50%"><div class="foto d-luz"><img src="../fotos/f05-retrato.webp" alt="Mujer de vestido negro de encaje y lentejuelas en un balcón, de noche" style="object-position:50% 12%"></div><div class="rotulo"><h3>De noche</h3><p>Lentejuelas y guantes de encaje</p></div></a>
+</section>
+
+<article class="ficha" id="ficha">
+  <div class="foto d-luz"><img src="../fotos/f07-entera.webp" alt="Mujer de trench beige con cola tirante, reflejada de espaldas en un espejo"></div>
+  <div class="datos">
+    <h2>Trench y cola tirante</h2>
+    <p>Flash de frente, con la sombra marcada en la pared. Un mechón suelto, piel con brillo y labio nude.</p>
+    <dl class="quien">
+      <dt>Makeup</dt><dd>Jenny Rojas</dd>
+      <dt>Pelo y foto</dt><dd>Faltan los créditos</dd>
+      <dt>Luz</dt><dd>Flash y ventana</dd>
+    </dl>
+    <a class="boton" href="#servicio">Consultar con esta foto</a>
+  </div>
+</article>
+
+<section class="servicio ventana" id="servicio" aria-labelledby="t-servicio">
+  <div class="tope"><h2 id="t-servicio">Makeup, hair y&nbsp;brows</h2><p>Decime el día y dónde vas a estar. Con eso ya sé con qué luz te van a ver, y te respondo por WhatsApp.</p></div>
+  <form class="abierta">
+    <div><label for="e1">¿Qué día&nbsp;es?</label><input id="e1" placeholder="Día y mes"></div>
+    <div><label for="e2">¿Dónde?</label><input id="e2" placeholder="Barrio o ciudad"></div>
+    <div><label for="e3">¿Para qué ocasión?</label><input id="e3" placeholder="Evento, producción…"></div>
+    <button type="button"><b>Consultar</b>Por WhatsApp</button>
+  </form>
+</section>
+</main>
+</body></html>

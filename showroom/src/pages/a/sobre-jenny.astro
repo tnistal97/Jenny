@@ -1,0 +1,39 @@
+---
+import { FALTA_JENNY, paginas, parrafos, rutas } from '@base/contenido';
+import Comparador from '../../propuestas/a/Comparador.astro';
+import Marco from '../../propuestas/a/Marco.astro';
+import NombreEntero from '../../propuestas/a/NombreEntero.astro';
+const p = paginas['sobre-jenny'], r = rutas('a');
+const [primero, ...resto] = parrafos(p.fields.texto);
+---
+<Marco titulo={p.seo.title} descripcion={p.seo.description} actual="sobre-jenny" sinMarca>
+  <!-- Falta su retrato, y no se insinúa con la cara ni la mano de otra persona: por ahora son las dos cejas del nombre.
+       Las miradas de abajo son cinco trabajos, con su crédito. -->
+  <h1><NombreEntero /></h1>
+  <section class="quien">
+    <p class="bajada">{primero}</p>
+    <div>
+      {resto.map((x) => <p>{x}</p>)}
+      <p class="enlaces"><a class="trazo" href={r.instagram}>Instagram</a> <a class="trazo" href={r.producciones}>Para una producción</a></p>
+    </div>
+  </section>
+  <div class="aire"><Comparador miradas={paginas.portfolio.fields.titulo} /></div>
+  <aside class="falta"><h2>Falta para esta página</h2><p>{FALTA_JENNY}</p></aside>
+</Marco>
+
+<style>
+  h1 { margin-top: clamp(0.25rem, 2.5vw, 3rem); font-size: 1rem; }
+  .quien { padding: clamp(2.5rem, 5vw, 6rem) var(--margen) 0; }
+  .bajada { font-family: var(--display); font-weight: 350; font-size: var(--t-frase); line-height: 1.04; letter-spacing: -0.012em; text-wrap: pretty; }
+  .quien div p { font-size: var(--t-bajada); line-height: 1.45; }
+  .enlaces { display: flex; flex-wrap: wrap; gap: 0 2rem; margin-top: 1.25rem; }
+  .quien div .enlaces { font-size: var(--t-texto); }
+  .aire { margin-top: var(--aire); }
+  .falta { margin: var(--aire) var(--margen) 0; padding: 1.25rem 1.5rem 1.375rem; max-width: 40rem; background: var(--lila); }
+  .falta h2 { font: 500 var(--t-texto) / 1.4 var(--texto); }
+  @media (max-width: 899.98px) { .quien div { margin-top: 1.75rem; } }
+  @media (min-width: 900px) {
+    .quien { display: grid; grid-template-columns: 7fr 5fr; column-gap: 8.5cqi; }
+    .quien div { padding-top: 0.375rem; }
+  }
+</style>

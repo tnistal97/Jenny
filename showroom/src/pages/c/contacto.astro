@@ -1,0 +1,27 @@
+---
+import { instagram, paginas } from '@base/contenido';
+import Frase from '../../propuestas/c/Frase.astro';
+import Marco from '../../propuestas/c/Marco.astro';
+import { r } from '../../propuestas/c/navegacion';
+const { fields, seo } = paginas.contacto;
+const producciones = paginas.inicio.fields;
+---
+<Marco titulo={seo.title} descripcion={seo.description} pagina="contacto">
+  <Frase pagina="contacto" titulo={fields.titulo} bajada={fields.bajada} nivel="h1" class="primera" />
+  <section class="puerta">
+    <div>
+      <h2 class="subtitulo"><a href={r.producciones}>{producciones.produccionesTitulo}</a></h2>
+      <p>{producciones.producciones}</p>
+    </div>
+    <p>Instagram: <a class="enlace" href={r.instagram}>@{instagram}</a></p>
+  </section>
+</Marco>
+<style>
+  /* Es la página entera: que el botón entre en la primera pantalla de una notebook. */
+  :global(.frase.primera) { padding-top: clamp(1.75rem, 2.5vw, 4rem); }
+  :global(.primera .frase-pie) { margin-top: 1.5rem; }
+  .puerta h2 a { display: inline-flex; align-items: center; min-height: 3rem; text-decoration-thickness: var(--trazo); text-underline-offset: .22em; }
+  .puerta h2 + p { margin-top: 1.25rem; }
+  .puerta p a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .puerta { display: grid; gap: 2.5rem; padding: var(--bloque) var(--margen) 0; }
+</style>

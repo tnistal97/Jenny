@@ -1,0 +1,14 @@
+---
+// Un título en minúsculas. Con `linea`, su última jota lleva la ceja de la que nace la línea.
+// Lo que se lee en voz alta es el texto entero: la palabra partida es solo para la vista.
+interface Props { texto: string; linea?: boolean; /** Corta el renglón después de la palabra con jota. */ salto?: boolean }
+const { texto, linea = false, salto = false } = Astro.props;
+const i = linea ? texto.toLowerCase().lastIndexOf('j') : -1;
+const fin = i < 0 ? -1 : (texto.indexOf(' ', i) + 1 || texto.length);
+// El blanco que cada letra trae a la izquierda, en cuerpos. Se descuenta para que el título empiece en el filo del texto.
+const BLANCO: Record<string, number> = { a: 0.04, c: 0.044, d: 0.044, e: 0.044, f: 0.022, m: 0.023, n: 0.023, o: 0.044, q: 0.044, r: 0.026, s: 0.033, z: 0.033 };
+const borde = `display:block;margin-left:-${BLANCO[texto[0]!.toLowerCase()] ?? 0.012}em`;
+---
+{i < 0
+  ? <span style={borde}>{texto}</span>
+  : <><span class="oculto">{texto}</span><span aria-hidden="true" style={borde}>{texto.slice(0, i)}<span class="jota">{texto[i]}</span>{texto.slice(i + 1, fin)}{salto && <br />}{texto.slice(fin)}</span></>}

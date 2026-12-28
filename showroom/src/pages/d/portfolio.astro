@@ -1,0 +1,47 @@
+---
+import { categorias, paginas, servicios, trabajos } from '@base/contenido';
+import Cabecera from '../../propuestas/d/Cabecera.astro';
+import CierreCorto from '../../propuestas/d/CierreCorto.astro';
+import Comparacion from '../../propuestas/d/Comparacion.astro';
+import Marco from '../../propuestas/d/Marco.astro';
+import Obra from '../../propuestas/d/Obra.astro';
+import { conLuz, delDia, encuadresDe, estiloDe, luzDe, LUCES } from '../../propuestas/d/luz';
+import { escalera } from '../../propuestas/d/tono';
+import '../../propuestas/d/obra.css';
+import '../../propuestas/d/muro.css';
+
+const { fields, seo } = paginas.portfolio;
+const luces = LUCES.map((l) => ({ ...l, suyos: conLuz(l.id) })).filter((l) => l.suyos.length);
+const primero = new Map(luces.map((l) => [l.suyos[0]!, l.id]));
+// El ritmo se repite cada seis: uno va acostado, si el archivo da; dos comparten fila en el celular.
+const acostado = (i: number) => i % 6 === 1 && !!encuadresDe(delDia[i]!).acostada;
+const enPar = (i: number) => i % 6 === 2 || i % 6 === 3;
+// Con más de doce, abre con todas juntas.
+const muchas = trabajos.length > 12;
+const referencia = servicios[0]!.blocks[0]!;
+---
+<Marco titulo={seo.title} descripcion={seo.description} color={escalera('#acc3cb')} pagina="portfolio">
+  <div class="trabajos">
+    <div class="tope">
+      <Cabecera actual="Trabajos" />
+      <div class="tope-fila" id="contenido">
+        <h1>{fields.titulo}</h1>
+        <label class="opcion"><input type="checkbox" id="juntas" checked={muchas} /><span>Todas juntas</span></label>
+        <nav aria-label="Trabajos, de la mañana a la noche">
+          <ul class="tope-luces">{luces.map((l) => <li><a href={`#${l.id}`} style={estiloDe(l.suyos[0]!)}><span class="glifo" data-luz={l.id}></span><span class="corto">{l.corto}</span><span class="largo">{l.nombre}</span></a></li>)}</ul>
+        </nav>
+      </div>
+    </div>
+    <div class="muro">
+      {delDia.map((t, i) => <Obra trabajo={t} nivel="h2" id={primero.get(t)} ancha={acostado(i)} class={enPar(i) ? 'obra-par' : undefined} sizes={acostado(i) ? '(min-width: 48rem) 50vw, 72vw' : '(min-width: 64rem) 27vw, (min-width: 48rem) 36vw, 72vw'} />)}
+      <div class="muro-cierre">
+        <h2>{referencia.title}</h2>
+        <p>{referencia.text}</p>
+        <a class="enlace" href="#consulta">Consultar</a>
+        <p class="muro-nota">La luz de cada trabajo es la que se ve en la foto.</p>
+      </div>
+    </div>
+  </div>
+  <Comparacion />
+  <CierreCorto pagina="portfolio" />
+</Marco>

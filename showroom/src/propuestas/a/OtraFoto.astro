@@ -1,0 +1,27 @@
+---
+// La segunda foto de una serie: entera y grande, con la nota que le corresponde colgada de la línea.
+import FotoVisor from '@base/FotoVisor.astro';
+import type { Trabajo } from '@base/contenido';
+import { ceja, proporcion, tope } from './cejas';
+interface Props { t: Trabajo; id: string }
+const { t, id } = Astro.props;
+const notas = t.notas.filter((n) => n.foto.toLowerCase() === id);
+---
+<div class="otra" style={`--p:${proporcion(id, 'tapa-horizontal').toFixed(4)};--c:${ceja(id, 'tapa-horizontal').toFixed(4)};--t:${tope(id, 'tapa-horizontal')}px`}>
+  <div class="foto"><FotoVisor id={id} vista="tapa-horizontal" abre="completa" serie={t.slug} epigrafe={t.titulo} credito="Maquillaje: Jenny Rojas" sizes="(min-width: 900px) 62vw, 100vw" /></div>
+  <dl>{notas.map((n) => <div><dt class="d">{n.rasgo}</dt><dd>{n.texto}</dd></div>)}</dl>
+</div>
+<style>
+  .otra { position: relative; isolation: isolate; }
+  .foto :global(img) { width: 100%; }
+  dl { margin: 0; }
+  dt { font-size: var(--t-frase); line-height: 1; }
+  dd { margin-top: 0.75rem; max-width: 20em; font-size: var(--t-bajada); line-height: 1.4; }
+  @media (max-width: 899.98px) { dl { padding: 1rem var(--margen) 0; } }
+  @media (min-width: 900px) {
+    .otra { --an: min(62cqi, var(--t)); display: grid; grid-template-columns: 1fr var(--an); }
+    .foto { grid-area: 1 / 2; }
+    dl { grid-area: 1 / 1; margin-top: calc(var(--an) * var(--p) * var(--c)); padding: 1.25rem 2rem 0 var(--margen); }
+    .otra::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: calc(var(--an) * var(--p) * var(--c)); height: 1px; background: currentColor; }
+  }
+</style>

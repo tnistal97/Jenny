@@ -1,0 +1,36 @@
+---
+import { paginas, trabajo } from '@base/contenido';
+import DeCerca from '../../propuestas/c/DeCerca.astro';
+import { obras } from '../../propuestas/c/dibujo';
+import Frase from '../../propuestas/c/Frase.astro';
+import Marco from '../../propuestas/c/Marco.astro';
+import { r } from '../../propuestas/c/navegacion';
+import Obra from '../../propuestas/c/Obra.astro';
+import Portada from '../../propuestas/c/Portada.astro';
+import Preguntas from '../../propuestas/c/Preguntas.astro';
+import Servicios from '../../propuestas/c/Servicios.astro';
+const { seo, fields } = paginas.inicio;
+// Cuatro, y ninguno repite la foto de la portada: estudio, primer plano, sonrisa y luz de día.
+const lista = obras(['sombra-lila-metalizada', 'cejas-hacia-arriba', 'labio-rosa-ladrillo', 'piel-satinada'].map(trabajo));
+---
+<Marco titulo={seo.title} descripcion={seo.description} pagina="inicio" portada>
+  <Portada />
+
+  <section class="elegidos" aria-labelledby="trabajos">
+    <h2 id="trabajos" class="oculto">{fields.trabajosTitulo}</h2>
+    <div class="obras">{lista.map((o, i) => <Obra o={o} antes={lista[i - 1]} nivel="h3" />)}</div>
+    <p class="todos"><a class="enlace" href={r.portfolio}>Ver todos los trabajos</a></p>
+  </section>
+
+  <DeCerca />
+  <div class="aire"><Servicios /></div>
+  <div class="aire"><Preguntas /></div>
+
+  <Frase pagina="inicio" titulo={fields.cierreTitulo} bajada={fields.cierre} class="cierre" />
+</Marco>
+
+<style>
+  .elegidos { padding: clamp(3.5rem, 6vw, 6rem) 0 clamp(4rem, 9vw, 9rem); }
+  .todos { padding: 2.75rem var(--margen) 0; font-size: var(--t-nombre); font-weight: 300; }
+  .aire, :global(.cierre) { margin-top: var(--bloque); }
+</style>

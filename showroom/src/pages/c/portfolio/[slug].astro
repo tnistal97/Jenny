@@ -1,0 +1,134 @@
+---
+// La ficha: la cara con sus notas, quién hizo qué, la foto entera y los detalles.
+import { encuadres, esDeProduccion, mensajeTrabajo, mesDe, paginas, relacionados, siguiente, trabajos, vista } from '@base/contenido';
+import FotoVisor from '@base/FotoVisor.astro';
+import Carta from '../../../propuestas/c/Carta.astro';
+import Creditos from '../../../propuestas/c/Creditos.astro';
+import { carta, notaQueMuestra, obras, tope } from '../../../propuestas/c/dibujo';
+import Marco from '../../../propuestas/c/Marco.astro';
+import Mensaje from '../../../propuestas/c/Mensaje.astro';
+import { r } from '../../../propuestas/c/navegacion';
+import Obra from '../../../propuestas/c/Obra.astro';
+import Renglon from '../../../propuestas/c/Renglon.astro';
+export const getStaticPaths = () => trabajos.map((t) => ({ params: { slug: t.slug }, props: { t } }));
+const { t } = Astro.props;
+
+// La foto más amplia que se puede mostrar. Las apaisadas usan su recorte horizontal si lo tienen.
+const amplia = (id: string) => (vista(id).ancho > vista(id).alto && encuadres(id).includes('horizontal') ? 'horizontal' : 'completa');
+const entera = amplia(t.portada);
+const echada = vista(t.portada, entera).ancho > vista(t.portada, entera).alto;
+const detalles = t.detalles.filter((d) => d.foto === t.portada && d.rasgo !== 'rostro' && encuadres(d.foto).includes(`detalle-${d.rasgo}`));
+// Con uno o ningún detalle, el texto acompaña a la foto entera en lugar de ir antes.
+const juntos = detalles.length < 2 && t.fotos.length === 1;
+// A quien busca una producción le sirve más pedir presupuesto con este trabajo como referencia.
+const accion = esDeProduccion(t) ? { nombre: paginas.producciones.fields.pedidoTitulo, href: r.pedido(t) } : undefined;
+const mes = mesDe(t);
+const parecidos = relacionados(t).filter((x) => x.trabajo !== siguiente(t));
+const [proximo] = obras([siguiente(t)], 'd');
+---
+<Marco titulo={t.seo.titulo} descripcion={t.seo.descripcion} pagina={t.slug} mensaje={mensajeTrabajo(t)} accion={accion}>
+  <article class="ficha" style={`--tope:${carta(t, t.portada).tope}px`}>
+    <header class="ficha-titulo">
+      <h1 class="titulo">{t.titulo}</h1>
+      <p>{t.resumen}</p>
+    </header>
+    <Carta t={t} foto={t.portada} serie={t.slug} prioridad />
+
+    <div class:list={['ficha-cuerpo', juntos && 'juntos', echada ? 'echada' : 'parada']} style={`--tope-entera:${tope(t.portada, entera)}px`}>
+      <div class="ficha-datos">
+        <div>
+          <Creditos t={t} faltan />
+          <p class="menor ficha-clave">Los colores están medidos en la foto, en el punto marcado.</p>
+        </div>
+        <div class="prosa ficha-texto">
+          <p>{t.descripcion}</p>
+          {mes && <p class="menor">Publicado en {mes}.</p>}
+        </div>
+      </div>
+
+      {t.fotos.slice(1).map((f) => <Carta t={t} foto={f.id} serie={t.slug} class="ficha-otra" />)}
+
+      <div class="ficha-entera">
+        <FotoVisor id={t.portada} vista={entera} serie={t.slug} sizes={echada ? `(min-width: 48rem) min(62vw, ${tope(t.portada, entera)}px), 100vw` : `(min-width: 48rem) min(44vw, ${tope(t.portada, entera)}px), 100vw`} epigrafe={t.titulo} credito="Maquillaje: Jenny Rojas" class="entera" />
+        {detalles.length > 0 && (
+          <ul class="ficha-detalles">
+            {detalles.map((d) => {
+              const v = `detalle-${d.rasgo}`;
+              return (
+                <li style={`--tope:${tope(d.foto, v)}px`}>
+                  <FotoVisor id={d.foto} vista={v} serie={t.slug} sizes={`(min-width: 48rem) min(34vw, ${tope(d.foto, v)}px), 90vw`} epigrafe={d.epigrafe} credito="Maquillaje: Jenny Rojas" />
+                  <p>{d.epigrafe}</p>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </div>
+  </article>
+
+  <Mensaje mensaje={mensajeTrabajo(t)} pedido={accion && t} />
+
+  {parecidos.length > 0 && (
+    <section class="parecidos" aria-labelledby="parecidos">
+      <h2 id="parecidos" class="subtitulo">Para comparar</h2>
+      <div>{parecidos.map((x) => <Renglon t={x.trabajo} nota={notaQueMuestra(x.trabajo, x.motivo)} texto={x.motivo} />)}</div>
+    </section>
+  )}
+  <section class="proximo" aria-labelledby="proximo">
+    <h2 id="proximo" class="subtitulo">El siguiente</h2>
+    <div class="obras">{proximo && <Obra o={proximo} nivel="h3" />}</div>
+  </section>
+</Marco>
+
+<style>
+  .ficha { container-type: inline-size; }
+  .ficha-titulo { padding: .5rem var(--margen) 0; }
+  .ficha-titulo h1 { margin-left: -.04em; }
+  .ficha-titulo p { max-width: 24em; margin-top: 1rem; }
+
+  .ficha-datos { display: grid; gap: 2.5rem; padding: 3.5rem var(--margen) 0; }
+  .ficha-clave { margin-top: 1.75rem; max-width: 22em; }
+  .ficha-texto { max-width: 34em; }
+
+  .ficha :global(.ficha-otra), .ficha-entera { margin-top: var(--bloque); }
+  .ficha-entera :global(img) { width: 100%; }
+  .ficha-cuerpo :global(.entera) { max-width: var(--tope-entera); }
+  .ficha-detalles { display: grid; gap: 2.25rem; margin: 2.25rem 0 0; padding: 0 var(--margen); list-style: none; }
+  .ficha-detalles :global(.foto-visor) { max-width: var(--tope); }
+  .ficha-detalles p { margin-top: .7rem; font-style: italic; line-height: 1.34; }
+
+  .parecidos { padding: var(--bloque) var(--margen) 0; }
+  .parecidos > div { display: grid; gap: 2rem 3rem; margin-top: 2rem; }
+  .proximo { padding-top: var(--bloque); }
+  .proximo h2 { padding: 0 var(--margen); margin-bottom: 2rem; }
+
+  @media (max-width: 47.99rem) {
+    /* La foto va primero: el nombre queda debajo, como en la lista. */
+    .ficha { display: flex; flex-direction: column; }
+    .ficha > :global(.carta:first-of-type) { display: contents; }
+    .ficha > :global(.carta:first-of-type .marco) { order: -2; }
+    .ficha-titulo { order: -1; padding-top: 1.5rem; }
+  }
+  @media (min-width: 48rem) {
+    .ficha-titulo { margin-bottom: 1.75rem; }
+    .ficha-entera { display: grid; align-items: start; column-gap: clamp(1.5rem, 4vw, 4rem); }
+    .echada .ficha-entera { grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); }
+    .parada .ficha-entera { grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); }
+    .ficha-detalles { margin: 0; padding: 0 var(--margen) 0 0; }
+    .parecidos > div { grid-template-columns: repeat(auto-fit, minmax(20rem, 38rem)); }
+  }
+  @media (min-width: 62rem) {
+    .ficha-datos { grid-template-columns: 5fr 7fr; gap: 3rem; padding-top: clamp(4rem, 7vw, 6.5rem); }
+    .ficha-texto { font-size: 1.5rem; line-height: 1.42; }
+    .juntos { display: grid; grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); column-gap: clamp(2rem, 4vw, 4rem); margin-top: var(--bloque); }
+    .juntos .ficha-entera { display: contents; }
+    .juntos :global(.entera) { grid-area: 1 / 1 / 3 / 2; align-self: start; }
+    .juntos .ficha-datos { grid-area: 1 / 2; display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 0 var(--margen) 0 0; }
+    .juntos .ficha-detalles { grid-area: 2 / 2; margin-top: 3rem; }
+  }
+  @media (min-width: 72rem) {
+    .ficha-titulo { display: grid; grid-template-columns: 1fr calc(50cqw - min(21cqw, var(--tope) / 2) - var(--margen) - 1.75rem); align-items: end; column-gap: 1.75rem; margin-bottom: 2rem; }
+    .ficha-titulo p { margin: 0 0 .5rem; }
+  }
+</style>

@@ -1,0 +1,7 @@
+---
+import { trabajos, type Trabajo } from '@base/contenido';
+import Ficha from '../../../propuestas/b/Ficha.astro';
+export const getStaticPaths = () => trabajos.map((t) => ({ params: { slug: t.slug }, props: { t } }));
+const { t } = Astro.props as { t: Trabajo };
+---
+<Ficha t={t} />

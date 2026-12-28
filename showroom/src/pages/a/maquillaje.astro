@@ -1,0 +1,62 @@
+---
+import { preguntas, rutas, servicios, trabajo } from '@base/contenido';
+import { ceja, proporcion } from '../../propuestas/a/cejas';
+import Encuadre from '../../propuestas/a/Encuadre.astro';
+import Marco from '../../propuestas/a/Marco.astro';
+import Oficios from '../../propuestas/a/Oficios.astro';
+import { aMano } from '../../propuestas/a/pared';
+import Preguntas from '../../propuestas/a/Preguntas.astro';
+import Tira from '../../propuestas/a/Tira.astro';
+import Titulo from '../../propuestas/a/Titulo.astro';
+const s = servicios.find((x) => x.key === 'maquillaje')!, r = rutas('a'), t = trabajo('piel-satinada');
+const fila = aMano(['labio-rosa-ladrillo', 'labio-cacao-de-noche', 'rubor-alto-y-linea-corta'].map(trabajo), [
+  ['tapa-vertical', 0.35, 'tapa-vertical', 0.62], ['completa', 0.19, 'completa', 0.44], ['tapa-horizontal', 0.46, 'tapa-horizontal', 0.84],
+]);
+---
+<Marco titulo={s.seo.title} descripcion={s.seo.description} actual="maquillaje" mensaje={s.whatsapp}>
+  <section class="cabeza" style={`--p:${proporcion('f04', 'horizontal').toFixed(4)};--c:${ceja('f04', 'horizontal').toFixed(4)}`}>
+    <h1 class="d"><Titulo texto={s.heading} linea salto /></h1>
+    <figure>
+      <Encuadre id="f04" grande="horizontal" movil="tapa-vertical" sizes="(min-width: 900px) 58vw, 100vw" prioridad />
+      <figcaption><p><a href={r.trabajo(t.slug)}>{t.titulo}</a>. Maquillaje: Jenny Rojas. {t.aclaracion}</p></figcaption>
+    </figure>
+  </section>
+
+  <section class="servicio">
+    <p class="bajada">{s.lead}</p>
+    <div>
+      {s.blocks.map((b) => <><h2>{b.title}</h2><p>{b.text}</p></>)}
+      <h2>¿Cuánto sale?</h2><p>{s.priceText}</p>
+      <p class="acciones" data-contacto><a class="boton" href={r.contacto} data-wa={s.whatsapp}>Consultar por WhatsApp</a></p>
+    </div>
+  </section>
+
+  <div class="aire"><Tira renglon={fila} nombre="Algunos trabajos" /></div>
+  <p class="todos"><a class="trazo" href={r.portfolio}>Ver todos los trabajos</a></p>
+
+  <div class="aire"><Oficios otros /></div>
+  <div class="aire"><Preguntas lista={preguntas.filter((q) => q.scope === 'general')} /></div>
+</Marco>
+
+<style>
+  h1 { font-size: var(--t-titulo); }
+  figure :global(img) { width: 100%; }
+  figcaption { padding: 0.625rem var(--margen) 0; font-size: var(--t-nota); line-height: 1.4; }
+  figcaption a { text-underline-offset: 0.25em; }
+  .servicio { padding: clamp(2.5rem, 7vw, 8rem) var(--margen) 0; }
+  .bajada { font-family: var(--display); font-weight: 350; font-size: var(--t-frase); line-height: 1.02; letter-spacing: -0.012em; text-wrap: balance; }
+  h2 { font: 500 var(--t-texto) / 1.4 var(--texto); }
+  h2 + p { margin: 0.25rem 0 1.5rem; max-width: 32em; }
+  .acciones { padding-top: 0.5rem; }
+  .aire { margin-top: var(--aire); }
+  .todos { padding: 1.5rem var(--margen) 0; }
+  @media (max-width: 899.98px) {
+    h1 { position: relative; isolation: isolate; padding: 0.5rem var(--margen) 1.25rem; line-height: 0.98; }
+    .servicio > div { margin-top: 2rem; }
+  }
+  @media (min-width: 900px) {
+    .cabeza { --an: 58cqi; --linea: calc(var(--an) * var(--p) * var(--c)); position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr var(--an); }
+    h1 { padding-left: var(--margen); font-size: 9.2vw; margin-top: calc(var(--linea) - 0.148em); }
+    .servicio { display: grid; grid-template-columns: 7fr 5fr; column-gap: 8.5cqi; }
+  }
+</style>

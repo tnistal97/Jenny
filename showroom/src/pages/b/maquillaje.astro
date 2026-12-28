@@ -1,0 +1,52 @@
+---
+import { rutas, servicios } from '@base/contenido';
+import Cierre from '../../propuestas/b/Cierre.astro';
+import Cuadro from '../../propuestas/b/Cuadro.astro';
+import { topeDe } from '../../propuestas/b/fila';
+import Marco from '../../propuestas/b/Marco.astro';
+import Palabra from '../../propuestas/b/Palabra.astro';
+import Reparto from '../../propuestas/b/Reparto.astro';
+const r = rutas('b');
+const [s, ...otros] = servicios as [(typeof servicios)[number], ...typeof servicios];
+const fotos: Record<string, { foto: string; ancho: string }> = { cejas: { foto: 'f10', ancho: 'cara' } };
+---
+<Marco titulo={s.seo.title} descripcion={s.seo.description} pagina="maquillaje" actual={r.servicio('maquillaje')} accion={{ texto: 'Escribile a Jenny', href: r.contacto, mensaje: s.whatsapp }}>
+  <div class="oficio-cima">
+    <h1><Palabra texto={s.name} /> <span class="oficio-ciudad">en Buenos Aires</span></h1>
+  </div>
+
+  <div class="oficio">
+    <div class="oficio-foto"><Cuadro foto="f04" ancho="retrato" celular="horizontal" sizes="46vw" prioridad /></div>
+    <div class="oficio-datos">
+      <p class="oficio-lead">{s.lead}</p>
+      <a class="boton alta" href={r.contacto} data-wa={s.whatsapp} data-contacto>Escribile a Jenny</a>
+      <dl class="creditos en-texto">
+        {s.blocks.map((b) => <div><dt>{b.title}</dt><dd>{b.text}</dd></div>)}
+        <div><dt>El valor</dt><dd>{s.priceText}</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <section class="seccion" aria-label="Elegí una referencia">
+    <Reparto pagina="maquillaje" />
+  </section>
+
+  {otros.map((o) => {
+    const foto = fotos[o.key];
+    return (
+      <section class="otro-oficio" id={o.key} aria-labelledby={`t-${o.key}`}>
+        <div class={foto ? 'otro-fila con-foto' : 'otro-fila'}>
+          {foto && <div class="otro-foto" style={`--ancho:${Math.floor(topeDe(foto.foto, foto.ancho))}px`}><Cuadro {...foto} sizes="26vw" sizesCelular="42vw" /></div>}
+          <Palabra texto={o.name} como="h2" id={`t-${o.key}`} />
+        </div>
+        <div class="otro-texto">
+          <p class="bajada">{o.lead}</p>
+          <p>{o.priceText}</p>
+          <a class="boton alta" href={r.contacto} data-wa={o.whatsapp}>{`Consultar por ${o.name}`}</a>
+        </div>
+      </section>
+    );
+  })}
+
+  <Cierre pagina="maquillaje" mensaje={s.whatsapp} />
+</Marco>

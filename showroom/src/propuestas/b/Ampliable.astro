@@ -1,0 +1,11 @@
+---
+// Abre su contenido en el visor común. Es un enlace al archivo grande: sin JavaScript también abre.
+import { srcFoto, vista } from '@base/contenido';
+interface Props { foto: string; vista: string; serie: string; epigrafe?: string; credito?: string; class?: string; style?: string }
+const { foto, vista: cual, serie, epigrafe = '', credito = '', class: clase, style } = Astro.props;
+const grande = vista(foto, cual);
+const mayor = grande.tamanos.at(-1)!;
+---
+<a class:list={['foto-visor', clase]} style={style} href={srcFoto(mayor.archivos.webp)} data-visor={serie}
+  data-srcset={grande.tamanos.map((t) => `${srcFoto(t.archivos.webp)} ${t.ancho}w`).join(', ')} data-ancho={mayor.ancho} data-alto={mayor.alto}
+  data-alt={grande.alt} data-epigrafe={epigrafe} data-credito={credito}><slot /><span class="oculto">Ver a pantalla completa</span></a>

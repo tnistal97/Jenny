@@ -1,0 +1,27 @@
+---
+// Un rasgo de cerca con su punto marcado: la misma foto, ampliada hasta donde todavía se ve nítida.
+import { lupa, type Nota } from './dibujo';
+interface Props {
+  nota: Nota;
+  /** Ancho más grande que llega a tener, en px. */
+  lado: number;
+  /** Cuántas caras entran de ancho. */
+  acerca?: number;
+  /** Ancho sobre alto. */
+  forma?: number;
+  /** De qué costado le llega la línea. */
+  llega?: 'i' | 'd';
+  class?: string;
+}
+const { nota, lado, acerca, forma = 1, llega = 'd', class: clase } = Astro.props;
+const l = lupa(nota.foto, nota.punto, lado, acerca, forma);
+---
+<span class:list={['lupa', llega === 'i' && 'llega-i', clase]} style={`--x:${l.x};--y:${l.y};aspect-ratio:${forma};${l.foto}`} aria-hidden="true"><i class="anillo"></i></span>
+
+<style is:global>
+  .lupa { position: relative; display: block; }
+  .lupa .anillo { left: var(--x); top: var(--y); }
+  /* Adentro de la foto la línea es blanca; al cruzar el borde, tinta. */
+  .lupa::after { content: ''; position: absolute; left: calc(var(--x) + var(--anillo) / 2); right: 0; top: var(--y); border-top: var(--trazo) solid #fff; outline: .75px solid rgb(19 19 21 / .28); }
+  .llega-i::after { left: 0; right: calc(100% - var(--x) + var(--anillo) / 2); }
+</style>

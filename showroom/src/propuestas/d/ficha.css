@@ -1,0 +1,103 @@
+/* La ficha. Una foto parada va al costado, de arriba abajo; una acostada, a lo ancho, con el texto debajo. */
+.ficha { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--campo); color: var(--texto); }
+.ficha .obra-fotos { --alto: 96vw; }
+.ficha .foto-visor { height: 100%; }
+.ficha-texto { display: grid; gap: 1.125rem; align-content: start; padding: 1.25rem var(--margen) 2.5rem; }
+.ficha h1 { font-size: var(--t-titulo); }
+.ficha-resumen { max-width: 25em; font-size: var(--t-bajada); }
+.ficha-equipo { display: grid; gap: 0.25rem; }
+.ficha-equipo div { display: grid; grid-template-columns: 8.25rem 1fr; }
+.ficha-equipo dd { font-weight: 500; }
+.ficha-equipo .glifo { height: 0.8125rem; margin-right: 0.5rem; vertical-align: -0.0625rem; }
+.ficha-equipo .glifo[data-luz='noche'] { width: 0.5rem; background: var(--l1); }
+.ficha .boton { justify-self: start; margin-top: 0.5rem; }
+.ficha-lado .enlace { justify-self: start; }
+.ficha-faltan { font-size: var(--t-menor); line-height: 1.45; }
+
+/* Frente al espejo hay dos fotos. En el celular abre una sola, grande; la otra va después del texto, con la luz de vuelta. */
+.ficha .luz-vuelve { display: none; }
+@media (max-width: 47.99rem) {
+  .ficha-espejo { grid-template-columns: 23.2vw minmax(0, 1fr) 23.2vw; }
+  .ficha-espejo > * { grid-column: 1 / -1; }
+  .ficha-espejo .obra-fotos { --alto: 96vw; display: contents; }
+  .ficha-espejo .obra-fotos > * { grid-row: 2; }
+  .ficha-espejo .obra-fotos > :nth-child(1) { grid-column: 1 / 3; }
+  .ficha-espejo .ficha-texto { grid-row: 3; }
+  .ficha-espejo .obra-fotos > :nth-child(3) { grid-row: 4; grid-column: 2 / 4; }
+  .ficha-espejo .luz-vuelve { display: block; grid-row: 4; grid-column: 1; }
+}
+@media (min-width: 48rem) {
+  .ficha-acostada .obra-fotos { --alto: min(44vw, var(--alto-max), 90vw / var(--r)); }
+  .ficha-acostada.ficha-espejo .obra-fotos { --alto: min(36.6vw, 43rem); }
+}
+@media (min-width: 64rem) {
+  .ficha .obra-fotos { --alto: min(56.25vw, var(--alto-max)); }
+  /* Parada */
+  .ficha-parada { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; }
+  .ficha-parada .obra-fotos { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: calc(6.7 * var(--e)) auto; height: auto; min-height: var(--alto); max-height: var(--alto-max); }
+  .ficha-parada.ficha-flash .obra-fotos { --alto: min(52vw, var(--alto-max)); grid-template-columns: calc(5 * var(--e)) auto calc(2.5 * var(--e)); }
+  .ficha-parada.ficha-noche .obra-fotos { grid-template-columns: var(--e) auto; }
+  .ficha-parada.ficha-noche .luz { order: -1; background: var(--l1); }
+  /* Si el texto necesita más alto que la foto, la foto lo acompaña sin cambiar de ancho, hasta donde se ve nítida. */
+  .ficha-parada .obra-fotos img { width: calc(var(--alto) * var(--r)); max-width: none; height: 100%; min-height: var(--alto); object-position: 50% 30%; }
+  .ficha-parada .cabecera { padding-right: 0; }
+  .ficha-parada .ficha-texto { grid-row: 2; align-content: end; gap: 1.375rem; padding: 2rem 1.5rem 2.75rem var(--margen); }
+  /* Acostada */
+  .ficha-acostada .obra-fotos { --alto: min(44vw, var(--alto-max), 90vw / var(--r)); }
+  .ficha-acostada.ficha-espejo .obra-fotos { --alto: min(36.6vw, 43rem); }
+  .ficha-acostada .ficha-texto { grid-template-columns: 1.25fr 1fr; grid-template-rows: auto 1fr; gap: 1.25rem 4rem; padding-block: 1.75rem 1.5rem; }
+  .ficha-acostada .ficha-lado { grid-column: 2; grid-row: 1 / span 2; padding-top: 1rem; }
+  .ficha-acostada .cabecera { padding-block: 0.875rem; }
+}
+.ficha-lado { display: grid; gap: 1.375rem; align-content: start; }
+
+/* El resto de la sesión: el mismo muro de Trabajos, con una sola luz. En el celular van de a dos; si son impares, abre una grande. */
+.sesion { --por: 2; --alto: min(54vw, var(--alto-max)); display: flex; flex-wrap: wrap; background: var(--campo); color: var(--texto); }
+.sesion .obra-fotos { flex: 1 1 max(99.9% / var(--por), var(--alto) * var(--r) * 1.06); }
+.sesion .obra-fotos:first-child:nth-last-child(odd) { --alto: min(96vw, var(--alto-max)); flex-basis: 100%; }
+@media (min-width: 48rem) {
+  .sesion, .sesion .obra-fotos:first-child:nth-last-child(odd) { --por: var(--fila); --alto: min(100vw / var(--fila), 40rem, var(--alto-max)); }
+  .sesion .obra-fotos:first-child:nth-last-child(odd) { flex-basis: max(99.9% / var(--por), var(--alto) * var(--r) * 1.06); }
+}
+
+/* De cerca: cada recorte a su tamaño nítido, y la luz hasta donde empieza el texto. Los escalones salen solos. */
+.partes { background: var(--campo); color: var(--texto); }
+/* La columna de recortes se ajusta al más ancho: con recortes chicos hay menos luz y más lugar para el texto. */
+.partes { --columna: clamp(34vw, var(--mayor) * 1px + 11rem, 50vw); }
+.partes-tope { display: grid; gap: 1rem; padding: clamp(2rem, 6vw, 6rem) var(--margen) clamp(1.5rem, 3.4vw, 3.25rem); background: var(--campo); }
+.partes h2 { font-size: var(--t-seccion); }
+.partes-tope p { max-width: 34em; font-size: var(--t-bajada); }
+.parte { display: grid; }
+.parte .obra-fotos { --lugar: 94vw; --alto: calc(min(var(--w) * 1px, var(--lugar)) / var(--r)); grid-template-columns: auto minmax(0, 1fr); }
+.parte-notas { display: grid; gap: 0.75rem; align-content: center; padding: 1.25rem var(--margen) 2rem; }
+.parte-epigrafe { font-size: 1.0625rem; font-weight: 500; }
+.parte dl { display: grid; gap: 0.5rem; max-width: 40em; }
+.parte dl div { position: relative; padding-left: 1.875rem; }
+/* El tono medido en la foto, entre dos franjas claras: así se ve sobre cualquier color. */
+.parte dl div[style]::before { content: ''; position: absolute; left: 0; top: 0.25rem; width: 1.125rem; height: 1.125rem; background: linear-gradient(to right, var(--l1) 25%, var(--tono) 0 75%, var(--l1) 0); }
+.parte :is(dt, dd) { display: inline; }
+.parte dt { font-weight: 500; }
+@media (min-width: 64rem) {
+  .partes-tope { grid-template-columns: var(--columna) 1fr; column-gap: 0; padding-inline: 0; align-items: end; }
+  .partes-tope h2 { padding-left: var(--margen); }
+  .partes-tope p { padding: 0 var(--margen) 0 clamp(1.5rem, 3vw, 3.5rem); max-width: 40em; }
+  .parte { grid-template-columns: var(--columna) minmax(0, 1fr); }
+  .parte .obra-fotos { --lugar: calc(var(--columna) * .94); }
+  .parte-notas { padding: 0.75rem var(--margen) 0.75rem clamp(1.5rem, 3vw, 3.5rem); }
+}
+
+/* El siguiente, y los que se parecen en algo. */
+.siguen { background: var(--d1); }
+.siguen-tope { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem 2rem; padding: clamp(2.5rem, 5vw, 5rem) var(--margen) clamp(1.25rem, 2.4vw, 2.25rem); color: var(--tinta); --texto: var(--tinta); --claridad: var(--d3); --l2: var(--d4); --l3: var(--dia); }
+.siguen h2 { font-size: var(--t-seccion); }
+.siguen .muro { --alto: 54vw; }
+.siguen .muro .obra { flex-basis: 50%; }
+.siguen .muro .obra:first-child { --alto: 90vw; flex-basis: 100%; }
+.siguen .muro h3 { font-size: var(--t-media); }
+.siguen .muro .obra-texto { padding-inline: var(--margen) 0.75rem; }
+@media (max-width: 47.99rem) { .siguen .muro .obra-espejo, .siguen .muro .obra-espejo:first-child { --alto: 52vw; flex-basis: 100%; } }
+@media (min-width: 48rem) {
+  .siguen .muro, .siguen .muro .obra:first-child { --alto: min(24vw, 27rem); }
+  .siguen .muro .obra, .siguen .muro .obra:first-child { flex: 1 1 calc(var(--alto) * var(--r) + 3rem); }
+  .siguen .muro .obra-espejo, .siguen .muro .obra-espejo:first-child { flex-basis: calc(var(--alto) * (var(--r) + 0.8) + 3rem); }
+}

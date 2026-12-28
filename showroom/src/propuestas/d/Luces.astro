@@ -1,0 +1,18 @@
+---
+// Las cuatro luces son las respuestas a la pregunta de la portada, y cada una lleva a los trabajos donde se ve esa luz.
+import { rutas } from '@base/contenido';
+import { conLuz, estiloDe, LUCES } from './luz';
+interface Props { class?: string }
+const r = rutas('d');
+const hay = LUCES.filter((l) => conLuz(l.id).length);
+---
+<nav class:list={['luces', Astro.props.class]} aria-label="Trabajos, según la luz">
+  <a class="luces-todos" href={r.portfolio}>Ver trabajos</a>
+  <ul class="luces-lista">
+    {hay.map((l) => (
+      <li><a href={`${r.portfolio}#${l.id}`} style={estiloDe(conLuz(l.id)[0]!)}>
+        <span class="glifo" data-luz={l.id}></span><span class="luces-nombre">{l.nombre}</span><span class="luces-corto" aria-hidden="true">{l.corto}</span>
+      </a></li>
+    ))}
+  </ul>
+</nav>

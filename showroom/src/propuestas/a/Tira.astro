@@ -1,0 +1,46 @@
+---
+// Un renglón que en celular se desliza de costado. La foto siguiente queda cortada y la línea sigue hasta el borde: se
+// nota que hay más. No toca el desplazamiento vertical. Con teclado, la fila recibe foco y se mueve con las flechas.
+import { rutas } from '@base/contenido';
+import type { Renglon } from './pared';
+import Encuadre from './Encuadre.astro';
+interface Props { renglon: Renglon; nombre: string }
+const { renglon, nombre } = Astro.props;
+const r = rutas('a');
+const lineaMovil = Math.max(...renglon.piezas.map(({ movil: m }) => m.ancho * m.prop * m.ceja));
+---
+<div class="tira" data-desliza tabindex="0" role="region" aria-label={nombre} style={`--k:${renglon.linea.toFixed(4)};--km:${lineaMovil.toFixed(4)};--huecos:${renglon.piezas.length - 1}`}>
+  <ul>
+    {renglon.piezas.map(({ t, id, grande: g, movil: m }) => (
+      <li class="obra" style={`--w:${g.ancho.toFixed(4)};--p:${g.prop.toFixed(4)};--c:${g.ceja.toFixed(4)};--t:${g.tope}px;--wm:${m.ancho};--pm:${m.prop.toFixed(4)};--cm:${m.ceja.toFixed(4)};--tm:${m.tope}px`}>
+        <Encuadre id={id} grande={g.encuadre} movil={m.encuadre} enFila sizes={`(min-width: 900px) ${Math.round(g.ancho * 93)}vw, ${Math.round(m.ancho * 100)}vw`} />
+        <h3 class="d"><a class="tocar" href={r.trabajo(t.slug)}>{t.titulo}</a></h3>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  ul { position: relative; isolation: isolate; display: flex; align-items: flex-start; margin: 0; list-style: none; }
+  ul::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: var(--linea); height: 1px; background: currentColor; }
+  .obra { position: relative; flex: none; width: var(--an); }
+  .obra :global(img) { width: 100%; }
+  h3 { padding-top: 0.75rem; font-size: var(--t-obra); font-weight: 370; line-height: 1; letter-spacing: -0.008em; }
+  h3 a { text-decoration: none; }
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.14em; }
+  h3 a:focus-visible { outline: 0; }
+  h3 a:focus-visible::after { outline: 2px solid; outline-offset: -2px; }
+
+  @media (max-width: 899.98px) {
+    .tira { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-left: var(--margen); scrollbar-width: none; }
+    .tira::-webkit-scrollbar { display: none; }
+    .tira:focus-visible { outline-offset: -2px; }
+    ul { --linea: calc(var(--km) * 100cqi); width: max-content; min-width: 100%; gap: var(--calle); padding: 0 var(--margen); }
+    .obra { --an: min(calc(var(--wm) * 100cqi), var(--tm)); margin-top: calc(var(--linea) - var(--an) * var(--pm) * var(--cm)); scroll-snap-align: start; }
+  }
+  @media (min-width: 900px) {
+    ul { --total: calc(100cqi - 2 * var(--margen) - var(--huecos) * var(--calle)); --linea: calc(var(--k) * var(--total)); gap: var(--calle); padding: 0 var(--margen); }
+    .obra { --an: min(calc(var(--w) * var(--total)), var(--t)); margin-top: calc(var(--linea) - var(--an) * var(--p) * var(--c)); }
+  }
+</style>

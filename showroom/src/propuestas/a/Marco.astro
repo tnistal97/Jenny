@@ -1,0 +1,58 @@
+---
+import Base from '@base/Base.astro';
+import { mensajeGeneral, rutas } from '@base/contenido';
+import Cabecera from './Cabecera.astro';
+import icono from './icono.svg?url';
+import cejas from './jenny-cejas.woff2?url';
+import Pie from './Pie.astro';
+import './a.css';
+interface Props {
+  titulo: string; descripcion: string;
+  /** La página del menú donde estamos. */
+  actual?: string;
+  portada?: boolean;
+  sinMarca?: boolean;
+  /** Mensaje de WhatsApp de la acción fija en celular y del pie. Nulo y sin `destino`, no hay barra. */
+  mensaje?: string | null;
+  accion?: string;
+  /** A dónde va la acción fija cuando no abre WhatsApp. */
+  destino?: string;
+  /** La barra no ofrece Trabajos a quien ya está ahí. */
+  enTrabajos?: boolean;
+  /** Con la invitación a escribir en el pie. */
+  cierre?: boolean;
+}
+const { titulo, descripcion, actual, portada, sinMarca, mensaje = mensajeGeneral(actual ?? 'inicio'), accion = 'Escribirle a Jenny', destino, enTrabajos = false, cierre = true } = Astro.props;
+const r = rutas('a');
+---
+<Base propuesta="a" titulo={titulo} descripcion={descripcion} color="#b7bdc6" precargar={[cejas]}>
+  <link slot="cabeza" rel="icon" type="image/svg+xml" href={icono} />
+  <Cabecera actual={actual} portada={portada} sinMarca={sinMarca} />
+  <main id="contenido"><slot /></main>
+  <Pie pagina={actual ?? 'inicio'} mensaje={mensaje ?? undefined} cierre={cierre} />
+  {(mensaje || destino) && (
+    <p class="barra" data-barra>
+      {destino ? <a href={destino}>{accion}</a> : <a href={r.contacto} data-wa={mensaje}>{accion}</a>}
+      {!enTrabajos && <a href={r.portfolio}>Trabajos</a>}
+    </p>
+  )}
+  <script>
+    // En escritorio las filas entran enteras: que no reciban foco si no hay nada que deslizar.
+    const filas = [...document.querySelectorAll<HTMLElement>('[data-desliza]')];
+    const ajustar = () => filas.forEach((f) => { f.tabIndex = f.scrollWidth > f.clientWidth + 1 ? 0 : -1; });
+    ajustar();
+    addEventListener('resize', ajustar);
+
+    // Quien llega a un ancla de otra página («…#pedido») puede quedar corrido si la página crece después del salto.
+    // Mientras no toque nada, se lo devuelve al lugar.
+    const destino = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    const [llegada] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+    if (destino && llegada?.type === 'navigate') {
+      const crece = new ResizeObserver(() => destino.scrollIntoView());
+      const soltar = () => crece.disconnect();
+      crece.observe(document.querySelector('main')!);
+      for (const gesto of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(gesto, soltar, { once: true, passive: true });
+      setTimeout(soltar, 4000);
+    }
+  </script>
+</Base>

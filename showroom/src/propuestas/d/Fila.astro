@@ -1,0 +1,16 @@
+---
+// Unos pocos trabajos dentro de otra página, siempre en el orden del día.
+import { paginas, rutas, type Trabajo } from '@base/contenido';
+import Obra from './Obra.astro';
+import { delDia } from './luz';
+import './obra.css';
+import './muro.css';
+import './portico.css';
+interface Props { trabajos: Trabajo[]; titulo?: string }
+const { trabajos, titulo = paginas.portfolio.fields.titulo } = Astro.props;
+const enOrden = delDia.filter((t) => trabajos.includes(t));
+---
+<section class="fila" aria-labelledby="t-fila">
+  <div class="fila-tope"><h2 id="t-fila">{titulo}</h2><a class="enlace" href={rutas('d').portfolio}>Ver todos</a></div>
+  <div class="muro">{enOrden.map((t) => <Obra trabajo={t} sizes="(min-width: 48rem) 20vw, 44vw" />)}</div>
+</section>

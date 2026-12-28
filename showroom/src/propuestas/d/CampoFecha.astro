@@ -1,0 +1,11 @@
+---
+// En iPhone un campo de fecha vacío se ve en blanco. Por eso la respuesta se escribe aparte, con nuestra letra, y el
+// selector del teléfono queda encima, transparente, para recibir el toque. Con teclado aparecen los números para escribir.
+interface Props { id: string; etiqueta: string; vacio?: string; class?: string }
+const { id, etiqueta, vacio = 'Elegí la fecha', class: clase } = Astro.props;
+---
+<div class:list={['celda', 'fecha', clase]}>
+  <label for={id}>{etiqueta}</label>
+  <span class="lectura" aria-hidden="true" data-vacio={vacio}>{vacio}</span>
+  <input id={id} name="fecha" type="date" />
+</div>

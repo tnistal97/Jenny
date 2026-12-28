@@ -1,0 +1,60 @@
+---
+import { esDeProduccion, mensajeTrabajo, paginas, parrafos, relacionados, rutas, siguiente, trabajo, trabajos } from '@base/contenido';
+import Creditos from '../../../propuestas/a/Creditos.astro';
+import Detalles from '../../../propuestas/a/Detalles.astro';
+import Franja from '../../../propuestas/a/Franja.astro';
+import Lectura from '../../../propuestas/a/Lectura.astro';
+import Marco from '../../../propuestas/a/Marco.astro';
+import OtraFoto from '../../../propuestas/a/OtraFoto.astro';
+export const getStaticPaths = () => trabajos.map((t) => ({ params: { slug: t.slug } }));
+const t = trabajo(Astro.params.slug);
+const r = rutas('a'), mensaje = mensajeTrabajo(t), sigue = siguiente(t);
+const parecidos = relacionados(t).filter((x) => x.trabajo.slug !== sigue.slug);
+// Un trabajo que busca producciones invita a pedir presupuesto con él como referencia. La consulta de una clienta queda al lado.
+const pedido = esDeProduccion(t) ? { destino: r.pedido(t), accion: paginas.producciones.fields.pedidoTitulo } : null;
+---
+<Marco titulo={t.seo.titulo} descripcion={t.seo.descripcion} actual="portfolio" mensaje={mensaje} {...pedido}>
+  <article>
+    <Lectura t={t} subtitulo={t.seo.titulo.replace(/ \| Jenny Rojas$/, '')} />
+
+    <div class="cuerpo">
+      <div class="relato">{parrafos(t.descripcion).map((p) => <p>{p}</p>)}</div>
+      <div class="datos">
+        <Creditos t={t} />
+        <p class="pedir" data-contacto>
+          {pedido && <a class="boton" href={pedido.destino}>{pedido.accion}</a>}
+          <a class={pedido ? 'trazo' : 'boton'} href={r.contacto} data-wa={mensaje}>Consultar por un look así</a>
+        </p>
+      </div>
+    </div>
+
+    {t.fotos.slice(1).map((f) => <div class="aire"><OtraFoto t={t} id={f.id.toLowerCase()} /></div>)}
+    <div class="aire"><Detalles t={t} /></div>
+  </article>
+
+  <aside class="aire" aria-label="Más trabajos">
+    <Franja t={sigue} rotulo="El siguiente" />
+    <div class="otros">
+      {parecidos.length > 0 && <ul>{parecidos.map((x) => <li><a href={r.trabajo(x.trabajo.slug)}>{x.motivo}: <span>{x.trabajo.titulo}</span></a></li>)}</ul>}
+      <p><a class="trazo" href={`${r.portfolio}#${t.slug}`}>Volver a todos los trabajos</a></p>
+    </div>
+  </aside>
+</Marco>
+
+<style>
+  .aire { margin-top: var(--aire); }
+  .cuerpo { padding: clamp(2.5rem, 5vw, 6rem) var(--margen) 0; }
+  .relato { font-size: var(--t-bajada); line-height: 1.45; max-width: 32em; }
+  .pedir { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 2rem; margin-top: 1.75rem; }
+  .datos { margin-top: 2.25rem; }
+  .otros { padding: 2rem var(--margen) 0; }
+  .otros ul { padding: 0; margin: 0 0 1rem; list-style: none; }
+  .otros li a { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.3em; min-height: 2.75rem; padding: 0.375rem 0; text-decoration: none; }
+  .otros li span { text-decoration: underline; text-underline-offset: 0.25em; }
+  @media (min-width: 900px) {
+    .cuerpo { display: grid; grid-template-columns: 7fr 5fr; column-gap: 8.5cqi; }
+    .datos { margin: 0.375rem 0 0; }
+    .otros { display: flex; justify-content: space-between; align-items: end; padding-top: 2.5rem; }
+    .otros ul { margin: 0; }
+  }
+</style>

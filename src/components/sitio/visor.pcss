@@ -1,0 +1,108 @@
+/* Estructura del visor. Cada propuesta cambia su aspecto con las variables --visor-*. */
+.visor {
+  --_fondo: var(--visor-fondo, #101011);
+  --_tinta: var(--visor-tinta, #f4f4f2);
+  --_tenue: var(--visor-tenue, #b9b9b6);
+  --_letra: var(--visor-letra, inherit);
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--_fondo);
+  color: var(--_tinta);
+  font-family: var(--_letra);
+}
+.visor[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.visor::backdrop { background: var(--_fondo); }
+html.con-visor { overflow: hidden; scrollbar-gutter: stable; }
+
+.visor-barra {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: max(0.5rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) 0.25rem max(1rem, env(safe-area-inset-left));
+}
+.visor-cuenta { margin: 0 auto 0 0; font-size: 0.9375rem; font-variant-numeric: tabular-nums; color: var(--_tenue); }
+.visor button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.visor button:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+.visor button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.visor button:disabled { opacity: 0.28; cursor: default; text-decoration: none; }
+
+.visor-pista {
+  display: flex;
+  min-height: 0;
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  outline: none;
+}
+.visor-pista::-webkit-scrollbar { display: none; }
+.visor-cuadro {
+  flex: 0 0 100%;
+  min-width: 0;
+  margin: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.visor-marco { display: grid; place-items: center; min-height: 0; overflow: hidden; }
+.visor-marco img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: none;
+}
+.visor figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1rem;
+  justify-content: space-between;
+  padding: 0.625rem max(1rem, env(safe-area-inset-right)) max(0.875rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.visor-credito { color: var(--_tenue); }
+
+/* Pasos: a los costados en pantallas anchas. En el celular se pasa con el dedo y quedan abajo. */
+.visor-pasos { display: contents; }
+.visor-anterior, .visor-siguiente { position: absolute; top: 50%; translate: 0 -50%; font-size: 1.5rem !important; min-width: 3.5rem !important; min-height: 5rem !important; }
+.visor-anterior { left: 0; }
+.visor-siguiente { right: 0; }
+.visor-unica .visor-pasos { display: none; }
+
+/* De cerca: la foto a su tamaño real, con desplazamiento libre. */
+.visor-cerca .visor-pista { overflow: hidden; }
+.visor-cerca .visor-marco { display: block; place-items: start; overflow: auto; overscroll-behavior: contain; cursor: grab; } /* centrada, lo que sobra a la izquierda no se alcanza */
+.visor-cerca .visor-marco img { max-width: none; max-height: none; }
+.visor-cerca .visor-pasos { display: none; }
+.visor-marco img { cursor: zoom-in; }
+.visor-cerca .visor-marco img { cursor: zoom-out; }
+
+@media (max-width: 47.99rem) {
+  .visor[open] { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .visor-pasos { display: flex; justify-content: space-between; padding: 0 0.25rem max(0.25rem, env(safe-area-inset-bottom)); }
+  .visor-anterior, .visor-siguiente { position: static; translate: none; min-height: 2.75rem !important; }
+  .visor figcaption { flex-direction: column; padding-bottom: 0.25rem; }
+}

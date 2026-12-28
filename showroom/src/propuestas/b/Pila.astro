@@ -1,0 +1,11 @@
+---
+// Renglones justificados al mismo ancho. Su proporción sale al compilar, así puede entrar en una fila junto a una foto.
+import { cifra } from './letra';
+import { apilar, type Renglon } from './pila';
+interface Props { renglones: Renglon[]; como?: 'div' | 'h1' | 'h2' | 'p'; class?: string; /** Si ya está dicho en texto común. */ oculta?: boolean }
+const { renglones, como: Etiqueta = 'div', class: clase, oculta = false } = Astro.props;
+const pila = apilar(renglones);
+---
+<Etiqueta class:list={['pila', clase]} style={`--r:${cifra(pila.proporcion)}`} aria-hidden={oculta ? 'true' : undefined}>
+  {renglones.map((r, i) => <Fragment><span class:list={['alta', 'renglon', r.clase]} style={`--k:${pila.renglones[i]!.k};--izq:${pila.renglones[i]!.izq}em;--aire:${pila.renglones[i]!.aire}`}>{r.texto}</span>{' '}</Fragment>)}
+</Etiqueta>

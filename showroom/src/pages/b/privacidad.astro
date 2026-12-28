@@ -1,0 +1,14 @@
+---
+import { paginas, parrafos, rutas } from '@base/contenido';
+import Marco from '../../propuestas/b/Marco.astro';
+import Palabra from '../../propuestas/b/Palabra.astro';
+const p = paginas.privacidad;
+// Cada párrafo empieza con su título, hasta el primer punto.
+const partes = parrafos(p.fields.texto).map((x) => { const i = x.indexOf('. ') + 1; return { titulo: x.slice(0, i - 1), texto: x.slice(i).trim() }; });
+---
+<Marco titulo={p.seo.title} descripcion={p.seo.description} pagina="privacidad" actual={rutas('b').privacidad}>
+  <div class="cima"><Palabra texto={p.fields.titulo} como="h1" /></div>
+  <dl class="creditos en-texto privacidad">
+    {partes.map((x) => <div><dt>{x.titulo}</dt><dd>{x.texto}</dd></div>)}
+  </dl>
+</Marco>

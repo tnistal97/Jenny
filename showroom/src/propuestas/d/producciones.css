@@ -1,0 +1,13 @@
+.equipo { background: var(--campo); color: var(--texto); }
+.equipo .cabecera { padding-bottom: 0.25rem; }
+.equipo .obra-fotos { --alto: 62vw; }
+.equipo-texto { display: grid; gap: 1rem; justify-items: start; padding: 1.25rem var(--margen) 2.25rem; }
+.equipo h1 { font-size: var(--t-titulo); }
+.equipo-texto > div { display: grid; gap: 1rem; justify-items: start; }
+.equipo-bajada { max-width: 27em; font-size: var(--t-bajada); }
+@media (min-width: 48rem) { .equipo .obra-fotos { --alto: min(37.5vw, 48rem, var(--alto-max)); } }
+@media (min-width: 64rem) {
+  .equipo .cabecera { padding-bottom: 0.875rem; }
+  .equipo-texto { grid-template-columns: 1.25fr 1fr; gap: 1.25rem 4rem; padding-block: 1.75rem 3.5rem; }
+  .equipo-texto > div { padding-top: 0.875rem; }
+}

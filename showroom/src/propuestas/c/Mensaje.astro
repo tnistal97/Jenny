@@ -1,0 +1,32 @@
+---
+// Cómo termina cada página: con el mensaje que se manda, escrito entero para leerlo antes de abrir WhatsApp. En un trabajo
+// que busca producciones, lo principal es pedir presupuesto con ese trabajo como referencia.
+import { paginas, type Trabajo } from '@base/contenido';
+import { ESCRIBIR, r } from './navegacion';
+interface Props { mensaje: string; /** El trabajo que va como referencia del pedido. */ pedido?: Trabajo; class?: string }
+const { mensaje, pedido, class: clase } = Astro.props;
+const visible = mensaje.replace(/\s*\(web:.*\)$/, '');
+---
+<section class:list={['mensaje', clase]} aria-label={pedido ? paginas.producciones.fields.pedidoTitulo : 'Escribile a Jenny'}>
+  <p class="mensaje-texto">{pedido ? paginas.inicio.fields.producciones : visible}</p>
+  <div class="mensaje-pie" data-contacto>
+    {pedido ? (
+      <Fragment>
+        <a class="boton" href={r.pedido(pedido)}>{paginas.producciones.fields.pedidoTitulo}</a>
+        <p class="menor">El pedido lleva «{pedido.titulo}» como referencia. Si no es para una producción, <a class="enlace" href={r.contacto} data-wa={mensaje}>escribile por WhatsApp</a>.</p>
+      </Fragment>
+    ) : (
+      <Fragment>
+        <a class="boton" href={r.contacto} data-wa={mensaje}>{ESCRIBIR}</a>
+        <p class="menor">Se abre el chat con el mensaje escrito. Lo podés cambiar antes de enviarlo.</p>
+      </Fragment>
+    )}
+  </div>
+</section>
+
+<style>
+  .mensaje { margin-top: var(--bloque); padding: clamp(3.5rem, 7vw, 6.5rem) var(--margen); background: var(--espejo-hondo); }
+  .mensaje-texto { max-width: 23em; font-size: var(--t-frase); font-weight: 300; line-height: 1.28; letter-spacing: -.008em; text-wrap: pretty; }
+  .mensaje-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2.25rem; }
+  .mensaje-pie .menor { max-width: 25em; }
+</style>

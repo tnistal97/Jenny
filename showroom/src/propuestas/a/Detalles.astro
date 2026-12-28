@@ -1,0 +1,51 @@
+---
+// Los acercamientos del mismo trabajo, colgados de la línea: los que muestran cejas, a su altura; la piel y los labios,
+// más abajo, a la distancia que tienen en esa cara. Se abren a pantalla completa.
+import type { Trabajo } from '@base/contenido';
+import Ampliable from './Ampliable.astro';
+import { ceja, proporcion, tope } from './cejas';
+interface Props { t: Trabajo }
+const { t } = Astro.props;
+const pieza = (id: string, encuadre: string, epigrafe: string, max = Infinity) => ({ id, encuadre, epigrafe, prop: proporcion(id, encuadre), ceja: ceja(id, encuadre), tope: Math.min(max, tope(id, encuadre)) });
+const base = t.detalles.map((d) => pieza(d.foto.toLowerCase(), `detalle-${d.rasgo}`, d.epigrafe));
+// Con pocos acercamientos, la fila empieza con la foto entera: en la ficha se vio un recorte.
+if (base.reduce((s, d) => s + d.tope, 0) < 900) base.unshift(pieza(t.portada.toLowerCase(), 'completa', 'La foto entera', 520));
+// A 1344 px de ancho útil entran todos a su mayor tamaño nítido; si no entran, se achican por igual.
+const suma = base.reduce((s, d) => s + d.tope, 0), util = 1344 - (base.length - 1) * 18, k = Math.min(1, util / suma);
+const piezas = base.map((d) => ({ ...d, ancho: (d.tope * k) / util }));
+const linea = Math.max(...piezas.map((d) => d.ancho * d.prop * d.ceja), 0);
+const lineaMovil = Math.max(...piezas.map((d) => movil(d) * d.prop * d.ceja), 0);
+// En celular la fila arranca con la más alta: si no, debajo de la primera queda un hueco.
+const masLarga = piezas.reduce((a, b) => (movil(b) * b.prop > movil(a) * a.prop ? b : a));
+function movil(d: { prop: number }) { return d.prop < 0.6 ? 0.82 : 0.6; }
+---
+<div class="tira" data-desliza tabindex="0" role="region" aria-label="Acercamientos" style={`--k:${linea.toFixed(4)};--km:${lineaMovil.toFixed(4)};--huecos:${piezas.length - 1}`}>
+  <ul>
+    {piezas.map((d) => (
+      <li class={d === masLarga ? 'larga' : undefined} style={`--w:${d.ancho.toFixed(4)};--p:${d.prop.toFixed(4)};--c:${d.ceja.toFixed(4)};--t:${d.tope}px;--wm:${movil(d)}`}>
+        <Ampliable id={d.id} encuadre={d.encuadre} serie={t.slug} epigrafe={d.epigrafe} credito={d.encuadre === 'completa' ? 'Maquillaje: Jenny Rojas' : `Detalle de «${t.titulo}»`} sizes={`(min-width: 900px) ${Math.round(d.ancho * 93)}vw, ${Math.round(movil(d) * 100)}vw`} />
+        <p>{d.epigrafe}</p>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  ul { position: relative; isolation: isolate; display: flex; align-items: flex-start; gap: var(--calle); margin: 0; list-style: none; }
+  ul::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: var(--linea); height: 1px; background: currentColor; }
+  li { flex: none; width: var(--an); margin-top: calc(var(--linea) - var(--an) * var(--p) * var(--c)); }
+  li :global(img) { width: 100%; }
+  p { padding-top: 0.625rem; line-height: 1.4; max-width: 22em; }
+  @media (max-width: 899.98px) {
+    .tira { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-left: var(--margen); scrollbar-width: none; }
+    .tira::-webkit-scrollbar { display: none; }
+    .tira:focus-visible { outline-offset: -2px; }
+    ul { --linea: calc(var(--km) * 100cqi); width: max-content; min-width: 100%; padding: 0 var(--margen); }
+    li { --an: min(calc(var(--wm) * 100cqi), var(--t)); scroll-snap-align: start; }
+    .larga { order: -1; }
+  }
+  @media (min-width: 900px) {
+    ul { --total: calc(100cqi - 2 * var(--margen) - var(--huecos) * var(--calle)); --linea: calc(var(--k) * var(--total)); padding: 0 var(--margen); }
+    li { --an: min(calc(var(--w) * var(--total)), var(--t)); }
+  }
+</style>

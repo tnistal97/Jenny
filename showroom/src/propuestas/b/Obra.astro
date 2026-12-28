@@ -1,0 +1,19 @@
+---
+// Un trabajo en el tablero: su fila y, debajo, el título con el equipo. Lo que falta confirmar se dice en la ficha.
+import { rutas } from '@base/contenido';
+import { creditos } from './creditos';
+import type { Pieza } from './fila';
+import Pasada from './Pasada.astro';
+interface Props { pieza: Pieza; parte?: number; prioridad?: boolean; nivel?: 2 | 3 }
+const { pieza, parte, prioridad, nivel = 3 } = Astro.props;
+const t = pieza.trabajo;
+const { constan } = creditos(t);
+const Titulo = `h${nivel}` as 'h2' | 'h3';
+---
+<article class="obra" id={t.slug}>
+  <Pasada pieza={pieza} parte={parte} prioridad={prioridad} />
+  <div class="obra-pie">
+    <Titulo class="obra-titulo"><a href={rutas('b').trabajo(t.slug)}>{t.titulo}</a></Titulo>
+    {constan.length > 0 && <ul class="obra-equipo">{constan.map((c) => <li><span class="nexo">{c.rol}</span> <span class:list={['alta', c.clase]}>{c.quien}</span></li>)}</ul>}
+  </div>
+</article>

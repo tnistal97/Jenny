@@ -1,0 +1,6 @@
+---
+// Estas propuestas no tienen servidor: sin JavaScript el formulario no puede salir. Se dice, y por dónde escribirle.
+// Va junto con method="dialog" en el formulario: así los datos personales no terminan en la dirección de la página.
+import { instagram } from './contenido';
+---
+<noscript><p class="sin-js">Este formulario necesita JavaScript. También podés escribirle a <a href={`https://www.instagram.com/${instagram}/`}>@{instagram}</a>.</p></noscript>

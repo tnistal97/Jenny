@@ -1,0 +1,25 @@
+---
+// Lo que hace, en cuatro escalones: tres oficios para una clienta y uno para quien arma una producción.
+import { paginas, rutas, servicios } from '@base/contenido';
+import './servicios.css';
+const r = rutas('d');
+const { produccionesTitulo, producciones } = paginas.inicio.fields;
+const filas = [
+  ...servicios.map((s) => ({ nombre: s.name, texto: s.lead, href: s.key === 'maquillaje' ? r.servicio('maquillaje') : `${r.servicio('maquillaje')}#${s.key}`, accion: s.key === 'maquillaje' ? ['Ver', ' el servicio'] : ['Consultar', ''] })),
+  { nombre: 'Producciones', texto: producciones, href: r.producciones, accion: ['Pedir', ' presupuesto'] },
+];
+---
+<section class="servicios" id="servicios" aria-labelledby="t-servicios">
+  <h2 class="oculto" id="t-servicios">{paginas.servicios.fields.titulo}</h2>
+  <ul class="servicios-lista">
+    {filas.map((f) => (
+      <li>
+        <h3><a href={f.href}>{f.nombre}</a></h3>
+        <p>{f.texto}</p>
+        <span class="servicios-accion" aria-hidden="true">{f.accion[0]}<span class="solo-ancho">&#8288;{f.accion[1]}</span></span>
+        <span class="servicios-luz" aria-hidden="true"></span>
+      </li>
+    ))}
+  </ul>
+  <p class="oculto">{produccionesTitulo}</p>
+</section>

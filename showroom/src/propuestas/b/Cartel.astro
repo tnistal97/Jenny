@@ -1,0 +1,11 @@
+---
+import { alPie, cartel, escribile } from './menu';
+interface Props { pagina: string; actual?: string; class?: string; /** Suma Instagram y privacidad. */ completo?: boolean; /** «Escribile a Jenny», entero, en el celular. */ largo?: boolean }
+const { pagina, actual, class: clase, completo = false, largo = false } = Astro.props;
+const a = escribile(pagina);
+---
+<ul class:list={['cartel', clase]}>
+  {cartel.map((e) => <li><span class="nexo"><span>{e.nexo[0]}</span> <span>{e.nexo[1]}</span></span> <a class="alta" href={e.href} aria-current={e.href === actual ? 'page' : undefined}>{e.texto}</a></li>)}
+  <li class="cartel-accion" data-contacto><span class="nexo"><span>{a.nexo[0]}</span> <span>{a.nexo[1]}</span></span> <a class="alta" href={a.href} data-wa={a.mensaje}>{a.texto}{largo && <span class="solo-celular"> a Jenny</span>}</a></li>
+  {completo && alPie.map((e) => <li><span class="nexo"><span>{e.nexo[0]}</span> <span>{e.nexo[1]}</span></span> <a class="alta" href={e.href} aria-current={e.href === actual ? 'page' : undefined}>{e.texto}</a></li>)}
+</ul>
