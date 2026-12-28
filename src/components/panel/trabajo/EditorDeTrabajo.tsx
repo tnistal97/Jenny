@@ -5,7 +5,6 @@ import { useCallback, useState } from 'react';
 import type { Project } from '@/domain/contenido';
 import { TRAIT_LABEL, TRAITS } from '@/domain/estados';
 import { ok, type Result } from '@/domain/resultado';
-import { wordFrom } from '@/domain/sitio';
 import { formatMonth } from '@/lib/fechas';
 import { accion } from '@/lib/panel/cliente';
 import { type Abierto, useDocumento } from '@/lib/panel/documento';
@@ -93,10 +92,8 @@ export function EditorDeTrabajo({ abierto, fotos: iniciales, categorias, otros }
       </section>
 
       <section className="seccion" id="titulo">
-        <Texto rotulo="Título" valor={borrador.title} letras={60} alCambiar={(title) => cambiar({ title })} problema={campos.title} autoCapitalize="sentences" enterKeyHint="next" ayuda="Lo que se ve, sin nombres de personas: «Lila metalizado», «Labio coral»." />
-        <Texto rotulo="La palabra del cartel" valor={borrador.word} letras={12} alCambiar={(word) => cambiar({ word })} problema={campos.word} autoCapitalize="sentences" enterKeyHint="next" placeholder={borrador.title ? wordFrom(borrador.title) : 'Lila'}
-          ayuda="La que se lee enorme al lado de la foto. Si la dejás vacía, sale del título." />
-        <Area unRenglon rotulo="Una frase" valor={borrador.summary} letras={160} alCambiar={(summary) => cambiar({ summary })} problema={campos.summary} rows={2} autoCapitalize="sentences" ayuda="Es opcional." />
+        <Texto rotulo="Título" valor={borrador.title} letras={60} alCambiar={(title) => cambiar({ title })} problema={campos.title} autoCapitalize="sentences" enterKeyHint="next" ayuda="El nombre del look, «Glam luminoso», o el de la persona si está de acuerdo con aparecer." />
+        <Area unRenglon rotulo="Una frase" valor={borrador.summary} letras={160} alCambiar={(summary) => cambiar({ summary })} problema={campos.summary} rows={2} autoCapitalize="sentences" ayuda="Se lee debajo de la foto, en las listas." />
       </section>
 
       <section className="seccion" id="equipo">
@@ -116,7 +113,7 @@ export function EditorDeTrabajo({ abierto, fotos: iniciales, categorias, otros }
             <Elegir rotulo="Categoría" valor={borrador.category} alCambiar={(category) => cambiar({ category })} opciones={[['', 'Sin categoría'], ...categorias.map((c) => [c.key, c.name] as const)]} ayuda={categoria?.rule} />
             <Interruptor rotulo="Destacarlo" valor={borrador.featured} alCambiar={(featured) => cambiar({ featured })} ayuda="Sale entre los primeros y en Inicio." />
             <Texto rotulo="Mes" type="month" valor={borrador.date ?? ''} alCambiar={(v) => cambiar({ date: v || null })} problema={campos.date} ayuda="Cuándo se hizo o se publicó. Es opcional: se muestra como «Junio de 2026»." />
-            <Opciones rotulo="El botón de la página" valor={borrador.audience} alCambiar={(audience) => cambiar({ audience })} opciones={[['clienta', 'Consultar por WhatsApp', 'Para trabajos que buscaría una clienta.'], ['produccion', 'Pedir presupuesto', 'Para trabajos que buscaría una marca o una productora.']]} />
+            <Opciones rotulo="El botón de la página" valor={borrador.audience} alCambiar={(audience) => cambiar({ audience })} opciones={[['clienta', 'Consultar por WhatsApp', 'Para trabajos que buscaría una clienta.'], ['produccion', 'WhatsApp y pedido de presupuesto', 'Para trabajos que buscaría una marca o una productora.']]} />
           </Plegable>
           <Plegable titulo="Contalo con tus palabras" resumen={borrador.story.trim() ? 'Ya tiene relato' : 'Lo único que la foto no puede decir'}>
             <Area rotulo="Qué te pidieron y cómo lo resolviste" valor={borrador.story} letras={900} alCambiar={(story) => cambiar({ story })} problema={campos.story} ayuda="Con dos o tres oraciones alcanza. Podés dictarlo con el micrófono del teclado. Un trabajo con relato puede aparecer en Google." />

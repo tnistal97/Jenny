@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { EditorDePagina } from '@/components/panel/mas/EditorDePagina';
-import { PAGE_KEYS, PAGES } from '@/domain/paginas';
+import { PAGE_KEYS } from '@/domain/paginas';
 import { abrir, leerFotosParaElegir, pedirCarga } from '@/lib/panel/lectura';
 import { requireAdmin } from '@/server/auth';
-import { createDocument, getDocument, listDocuments } from '@/server/documentos';
+import { createDocument, getDocument } from '@/server/documentos';
 
 export const metadata: Metadata = { title: 'Textos' };
 
@@ -21,6 +21,5 @@ export default async function Pagina({ params }: { params: Promise<{ clave: stri
     d = await getDocument('pagina', clave);
   }
   if (!d) notFound();
-  const trabajos = PAGES[clave].fields.some((f) => f.links) ? (await listDocuments('proyecto')).map((t) => ({ key: t.key, title: t.draft.title || t.key })) : [];
-  return <EditorDePagina key={d.id} clave={clave} abierto={await abrir(d)} fotos={await leerFotosParaElegir()} trabajos={trabajos} />;
+  return <EditorDePagina key={d.id} clave={clave} abierto={await abrir(d)} fotos={await leerFotosParaElegir()} />;
 }

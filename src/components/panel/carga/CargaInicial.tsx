@@ -21,7 +21,8 @@ async function insistir<T>(pedido: () => Promise<Result<T>>): Promise<Result<T>>
   }
 }
 
-export function CargaInicial({ hoy, maximo, fotos }: { hoy: string; maximo: number; fotos: Foto[] }) {
+/** `decididas`: el dueño del sitio ya decidió seguir mostrando estas fotos. Entonces no hay nada que elegir. */
+export function CargaInicial({ hoy, maximo, decididas, fotos }: { hoy: string; maximo: number; decididas: boolean; fotos: Foto[] }) {
   // Lo seguro viene elegido: mostrar una foto sin permiso es una decisión que alguien tiene que tomar a propósito.
   const [plazo, setPlazo] = useState<string>('no');
   const [otro, setOtro] = useState('');
@@ -68,7 +69,7 @@ export function CargaInicial({ hoy, maximo, fotos }: { hoy: string; maximo: numb
             <ul className="filas">{resultado.drafts.map((d) => { const [tipo = '', clave = ''] = d.key.split('/'); return <li key={d.key} className="fila"><span className="cuerpo"><b>{NOMBRE[tipo] ?? tipo}: {clave.replaceAll('-', ' ')}</b><span>{d.missing}</span></span></li>; })}</ul>
           </>
         )}
-        <p className="parrafo">Lo que sigue es pedir los permisos{hasta ? `: tenés hasta el ${diaCompleto(hasta)}.` : '. En «Fotos» anotás los de cada una, y ahí se puede publicar su trabajo.'}</p>
+        <p className="parrafo">Lo que sigue es pedir los permisos{decididas ? ': las fotos se ven igual, y en «Fotos» anotás los de cada una.' : hasta ? `: tenés hasta el ${diaCompleto(hasta)}.` : '. En «Fotos» anotás los de cada una, y ahí se puede publicar su trabajo.'}</p>
         <Boton principal entero onClick={() => cargar('/panel/')}>Ir al inicio</Boton>
       </section>
     );
@@ -77,7 +78,13 @@ export function CargaInicial({ hoy, maximo, fotos }: { hoy: string; maximo: numb
   const pasando = paso === 'pasando';
   return (
     <>
-      <section className="seccion">
+      {decididas ? (
+        <section className="seccion"><header>
+          <h2>Las fotos se siguen viendo</h2>
+          <p className="parrafo">Son las que ya estaban en tu web y van a quedar como están. Todavía falta el permiso por escrito de quien aparece y de quien las sacó: conviene pedirlos.</p>
+          <p className="parrafo suave">Si alguien pide que se baje una, en «Fotos» la retirás en el momento.</p>
+        </header></section>
+      ) : <section className="seccion">
         <header>
           <h2>¿Qué hacemos con las fotos sin permiso?</h2>
           <p className="parrafo">Para mostrar una foto hacen falta dos permisos por escrito: el de la persona que aparece y el de quien la fotografió. Las que todavía no los tengan pasan igual al panel y no se ven en el sitio.</p>
@@ -94,7 +101,7 @@ export function CargaInicial({ hoy, maximo, fotos }: { hoy: string; maximo: numb
             ]} />
           {plazo === 'otro' && <Texto rotulo="Hasta el día" type="date" min={hoy} max={ultimo} valor={otro} alCambiar={(v) => { setOtro(v); setProblema(undefined); }} problema={problema} />}
         </fieldset>
-      </section>
+      </section>}
 
       <section className="seccion">
         <header className="extremos"><h2>{plural(fotos.length, 'foto', 'fotos')}</h2><span className="chico suave cifra" role="status">{paso !== 'elegir' && `${listas.size} de ${fotos.length}`}</span></header>
