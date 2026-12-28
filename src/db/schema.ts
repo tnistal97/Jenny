@@ -246,6 +246,9 @@ export interface Attribution {
   firstSeenAt?: string;
 }
 
+/** Lo que trae un anuncio de Google para reconocer su propio clic. */
+export type AdClick = Pick<Attribution, 'gclid' | 'gbraid' | 'wbraid'>;
+
 /** Lo propio de un pedido de producción. */
 export interface ProductionBrief {
   type?: string; dateTbd?: boolean; services?: string[]; duration?: string; company?: string; reference?: string;
@@ -365,6 +368,8 @@ export const siteEvents = pgTable(
     campaign: text('campaign'),
     /** Código que viaja en el mensaje: permite saber qué campaña trajo una consulta que llegó por WhatsApp. */
     code: text('code'),
+    /** Si vino de un anuncio de Google, el código de ese clic. Pasa a la consulta cuando Jenny la carga; acá se borra a los 90 días. */
+    adClick: jsonb('ad_click').$type<AdClick>(),
     createdAt: createdAt(),
   },
   (t) => [index('site_events_tipo').on(t.type, t.createdAt), index('site_events_codigo').on(t.code)],

@@ -132,7 +132,8 @@ export function Medicion({ inicial }: { inicial: Settings['medicion'] }) {
         <p className="parrafo suave">Con un código cargado, Google pone sus propias cookies en el teléfono de quien visita el sitio. La página de Privacidad lo dice sola desde ese momento.</p>
         <Texto rotulo="Google Analytics" {...codigo('ga4Id')} placeholder="G-XXXXXXXXXX" />
         <Texto rotulo="Google Ads" {...codigo('googleAdsId')} placeholder="AW-123456789" />
-        <Texto rotulo="Conversión de Google Ads" {...codigo('googleAdsLeadLabel')} ayuda="La etiqueta que aparece después de la barra en el código de conversión." />
+        <Texto rotulo="Conversión: pedido enviado" {...codigo('googleAdsLeadLabel')} ayuda="Google Ads da un código por cada conversión. Va lo que aparece después de la barra." />
+        <Texto rotulo="Conversión: consulta por WhatsApp" {...codigo('googleAdsWhatsappLabel')} ayuda="Cuenta a quien completó la consulta y abrió el chat, no cada toque en un botón." />
         <Texto rotulo="Search Console" {...codigo('searchConsole')} ayuda="El código para comprobar que el sitio es tuyo." />
       </section>
     </Pantalla>
