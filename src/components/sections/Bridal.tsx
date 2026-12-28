@@ -62,7 +62,7 @@ export function Bridal() {
                 </p>
               ) : null}
               <div>
-                <WhatsAppButton variant="light" size="lg" source="novias" message="Hola Jennifer! Soy novia y quería consultar disponibilidad para la fecha de mi casamiento. ¿Cómo es el proceso?">
+                <WhatsAppButton variant="light" size="lg" source="novias" message="¡Hola Jenny! Soy novia y quería consultar disponibilidad para la fecha de mi casamiento. ¿Cómo es el proceso?">
                   {bridal.cta}
                 </WhatsAppButton>
               </div>

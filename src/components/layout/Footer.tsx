@@ -1,7 +1,7 @@
 'use client';
 
 import { useContent } from '@/lib/content-context';
-import { buildWhatsAppUrl, instagramUrl, tiktokUrl, mailtoUrl } from '@/lib/whatsapp';
+import { buildWhatsAppUrl, hasWhatsApp, instagramUrl, tiktokUrl, mailtoUrl } from '@/lib/whatsapp';
 import { Instagram, TikTok, Whatsapp, Mail } from '@/components/ui/icons';
 
 const NAV = [
@@ -18,7 +18,7 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   const socials = [
-    { icon: Whatsapp, href: buildWhatsAppUrl(general.whatsapp, general.whatsappMessage), label: 'WhatsApp' },
+    ...(hasWhatsApp(general.whatsapp) ? [{ icon: Whatsapp, href: buildWhatsAppUrl(general.whatsapp, general.whatsappMessage), label: 'WhatsApp' }] : []),
     { icon: Instagram, href: instagramUrl(general.instagram), label: 'Instagram' },
     ...(general.tiktok ? [{ icon: TikTok, href: tiktokUrl(general.tiktok), label: 'TikTok' }] : []),
     { icon: Mail, href: mailtoUrl(general.email), label: 'Email' },
@@ -102,7 +102,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="transition-colors hover:text-cream"
                 >
-                  WhatsApp · +{general.whatsapp}
+                  {hasWhatsApp(general.whatsapp) ? `WhatsApp · +${general.whatsapp}` : 'Escribime por Instagram'}
                 </a>
               </li>
               <li>{general.zone}</li>

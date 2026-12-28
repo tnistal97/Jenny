@@ -2,10 +2,10 @@
 
 import type { ReactNode } from 'react';
 import { useContent } from '@/lib/content-context';
-import { buildWhatsAppUrl } from '@/lib/whatsapp';
+import { buildWhatsAppUrl, hasWhatsApp } from '@/lib/whatsapp';
 import { trackWhatsApp } from '@/lib/analytics';
 import { ButtonLink } from './Button';
-import { Whatsapp } from './icons';
+import { Instagram, Whatsapp } from './icons';
 
 interface WhatsAppButtonProps {
   children: ReactNode;
@@ -19,7 +19,7 @@ interface WhatsAppButtonProps {
   source?: string;
 }
 
-/** CTA que abre WhatsApp con el número y mensaje configurados en /admin. */
+/** CTA que abre WhatsApp con el número y mensaje de content.ts. Sin número, abre el chat de Instagram. */
 export function WhatsAppButton({
   children,
   variant = 'primary',
@@ -31,6 +31,7 @@ export function WhatsAppButton({
 }: WhatsAppButtonProps) {
   const { general } = useContent();
   const href = buildWhatsAppUrl(general.whatsapp, message ?? general.whatsappMessage);
+  const Icon = hasWhatsApp(general.whatsapp) ? Whatsapp : Instagram;
 
   return (
     <ButtonLink
@@ -40,8 +41,8 @@ export function WhatsAppButton({
       variant={variant}
       size={size}
       className={className}
-      icon={withIcon ? <Whatsapp className="h-4 w-4" /> : undefined}
-      aria-label="Escribir por WhatsApp"
+      icon={withIcon ? <Icon className="h-4 w-4" /> : undefined}
+      aria-label={hasWhatsApp(general.whatsapp) ? 'Escribir por WhatsApp' : 'Escribir por Instagram'}
       onClick={() => trackWhatsApp(source)}
     >
       {children}

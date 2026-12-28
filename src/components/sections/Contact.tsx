@@ -14,7 +14,7 @@ export function Contact() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const lines = [
-      `Hola Jennifer! Soy ${form.name || '...'}.`,
+      `¡Hola Jenny! Soy ${form.name || '...'}.`,
       `Tipo de evento: ${form.type}`,
       form.date ? `Fecha: ${form.date}` : '',
       form.message ? `Mensaje: ${form.message}` : '',
