@@ -162,6 +162,18 @@ Sobre la real pide escribir una confirmación, prepara todo al lado, y si algo f
 
 **PC nueva o clave perdida:** cambiar la clave en la cuenta de administrador, borrar `/home/jennymakeup-deploy/.ssh/authorized_keys` con `sudo` y repetir la instalación, que lo arma de nuevo.
 
+## Cuánto es normal
+
+Medido el 28/12/2026, el día que se publicó, todavía sin fotos. Sirve para comparar cuando algo parezca raro.
+
+| Qué | Normal | Para preocuparse |
+|---|---|---|
+| Memoria del servicio | 90 MB, con un pico de 105 al recorrer todo el sitio | Que quede arriba de 350 un rato largo. El tope es 640. En el ensayo, seis fotos de 12 megapíxeles seguidas la llevaron a 297 y después bajó a 134 |
+| La portada, desde Buenos Aires | 85 milésimas de segundo | Más de un segundo, repetido |
+| `npm run verificar` | 223 comprobaciones bien y dos avisos: no se ofrece a Google y no hay fotos con permiso | Cualquier «MAL» |
+| `npm run publicar`, entero | Entre cinco y seis minutos: casi todo es compilar y subir. El aviso de «actualizando» se ve menos de un segundo | Que termine con un número que no sea 0: arriba está qué quiere decir cada uno |
+| Una copia de seguridad | Poco más de un segundo y 48 KB | Que falte la de anoche. El tamaño crece con las fotos |
+
 ## Desinstalar
 
 ```powershell

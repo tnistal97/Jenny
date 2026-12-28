@@ -12,7 +12,7 @@
 | 8 | Portfolio actualizado | [`contenido/proyectos.json`](../contenido/proyectos.json): siete trabajos, con notas, encuadres y créditos por verificar |
 | 9 | Panel seguro | [`src/app/panel/`](../src/app/panel/) y [`tecnica/panel.md`](tecnica/panel.md) |
 | 10 | Estrategia SEO y comercial | [`estrategia/seo-y-comercial.md`](estrategia/seo-y-comercial.md) y [`estrategia/conversion.md`](estrategia/conversion.md) |
-| 11 | Código en GitHub | En `main`, desde el 28/12/2026. El recorrido está en los pull requests del [sitio nuevo](https://github.com/tnistal97/Jenny/pull/1) y del [arreglo del anterior](https://github.com/tnistal97/Jenny/pull/2) |
+| 11 | Código en GitHub | En `main`, desde el 28/12/2026. El recorrido está en los pull requests del [sitio nuevo](https://github.com/tnistal97/Jenny/pull/1), del [arreglo del anterior](https://github.com/tnistal97/Jenny/pull/2) y del [paso al servidor propio](https://github.com/tnistal97/Jenny/pull/3) |
 | 12 | Documentación técnica | [`tecnica/`](tecnica/) |
 | 13 | Dirección de vista previa | Una [página privada](https://claude.ai/artifact/Pwyy4zw89znLCQooCvMAtf) con el showroom y el sitio terminado, que solo abre Tomás. |
 | 14 | Plan de publicación y vuelta atrás | [`ops/README.md`](../ops/README.md), y [qué cuidar](tecnica/publicacion.md) |
