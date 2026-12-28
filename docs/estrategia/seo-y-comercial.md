@@ -6,7 +6,7 @@ Versión vigente al 27/12/2026, con [las decisiones del equipo](../debate/02-dec
 
 ## En diez líneas
 
-1. **El sitio publicado le informa mal a Google:** declara 12 reseñas que no existen y dice que el original es otro dominio. El arreglo está en [su propio pull request](https://github.com/tnistal97/Jenny/pull/2) y lo integra Tomás.
+1. **El sitio publicado le informa mal a Google:** declara 12 reseñas que no existen y dice que el original es otro dominio. El arreglo ya está en `main` y falta [publicarlo](../tecnica/publicacion.md#cómo-quedó-main).
 2. **Siete trabajos, cada uno con su dirección.** Hoy ninguno la tiene: el portfolio publicado le muestra a Google cinco portadas de categoría y nada más.
 3. **Páginas:** Inicio, Portfolio, Servicios, Maquillaje, Producciones, Sobre Jenny, Contacto y Privacidad. Las preguntas van dentro de Inicio. Peinado y Cejas van dentro de Servicios; su página aparece sola, con tres trabajos que las respalden.
 4. **Un trabajo entra a Google cuando Jenny contó algo** que la foto no dice. Hoy, ninguno.
@@ -30,7 +30,7 @@ Versión vigente al 27/12/2026, con [las decisiones del equipo](../debate/02-dec
 | 7 | La imagen para compartir dice 1200 × 630 y es de 1440 × 1920 y 483 KB | `layout.tsx:47` | Recorte imprevisible, o sin foto, en WhatsApp | Sitio nuevo |
 | 8 | `/admin` está bloqueado en robots y lleva `noindex` | `robots.ts:11`, `admin/page.tsx:6` | [Se anulan entre sí](https://developers.google.com/search/docs/crawling-indexing/block-indexing), y robots publica dónde está el panel | Arreglo urgente |
 
-**El arreglo urgente** está en [su propio pull request](https://github.com/tnistal97/Jenny/pull/2), sin integrar: publicarlo lo decide Tomás. Corrige las filas marcadas, lleva los botones al Instagram de Jenny mientras falte su número y saca F08 y `/admin/`. Si Netlify tiene cargada la variable `NEXT_PUBLIC_SITE_URL`, le gana a la dirección corregida: hay que mirarla antes.
+**El arreglo urgente** ([qué cambió](https://github.com/tnistal97/Jenny/pull/2)) ya está en `main` y falta [publicarlo](../tecnica/publicacion.md#cómo-quedó-main). Corrige las filas marcadas, lleva los botones al Instagram de Jenny mientras falte su número y saca F08 y `/admin/`. Si Netlify tiene cargada la variable `NEXT_PUBLIC_SITE_URL`, le gana a la dirección corregida: hay que mirarla antes.
 
 ## 2. Mapa de páginas y búsquedas
 

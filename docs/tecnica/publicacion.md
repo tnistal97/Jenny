@@ -2,15 +2,20 @@
 
 El sitio nuevo sale en dos pasos: primero el sitio público, sin base ni claves; después, el panel. Cada paso se puede deshacer en minutos.
 
-> **Integrar el pull request a `main` publica.** Hay una traba a propósito: si faltan permisos de fotos o una forma de contacto, la compilación de producción se corta con un mensaje claro y **sigue en línea la versión anterior**.
+> **Cada cambio en `main` intenta publicar.** Hay una traba a propósito: si faltan permisos de fotos o una forma de contacto, la compilación de producción se corta con un mensaje claro y **sigue en línea la versión anterior**.
 
-## Primero, el arreglo del sitio actual
+## Cómo quedó `main`
 
-Está en [su propio pull request](https://github.com/tnistal97/Jenny/pull/2) y no depende de este rediseño. Si se integra antes, el del rediseño va a mostrar conflictos en los archivos que reemplaza. Se resuelven quedándose con el sitio nuevo, y solo si en `main` no entró nada más que ese arreglo:
+El 28 de diciembre de 2026 se integraron a `main` el [arreglo del sitio anterior](https://github.com/tnistal97/Jenny/pull/2) y el [sitio nuevo](https://github.com/tnistal97/Jenny/pull/1). **Ninguno de los dos está en línea todavía:** Netlify no llegó a compilar ([por qué](#si-netlify-o-github-aparecen-en-rojo)).
 
-```bash
-git fetch origin && git switch claude/upbeat-hamilton-144wng && git merge -s ours origin/main && git push
-```
+- **El sitio nuevo** se publica solo cuando estén cargados los datos de Jenny (paso 1) y Netlify vuelva a compilar.
+- **El arreglo** no hace falta esperarlo: se puede publicar a mano. En Netlify → «Deploys», arrastrar la carpeta compilada al recuadro del final. Tomás la recibió en un ZIP; para volver a armarla:
+
+  ```bash
+  git worktree add --detach ../jenny-arreglo 5380bac && cd ../jenny-arreglo && npm ci && npm run build
+  ```
+
+  La carpeta es `out`.
 
 ## Antes de tocar nada
 
@@ -29,8 +34,8 @@ Todo esto lo hace Tomás, una sola vez.
 
 ## Paso 1 · El sitio público
 
-1. Mirar la vista previa del pull request. No aparece en Google, pero cualquiera con el enlace la puede abrir: no difundirlo. Muestra, marcadas, las fotos que ya se veían en el sitio anterior aunque les falte el permiso; **las que nunca se publicaron no salen ahí**, así que en la portada va otra foto. Para ver todo, hay que correrlo en una computadora.
-2. Cargar en el repositorio:
+1. Subir los datos del punto 2 en un pull request y mirar su vista previa. No aparece en Google, pero cualquiera con el enlace la puede abrir: no difundirlo. Muestra, marcadas, las fotos que ya se veían en el sitio anterior aunque les falte el permiso; **las que nunca se publicaron no salen ahí**, así que en la portada va otra foto. Para ver todo, hay que correrlo en una computadora.
+2. Los datos que van en el repositorio:
    - `contenido/textos.json` → «ajustes»: WhatsApp, mail, zona, y `"indexable": true` cuando esté todo listo.
    - `contenido/fotos/catalogo.json` → «permiso» de cada foto autorizada: `"persona": "autorizada"`, `"autor": "autorizada"` y la constancia (quién, por dónde, cuándo). Si alguien dice que no, `"rechazada"`: esa foto no sale en ningún lado, tampoco en una vista previa ni al pasar al panel.
    - `contenido/proyectos.json` → `"notasAprobadas": true` en cada trabajo cuyas notas haya leído Jenny. Sin eso, la ficha sale sin lo que se hizo en ojos, piel y labios ni los colores: en la vista previa se ven, en el sitio publicado no.
@@ -80,14 +85,15 @@ Hace falta una persona con nombre que aplique las actualizaciones de seguridad. 
 8. **El mismo día:** cargar `CONTENIDO` con el valor `base` y volver a publicar. Desde ese momento el sitio nunca vuelve al contenido del repositorio. Hasta hacerlo, las fotos de la carga inicial siguen también en su dirección vieja (`/fotos/…`) y «Retirar ya» no las cierra: el panel lo recuerda en Inicio.
 9. **Se da por bueno si,** en el sitio publicado: una foto de 4 MB sube desde un iPhone; un cambio se ve en la segunda visita; una foto retirada da 404, y un pedido de prueba llega al panel.
 
-## Si el pull request aparece en rojo
+## Si Netlify o GitHub aparecen en rojo
 
-El 27 de diciembre de 2026 los dos controles fallaron **sin llegar a arrancar**. No es el código: las mismas pruebas pasan desde un clon limpio, y la compilación con las herramientas de Netlify termina bien.
+El 27 y el 28 de diciembre de 2026 los controles fallaron **sin llegar a arrancar**. No es el código: las mismas pruebas pasan desde un clon limpio, y la compilación con las herramientas de Netlify termina bien.
 
 | Qué se ve | Qué es | Qué hacer |
 |---|---|---|
-| En «sitio» y «navegador»: *The job was not started because recent account payments have failed or your spending limit needs to be increased* | La cuenta de GitHub tiene un pago rechazado o llegó a su límite | GitHub → «Settings» → «Billing & plans». Después, en el pull request, «Re-run all jobs» |
-| «Deploy Preview failed», a los pocos segundos | Netlify no llegó a compilar. No es el código: pasa igual con el arreglo urgente, que es el sitio de siempre con un cambio chico. Lo más probable, sin confirmar: en un repositorio privado [solo compila lo que suben autores que reconoce](https://docs.netlify.com/deploy/deploy-overview/), y estos commits los firmó el agente. También puede ser un límite del plan | Abrir el registro desde el pull request: dice el motivo. Si es el autor, quien es dueño del equipo aprueba el pedido en «Deploys». En el plan gratis puede que no lo permita |
+| En «sitio» y «navegador»: *The job was not started because recent account payments have failed or your spending limit needs to be increased* | La cuenta de GitHub tiene un pago rechazado o llegó a su límite | GitHub → «Settings» → «Billing & plans». Después, en «Actions», «Re-run all jobs» |
+| En Netlify, el despliegue de `main` termina con «No se publica. Sigue en línea la versión anterior» | Es la traba: faltan los permisos de las fotos o el WhatsApp. La lista de lo que falta sale justo arriba | Cargar los datos del paso 1 |
+| «Deploy Preview failed», o un despliegue que falla a los pocos segundos | Netlify no llegó a compilar. No es el código: pasa igual con el arreglo urgente, que es el sitio de siempre con un cambio chico. Lo más probable, sin confirmar: en un repositorio privado [solo compila lo que suben autores que reconoce](https://docs.netlify.com/deploy/deploy-overview/), y estos commits los firmó el agente. También puede ser un límite del plan | Abrir el registro en «Deploys»: dice el motivo. Si es el autor, quien es dueño del equipo aprueba el pedido en «Deploys». En el plan gratis puede que no lo permita |
 
 ## Volver atrás
 

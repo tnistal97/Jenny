@@ -220,7 +220,7 @@ La 4 y la 5 son indicios, no estadística: con este volumen se cambia una cosa p
 
 ## Lo que discuto
 
-1. **El arreglo urgente vale más que el rediseño, y sigue sin aplicar.** Está en [su propio pull request](https://github.com/tnistal97/Jenny/pull/2): los botones pasan a su Instagram hasta tener el número. Cada día de espera es otro día sin consultas.
+1. **El arreglo urgente vale más que el rediseño, y todavía no está en línea.** Está en `main` y se puede [publicar a mano](../tecnica/publicacion.md#cómo-quedó-main): los botones pasan a su Instagram hasta tener el número. Cada día de espera es otro día sin consultas.
 2. **«Ver trabajos» primero quedó sin prueba.** Lo sostengo por criterio, no por datos. Si un día se cuentan visitas, es lo primero que mediría.
 3. **Producciones no debería salir con el mensaje armado.** Sirve de red, pero el pedido se pierde si la persona no lo manda. Antes de publicarla activaría los formularios de Netlify. Y de los siete trabajos, uno solo está marcado para producciones: es el hueco más urgente del portfolio.
 4. **«Contacto optimizado» no es una estética.** Si queda solo en la dirección D, D gana por el formulario: va igual en las cuatro.
