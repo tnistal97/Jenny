@@ -31,6 +31,19 @@ Varios encontraron lo mismo por separado, así que los problemas distintos son m
 
 Además se sumó una herramienta que no estaba: Jenny marca la cara de cada foto con un toque y ve, ahí mismo, los recortes que va a hacer el sitio.
 
+## Antes y después, medidos igual
+
+Lighthouse en un celular con la red y el procesador limitados, las dos versiones en la misma máquina, una detrás de la otra. «Hoy» es la versión que está en línea; «nuevo», el sitio como saldría con cuatro fotos autorizadas.
+
+| Página | | Puntaje | Foto principal a la vista | Peso al entrar |
+|---|---|---:|---:|---:|
+| Inicio | Hoy | 76 | 6,4 s | 4,2 MB |
+| Inicio | Nuevo | 94 | 2,2 s | 0,5 MB |
+| Portfolio | Hoy | 74 | 11,9 s | 3,9 MB |
+| Portfolio | Nuevo | 94 | 2,2 s | 0,5 MB |
+
+Repetido en Inicio, dio lo mismo con un punto y una décima de diferencia. Es una medición en laboratorio: lo que importa en serio es lo que mida Google con visitas reales, una vez publicado.
+
 ## Lo que quedó y por qué
 
 - **Si la portada nueva se entiende.** Cualquier cara al lado de un nombre puede parecer la dueña del nombre. No se resuelve opinando: hay que mostrársela diez segundos a cinco personas. Está en [para-jenny.md](../para-jenny.md). Las otras dos candidatas ya tienen sus recortes: cambiarla es un renglón, o un toque en el panel.
