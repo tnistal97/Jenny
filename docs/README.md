@@ -14,11 +14,12 @@
 | 10 | Estrategia SEO y comercial | [`estrategia/seo-y-comercial.md`](estrategia/seo-y-comercial.md) y [`estrategia/conversion.md`](estrategia/conversion.md) |
 | 11 | Código en GitHub | En `main`, desde el 28/12/2026. El recorrido está en los pull requests del [sitio nuevo](https://github.com/tnistal97/Jenny/pull/1) y del [arreglo del anterior](https://github.com/tnistal97/Jenny/pull/2) |
 | 12 | Documentación técnica | [`tecnica/`](tecnica/) |
-| 13 | Dirección de vista previa | Una [página privada](https://claude.ai/artifact/Pwyy4zw89znLCQooCvMAtf) con el showroom y el sitio terminado, que solo abre Tomás. La de Netlify, en cada pull request, cuando pueda compilar ([qué lo frena](tecnica/publicacion.md#si-netlify-o-github-aparecen-en-rojo)) |
-| 14 | Plan de publicación y vuelta atrás | [`tecnica/publicacion.md`](tecnica/publicacion.md) |
+| 13 | Dirección de vista previa | Una [página privada](https://claude.ai/artifact/Pwyy4zw89znLCQooCvMAtf) con el showroom y el sitio terminado, que solo abre Tomás. |
+| 14 | Plan de publicación y vuelta atrás | [`ops/README.md`](../ops/README.md), y [qué cuidar](tecnica/publicacion.md) |
+| 15 | Medición, Search Console y Google Ads | [`tecnica/medicion.md`](tecnica/medicion.md): preparado y apagado |
 
-**Antes que todo, el sitio que está en línea.** Sus botones van a un WhatsApp que no existe. El arreglo ya está en `main`, pero Netlify no lo publicó: [cómo publicarlo a mano](tecnica/publicacion.md#cómo-quedó-main).
+**Dónde está publicado.** En https://jennymakeup.com, en un servidor propio, desde el 28/12/2026. La dirección anterior, en Netlify, [tiene que redirigir](tecnica/publicacion.md#la-dirección-vieja).
 
-**Lo que falta para publicar** el sitio nuevo está en un solo lugar: [`para-jenny.md`](para-jenny.md). Son respuestas y permisos que solo puede dar ella.
+**Lo que falta** para que se vean las fotos y para aparecer en Google está en un solo lugar: [`para-jenny.md`](para-jenny.md). Son respuestas y permisos que solo puede dar ella.
 
 **Cómo se trabajó.** Diez especialistas investigaron por separado, un auditor criticó sus informes y cada uno defendió lo suyo: [`debate/`](debate/). Los informes de la primera ronda quedaron en [`investigacion/`](investigacion/); cuando algo ahí no coincide con [las decisiones](debate/02-decisiones.md), valen las decisiones.

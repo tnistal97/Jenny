@@ -6,7 +6,7 @@ Versión vigente al 27/12/2026, con [las decisiones del equipo](../debate/02-dec
 
 ## En diez líneas
 
-1. **El sitio publicado le informa mal a Google:** declara 12 reseñas que no existen y dice que el original es otro dominio. El arreglo ya está en `main` y falta [publicarlo](../tecnica/publicacion.md#cómo-quedó-main).
+1. **El sitio anterior le informa mal a Google:** declara 12 reseñas que no existen y dice que el original es otro dominio. El nuevo no declara ninguna; falta que la dirección vieja [redirija](../tecnica/publicacion.md#la-dirección-vieja).
 2. **Siete trabajos, cada uno con su dirección.** Hoy ninguno la tiene: el portfolio publicado le muestra a Google cinco portadas de categoría y nada más.
 3. **Páginas:** Inicio, Portfolio, Servicios, Maquillaje, Producciones, Sobre Jenny, Contacto y Privacidad. Las preguntas van dentro de Inicio. Peinado y Cejas van dentro de Servicios; su página aparece sola, con tres trabajos que las respalden.
 4. **Un trabajo entra a Google cuando Jenny contó algo** que la foto no dice. Hoy, ninguno.
@@ -30,12 +30,12 @@ Versión vigente al 27/12/2026, con [las decisiones del equipo](../debate/02-dec
 | 7 | La imagen para compartir dice 1200 × 630 y es de 1440 × 1920 y 483 KB | `layout.tsx:47` | Recorte imprevisible, o sin foto, en WhatsApp | Sitio nuevo |
 | 8 | `/admin` está bloqueado en robots y lleva `noindex` | `robots.ts:11`, `admin/page.tsx:6` | [Se anulan entre sí](https://developers.google.com/search/docs/crawling-indexing/block-indexing), y robots publica dónde está el panel | Arreglo urgente |
 
-**El arreglo urgente** ([qué cambió](https://github.com/tnistal97/Jenny/pull/2)) ya está en `main` y falta [publicarlo](../tecnica/publicacion.md#cómo-quedó-main). Corrige las filas marcadas, lleva los botones al Instagram de Jenny mientras falte su número y saca F08 y `/admin/`. Si Netlify tiene cargada la variable `NEXT_PUBLIC_SITE_URL`, le gana a la dirección corregida: hay que mirarla antes.
+**El arreglo urgente** ([qué cambió](https://github.com/tnistal97/Jenny/pull/2)) no llegó a publicarse: lo reemplazó el sitio nuevo, en jennymakeup.com, que corrige todas las filas. En la dirección vieja siguen a la vista hasta que [redirija](../tecnica/publicacion.md#la-dirección-vieja).
 
 ## 2. Mapa de páginas y búsquedas
 
 - **La oportunidad.** Las búsquedas por servicio las ocupan plataformas y estudios. Las cuatro artistas individuales que vio [el informe de competencia](../investigacion/02-competencia.md) aparecen con una sola dirección; Frúmboli, que está en Las Cañitas, tiene una página por servicio.
-- **Reglas.** Una página, una intención. Títulos y direcciones en castellano, porque así se titula quien aparece ([ejemplo](https://www.instagram.com/fida.makeup/): «Maquilladora Profesional en Buenos Aires»); «makeup, hair & brow artist» queda como firma. Las frases son hipótesis: se validan con el autocompletado de Google, el Planificador y Search Console. Nada aparece en Google hasta prender `indexable` en `contenido/textos.json`, el día del lanzamiento.
+- **Reglas.** Una página, una intención. Títulos y direcciones en castellano, porque así se titula quien aparece ([ejemplo](https://www.instagram.com/fida.makeup/): «Maquilladora Profesional en Buenos Aires»); «makeup, hair & brow artist» queda como firma. Las frases son hipótesis: se validan con el autocompletado de Google, el Planificador y Search Console. Nada aparece en Google hasta prenderlo en el panel ([qué falta antes](../tecnica/publicacion.md#antes-de-aparecer-en-google)).
 
 | Página | Quién busca y para qué | Frase principal | Secundarias a validar | Quién aparece hoy | En Google |
 |---|---|---|---|---|---|
@@ -141,17 +141,18 @@ El caso más delicado es un trabajo con créditos. Así saldría de `src/lib/seo
 | 30 direcciones de `/images/…jpg` | La página de su trabajo. Tres, de F01 y F12, a `/portfolio/` | Programado, con código 308, que para Google [equivale al 301](https://developers.google.com/search/docs/crawling-indexing/301-redirects). Mientras ese trabajo no tenga permiso, a `/portfolio/` |
 | Las dos de F08 y los `mk-*.svg` | Nada: 404 | Programado. Si aparecen en Google, se pide la baja en Search Console |
 | `/admin/` | Nada: 404 | Programado. Antes, exportar lo que alguien haya guardado en ese panel |
-| `portafoliojenny.netlify.app/…` | `https://jennyrojas.com.ar/…`, misma página | **Falta:** 301 forzado en `netlify.toml`, el día que se conecte el dominio |
+| `portafoliojenny.netlify.app/…` | `https://jennymakeup.com/…`, misma página | 301 forzado, en `ops/direccion-vieja/`. Empieza cuando Netlify publique `main` |
 
 Las redirecciones se mantienen [un año como mínimo](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes). **No se borra ni se renombra el sitio en Netlify:** el nombre podría quedar libre para otra persona. La vista previa lleva `noindex`, pero no contraseña: el enlace no se difunde.
 
 | Dominio | Para qué | Costo, según el buscador |
 |---|---|---|
-| **`jennyrojas.com.ar`** | Dirección principal. Se lee como una web, le [indica el país a Google](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites) y sirve para los tres oficios | [$8.500 por año](https://nic.ar/es/dominios/aranceles) |
-| **`jennyrojas.makeup`** | Se registra el mismo día y redirige. Es, letra por letra, su usuario de Instagram: en manos de otra persona permite hacerse pasar por ella. Como principal confunde, porque quien lo lee en un crédito abre Instagram, y la terminación [no suma en Google](https://developers.google.com/search/blog/2015/07/googles-handling-of-new-top-level) | [Unos US$ 2 el primer año y entre 15 y 18 después](https://www.ovhcloud.com/en/domains/tld/makeup/) |
+| **`jennymakeup.com`** | **Dirección principal**, elegida por Tomás el 28/12/2026. Al ser un `.com`, el país se lo [indican a Google](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites) el idioma, la zona y los enlaces | Ya está registrado |
+| `jennyrojas.com.ar` | Opcional, para que redirija: era la dirección que declaraba el sitio anterior | [$8.500 por año](https://nic.ar/es/dominios/aranceles) |
+| **`jennyrojas.makeup`** | Conviene registrarlo y que redirija. Es, letra por letra, su usuario de Instagram: en manos de otra persona permite hacerse pasar por ella. Como principal confunde, porque quien lo lee en un crédito abre Instagram, y la terminación [no suma en Google](https://developers.google.com/search/blog/2015/07/googles-handling-of-new-top-level) | [Unos US$ 2 el primer año y entre 15 y 18 después](https://www.ovhcloud.com/en/domains/tld/makeup/) |
 | `portafoliojenny.netlify.app` | Sigue viva, redirigiendo | Nada |
 
-**Antes de comprar** hay que mirar tres cosas: si están libres (nic.ar está bloqueado desde esta sesión: **no lo sé**); si alguno está tomado, quién lo tiene, porque el código viejo ya usa el primero; y si antes hubo otro sitio ahí. Los registra Jenny a su nombre, no Tomás ni quien programe.
+**Antes de comprar otro** hay que mirar si está libre, y si antes hubo otro sitio ahí. Todos conviene que figuren a nombre de Jenny, no de Tomás ni de quien programe.
 
 ## 7. Medición
 
@@ -166,7 +167,7 @@ Las redirecciones se mantienen [un año como mínimo](https://developers.google.
 | Trabajo confirmado | Jenny la pasa a «Confirmada» | Resultado | `close_convert_lead` |
 
 - **Del enlace a la consulta.** Una cookie propia recuerda noventa días desde dónde llegó la persona, y un código une el mensaje con esa visita: «(web: maquillaje · MJKRE6)». Así se sabe qué campaña trajo una consulta de WhatsApp. Se mira cuántas trae cada canal y cuántas terminan en trabajo; no hay «consultas cada cien visitas», porque no se cuentan visitas. Enlaces de campaña, probados: `utm_source=instagram&utm_medium=social&utm_campaign=bio` (o `historia`, con `utm_content={trabajo}`) y `utm_source=recomendacion&utm_medium=mensaje&utm_campaign=primer-contacto`.
-- **Google Analytics y Ads ya están programados y apagados.** Antes de prenderlos hay que hacer tres cosas que el código no resuelve: en la cuenta de Analytics, apagar «clics salientes» e «interacciones con formularios» y ocultar [el parámetro `text`](https://support.google.com/analytics/answer/13544947), porque registra [la dirección completa de cada enlace](https://support.google.com/analytics/answer/9216061) y la de WhatsApp lleva el nombre y la fecha que escribió la clienta; en Ads, usar una sola conversión, porque la misma consulta sale por las dos vías; y actualizar Privacidad, que hoy no nombra a Google.
+- **Google Analytics y Ads ya están programados y apagados.** El paso a paso está en [`tecnica/medicion.md`](../tecnica/medicion.md). Antes de prenderlos hay que hacer dos cosas que el código no resuelve: en la cuenta de Analytics, apagar «clics salientes» e «interacciones con formularios» y ocultar [el parámetro `text`](https://support.google.com/analytics/answer/13544947), porque registra [la dirección completa de cada enlace](https://support.google.com/analytics/answer/9216061) y la de WhatsApp lleva el nombre y la fecha que escribió la clienta; y en Ads, no importar además las de Analytics, porque la misma consulta saldría por las dos vías. Privacidad nombra a Google sola, desde que se carga el primer identificador.
 - **Consentimiento,** como quedó escrito: todo denegado para Europa, Reino Unido, Suiza y quien pide no ser rastreado ([política de Google](https://www.google.com/about/company/user-consent-policy-help.html)); en Argentina se mide y se avisa; publicidad personalizada, nunca. La Ley 25.326 sigue vigente, [según una guía](https://sekit.ai/es/ley-25326); no encontré una norma argentina específica sobre cookies.
 
 **Orden:** (1) hoy, Instagram como [propiedad de Search Console](https://support.google.com/webmasters/answer/17148418), desde el usuario de Jenny, porque [no recupera datos anteriores](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms); (2) el sitio actual, como «prefijo de URL»; (3) con el dominio, propiedad por DNS y mapa del sitio; (4) la base de datos, y desde ese día 60 de registro; (5) Analytics; (6) anuncios, con aprobación escrita, importando los estados por [Data Manager](https://developers.google.com/ads/blog/posts/2026/05/changes-to-offline-click-conversion). Las cuentas son de Jenny; Tomás tiene acceso.
@@ -217,11 +218,11 @@ Las redirecciones se mantienen [un año como mínimo](https://developers.google.
 |---|---|---|---|
 | Semana 1 | Arreglo urgente, respuestas de `para-jenny.md`, los dos dominios, Instagram en Search Console | Tomás autoriza; Jenny contesta | Un mensaje de prueba le llega; Google ya no lee reseñas; los dominios están a su nombre |
 | Semanas 2 y 3 | Los dos permisos de cada foto | Jenny | Tres trabajos con permiso, que es el mínimo para publicar |
-| Semana 4, si Tomás aprueba | Lanzamiento sin panel: `indexable` prendido, regla de `netlify.app`, mapa del sitio en Search Console | Equipo | Las direcciones viejas responden en un salto; Inicio y Portfolio, en Google a los 15 días |
+| Semana 4, si Tomás aprueba | Aparecer en Google: prenderlo en el panel, que la dirección vieja redirija y el mapa del sitio en Search Console | Equipo | Las direcciones viejas responden en un salto; Inicio y Portfolio, en Google a los 15 días |
 | Semana 5 | Perfil de Negocio y video | Jenny | Perfil verificado |
 | Semanas 5 a 8 | Quince contactos y dos pruebas de fotos | Jenny | Cinco respuestas y una fecha. Con menos de tres, se cambia el mensaje, no la lista |
 | Semanas 5 a 12 | Un trabajo por semana: Jenny lo cuenta y lo publica en Instagram con enlace | Jenny y equipo | Los siete, abiertos a Google |
-| Semana 13, o antes si alguien se ocupa de mantenerlos | Panel y base de datos: desde ahí corren los 60 días de registro. Decidir inglés y anuncios | Tomás y Jenny | Hay una decisión escrita |
+| Semana 13 | El panel y la base están desde el primer día: ya corren los 60 días de registro. Decidir inglés y anuncios | Tomás y Jenny | Hay una decisión escrita |
 
 ## 11. Ana y Jenny: qué se reparten
 

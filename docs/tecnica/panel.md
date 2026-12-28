@@ -1,6 +1,6 @@
 # Tu panel, en una página
 
-Para Jenny. Se usa desde el teléfono: entrás en `tu-sitio/panel/`, y la primera vez conviene agregarlo a la pantalla de inicio (en Safari: Compartir → «Agregar a inicio»). Queda como una aplicación más.
+Para Jenny. Se usa desde el teléfono: entrás en **jennymakeup.com/panel/**, y la primera vez conviene agregarlo a la pantalla de inicio (en Safari: Compartir → «Agregar a inicio»). Queda como una aplicación más.
 
 ## La primera vez
 
@@ -8,7 +8,7 @@ Para Jenny. Se usa desde el teléfono: entrás en `tu-sitio/panel/`, y la primer
 2. Elegí una contraseña de doce letras o más. Una frase larga es más fácil de recordar que una palabra rara.
 3. Activá el código de seis cifras: el iPhone lo guarda solo en «Contraseñas». Lo va a pedir cada vez que entres en un equipo nuevo.
 4. Guardá los códigos de recuperación en un papel o en un lugar que no sea el teléfono.
-5. Hacé la **carga inicial**: pasa al panel las fotos y los textos ya preparados. Lleva unos minutos y se hace una sola vez.
+5. Hacé la **carga inicial**: pasa al panel las fotos y los textos ya preparados. Lleva unos minutos y se hace una sola vez. Dejá elegido «No mostrar ninguna»: cada foto aparece cuando anotás sus dos permisos.
 
 ## Publicar un trabajo
 
