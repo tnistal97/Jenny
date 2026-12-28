@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (t) return metadatos(site, { title: t.seo.title || `${t.title} | Jenny Rojas`, description: t.seo.description || t.summary, path: t.path, index: t.indexable, photo: t.cover.photo });
   const c = site.categories.find((x) => x.key === slug);
   // Una lista es un camino para quien ya está en el sitio, no una puerta de entrada: no se ofrece a Google.
-  if (c) return metadatos(site, { title: `${c.name} | Portfolio de Jenny Rojas`, description: c.description || `Trabajos de maquillaje de Jenny Rojas: ${c.name.toLowerCase()}.`, path: c.path, index: false, photo: site.projects.find((p) => p.key === c.projects[0])?.cover.photo });
+  if (c) return metadatos(site, { title: `${c.name} | Portfolio de Jenny Rojas`, description: `${c.description || `${c.name}.`} Trabajos de Jenny Rojas, makeup, hair & brow artist en Buenos Aires.`, path: c.path, index: false, photo: site.projects.find((p) => p.key === c.projects[0])?.cover.photo });
   return {};
 }
 

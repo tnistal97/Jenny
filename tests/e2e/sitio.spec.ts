@@ -37,6 +37,8 @@ for (const ruta of PAGINAS) {
     await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.6) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 40)); } scrollTo({ top: 0, behavior: 'instant' }); });
     await page.addStyleTag({ content: '*, ::before, ::after { transition: none !important; animation: none !important }' });
     expect(await page.locator('[data-aparece]:not([data-visto])').count(), 'algo no apareció').toBe(0);
+    // Lo mismo que exige la revisión del sitio publicado (ops/verificar.mjs): si no, la publicación se da vuelta sola.
+    expect(((await page.locator('meta[name=description]').getAttribute('content')) ?? '').length).toBeGreaterThanOrEqual(50);
     const { ancho, deformadas, canonica, robots, repetidos } = await page.evaluate(() => ({
       ancho: document.documentElement.scrollWidth - innerWidth,
       deformadas: [...document.images].filter((i) => i.complete && i.naturalWidth && getComputedStyle(i).objectFit === 'fill' && i.width > 0 && Math.abs(i.width / i.height - Number(i.getAttribute('width')) / Number(i.getAttribute('height'))) > 0.03).map((i) => i.src),
