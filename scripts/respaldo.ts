@@ -2,8 +2,8 @@
 //
 //   npm run respaldo [-- --carpeta=ruta]
 //
-// Necesita DATABASE_URL (la dirección directa). Para las fotos de Netlify, además NETLIFY_SITE_ID y
-// NETLIFY_AUTH_TOKEN. Tiene datos de clientas: guardala en un disco cifrado y borrala a los 30 días.
+// Es la copia de una base de esta computadora (DATABASE_URL y UPLOADS_DIR). La del sitio publicado la hace el servidor todas las
+// noches: ops/README.md. Tiene datos de clientas: guardala en un disco cifrado y borrala a los 30 días.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { closeDb } from '../src/db/client';

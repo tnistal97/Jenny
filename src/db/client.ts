@@ -34,13 +34,12 @@ export function getDb(): Db {
     const url = process.env.DATABASE_URL ?? '';
     const pool = new pg.Pool({
       connectionString: url,
-      // En funciones, cada copia de la aplicación abre las suyas: pocas por copia y se sueltan enseguida.
+      // La base se comparte con otros sitios del servidor: pocas conexiones y se sueltan al minuto.
       max: Number(process.env.DATABASE_POOL_MAX ?? 3),
-      idleTimeoutMillis: process.env.PLATAFORMA === 'netlify' ? 5_000 : 60_000,
-      // Una base gestionada puede tardar unos segundos en despertarse.
+      idleTimeoutMillis: 60_000,
+      // Si la base se está reiniciando, espera un poco antes de fallar.
       connectionTimeoutMillis: 15_000,
-      // La conexión agrupada de Neon no acepta este parámetro: ahí se fija una vez en la base (docs/tecnica).
-      ...(/-pooler\./.test(url) ? {} : { statement_timeout: 15_000 }),
+      statement_timeout: 15_000,
       application_name: 'jenny-rojas',
     });
     // Una conexión ociosa que se corta no tiene que tirar abajo el proceso.

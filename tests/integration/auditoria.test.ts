@@ -63,19 +63,19 @@ describe('A2 · la carga inicial respeta lo que ya se dijo', () => {
 });
 
 describe('A1 · una foto que no se puede mostrar tampoco abre por su dirección', () => {
-  it('con un «no»: 404 para cualquiera, y se saca de la red; con la sesión del panel se ve y no se guarda', async () => {
+  it('con un «no»: 404 para cualquiera; con la sesión del panel se ve y no se guarda', async () => {
     const url = await direccion('f03');
     const antes = await abrir(url);
-    expect([antes.status, antes.headers.get('netlify-cache-tag')]).toEqual([200, `foto-${seedUuid('f03')}`]);
+    expect([antes.status, antes.headers.get('cache-control')]).toEqual([200, 'public, max-age=86400']);
     bien(await F.updatePhotos(actor, [seedUuid('f03')], { subjectPermission: 'rechazada', provisionalUntil: null }));
-    expect(next.purgadas).toContain(`foto-${seedUuid('f03')}`);
+    expect(next.purgadas).toEqual(['sitio']);
     const despues = await abrir(url);
     expect([despues.status, despues.headers.get('cache-control')]).toEqual([404, 'no-store']);
     next.jar.set('sesion', (await createSession(actor.userId, null)).token);
     const panel = await abrir(url);
-    expect([panel.status, panel.headers.get('cache-control'), panel.headers.get('netlify-cdn-cache-control')]).toEqual([200, 'private, no-store', null]);
+    expect([panel.status, panel.headers.get('cache-control')]).toEqual([200, 'private, no-store']);
   });
-  it('M1 · con el plazo vencido, lo mismo, y la tarea diaria la saca de la red', async () => {
+  it('M1 · con el plazo vencido, lo mismo, y la tarea diaria renueva las páginas', async () => {
     const url = await direccion('f05');
     expect((await abrir(url)).status).toBe(200);
     await getDb().update(photos).set({ provisionalUntil: addDays(today(), -1) }).where(eq(photos.id, seedUuid('f05')));
@@ -86,12 +86,16 @@ describe('A1 · una foto que no se puede mostrar tampoco abre por su dirección'
     expect(next.purgadas).toEqual([]);
     const r = await pedir(createHmac('sha256', process.env.APP_SECRET!).update('tarea-diaria').digest('base64url'));
     expect(await r.json()).toMatchObject({ ok: true, fotosVencidas: 1 });
-    expect(next.purgadas).toEqual(expect.arrayContaining([`foto-${seedUuid('f05')}`, 'sitio']));
+    expect(next.purgadas).toEqual(['sitio']);
   });
-  it('B6 · quitar un acercamiento o borrar una foto también la saca de la red', async () => {
+  it('B6 · quitar un acercamiento cierra también su dirección', async () => {
     const f = await foto('f10');
-    bien(await F.removeView(actor, f.id, f.views.find((v) => v.id !== 'completa')!.id));
-    expect(next.purgadas).toContain(`foto-${f.id}`);
+    const detalle = f.views.find((v) => v.id !== 'completa')!;
+    const url = mediaUrl(detalle.files[0]!.webp);
+    expect((await abrir(url)).status).toBe(200);
+    bien(await F.removeView(actor, f.id, detalle.id));
+    expect((await abrir(url)).status).toBe(404);
+    expect((await abrir(await direccion('f10'))).status).toBe(200);
   });
   it('M3 · al retirar, dice qué direcciones viejas no dependen del panel', async () => {
     const r = bien(await F.retirePhoto(actor, seedUuid('f07'), 'Lo pidió'));

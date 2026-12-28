@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import catalogo from './contenido/fotos/catalogo.json' with { type: 'json' };
 import textos from './contenido/textos.json' with { type: 'json' };
 import trabajos from './contenido/proyectos.json' with { type: 'json' };
 
@@ -36,28 +37,37 @@ const politicaPublica = [
   "frame-ancestors 'self'",
 ].join('; ');
 
-// Lo que informa Netlify al compilar. Dentro de las funciones esas variables pueden faltar: se dejan fijas.
-const { NETLIFY, CONTEXT, URL: DIRECCION_PRINCIPAL, DEPLOY_PRIME_URL, APP_ENV } = process.env;
-const enProduccion = CONTEXT ? CONTEXT === 'production' : APP_ENV === 'produccion';
+// El sitio se compila acá y se publica en su propio servidor (ops/README.md). Un servicio que compile por su cuenta no conoce
+// las reglas de abajo y podría dejar a la vista fotos sin permiso: que corte.
+if (process.env.NETLIFY || process.env.VERCEL) throw new Error('Este sitio se publica en su propio servidor: ver ops/README.md.');
+
+// Qué copia es esta. Queda fijo al compilar: una variable suelta en el servidor no puede cambiarlo.
+//   produccion  la que ven las clientas: solo fotos con los dos permisos
+//   prueba      una copia en internet, para mirarla antes: además, las que ya se veían en el sitio anterior, marcadas
+//   local       una computadora: todas, marcadas
+const { APP_ENV } = process.env;
+const DESPLIEGUE = APP_ENV === 'produccion' || APP_ENV === 'prueba' ? APP_ENV : 'local';
+const paraServidor = process.env.SALIDA === 'standalone';
+
+// La carga inicial del panel copia las fotos ya preparadas y sus originales. Una vez hecha (CONTENIDO=base) no hacen falta. Un
+// original que no se puede usar no viaja nunca.
+const paraCargar = conBase && process.env.CONTENIDO !== 'base' ? ['./.fotos/**', ...catalogo.filter((f) => f.autorizacion !== 'no-usar').map((f) => `./contenido/fotos/originales/${f.archivo}`)] : [];
 
 const config: NextConfig = {
   // Las pruebas de punta a punta levantan dos servidores a la vez: cada uno con su carpeta.
   distDir: process.env.DIST_DIR || '.next',
   env: {
-    PLATAFORMA: NETLIFY ? 'netlify' : 'propia',
-    DESPLIEGUE: enProduccion ? 'produccion' : 'prueba',
-    FORMULARIOS: process.env.FORMULARIOS ?? '',
+    DESPLIEGUE,
     CONTENIDO: process.env.CONTENIDO ?? '',
-    COMPILADO_CON_BASE: process.env.DATABASE_URL ? 'si' : '',
-    DIRECCION: (enProduccion ? DIRECCION_PRINCIPAL : DEPLOY_PRIME_URL) ?? '',
+    COMPILADO_CON_BASE: conBase ? 'si' : '',
+    DIRECCION: process.env.SITE_URL ?? '',
   },
   // Las direcciones que ya existen terminan en barra: /portfolio/. Se conservan.
   trailingSlash: true,
-  // En un servidor propio (SALIDA=standalone) se empaqueta solo lo que se usa. En Netlify no hace falta.
-  ...(process.env.SALIDA === 'standalone' ? { output: 'standalone' as const } : {}),
+  // Para el servidor se empaqueta solo lo que se usa (scripts/empaquetar.mjs).
+  ...(paraServidor ? { output: 'standalone' as const } : {}),
   outputFileTracingRoot: raiz,
-  // La carga inicial del panel copia las fotos ya preparadas. Una vez hecha (CONTENIDO=base) no hacen falta.
-  outputFileTracingIncludes: process.env.DATABASE_URL && process.env.CONTENIDO !== 'base' ? { '/api/panel/accion': ['./.fotos/**', './contenido/fotos/originales/**'] } : {},
+  outputFileTracingIncludes: paraCargar.length ? { '/api/panel/accion': paraCargar } : {},
   // Los estilos del sitio se leen como texto y van dentro de la página: ver Estilos.tsx.
   turbopack: { root: raiz, rules: { '*.pcss': { type: 'text' } } },
   poweredByHeader: false,
@@ -66,7 +76,12 @@ const config: NextConfig = {
   // Las fotos ya salen optimizadas en AVIF y WebP: no hace falta procesarlas en cada visita.
   images: { unoptimized: true },
   // El sitio y el panel tienen cada uno su documento: una dirección que no es de ninguno usa global-not-found.tsx.
-  experimental: { agentUpgrade: false, globalNotFound: true, serverActions: { bodySizeLimit: '1mb' } },
+  experimental: {
+    agentUpgrade: false, globalNotFound: true, serverActions: { bodySizeLimit: '1mb' },
+    // En el servidor la versión publicada es de solo lectura: cada página se arma en su primera visita, con lo que haya en la
+    // base, y queda en memoria. Las que se arman al compilar no viajan (scripts/empaquetar.mjs).
+    ...(paraServidor ? { isrFlushToDisk: false } : {}),
+  },
   async redirects() {
     // El sitio anterior eran archivos sueltos y estas dos direcciones también abrían.
     return [{ source: '/index.html', destination: '/', permanent: true }, { source: '/portfolio/index.html', destination: '/portfolio/', permanent: true }];

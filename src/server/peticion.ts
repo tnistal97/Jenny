@@ -1,10 +1,9 @@
 import 'server-only';
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { env, onNetlify } from './env';
+import { env } from './env';
 
-// Netlify escribe la IP real en su propia cabecera y no deja que la mande la visita. En un servidor propio,
-// el único que llega a la aplicación es nginx, que escribe X-Real-IP él mismo.
-export const clientIp = (headers: Headers) => headers.get(onNetlify() ? 'x-nf-client-connection-ip' : 'x-real-ip')?.trim() || 'local';
+/** El único que llega a la aplicación es nginx, y X-Real-IP la escribe él: lo que mande la visita se pisa. */
+export const clientIp = (headers: Headers) => headers.get('x-real-ip')?.trim() || 'local';
 
 /**
  * Con IPv6 una sola casa tiene millones de direcciones, todas con el mismo comienzo: para contar intentos vale su red (/64).

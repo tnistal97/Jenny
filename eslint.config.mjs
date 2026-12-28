@@ -5,7 +5,7 @@ import nextTs from 'eslint-config-next/typescript';
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores(['.next*/**', '.netlify/**', '.fotos/**', 'out/**', '.data/**', '.uploads/**', '.playwright/**', 'next-env.d.ts', 'test-results/**', 'playwright-report/**', 'showroom/**', 'docs/**', 'public/**']),
+  globalIgnores(['.next*/**', '.fotos/**', 'out/**', '.data/**', '.uploads/**', '.playwright/**', 'next-env.d.ts', 'test-results/**', 'playwright-report/**', 'showroom/**', 'docs/**', 'public/**']),
   {
     rules: {
       // Las fotos salen de nuestras propias variantes (scripts/fotos y src/server/fotos): no hay optimizador en tiempo de ejecución.
