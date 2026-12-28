@@ -46,7 +46,7 @@ export async function importPhoto(actor: Actor, seedId: string, until: string | 
   const completo = isFullyAllowed({ subject: permiso.persona, author: permiso.autor }) && permiso.constancia !== null;
   const conNo = permiso.persona === 'rechazada' || permiso.autor === 'rechazada';
   // El plazo es para lo que ya se veía y nadie objetó.
-  const conPlazo = until !== null && !completo && permiso.antes && !conNo;
+  const conPlazo = until !== null && !completo && permiso.antes && !conNo && !permiso.decision;
   if (conPlazo && (!isValidDate(until) || until < today() || until > addDays(today(), PROVISIONAL_MAX_DAYS))) return fail('validacion', `Elegí hasta qué día se pueden mostrar mientras conseguís los permisos: hasta ${PROVISIONAL_MAX_DAYS} días.`);
   const foto = seedPhotos().find((f) => f.id === seedId);
   if (!foto) return fail('no_encontrada', 'Esa foto no está en la carga inicial.');
@@ -70,9 +70,9 @@ export async function importPhoto(actor: Actor, seedId: string, until: string | 
   // Sin la foto original igual sirve: las vistas ya están hechas. Solo no se le pueden sumar acercamientos.
   await store.write(masterFile, original ? new Uint8Array(original) : await leerPreparado(foto.views.completa!.files.at(-1)!.webp));
   await db.insert(photos).values({
-    id, alt: foto.views.completa?.alt ?? null, focalX: Math.round(foto.face.x * 100), focalY: Math.round(foto.face.y * 100), faceWidth: foto.face.width, views, masterFile, shareFile: foto.share ? await copiar(foto.share) : null,
+    id, alt: foto.views.completa?.alt ?? null, focalX: Math.round(foto.focal.x), focalY: Math.round(foto.focal.y), faceWidth: foto.face.width, views, masterFile, shareFile: foto.share ? await copiar(foto.share) : null,
     hash: f ? huella(f.archivo) : null, width: foto.views.completa?.width, height: foto.views.completa?.height, sourceUrl: f?.publicacion?.url ?? null,
-    subjectPermission: conConstancia(permiso.persona), authorPermission: conConstancia(permiso.autor), provisionalUntil: conPlazo ? until : null,
+    subjectPermission: conConstancia(permiso.persona), authorPermission: conConstancia(permiso.autor), provisionalUntil: conPlazo ? until : null, ownerDecision: conNo ? null : permiso.decision,
     permissionNote: [permiso.constancia, conPlazo && `Ya estaba publicada en la web anterior. Falta la constancia. Se muestra hasta el ${formatDayShort(until)} por decisión de ${actor.name} (${formatDayShort(today())}).`].filter(Boolean).join(' ') || null,
   }).onConflictDoNothing();
   await audit({ actor, action: 'importar.foto', entity: 'photo', entityId: id, detail: { origen: seedId, hasta: conPlazo ? until : null } });

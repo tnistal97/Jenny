@@ -12,9 +12,10 @@ const conBase = process.env.CONTENIDO === 'base';
 const falta: string[] = [];
 const avisos: string[] = [];
 
-// Nada que no tenga los dos permisos puede viajar con una dirección pública. Lo separa scripts/fotos/variantes.mjs; acá se cuenta
+// Nada que no tenga los dos permisos, o la decisión anotada de seguir mostrando lo que ya se veía, puede viajar con una dirección pública. Lo separa scripts/fotos/variantes.mjs; acá se cuenta
 // lo que quedó de verdad en la carpeta que se publica.
-const permitidas = seedPhotos().filter((f) => { const p = seedPermission(f.id); return isFullyAllowed({ subject: p.persona, author: p.autor }); });
+const permitidas = seedPhotos().filter((f) => { const p = seedPermission(f.id); return p.persona !== 'rechazada' && p.autor !== 'rechazada' && (!!p.decision || isFullyAllowed({ subject: p.persona, author: p.autor })); });
+const porDecision = permitidas.filter((f) => { const p = seedPermission(f.id); return !isFullyAllowed({ subject: p.persona, author: p.autor }); });
 const nombre = (url: string) => url.split('/').at(-1)!;
 const seVe = new Set(conBase ? [] : permitidas.flatMap((f) => [f.share, ...Object.values(f.views).flatMap((v) => v.files.flatMap((x) => [x.avif, x.webp]))].filter((x): x is string => !!x).map(nombre)));
 const publicas = existsSync(FOTOS) ? readdirSync(FOTOS) : [];
@@ -28,10 +29,11 @@ else {
   if (!contacto.whatsapp) falta.push('No hay a dónde escribirle a Jenny: falta su WhatsApp en contenido/textos.json (ajustes → contacto).');
   if (!contacto.email) avisos.push('Falta un mail de Jenny: es por donde alguien puede pedir que se corrijan o se borren sus datos (contenido/textos.json, ajustes → contacto).');
   // Pocos trabajos no frenan nada: el sitio funciona sin ninguno, y sacar una foto porque alguien lo pidió no puede quedar trabado.
-  if (sitio.projects.length < TRABAJOS_PARA_LUCIR) avisos.push(`Se ven ${sitio.projects.length} trabajos: ${permitidas.length} de ${seedPhotos().length} fotos tienen los dos permisos. Se anotan en contenido/fotos/catalogo.json, en «permiso» de cada foto.`);
+  if (sitio.projects.length < TRABAJOS_PARA_LUCIR) avisos.push(`Se ven ${sitio.projects.length} trabajos: ${permitidas.length} de ${seedPhotos().length} fotos se pueden mostrar. Se anotan en contenido/fotos/catalogo.json, en «permiso» de cada foto.`);
+  if (porDecision.length) avisos.push(`${porDecision.length} fotos se muestran por decisión de quien es dueño del sitio, sin permiso escrito de quien aparece ni de quien la sacó: conviene conseguirlo. Para bajar una, «persona» o «autor» en «rechazada».`);
   if (seedPhotos().some((f) => seedPermission(f.id).hasta)) avisos.push('Hay fotos con un plazo («hasta»). En el sitio publicado no vale: hacen falta los dos permisos.');
   if (!ajustes.indexable) avisos.push('El sitio le pide a Google que no lo muestre (contenido/textos.json, ajustes → sitio → indexable).');
-  if (!sitio.pages.inicio.photos.portada) avisos.push('La foto de portada elegida no tiene los dos permisos: en su lugar va la mejor de las que sí, o el nombre solo.');
+  if (!sitio.pages.inicio.photos.portada) avisos.push('La foto de portada elegida no se puede mostrar: en su lugar va la del primer trabajo.');
   const sinLeer = seedSite('todo').projects.filter((p) => p.notes.length > 0 && sitio.projects.some((x) => x.key === p.key && x.notes.length === 0));
   if (sinLeer.length) avisos.push(`${sinLeer.length === 1 ? 'Un trabajo sale' : `${sinLeer.length} trabajos salen`} sin las notas de ojos, piel y labios ni sus colores: falta que Jenny las lea (contenido/proyectos.json, «notasAprobadas»).`);
 }

@@ -173,7 +173,9 @@ export async function updatePhotos(actor: Actor, ids: string[], input: unknown):
     if (filas.length !== new Set(ids).size) return NO_ESTA;
     const perdieron: string[] = [], movidas: string[] = [];
     for (const f of filas) {
-      const n = { ...f, ...c };
+      // Un «no», o que aparezca una menor, terminan con la decisión de seguir mostrándola: no vuelve aunque después se marque «pendiente».
+      const termina = f.ownerDecision !== null && [c.subjectPermission, c.authorPermission].includes('rechazada') || (c.showsMinor ?? f.showsMinor);
+      const n = { ...f, ...c, ownerDecision: termina ? null : f.ownerDecision };
       const constancia = n.subjectPermission === 'autorizada' || n.authorPermission === 'autorizada';
       if (constancia && !n.permissionNote) return fail('validacion', 'Anotá quién dijo que sí, por dónde y cuándo.', { permissionNote: 'Anotá quién dijo que sí, por dónde y cuándo.' });
       // La base también la exige mientras corre el plazo: sin este aviso, borrar la nota terminaba en un error.
@@ -182,7 +184,7 @@ export async function updatePhotos(actor: Actor, ids: string[], input: unknown):
       const antes = photoBlockers(f).length === 0;
       if (antes && photoBlockers(n).length > 0) perdieron.push(f.id);
       if (f.focalX !== n.focalX || f.focalY !== n.focalY) movidas.push(f.id);
-      await tx.update(photos).set({ ...c, ...(c.alt !== undefined ? { views: f.views.map((v) => (v.id === 'completa' ? { ...v, alt: c.alt ?? '' } : v)) } : {}) }).where(eq(photos.id, f.id));
+      await tx.update(photos).set({ ...c, ownerDecision: n.ownerDecision, ...(c.alt !== undefined ? { views: f.views.map((v) => (v.id === 'completa' ? { ...v, alt: c.alt ?? '' } : v)) } : {}) }).where(eq(photos.id, f.id));
       await audit({ actor, action: c.subjectPermission || c.authorPermission ? 'foto.permiso' : 'foto.editar', entity: 'photo', entityId: f.id, detail: { campos: Object.keys(c), ...(c.subjectPermission ? { aparece: c.subjectPermission } : {}), ...(c.authorPermission ? { autor: c.authorPermission } : {}) } }, tx);
     }
     return ok({ perdieron, movidas });
@@ -239,7 +241,7 @@ const oldAddresses = (id: string) => (staticPhotosOnline() ? seedPhotos().filter
 
 /** Vuelve a habilitar una foto retirada. Hay que prepararla de nuevo (renderPhotoView) y revisar sus permisos. */
 export async function restorePhoto(actor: Actor, id: string): Promise<Result> {
-  const [foto] = await getDb().update(photos).set({ retiredAt: null, provisionalUntil: null }).where(and(eq(photos.id, id), sql`${photos.retiredAt} is not null`)).returning({ id: photos.id });
+  const [foto] = await getDb().update(photos).set({ retiredAt: null, provisionalUntil: null, ownerDecision: null }).where(and(eq(photos.id, id), sql`${photos.retiredAt} is not null`)).returning({ id: photos.id });
   if (!foto) return NO_ESTA;
   await audit({ actor, action: 'foto.recuperar', entity: 'photo', entityId: id });
   return ok(undefined);
@@ -267,7 +269,7 @@ export interface PanelPhoto {
   /** Miniatura y vistas, listas para dibujar. */
   thumb: string | null; color: string;
   views: Array<{ id: string; name: string; alt: string; width: number; height: number; crop: Crop | null; sharp: number; src: string; /** El tamaño más chico, para las tiras de encuadres. */ mini: string }>;
-  subjectPermission: PhotoRow['subjectPermission']; authorPermission: PhotoRow['authorPermission']; permissionNote: string | null; provisionalUntil: string | null;
+  subjectPermission: PhotoRow['subjectPermission']; authorPermission: PhotoRow['authorPermission']; permissionNote: string | null; provisionalUntil: string | null; ownerDecision: string | null;
   adsAllowed: boolean; showsMinor: boolean; sourceUrl: string | null; retired: boolean; createdAt: Date;
   /** Se guarda el original: una retirada se puede reconocer y volver a preparar. */
   original: boolean;
@@ -280,7 +282,7 @@ function paraPanel(f: PhotoRow, usos: PanelPhoto['usedIn'], hoy: string): PanelP
   return {
     id: f.id, alt: f.alt, width: f.width, height: f.height, focal: { x: f.focalX, y: f.focalY }, faceWidth: f.faceWidth, thumb: entera ? mediaUrl(entera.files[0]!.webp) : null, color: entera?.color ?? '#d8d8d4',
     views: f.views.map((v) => ({ id: v.id, name: v.name, alt: v.alt, width: v.width, height: v.height, crop: v.crop, sharp: sharpOf(v), src: mediaUrl((v.files.find((x) => x.width >= 800) ?? v.files.at(-1)!).webp), mini: mediaUrl(v.files[0]!.webp) })),
-    subjectPermission: f.subjectPermission, authorPermission: f.authorPermission, permissionNote: f.permissionNote, provisionalUntil: f.provisionalUntil,
+    subjectPermission: f.subjectPermission, authorPermission: f.authorPermission, permissionNote: f.permissionNote, provisionalUntil: f.provisionalUntil, ownerDecision: f.ownerDecision,
     adsAllowed: f.adsAllowed, showsMinor: f.showsMinor, sourceUrl: f.sourceUrl, retired: f.retiredAt !== null, createdAt: f.createdAt, original: f.masterFile !== null, blockers: photoBlockers(f, hoy), usedIn: usos,
   };
 }

@@ -210,6 +210,8 @@ export const photos = pgTable(
     permissionNote: text('permission_note'),
     /** Ya estaba publicada en el sitio anterior: plazo para conseguir la constancia. */
     provisionalUntil: date('provisional_until', { mode: 'string' }),
+    /** Se veía en la primera versión y se sigue mostrando por decisión de quien es dueño: por qué y cuándo. No reemplaza al permiso. */
+    ownerDecision: text('owner_decision'),
     /** También permitieron usarla en anuncios: es otro permiso. */
     adsAllowed: boolean('ads_allowed').notNull().default(false),
     showsMinor: boolean('shows_minor').notNull().default(false),
