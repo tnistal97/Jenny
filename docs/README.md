@@ -5,10 +5,10 @@
 | 1 | Auditoría del sitio actual | [`auditoria/01-auditoria-tecnica.md`](auditoria/01-auditoria-tecnica.md) y [lo publicado contra el repositorio](auditoria/produccion-vs-repositorio.md): son iguales. La final del sitio nuevo: [`auditoria/02-auditoria-final.md`](auditoria/02-auditoria-final.md) y [`auditoria/03-seguridad-y-datos.md`](auditoria/03-seguridad-y-datos.md) |
 | 2 | Inventario de Instagram | [`contenido/instagram.md`](contenido/instagram.md) y [`inventario-instagram.csv`](contenido/inventario-instagram.csv). Está incompleto: Instagram pide iniciar sesión y prohíbe recolectar con programas. Se completa con la descarga oficial, que pide Jenny |
 | 3 | Fotografías elegidas y su autorización | [`contenido/fotografias.md`](contenido/fotografias.md) y [`contenido/autorizaciones.md`](contenido/autorizaciones.md). El estado de cada permiso, en [`catalogo.json`](../contenido/fotos/catalogo.json) |
-| 4 | Cuatro propuestas navegables | [`showroom/`](../showroom/) |
+| 4 | Cuatro propuestas navegables, descartadas | [`showroom/`](../showroom/) |
 | 5 | Showroom comparativo | [`showroom/`](../showroom/): se recorren, se comparan y se lee la evaluación |
 | 6 | Recomendación fundamentada | [`evaluacion/recomendacion.md`](evaluacion/recomendacion.md), con [el método](evaluacion/metodo.md), las dos vueltas y las tres evaluaciones completas |
-| 7 | Sitio nuevo | [`src/app/(sitio)/`](../src/app/(sitio)/) y [`tecnica/arquitectura.md`](tecnica/arquitectura.md) |
+| 7 | Sitio, con [el diseño de la primera versión](recuperacion-del-diseno.md) | [`src/app/(sitio)/`](../src/app/(sitio)/) y [`tecnica/arquitectura.md`](tecnica/arquitectura.md) |
 | 8 | Portfolio actualizado | [`contenido/proyectos.json`](../contenido/proyectos.json): siete trabajos, con notas, encuadres y créditos por verificar |
 | 9 | Panel seguro | [`src/app/panel/`](../src/app/panel/) y [`tecnica/panel.md`](tecnica/panel.md) |
 | 10 | Estrategia SEO y comercial | [`estrategia/seo-y-comercial.md`](estrategia/seo-y-comercial.md) y [`estrategia/conversion.md`](estrategia/conversion.md) |
@@ -20,6 +20,6 @@
 
 **Dónde está publicado.** En https://jennymakeup.com, en un servidor propio, desde el 28/12/2026. La dirección anterior, en Netlify, [tiene que redirigir](tecnica/publicacion.md#la-dirección-vieja).
 
-**Lo que falta** para que se vean las fotos y para aparecer en Google está en un solo lugar: [`para-jenny.md`](para-jenny.md). Son respuestas y permisos que solo puede dar ella.
+**Lo que falta** confirmar, y para aparecer en Google, está en un solo lugar: [`para-jenny.md`](para-jenny.md). Son respuestas y permisos que solo puede dar ella.
 
 **Cómo se trabajó.** Diez especialistas investigaron por separado, un auditor criticó sus informes y cada uno defendió lo suyo: [`debate/`](debate/). Los informes de la primera ronda quedaron en [`investigacion/`](investigacion/); cuando algo ahí no coincide con [las decisiones](debate/02-decisiones.md), valen las decisiones.

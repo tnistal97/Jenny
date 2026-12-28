@@ -72,7 +72,7 @@ Para producciones, publicidad o cuando la persona prefiera algo más formal. Se 
 | Dónde | En una carpeta privada de Jenny. **Nunca en el repositorio ni en la web:** son datos personales |
 | Si se retira | Fecha del pedido y fecha en que se sacó de la web, de las redes y de la copia en buscadores |
 
-La respuesta se anota en el panel, en cada foto: quién dijo que sí, por dónde y cuándo, no la captura. **Nunca en el repositorio, que es público.** Sin los dos permisos, la versión pública no muestra la foto.
+La respuesta se anota en el panel, en cada foto: quién dijo que sí, por dónde y cuándo, no la captura. **Nunca en el repositorio, que es público.** Sin los dos permisos, la versión pública no muestra una foto nueva. Las ocho de la primera versión se ven por decisión del dueño del sitio, que **no reemplaza al permiso**: hay que pedirlo igual ([el detalle](../recuperacion-del-diseno.md#las-fotos-y-los-permisos)).
 
 ## Casos con cuidado aparte
 
@@ -87,9 +87,9 @@ La respuesta se anota en el panel, en cada foto: quién dijo que sí, por dónde
 
 | Foto | Persona de la foto | Quien fotografió | Peinado |
 |---|---|---|---|
-| F01 | Preguntar a Jenny | Falta | Falta |
+| F01 | **Preguntar a Jenny, urgente: es la portada** | Falta | Falta |
 | F02 | Preguntar a Jenny | Falta | Falta |
-| F03 | @sofifernandez | **Falta, urgente: es la portada** | @mauromaxdebrito |
+| F03 | @sofifernandez | Falta, urgente | @mauromaxdebrito |
 | F04 | @carocalvagni | Falta, urgente | @celerobledo.hs |
 | F05 | @chinadominicci, a confirmar | Falta | Falta |
 | F06 y F09 | Preguntar a Jenny | Falta | Falta |
