@@ -1,0 +1,12 @@
+# Mismos saltos de línea en Windows, macOS y Linux: los guiones, las plantillas y las migraciones van a un servidor con Linux,
+# y con los de Windows no andan.
+* text=auto eol=lf
+*.avif binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.ico binary
+*.woff2 binary
+*.ttf binary
+*.pdf binary
