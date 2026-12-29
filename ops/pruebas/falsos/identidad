@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Control de identidad de mentira. $JEN_E/identidad_codigo e identidad_sitio: un código de salida por línea, uno por
+# llamada (el último se repite). Sin archivo, todo bien.
+echo "identidad $*" >> "$JEN_E/llamadas.log"
+archivo="$JEN_E/identidad_$1"
+[[ -s $archivo ]] || exit 0
+codigo=$(head -n 1 "$archivo")
+(( $(wc -l < "$archivo") > 1 )) && sed -i 1d "$archivo"
+exit "$codigo"

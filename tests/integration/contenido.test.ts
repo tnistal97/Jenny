@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { eq, sql } from 'drizzle-orm';
+import { desc, eq, sql } from 'drizzle-orm';
 
 const avisos = vi.hoisted(() => ({ purgas: [] as Array<[string, unknown]> }));
 vi.mock('next/cache', () => ({ revalidateTag: (tag: string, perfil: unknown) => { avisos.purgas.push([tag, perfil]); }, unstable_cache: (f: () => unknown) => f }));
@@ -18,7 +18,7 @@ afterAll(() => rmSync(carpeta, { recursive: true, force: true }));
 
 const { seedUuid } = await import('@/content/identidad');
 const { getDb } = await import('@/db/client');
-const { adminUsers, documents, photos } = await import('@/db/schema');
+const { adminUsers, auditLog, documents, photos } = await import('@/db/schema');
 const D = await import('@/server/documentos');
 const F = await import('@/server/fotos/gestion');
 const { fileStore } = await import('@/server/fotos/almacen');
@@ -169,6 +169,17 @@ describe('documentos', () => {
     expect(await saveSettings(actor, 'contacto', { whatsapp: '5491100000000' })).toMatchObject({ ok: false });
     bien(await saveSettings(actor, 'contacto', { whatsapp: '11 2345 6789'.replace('11', '54 9 11'), instagram: '@jennyrojas.makeup' }));
     expect((await getSite()).settings.contacto).toMatchObject({ whatsapp: '5491123456789', instagram: 'jennyrojas.makeup' });
+  });
+  it('del contacto y la medición queda registrado antes y después; de lo demás, solo cuál se guardó', async () => {
+    const ultimo = async () => (await getDb().select().from(auditLog).where(eq(auditLog.action, 'ajuste.guardar')).orderBy(desc(auditLog.createdAt)).limit(1))[0]!;
+    const contacto = (await getSite()).settings.contacto;
+    bien(await saveSettings(actor, 'contacto', { ...contacto, whatsapp: '5491198765432' }));
+    expect(await ultimo()).toMatchObject({ actorId: actor.userId, detail: { key: 'contacto', cambios: { whatsapp: { antes: '5491123456789', despues: '5491198765432' } } } });
+    bien(await saveSettings(actor, 'contacto', contacto));
+    bien(await saveSettings(actor, 'contacto', contacto));
+    expect((await ultimo()).detail).toEqual({ key: 'contacto' });
+    bien(await saveSettings(actor, 'zona', { city: 'Ciudad de prueba', address: 'Calle Ficticia 123' }));
+    expect((await ultimo()).detail).toEqual({ key: 'zona' });
   });
 });
 
