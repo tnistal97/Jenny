@@ -1,6 +1,6 @@
 # Recuperar el diseño de la primera versión
 
-La referencia visual aprobada es **la primera versión del sitio**: el commit [`177a4a7`](https://github.com/tnistal97/Jenny/tree/177a4a7), del 25/06/2026, que sigue en https://portafoliojenny.netlify.app/. El rediseño del 28/12 (fondo negro, rojo, letra gigante) queda descartado. Este documento dice qué volvió, qué se conservó y en qué no es idéntico.
+La referencia visual aprobada es **la primera versión del sitio**: el commit [`177a4a7`](https://github.com/tnistal97/Jenny/tree/177a4a7), del 25/06/2026. Estuvo en portafoliojenny.netlify.app, que ahora redirige a https://jennymakeup.com. El rediseño del 28/12 (fondo negro, rojo, letra gigante) queda descartado. Este documento dice qué volvió, qué se conservó y en qué no es idéntico.
 
 ## Lo que muestra el historial
 
@@ -8,9 +8,9 @@ La referencia visual aprobada es **la primera versión del sitio**: el commit [`
 |---|---|---|
 | 24 y 25/06/2026 | `be52c65`, `0f62fdb`, `177a4a7` | **La primera versión.** El último es la referencia |
 | 27/12/2026 | `d21cc29` a `ebe442a` | Investigación, cuatro propuestas y el rediseño, con panel, base de datos y pruebas. En `main` |
-| 28/12/2026 | `96a5613` a `f5ce49b` | El servidor propio, los datos de contacto reales y la medición. En la rama `feat/servidor-propio`, que es lo que está publicado |
+| 28/12/2026 | `96a5613` a `f5ce49b` | El servidor propio, los datos de contacto reales y la medición. En la rama `feat/servidor-propio`. Fue lo primero que se publicó en jennymakeup.com |
 
-En Inicio, lo publicado hoy se aleja de la referencia en todo lo que se ve: paleta, tipografías, composición, textos y secciones. Además no muestra ninguna foto, porque el rediseño exigía dos permisos escritos por cada una y no hay ninguno.
+El rediseño se alejaba de la referencia en todo lo que se ve: paleta, tipografías, composición, textos y secciones. Además no mostraba ninguna foto, porque exigía dos permisos escritos por cada una y no hay ninguno.
 
 ## Lo que volvió
 
@@ -50,7 +50,7 @@ En Inicio, lo publicado hoy se aleja de la referencia en todo lo que se ve: pale
 
 ## Las fotos y los permisos
 
-Mostrar las fotos originales es una **decisión del dueño del sitio**, tomada el 28/12/2026. **No es un permiso**, y el sistema no los confunde:
+Mostrar las fotos originales es una **decisión del dueño del sitio**, tomada el 28/12/2026 y confirmada antes de publicar. **No es un permiso**, y el sistema no los confunde:
 
 - Está anotada foto por foto en `contenido/fotos/catalogo.json`, en `permiso.decision`. Vale para F01 a F07 y F10. No vale para F08, F09, F11 ni F12.
 - El panel las muestra como «Falta el permiso escrito» y ayuda a pedirlo.
@@ -61,14 +61,19 @@ Mostrar las fotos originales es una **decisión del dueño del sitio**, tomada e
 
 Salió de la primera versión y nadie lo verificó: que ella hizo los siete trabajos y el de la portada, quién aparece en esa foto, los ocho nombres de «Confían en mí», los cuatro comentarios de Instagram, «Las Cañitas», los seis servicios y las frases sobre cómo trabaja. La lista para mandarle está en [`para-jenny.md`](para-jenny.md).
 
-## Cómo se publica, cuando esté aprobado
+## Publicado
 
-Este cambio **no está publicado**. Se apoya en `feat/servidor-propio`, así que primero va ese pull request y después este.
+Aprobado y publicado el 28/12/2026 a las 22:53 (Buenos Aires), commit [`8b27988`](https://github.com/tnistal97/Jenny/commit/8b27988).
 
-1. Aprobar visualmente la versión de prueba.
-2. Mirar de dónde sale hoy el contenido, en el servidor: `curl -s http://127.0.0.1:3300/api/salud/`.
-   - `"contenido":"repositorio"`: seguir. Es lo que se espera, porque la carga inicial figura como pendiente.
-   - `"contenido":"panel"`: **no publicar todavía.** La base tiene los textos del rediseño y el sitio quedaría con partes vacías. Primero hay que pasarle los nuevos.
-3. `npm run publicar`. Hace una copia, aplica la migración `0005_decision` y prueba el sitio. Si algo falla, vuelve sola.
-4. Para volver atrás: `npm run volver`. La migración solo suma una columna, así que la versión anterior funciona igual con ella.
-5. Recién después, la carga inicial desde el panel.
+| Qué se miró | Resultado |
+|---|---|
+| De dónde salía el contenido | Del repositorio: no había nada cargado en el panel, así que no hubo que migrar textos |
+| Copia de seguridad | Una antes de publicar, en el servidor. La de tres horas antes, también en la PC |
+| `npm run verificar` | 693 comprobaciones bien, 0 mal. Un aviso esperado: el sitio no se ofrece a Google |
+| Celular y computadora | El diseño aprobado en las páginas principales y las cinco categorías, sin desbordes ni fotos rotas |
+| Contacto, menú, visor, formularios e ingreso al panel | Bien |
+| Los otros sitios del servidor, durante la publicación | 117 pedidos a cada uno, 0 fallas |
+
+**Para volver atrás:** `npm run volver`. La migración `0005_decision` solo suma una columna, así que la versión anterior funciona igual con ella.
+
+**Lo que sigue:** invitar a Jenny al panel y hacer la carga inicial, como explica [`ops/README.md`](../ops/README.md#poner-en-marcha-el-panel).

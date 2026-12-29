@@ -18,7 +18,7 @@
 | 14 | Plan de publicación y vuelta atrás | [`ops/README.md`](../ops/README.md), y [qué cuidar](tecnica/publicacion.md) |
 | 15 | Medición, Search Console y Google Ads | [`tecnica/medicion.md`](tecnica/medicion.md): preparado y apagado |
 
-**Dónde está publicado.** En https://jennymakeup.com, en un servidor propio, desde el 28/12/2026. La dirección anterior, en Netlify, [tiene que redirigir](tecnica/publicacion.md#la-dirección-vieja).
+**Dónde está publicado.** En https://jennymakeup.com, en un servidor propio, desde el 28/12/2026. Desde el mismo día muestra [el diseño de la primera versión](recuperacion-del-diseno.md#publicado). La dirección anterior, en Netlify, [ya redirige](tecnica/publicacion.md#la-dirección-vieja).
 
 **Lo que falta** confirmar, y para aparecer en Google, está en un solo lugar: [`para-jenny.md`](para-jenny.md). Son respuestas y permisos que solo puede dar ella.
 
