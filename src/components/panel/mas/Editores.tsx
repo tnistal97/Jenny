@@ -25,7 +25,7 @@ export function EditorDePregunta({ abierto }: Con<'pregunta'>) {
   const e = useDocumento(abierto);
   const { borrador: b, cambiar, campos, info } = e;
   return (
-    <MarcoDeEditor e={e} titulo={b.question.trim() || 'Pregunta'} pagina={() => (b.scope === 'producciones' ? '/producciones/' : '/#preguntas')} faltan={enLugar(info.faltan, 'pregunta')}>
+    <MarcoDeEditor e={e} titulo={b.question.trim() || 'Pregunta'} pagina={() => (b.scope === 'producciones' ? '/producciones/' : '/servicios/#preguntas')} faltan={enLugar(info.faltan, 'pregunta')}>
       <section className="seccion" id="pregunta">
         <Area rotulo="Pregunta" rows={2} valor={b.question} letras={140} alCambiar={(question) => cambiar({ question })} problema={campos.question} ayuda="Como te la hacen: «¿Venís a domicilio?»." />
         <Area rotulo="Respuesta" rows={5} valor={b.answer} letras={700} alCambiar={(answer) => cambiar({ answer })} problema={campos.answer} ayuda="Corta y directa. Solo lo que puedas sostener siempre." />

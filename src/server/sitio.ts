@@ -39,7 +39,7 @@ async function loadPublished(): Promise<Loaded> {
       .from(documents).where(sql`${documents.published} is not null and ${documents.archivedAt} is null`).orderBy(asc(documents.position), asc(documents.createdAt));
     // La vista es la única puerta: una foto sin permisos no se puede leer desde acá.
     const fotos = await tx.execute<PhotoRow & Record<string, unknown>>(sql`select id, focal_x, focal_y, face_width, views, share_file,
-      not (subject_permission in ('autorizada', 'no_aparece') and author_permission in ('autorizada', 'propia')) as provisional from publishable_photos`);
+      owner_decision is null and not (subject_permission in ('autorizada', 'no_aparece') and author_permission in ('autorizada', 'propia')) as provisional from publishable_photos`);
     return { documents: docs, photos: fotos.rows.map(toSitePhoto) };
   }, { isolationLevel: 'repeatable read', accessMode: 'read only' });
 }
@@ -53,7 +53,7 @@ async function loadDrafts(): Promise<Loaded> {
   const fotos = await db.select().from(photos).where(sql`${photos.views} <> '[]'::jsonb and ${photos.retiredAt} is null`);
   return {
     documents: docs,
-    photos: fotos.map((f) => ({ ...toSitePhoto({ id: f.id, focal_x: f.focalX, focal_y: f.focalY, face_width: f.faceWidth, views: f.views, share_file: f.shareFile, provisional: !isFullyAllowed({ subject: f.subjectPermission, author: f.authorPermission }) }), ...(publicables.has(f.id) ? {} : { blocked: true }) })),
+    photos: fotos.map((f) => ({ ...toSitePhoto({ id: f.id, focal_x: f.focalX, focal_y: f.focalY, face_width: f.faceWidth, views: f.views, share_file: f.shareFile, provisional: !f.ownerDecision && !isFullyAllowed({ subject: f.subjectPermission, author: f.authorPermission }) }), ...(publicables.has(f.id) ? {} : { blocked: true }) })),
   };
 }
 

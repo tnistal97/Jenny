@@ -102,8 +102,8 @@ Son once pasos. `OK` es hecho y comprobado; `!!`, algo para mirar. Si dice `DETE
    ```
 
    Conviene un mail que no sea el que está publicado: quien lo conozca puede trabarle el ingreso por un rato. Para quien mantiene el sitio, sumar `--rol=soporte`: no ve consultas ni agenda.
-2. **Carga inicial**, desde el panel. Pasa los textos y las fotos. Viene elegido «No mostrar ninguna»: cada foto aparece cuando se anotan sus dos permisos.
-3. **Volver a publicar ese mismo día** (`npm run publicar`). Hasta la carga inicial, el paquete lleva las fotos que faltan pasar, también las que no tienen permiso. Ninguna dirección las abre, pero están en el disco del servidor. Desde la publicación siguiente ya no viajan, y las versiones anteriores se van solas a medida que se publican otras.
+2. **Carga inicial**, desde el panel. Pasa los textos y las fotos. Las de la primera versión se siguen viendo ([por qué](../docs/recuperacion-del-diseno.md#las-fotos-y-los-permisos)).
+3. **Volver a publicar ese mismo día** (`npm run publicar`). Hasta la carga inicial, el paquete lleva los originales y las fotos reservadas. Ninguna dirección los abre, pero están en el disco del servidor. Desde la publicación siguiente ya no viajan, y las versiones anteriores se van solas a medida que se publican otras.
 
 ## Publicar: el detalle
 

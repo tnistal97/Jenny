@@ -14,12 +14,12 @@ Desde la carga inicial, **manda la base**: lo que se cambie en `contenido/` ya n
 
 ## Las fotos
 
-Una foto se ve en el sitio solo si tiene los dos permisos por escrito: el de quien aparece y el de quien la sacó. Los mensajes para pedirlos están en [`contenido/autorizaciones.md`](../contenido/autorizaciones.md).
+Una foto nueva se ve en el sitio solo si tiene los dos permisos por escrito: el de quien aparece y el de quien la sacó. Los mensajes para pedirlos están en [`contenido/autorizaciones.md`](../contenido/autorizaciones.md).
 
-Mientras no haya ninguna, **el sitio funciona igual, sin fotos**: la portada es el nombre a todo el ancho, y Servicios, Producciones y Contacto quedan completos. A medida que llegan los permisos:
+**Las ocho de la primera versión se ven igual**, por decisión del dueño del sitio, aunque el permiso escrito falte ([el detalle](../recuperacion-del-diseno.md#las-fotos-y-los-permisos)). Conviene conseguirlo de todas. A medida que llegan:
 
 1. Panel → Más → Fotos → la foto → anotar quién dijo que sí, por dónde y cuándo.
-2. Trabajos → el trabajo de esa foto → «Publicar».
+2. Si es un trabajo nuevo: Trabajos → el trabajo de esa foto → «Publicar».
 
 **Si alguien pide que se saque una foto:** Más → Fotos → la foto → «Retirar ya». Su dirección deja de abrir en ese momento; quien ya la había abierto puede seguir viéndola hasta un día, guardada en su navegador. Las copias de seguridad la conservan hasta seis meses, sin que nadie la vea.
 

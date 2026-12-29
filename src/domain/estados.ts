@@ -28,11 +28,13 @@ export interface PhotoPermission {
   author: AuthorPermission;
   /** Ya estaba publicada en el sitio anterior: se muestra hasta esta fecha mientras se consigue la constancia. */
   provisionalUntil: string | null;
+  /** Se veía en la primera versión del sitio y quien es dueño decidió seguir mostrándola: por qué y cuándo. No es un permiso. */
+  ownerDecision?: string | null;
   retired: boolean;
 }
 export function canShowPhoto(p: PhotoPermission, today: string): boolean {
   if (p.retired || p.subject === 'rechazada' || p.author === 'rechazada') return false;
-  return isFullyAllowed(p) || (p.provisionalUntil !== null && p.provisionalUntil >= today);
+  return isFullyAllowed(p) || !!p.ownerDecision || (p.provisionalUntil !== null && p.provisionalUntil >= today);
 }
 
 /** Días que puede mostrarse, como máximo, una foto que ya estaba publicada mientras se consigue el permiso. */

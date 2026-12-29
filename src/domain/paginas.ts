@@ -8,8 +8,6 @@ export interface PageField {
   kind: 'linea' | 'texto' | 'foto';
   max?: number;
   help?: string;
-  /** Admite palabras unidas a un trabajo: «[Un lila](sombra-lila)». En el panel se eligen, no se escriben. */
-  links?: boolean;
   required?: boolean;
 }
 export interface PageDefinition {
@@ -25,27 +23,34 @@ export interface PageDefinition {
 
 const paginas = {
   inicio: {
-    label: 'Inicio', path: '/', purpose: 'Lo primero que se ve: un trabajo, quién sos y cómo escribirte.',
+    label: 'Inicio', path: '/', purpose: 'Lo primero que se ve: vos, tus trabajos, tus servicios y cómo escribirte.',
     fields: [
-      { id: 'portada', label: 'Foto de portada', kind: 'foto', help: 'La que se ve apenas se abre el sitio, al lado de tu nombre y del mismo alto. Un primer plano de la cara, bien nítido. Necesita los dos permisos.' },
-      { id: 'titulo', label: 'Presentación', kind: 'linea', max: 90, required: true, help: 'Oficio y ciudad. Es lo que lee Google.' },
-      { id: 'presentacion', label: 'Quién sos, en dos renglones', kind: 'texto', max: 320, help: 'Va en Inicio, con un enlace a «Sobre Jenny». Vacío, no aparece.' },
+      { id: 'portada', label: 'Foto de portada', kind: 'foto', help: 'La que se ve apenas se abre el sitio, a la derecha del título. Mejor vertical y bien nítida.' },
+      { id: 'antetitulo', label: 'Línea chica de arriba', kind: 'linea', max: 80 },
+      { id: 'titulo', label: 'Título', kind: 'linea', max: 40, required: true },
+      { id: 'tituloCursiva', label: 'Título, en cursiva', kind: 'linea', max: 40 },
+      { id: 'presentacion', label: 'Tu presentación', kind: 'texto', max: 320 },
       { id: 'trabajosTitulo', label: 'Título de los trabajos', kind: 'linea', max: 60 },
-      { id: 'filosofiaTitulo', label: 'Título de tu manera de trabajar', kind: 'linea', max: 90 },
-      { id: 'filosofia', label: 'Tu manera de trabajar', kind: 'texto', max: 700, links: true, help: 'Cada trabajo que nombres se ve de cerca debajo del texto.' },
+      { id: 'filosofia', label: 'Tu frase', kind: 'texto', max: 240, help: 'Grande, en el medio de la página. Lo que pongas entre asteriscos va en cursiva: *firma*.' },
+      { id: 'clientasTitulo', label: 'Título de «Confían en mí»', kind: 'linea', max: 120 },
+      { id: 'clientas', label: 'Clientas destacadas', kind: 'texto', max: 600, help: 'Un nombre por renglón. Solo personas que maquillaste y que están de acuerdo con aparecer. Vacío, la sección no se ve.' },
+      { id: 'clientasPie', label: 'Texto debajo de los nombres', kind: 'linea', max: 120 },
+      { id: 'voces', label: 'Comentarios de tu Instagram', kind: 'texto', max: 1500, help: 'Uno por renglón, tal cual lo escribieron: @cuenta: el comentario. Vacío, la sección no se ve.' },
+      ...[1, 2, 3, 4, 5, 6].map((n): PageField => ({ id: `mosaico${n}`, label: `Foto ${n} de «Más trabajos»`, kind: 'foto' })),
+      { id: 'cierreEtiqueta', label: 'Cierre: línea chica', kind: 'linea', max: 60 },
+      { id: 'cierreTitulo', label: 'Cierre: título', kind: 'linea', max: 60 },
+      { id: 'cierreCursiva', label: 'Cierre: título, en cursiva', kind: 'linea', max: 60 },
       { id: 'produccionesTitulo', label: 'Título de producciones', kind: 'linea', max: 90 },
       { id: 'producciones', label: 'Texto de producciones', kind: 'texto', max: 400 },
-      { id: 'cierreTitulo', label: 'Título del contacto', kind: 'linea', max: 90 },
-      { id: 'cierre', label: 'Texto del contacto', kind: 'texto', max: 300 },
+      { id: 'consultaTitulo', label: 'Título de la consulta', kind: 'linea', max: 90, help: 'Arriba del formulario, en Servicios.' },
+      { id: 'consulta', label: 'Texto de la consulta', kind: 'texto', max: 300 },
     ],
   },
   portfolio: {
     label: 'Portfolio', path: '/portfolio/', purpose: 'Todos los trabajos.',
     fields: [
       { id: 'titulo', label: 'Título', kind: 'linea', max: 60, required: true },
-      { id: 'bajada', label: 'Texto debajo del título', kind: 'linea', max: 200 },
-      { id: 'comparadorTitulo', label: 'Título de la comparación', kind: 'linea', max: 60, help: 'El mismo rasgo en trabajos distintos.' },
-      { id: 'comparador', label: 'Texto de la comparación', kind: 'linea', max: 200 },
+      { id: 'bajada', label: 'Texto debajo del título', kind: 'texto', max: 300 },
     ],
   },
   servicios: {
@@ -71,10 +76,13 @@ const paginas = {
   'sobre-jenny': {
     label: 'Sobre Jenny', path: '/sobre-jenny/', purpose: 'Quién sos y cómo trabajás, con tus palabras.',
     fields: [
-      { id: 'foto', label: 'Tu retrato', kind: 'foto', help: 'Una foto tuya. Si no hay, la página se arma sin retrato.' },
+      { id: 'foto', label: 'La foto', kind: 'foto', help: 'Se ve en Inicio y en esta página, al lado de tu historia.' },
       { id: 'fotoTrabajo', label: 'Una foto trabajando', kind: 'foto' },
       { id: 'titulo', label: 'Título', kind: 'linea', max: 90, required: true },
-      { id: 'texto', label: 'Tu historia', kind: 'texto', max: 2500, required: true },
+      { id: 'tituloCursiva', label: 'Título, en cursiva', kind: 'linea', max: 60 },
+      { id: 'texto', label: 'Tu historia', kind: 'texto', max: 2500, required: true, help: 'Se ve también en Inicio.' },
+      { id: 'puntos', label: 'Lo que te distingue', kind: 'texto', max: 500, help: 'Uno por renglón, hasta seis.' },
+      { id: 'datos', label: 'Cuatro datos', kind: 'texto', max: 300, help: 'Uno por renglón, con dos puntos: «Dewy: glow skin».' },
       { id: 'maneraTitulo', label: 'Título de tu manera de trabajar', kind: 'linea', max: 90 },
       { id: 'manera', label: 'Tu manera de trabajar', kind: 'texto', max: 1500 },
       { id: 'formacion', label: 'Formación y experiencia', kind: 'texto', max: 1200, help: 'Solo lo que puedas respaldar.' },

@@ -24,31 +24,29 @@ Las páginas públicas se arman una vez y quedan guardadas: se vuelven a armar c
 | `src/domain/` | Las reglas del negocio, sin base ni pantallas: formas del contenido, permisos, agenda, mensajes y privacidad |
 | `src/server/` | Lo que toca la base, las fotos y las sesiones |
 | `src/app/(sitio)/` y `src/components/sitio/` | El sitio público. Los estilos están en `sitio.pcss` (más `base.pcss` y `visor.pcss`) y viajan dentro de la página: ver `Estilos.tsx` |
-| `src/lib/letra.ts`, `encuadre.ts` y `cartel.ts` | Las reglas del diseño: cuánto ocupa cada palabra, qué parte de cada foto se ve y cómo se arma cada fila |
+| `src/lib/encuadre.ts` | Qué parte de cada foto se ve en cada lugar |
 | `src/app/panel/` | El panel |
 | `src/app/api/` | Consultas, señales de contacto y las acciones del panel |
 | `drizzle/` | Las migraciones. `0001_reglas.sql` tiene las reglas que la base hace cumplir sola |
 | `ops/` | El servidor: instalación, publicación, vuelta atrás, copias de seguridad y sus pruebas |
-| `showroom/` | Las cuatro propuestas de diseño. Es otro proyecto: no se publica con el sitio |
+| `showroom/` | Las cuatro propuestas del rediseño, descartado. Es otro proyecto: no se publica con el sitio |
 
-## Cómo se arma un trabajo nuevo
+## La identidad
 
-La identidad es «El crédito es el titular»: **de noche se mira y en papel se escribe**. Negro para los trabajos y las producciones; papel para todo lugar donde alguien consulta. El rojo es uno solo, el nombre de Jenny.
+Es la de la primera versión: [`recuperacion-del-diseno.md`](../recuperacion-del-diseno.md) dice qué se tomó de ella y en qué no es idéntica. Crema de fondo, tinta para el texto, Playfair Display en los títulos y Jost en el resto. **Las fotos mandan**: nada va encima de una cara.
 
-Nadie compone nada a mano. Cada trabajo es una fila con un plano general, su palabra y el maquillaje de cerca. Manda la foto:
+- **Colores y medidas** están al principio de `sitio.pcss`. Un color nuevo se prueba contra el fondo: las pruebas controlan el contraste.
+- **Cada trabajo** se ve en vertical, 4/5, salvo el primero de Inicio, que va grande. El recorte usa el punto que Jenny marca en la foto; sin marcarlo, el centro.
+- **Las categorías** salen de los trabajos: una sin trabajos no se muestra.
+- **Lo que aparece al bajar** (`Aparece.tsx`) arranca visible y se esconde solo si hay JavaScript y nadie pidió menos movimiento. Si algo falla, se ve todo.
+- **Los textos** se editan en el panel. Lo que va entre asteriscos sale en cursiva: `*firma*`.
 
-- **La palabra** la elige Jenny en el panel, o sale del título. `letra.ts` conoce la métrica de la tipografía, así que cada palabra entra en la cuenta de la fila como si fuera una foto más, sin medir nada en el navegador. Mide dos tercios del alto de las fotos y nunca ocupa más de un tercio de su superficie.
-- **Las fotos** se recortan alrededor de la cara (`encuadre.ts`), como mucho un tercio más grandes de lo que se ven nítidas. Jenny la marca en el panel con un toque y ve ahí mismo los recortes, hechos con las mismas cuentas. Sin marcar también sirve: recorta con más aire. El primer plano muestra el rasgo que manda en ese trabajo; si no enseña nada distinto, no va.
-- **Con más de nueve trabajos**, cinco van en grande y el resto en una plancha de caras. Las fotos de una ficha se reparten solas en filas (`cartel.ts`).
-- **Al entrar a un trabajo,** la foto crece de la fila a la ficha (`@view-transition`, solo CSS). Cada foto grande lleva el nombre de su trabajo, y ese nombre va una sola vez por página: repetido, el navegador cancela la transición.
-- **La portada** usa la foto elegida en Inicio si tiene los dos permisos; si no, la mejor de los trabajos que sí los tengan; y si no hay ninguna, el nombre solo, a todo el ancho.
-
-Los iconos y la imagen para compartir se generan con `node scripts/identidad.mjs`; las tipografías recortadas, con `python3 scripts/tipografias.py`. Solo hace falta correrlos si cambia la identidad.
+Los iconos y la imagen para compartir se generan con `node scripts/identidad.mjs`. Solo hace falta correrlo si cambia la identidad.
 
 ## Las reglas que no dependen de acordarse
 
 - **Las notas de cada maquillaje** (ojos, piel, labios, y sus colores) no salen al público hasta que Jenny las lea. Con el panel las aprueba en cada trabajo; sin él, se anota `notasAprobadas` en `contenido/proyectos.json`.
-- **Una foto sin los dos permisos no se publica.** En producción sus archivos ni siquiera se copian; con base, la vista `publishable_photos` es la única puerta de lectura.
+- **Una foto sin los dos permisos no se publica**, salvo las de la primera versión, que siguen por una decisión anotada (`permiso.decision` en el catálogo, `owner_decision` en la base). Nunca figura como permiso, y un «no» o retirarla la anulan para siempre. En producción, los archivos de las demás ni siquiera se copian; con base, la vista `publishable_photos` es la única puerta de lectura.
 - **Cada foto se prepara en un proceso aparte** (`src/server/fotos/taller.ts`), de a una: devuelve la memoria al terminar, se corta si se cuelga y no recibe la base ni las claves.
 - **«Retirar ya»** borra los archivos públicos y deja la dirección en 404 en ese momento. Queda la foto base, privada.
 - **Un crédito sin confirmar no sale del panel.** `buildSite()` arma lo que ve el público: lo que no entra ahí no puede salir.

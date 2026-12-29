@@ -1,17 +1,15 @@
 import type { Metadata } from 'next';
+import { EnlaceFlecha } from '@/components/sitio/Boton';
 import { ConsultaForm } from '@/components/sitio/ConsultaForm';
 import { Disponibilidad } from '@/components/sitio/Disponibilidad';
-import { Titulo } from '@/components/sitio/Letra';
 import { Marco } from '@/components/sitio/Marco';
 import { escribirle, instagramUrl, mensajeGeneral } from '@/components/sitio/navegacion';
 import { phoneText } from '@/domain/pedidos';
 import { breadcrumbs } from '@/lib/seo';
-import { conTilde } from '@/lib/letra';
 import { panelReady, siteUrl } from '@/server/env';
 import { getSite } from '@/server/sitio';
-import { destino, enPapel, Ld, metadatosDePagina } from '../comun';
+import { destino, Ld, metadatosDePagina } from '../comun';
 
-export const viewport = enPapel;
 export const generateMetadata = (): Promise<Metadata> => metadatosDePagina('contacto');
 
 export default async function Contacto() {
@@ -21,28 +19,28 @@ export default async function Contacto() {
   const { zona, modulos, contacto } = site.settings;
   const instagram = instagramUrl(site);
   const pedir = site.pages.producciones.fields.pedidoTitulo || 'Pedí presupuesto';
-  const wa = escribirle(site, mensajeGeneral(site, 'contacto'));
+  const wa = escribirle(site, mensajeGeneral('contacto'));
   const datos: Array<[string, React.ReactNode]> = [
     // El número, escrito: una productora lo copia a la hoja de llamado o se lo pasa a otra persona.
-    ...(contacto.whatsapp ? [['WhatsApp', <a key="w" className="enlace enlace-solo" href={wa.href} data-wa="">{phoneText(contacto.whatsapp)}</a>] as [string, React.ReactNode]] : []),
+    ...(contacto.whatsapp ? [['WhatsApp', <a key="w" className="enlace" href={wa.href} data-wa="">{phoneText(contacto.whatsapp)}</a>] as [string, React.ReactNode]] : []),
     ...(zona.neighborhood || zona.mode ? [['Dónde', [zona.address, zona.neighborhood, zona.city, zona.mode].filter(Boolean).join('. ')] as [string, string]] : []),
     ...(contacto.responseTime ? [['Cuándo responde', contacto.responseTime] as [string, string]] : []),
-    ...(contacto.email && contacto.emailVisible ? [['Mail', <a key="m" className="enlace enlace-solo" href={`mailto:${contacto.email}`}>{contacto.email}</a>] as [string, React.ReactNode]] : []),
-    ...(instagram ? [['Instagram', <a key="i" className="enlace enlace-solo" href={instagram}>@{contacto.instagram}</a>] as [string, React.ReactNode]] : []),
+    ...(contacto.email && contacto.emailVisible ? [['Mail', <a key="m" className="enlace" href={`mailto:${contacto.email}`}>{contacto.email}</a>] as [string, React.ReactNode]] : []),
+    ...(instagram ? [['Instagram', <a key="i" className="enlace" href={instagram}>@{contacto.instagram}</a>] as [string, React.ReactNode]] : []),
   ];
   return (
-    <Marco site={site} ruta="/contacto/" escribir={wa} fondo="papel">
-      <ConsultaForm {...destino(site)} referencias={Object.fromEntries(site.projects.map((p) => [p.key, p.title]))} pagina="contacto" titulo={fields.titulo ?? 'Contacto'} bajada={fields.bajada} nivel="h1" />
-      {/* El calendario viene apagado. Muestra días, nunca con quién ni dónde trabaja. Elegir uno completa la frase de arriba. */}
-      {modulos.agenda && modulos.calendarioPublico && panelReady() && <div className="fechas"><Disponibilidad campo="consulta-fecha" /></div>}
-      <section className="puerta" aria-label="Otras maneras">
+    <Marco site={site} ruta="/contacto/" escribir={wa}>
+      <div className="ancho contacto">
         <div>
-          <Titulo nivel="h2" texto={produccionesTitulo || 'Para una producción'} />
-          <p className="bajada">{producciones}</p>
-          <p><a className={['boton', 'alta', conTilde(pedir)].filter(Boolean).join(' ')} href="/producciones/#pedido">{pedir}</a></p>
+          <ConsultaForm {...destino(site)} referencias={Object.fromEntries(site.projects.map((p) => [p.key, p.title]))} pagina="contacto" titulo={fields.titulo ?? 'Contacto'} bajada={fields.bajada} nivel="h1" />
+          {/* El calendario viene apagado. Muestra días, nunca con quién ni dónde trabaja. Elegir uno completa la frase de arriba. */}
+          {modulos.agenda && modulos.calendarioPublico && panelReady() && <Disponibilidad campo="consulta-fecha" />}
         </div>
-        {datos.length > 0 && <dl className="donde">{datos.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-      </section>
+        <aside aria-label="Otras maneras">
+          {datos.length > 0 && <dl className="detalles">{datos.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+          <div className="contacto-produccion"><h2>{produccionesTitulo || 'Para una producción'}</h2>{producciones && <p>{producciones}</p>}<p><EnlaceFlecha href="/producciones/#pedido">{pedir}</EnlaceFlecha></p></div>
+        </aside>
+      </div>
       <Ld nodo={{ '@context': 'https://schema.org', ...breadcrumbs(siteUrl(), [['Contacto', '/contacto/']]) }} />
     </Marco>
   );

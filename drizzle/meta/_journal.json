@@ -36,6 +36,13 @@
       "when": 1798477536462,
       "tag": "0004_clic_de_anuncio",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798498168646,
+      "tag": "0005_decision",
+      "breakpoints": true
     }
   ]
 }

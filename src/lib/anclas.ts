@@ -1,6 +1,8 @@
 // Las anclas del sitio anterior. El servidor no las ve, así que se resuelven en el navegador.
-/** Las de Inicio: lo que era una parte de la página hoy es una página. */
-export const ANCLAS_DE_INICIO: Record<string, string> = { '#portfolio': '/portfolio/', '#sobre-mi': '/sobre-jenny/', '#instagram': '#pie', '#footer': '#pie' };
+/** Las de Inicio siguen siendo las mismas; solo cambió la del pie. */
+export const ANCLAS_DE_INICIO: Record<string, string> = { '#footer': '#pie' };
+/** Una categoría: /portfolio/#cat-beauty hoy es /portfolio/beauty/. */
+export const categoriaDeAncla = (hash: string): string | undefined => /^#cat-([a-z]+)$/.exec(hash)?.[1];
 
 // Las de los trabajos: /portfolio/#proj-…
 // Van como huella y no como estaban, porque algunas llevaban el nombre de quien posó.

@@ -9,10 +9,11 @@ import { listPhotos } from '@/server/fotos/gestion';
 
 export const metadata: Metadata = { title: 'Fotos' };
 
-const VISTAS = ['todas', 'faltan', 'plazo', 'retiradas'] as const;
+const VISTAS = ['todas', 'faltan', 'pedir', 'plazo', 'retiradas'] as const;
 const VACIAS: Record<(typeof VISTAS)[number], string> = {
   todas: 'Las fotos aparecen cuando cargás un trabajo. También podés subir una suelta, como tu retrato.',
   faltan: 'A ninguna le falta nada.',
+  pedir: 'Todas las que se ven tienen su permiso escrito.',
   plazo: 'Ninguna se está mostrando por un plazo.',
   retiradas: 'No retiraste ninguna. Si alguien te pide que saques una foto, abrila y tocá «Retirar ya».',
 };
@@ -23,18 +24,20 @@ export default async function Fotos({ searchParams }: { searchParams: Promise<{ 
   const { ver } = await searchParams;
   const vista = VISTAS.find((v) => v === ver) ?? 'todas';
   const todas = (await listPhotos()).map(sinFecha);
+  const sinConstancia = todas.filter((f) => f.blockers.length === 0 && !tienePermiso(f));
   const grupos = {
     todas,
     faltan: todas.filter((f) => f.blockers.length > 0),
-    plazo: todas.filter((f) => f.blockers.length === 0 && !tienePermiso(f)),
+    pedir: sinConstancia.filter((f) => f.ownerDecision),
+    plazo: sinConstancia.filter((f) => !f.ownerDecision),
     retiradas: (await listPhotos({ retired: true })).map(sinFecha),
   };
-  const nombres = { todas: 'Todas', faltan: 'Les falta algo', plazo: 'Por un plazo', retiradas: 'Retiradas' };
+  const nombres = { todas: 'Todas', faltan: 'Les falta algo', pedir: 'Falta pedir permiso', plazo: 'Por un plazo', retiradas: 'Retiradas' };
   const fotos = grupos[vista];
   return (
     <Pantalla titulo="Fotos" ancho volver={{ texto: 'Más', ruta: '/panel/mas/' }}>
       <nav className="pestanas" aria-label="Qué fotos ver">
-        {VISTAS.map((v) => <Link key={v} href={v === 'todas' ? '/panel/fotos/' : `/panel/fotos/?ver=${v}`} aria-current={vista === v ? 'page' : undefined} scroll={false}>{nombres[v]} <span className="cifra suave">{grupos[v].length}</span></Link>)}
+        {VISTAS.filter((v) => !(v === 'plazo' || v === 'pedir') || v === vista || grupos[v].length > 0).map((v) => <Link key={v} href={v === 'todas' ? '/panel/fotos/' : `/panel/fotos/?ver=${v}`} aria-current={vista === v ? 'page' : undefined} scroll={false}>{nombres[v]} <span className="cifra suave">{grupos[v].length}</span></Link>)}
       </nav>
       {fotos.length === 0 ? <div className="vacio"><p>{VACIAS[vista]}</p></div> : (
         <ul className="muro">

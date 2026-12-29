@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CargaInicial } from '@/components/panel/carga/CargaInicial';
 import { Pantalla } from '@/components/panel/Pantalla';
-import { seedPhotos } from '@/content/semilla';
+import { seedPermission, seedPhotos } from '@/content/semilla';
 import { PROVISIONAL_MAX_DAYS } from '@/domain/estados';
 import { today } from '@/lib/fechas';
 import { requireAdmin } from '@/server/auth';
@@ -24,7 +24,7 @@ export default async function Carga() {
   const minis = new Map(seedPhotos().map((f) => [f.id, f.views.completa?.files[0]?.webp ?? null]));
   return (
     <Pantalla titulo="Carga inicial" bajada="Pasa al panel las fotos y los textos que preparó el equipo. Se hace una sola vez.">
-      <CargaInicial hoy={today()} maximo={PROVISIONAL_MAX_DAYS} fotos={estado.photos.map((f) => ({ id: f.id, lista: f.ready, nombre: f.label, mini: minis.get(f.id) ?? null }))} />
+      <CargaInicial hoy={today()} maximo={PROVISIONAL_MAX_DAYS} decididas={estado.photos.every((f) => seedPermission(f.id).decision)} fotos={estado.photos.map((f) => ({ id: f.id, lista: f.ready, nombre: f.label, mini: minis.get(f.id) ?? null }))} />
     </Pantalla>
   );
 }

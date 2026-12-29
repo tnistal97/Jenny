@@ -38,12 +38,13 @@ export async function pedirCarga(): Promise<void> {
 export const leerAjustes = async (): Promise<Settings> => parseSettings(await readSettings());
 
 export type Plazo = { fotos: number; hasta: string } | null;
-/** Fotos en uso que no se pueden mostrar, y las que se ven por un plazo. */
-export function revisarFotos(fotos: readonly PanelPhoto[]): { bloqueadas: PanelPhoto[]; plazo: Plazo } {
+/** Fotos en uso que no se pueden mostrar, las que se ven por la decisión anotada, sin el permiso escrito, y las que se ven por un plazo. */
+export function revisarFotos(fotos: readonly PanelPhoto[]): { bloqueadas: PanelPhoto[]; pedir: number; plazo: Plazo } {
   const enUso = fotos.filter((f) => f.usedIn.length > 0);
-  const aPlazo = enUso.filter((f) => f.blockers.length === 0 && f.provisionalUntil && !isFullyAllowed({ subject: f.subjectPermission, author: f.authorPermission }));
+  const sinConstancia = enUso.filter((f) => f.blockers.length === 0 && !isFullyAllowed({ subject: f.subjectPermission, author: f.authorPermission }));
+  const aPlazo = sinConstancia.filter((f) => f.provisionalUntil && !f.ownerDecision);
   const hasta = aPlazo.map((f) => f.provisionalUntil!).sort()[0];
-  return { bloqueadas: enUso.filter((f) => f.blockers.length > 0), plazo: hasta ? { fotos: aPlazo.length, hasta } : null };
+  return { bloqueadas: enUso.filter((f) => f.blockers.length > 0), pedir: sinConstancia.filter((f) => f.ownerDecision).length, plazo: hasta ? { fotos: aPlazo.length, hasta } : null };
 }
 
 export interface SinPublicar { id: string; nombre: string; tipo: string; ruta: string; nuevo: boolean; cuando: string }
@@ -60,7 +61,7 @@ async function leerFaltantes(ajustes: Settings, fotos: readonly PanelPhoto[], du
   const inicio = await getDocument('pagina', 'inicio');
   const portada = inicio?.draft.photos.portada;
   const foto = portada && fotos.find((f) => f.id === portada.photoId);
-  const firme = !!foto && foto.blockers.length === 0 && isFullyAllowed({ subject: foto.subjectPermission, author: foto.authorPermission });
+  const firme = !!foto && foto.blockers.length === 0 && (!!foto.ownerDecision || isFullyAllowed({ subject: foto.subjectPermission, author: foto.authorPermission }));
   return [
     ...(staticPhotosOnline() ? [duena
       ? { titulo: 'Avisale a quien mantiene el sitio', detalle: 'Le falta el último paso de la puesta en marcha. Hasta que lo haga, una foto de la carga inicial que retires se puede seguir abriendo con su dirección vieja.', ruta: null }

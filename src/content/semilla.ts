@@ -30,13 +30,13 @@ const recorte = ([x = 0, y = 0, width = 1, height = 1]: number[]) => (width === 
 
 const proyectos = { ...datos, proyectos: datos.proyectos.filter((p) => p.respaldo !== 'ninguno') };
 
-export interface SeedPermission { persona: SubjectPermission; autor: AuthorPermission; constancia: string | null; hasta: string | null }
+export interface SeedPermission { persona: SubjectPermission; autor: AuthorPermission; constancia: string | null; hasta: string | null; /** Se muestra aunque falte el permiso, por decisión de quien es dueño del sitio. */ decision?: string | null }
 /** `antes`: ya se veía en el sitio anterior. Una foto que nunca se mostró no puede entrar por el plazo provisorio. */
 export function seedPermission(id: string): SeedPermission & { antes: boolean } {
   const f = (catalogo as unknown as Array<{ id: string; autorizacion?: string; permiso?: SeedPermission }>).find((x) => x.id === id);
   const antes = f?.autorizacion === 'publicada-antes';
   const p = f?.permiso ?? { persona: 'pendiente' as const, autor: 'pendiente' as const, constancia: null, hasta: null };
-  return { ...p, hasta: antes ? p.hasta : null, antes };
+  return { ...p, hasta: antes ? p.hasta : null, decision: antes ? (p.decision ?? null) : null, antes };
 }
 
 export function seedPhotos(): SitePhoto[] {
@@ -61,7 +61,6 @@ export function seedDocuments(): SourceDocument[] {
       title: p.titulo, word: p.palabra, summary: p.resumen, description: p.descripcion, category: p.tipo, traits: p.rasgos as Trait[],
       crafts: p.oficios as Craft[], date: p.fecha ? p.fecha.slice(0, 7) : null,
       photos: p.fotos.map((f) => ({ photoId: f.id.toLowerCase(), view: 'completa', caption: '' })),
-      coverVertical: 'tapa-vertical', coverHorizontal: 'tapa-horizontal',
       details: p.detalles.map((d) => ({ photoId: d.foto.toLowerCase(), view: `detalle-${d.rasgo}`, caption: d.epigrafe })),
       notes: [
         ...p.notas.map((n) => ({ trait: n.rasgo, text: n.texto, tone: n.tono, point: { photoId: n.foto.toLowerCase(), x: n.punto[0], y: n.punto[1] } })),
@@ -71,8 +70,8 @@ export function seedDocuments(): SourceDocument[] {
       notesApproved: p.notasAprobadas,
       disclaimer: p.aclaracion,
       // El crédito de Jenny sale de `crafts`. Los demás viajan ocultos hasta que se verifiquen.
-      credits: p.creditos.filter((c) => c.nombre !== 'Jenny Rojas').map((c) => ({ role: c.rol, name: c.nombre, account: c.cuenta, visible: c.verificado })),
-      instagramUrl: p.instagram, showInstagram: false,
+      credits: p.creditos.filter((c) => c.nombre !== 'Jenny Rojas').map((c) => ({ role: c.rol, name: c.nombre, account: c.cuenta, visible: c.verificado || ('visible' in c && c.visible === true) })),
+      instagramUrl: p.instagram, showInstagram: !!p.instagram,
       audience: p.audiencia, story: p.relato ?? '',
       featured: p.destacado, related: p.relacionados.map((r) => ({ key: r.slug, reason: r.motivo })),
       // Con esto solo no alcanza: además tiene que haber un relato (ver `indexable` en domain/sitio.ts).
@@ -99,8 +98,8 @@ export function seedSite(alcance: Alcance = 'todo', hoy = today()): Site {
   const fotos = seedPhotos().flatMap((f): SitePhoto[] => {
     const p = seedPermission(f.id);
     // Un plazo lo tiene que hacer cumplir alguien. Sin panel la página queda fija y nadie la baja ese día: en el sitio publicado no vale.
-    const permiso = { subject: p.persona, author: p.autor, provisionalUntil: alcance === 'publico' ? null : p.hasta, retired: false };
-    const provisional = !isFullyAllowed(permiso);
+    const permiso = { subject: p.persona, author: p.autor, provisionalUntil: alcance === 'publico' ? null : p.hasta, ownerDecision: p.decision, retired: false };
+    const provisional = !isFullyAllowed(permiso) && !p.decision;
     if (canShowPhoto(permiso, hoy)) return [{ ...f, ...(provisional ? { provisional } : {}) }];
     if (alcance === 'publico' || (alcance === 'enlace' && !p.antes) || p.persona === 'rechazada' || p.autor === 'rechazada') return [];
     return [{ ...f, blocked: true }];

@@ -465,7 +465,7 @@ if [[ -n $INVITACION ]]; then ok "invitar.sh da el enlace de Jenny"; else falla 
 correr "Recorrido de Jenny y de una visitante" recorrido alta && ok "invitación, segundo paso, carga inicial y un pedido de una visitante" || falla "el recorrido de Jenny falló"
 if curl -fsS http://127.0.0.1:3300/api/salud/ | grep -q '"contenido":"panel"'; then ok "desde ahora el contenido sale del panel"; else falla "después de la carga inicial, el contenido no sale del panel"; fi
 correr "verificar.mjs, con el contenido en el panel" node ops/verificar.mjs "https://$DOMINIO" && ok "la revisión del sitio pasa entera también así" || falla "con el contenido en el panel, la revisión del sitio encontró fallas"
-igual "sin permisos no se ve ninguna foto" "$(mia 'SELECT count(*) FROM publishable_photos')" 0
+igual "se ven las ocho fotos de la primera web, y ninguna figura con permiso" "$(mia "SELECT count(*) || ' ' || count(*) FILTER (WHERE subject_permission = 'autorizada' OR author_permission IN ('autorizada', 'propia')) FROM publishable_photos")" "8 0"
 # Una tanda de fotos no puede dejar el servicio pegado a su tope de memoria: cada una se prepara en un proceso aparte, que la devuelve.
 antes=$(pid_de jennymakeup)
 correr "Un trabajo con seis fotos de 12 megapíxeles, publicado" recorrido trabajo && ok "se cargan, se publican y la visitante las ve" || falla "la tanda de fotos falló"
@@ -513,8 +513,8 @@ done
 
 # ======================================================================================================
 fase "7. Copias de seguridad y restauración"
-# Una de las fotos que publicó Jenny en el recorrido: su dirección, y su foto base, que no tiene dirección.
-FOTO=$(mia "SELECT v->'files'->0->>'webp' FROM publishable_photos, jsonb_array_elements(views) v WHERE v->'files'->0->>'webp' LIKE 'publicas/%' ORDER BY 1 LIMIT 1")
+# Una de las fotos que publicó Jenny en el recorrido, con sus permisos, y no una de la primera web: su dirección, y su foto base, que no tiene dirección.
+FOTO=$(mia "SELECT v->'files'->0->>'webp' FROM publishable_photos, jsonb_array_elements(views) v WHERE v->'files'->0->>'webp' LIKE 'publicas/%' AND owner_decision IS NULL ORDER BY 1 LIMIT 1")
 BASE_DE_LA_FOTO=$(mia "SELECT master_file FROM publishable_photos WHERE views::text LIKE '%$FOTO%'")
 MEDIA="https://$DOMINIO/media/${FOTO#publicas/}"
 printf '    ..     foto del ensayo: %s · su base: %s\n' "$FOTO" "$BASE_DE_LA_FOTO"

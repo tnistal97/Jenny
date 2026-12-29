@@ -19,6 +19,7 @@ export function photoBlockers(row: Row, hoy = today()): PhotoBlocker[] {
   const persona = row.subjectPermission === 'autorizada' || row.subjectPermission === 'no_aparece';
   const autor = row.authorPermission === 'autorizada' || row.authorPermission === 'propia';
   if (persona && autor) return out;
+  if (row.ownerDecision) return out;
   if (row.provisionalUntil && row.provisionalUntil >= hoy) return out;
   if (row.provisionalUntil) out.push('vencida');
   if (!persona) out.push('persona');

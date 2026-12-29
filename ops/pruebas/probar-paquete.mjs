@@ -83,8 +83,8 @@ await conBaseTemporal(join(carpeta, 'base'), async (DATABASE_URL) => {
       await comoNginx(ruta);
       if (ruta === '/') portada = r.cuerpo;
       comprobar(`${ruta} → 200, armada en la visita (${tardo} ms; la segunda, ${Date.now() - desde2} ms)`, r.estado === 200, `${r.estado}\n${servidor.registro.slice(-1500)}`);
-      comprobar(`  con su dirección definitiva, sin fotos y sin nada de http ni del sitio viejo`,
-        r.cuerpo.includes(`<link rel="canonical" href="${DIRECCION}${ruta}"/>`) && !/\/(fotos|media)\/[^"' ]+\.(avif|webp|jpg)/.test(r.cuerpo) && !/(?:src|href|action)="http:|netlify/i.test(r.cuerpo));
+      comprobar(`  con su dirección definitiva, sin nada de http ni del sitio viejo${ruta === '/' ? ', y con sus fotos' : ''}`,
+        r.cuerpo.includes(`<link rel="canonical" href="${DIRECCION}${ruta}"/>`) && (ruta !== '/' || /\/(fotos|media)\/[^"' ]+\.(avif|webp|jpg)/.test(r.cuerpo)) && !/(?:src|href|action)="http:|netlify/i.test(r.cuerpo));
     }
     comprobar('El WhatsApp y el mail son los de Jenny', portada.includes('https://wa.me/5491154761017') && portada.includes('mailto:jennrojas.makeup@gmail.com'));
     const estatico = /\/_next\/static\/[^"'\\]+\.(?:js|css)/.exec(portada)?.[0];
@@ -103,10 +103,12 @@ await conBaseTemporal(join(carpeta, 'base'), async (DATABASE_URL) => {
 
     // --- Lo que no se tiene que ver ---
     if (version.contenido === 'repositorio') {
+      const publicas = new Set(readdirSync(join(app, 'public', 'fotos')));
       const guardada = readdirSync(join(app, '.fotos')).find((f) => f.endsWith('.webp'));
       const original = readdirSync(join(app, 'contenido', 'fotos', 'originales'))[0];
-      const puertas = [`/.fotos/${guardada}`, `/fotos/${guardada}`, `/contenido/fotos/originales/${original}`, `/public/fotos/${guardada}`];
-      comprobar('Las fotos sin permiso viajan para la carga inicial, y no hay dirección que las abra', !!guardada && !!original && (await Promise.all(puertas.map(comoNginx))).every((r) => r.estado !== 200));
+      const reservadas = readdirSync(join(app, '.fotos')).filter((f) => f.endsWith('.webp') && !publicas.has(f)).slice(0, 5);
+      const puertas = [`/.fotos/${guardada}`, `/contenido/fotos/originales/${original}`, `/public/fotos/${guardada}`, ...reservadas.map((f) => `/fotos/${f}`)];
+      comprobar('Los originales y las fotos reservadas viajan para la carga inicial, y no hay dirección que los abra', !!guardada && !!original && (await Promise.all(puertas.map(comoNginx))).every((r) => r.estado !== 200));
     }
     // La pantalla de «cargando» ya salió cuando se sabe que no hay sesión: por eso el desvío va dentro de la página.
     for (const ruta of ['/panel/', '/panel/consultas/', '/panel/fotos/']) {

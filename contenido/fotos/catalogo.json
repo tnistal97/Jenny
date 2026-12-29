@@ -7,7 +7,7 @@
     "ancho": 1440,
     "alto": 1791,
     "alt": "Mujer de traje blanco sin mangas con un ramo de flores blancas; lleva ondas oscuras, sombra cálida, cejas definidas y labios nude",
-    "foco": { "x": 51, "y": 28 },
+    "foco": { "x": 50, "y": 22 },
     "anchoMaximo": 1440,
     "mostrarHasta": 1020,
     "recortes": [
@@ -66,7 +66,13 @@
     "calidad": "Nítida, luz de sol pareja, color natural. Compresión de Instagram (calidad 72), apenas visible en la pared.",
     "preguntar": ["¿Sos vos o es una clienta?", "¿Quién hizo el maquillaje y quién el peinado?", "¿Qué ocasión era? El ramo no alcanza para decir «novia»", "¿Quién sacó la foto?"],
     "notas": "La web la usó como portada y como retrato de Jenny sin que nadie lo haya confirmado. No presentarla como Jenny. No tiene ningún crédito.",
-    "permiso": { "persona": "pendiente", "autor": "pendiente", "constancia": null, "hasta": null }
+    "permiso": {
+      "persona": "pendiente",
+      "autor": "pendiente",
+      "constancia": null,
+      "hasta": null,
+      "decision": "Ya se veía en la versión original del sitio. Tomás pidió el 28/12/2026 usar esas fotos en esta. El permiso por escrito de quien aparece y de quien la sacó sigue pendiente."
+    }
   },
   {
     "id": "f02",
@@ -76,7 +82,7 @@
     "ancho": 1440,
     "alto": 1920,
     "alt": "Mujer que sonríe con blazer gris y pelo largo oscuro con ondas; lleva piel luminosa, cejas peinadas y labios rosados con brillo",
-    "foco": { "x": 49, "y": 12 },
+    "foco": { "x": 50, "y": 50 },
     "anchoMaximo": 1200,
     "mostrarHasta": 860,
     "recortes": [
@@ -131,7 +137,13 @@
     "calidad": "Buena luz y color. Procesado de teléfono: la piel ya viene algo suavizada y el detalle real ronda los 1.100 px.",
     "preguntar": ["¿Quién es y está de acuerdo?", "¿El peinado es tuyo?", "¿Hay enlace a la publicación?", "¿Quién sacó la foto?"],
     "notas": "La foto entera muestra el logo de una marca de ropa y un nombre escrito en el collar: usar los recortes, que los dejan afuera. No es una colaboración con esa marca. El repositorio también la guardaba como caro-1.jpg.",
-    "permiso": { "persona": "pendiente", "autor": "pendiente", "constancia": null, "hasta": null }
+    "permiso": {
+      "persona": "pendiente",
+      "autor": "pendiente",
+      "constancia": null,
+      "hasta": null,
+      "decision": "Ya se veía en la versión original del sitio. Tomás pidió el 28/12/2026 usar esas fotos en esta. El permiso por escrito de quien aparece y de quien la sacó sigue pendiente."
+    }
   },
   {
     "id": "f03",
@@ -141,7 +153,7 @@
     "ancho": 2730,
     "alto": 1820,
     "alt": "Mujer de pelo negro ondulado y abrigo negro, con sombra lila metalizada, cejas peinadas hacia arriba y labios delineados, sobre fondo gris claro",
-    "foco": { "x": 51, "y": 34 },
+    "foco": { "x": 50, "y": 50 },
     "anchoMaximo": 2730,
     "mostrarHasta": 2100,
     "recortes": [
@@ -281,7 +293,13 @@
       "¿Hubo estilismo o marca de ropa para acreditar?"
     ],
     "notas": "El peinado es de otra persona: nunca ilustra peinado como servicio de Jenny. El repositorio también la guardaba como caro-4.jpg. Tiene un tatuaje con números en el cuello; los recortes cara, ojos y labios no lo muestran.",
-    "permiso": { "persona": "pendiente", "autor": "pendiente", "constancia": null, "hasta": null }
+    "permiso": {
+      "persona": "pendiente",
+      "autor": "pendiente",
+      "constancia": null,
+      "hasta": null,
+      "decision": "Ya se veía en la versión original del sitio. Tomás pidió el 28/12/2026 usar esas fotos en esta. El permiso por escrito de quien aparece y de quien la sacó sigue pendiente."
+    }
   },
   {
     "id": "f04",
@@ -291,7 +309,7 @@
     "ancho": 3072,
     "alto": 4096,
     "alt": "Mujer de pelo largo castaño y musculosa negra junto a un ventanal; lleva piel luminosa en tonos naturales, delineado fino y labios rosados",
-    "foco": { "x": 51, "y": 27 },
+    "foco": { "x": 50, "y": 50 },
     "anchoMaximo": 2600,
     "mostrarHasta": 2010,
     "recortes": [
@@ -405,7 +423,13 @@
     "calidad": "La de mayor resolución: archivo de teléfono de 12 MP con reducción de ruido. Muy buena luz natural; de cerca la piel se ve algo pintada.",
     "preguntar": ["¿Está de acuerdo la retratada?", "¿Quién sacó la foto?", "¿Se puede mostrar la casa que se ve atrás?"],
     "notas": "La web la mostraba en la categoría Hair, pero el crédito dice que el peinado es de otra persona. Solo respalda maquillaje. Se refleja una luz en el vidrio, a la derecha.",
-    "permiso": { "persona": "pendiente", "autor": "pendiente", "constancia": null, "hasta": null }
+    "permiso": {
+      "persona": "pendiente",
+      "autor": "pendiente",
+      "constancia": null,
+      "hasta": null,
+      "decision": "Ya se veía en la versión original del sitio. Tomás pidió el 28/12/2026 usar esas fotos en esta. El permiso por escrito de quien aparece y de quien la sacó sigue pendiente."
+    }
   },
   {
     "id": "f05",
@@ -415,7 +439,7 @@
     "ancho": 1440,
     "alto": 1920,
     "alt": "Mujer de pelo rubio con ondas y vestido negro de encaje y lentejuelas, de noche en un balcón de hierro; lleva sombra clara y labios marrón rosado",
-    "foco": { "x": 47, "y": 6 },
+    "foco": { "x": 50, "y": 50 },
     "anchoMaximo": 1200,
     "mostrarHasta": 920,
     "recortes": [
@@ -477,7 +501,13 @@
     "calidad": "Muy oscura: la cara promedia 28 % de luz. Compresión alta (calidad 72) y poco detalle fino. Sobre fondo negro funciona; sobre blanco se empasta.",
     "preguntar": ["¿De quién es la foto? La web da dos nombres", "¿Está de acuerdo?", "¿El peinado es tuyo?", "¿Hay un archivo original con más luz?"],
     "notas": "Atribución contradictoria: la web la acredita a China Dominicci con enlace, y el repositorio la guardaba también como flor-sosa/flor-1.jpg. El enlace pesa más, pero no se pudo abrir.",
-    "permiso": { "persona": "pendiente", "autor": "pendiente", "constancia": null, "hasta": null }
+    "permiso": {
+      "persona": "pendiente",
+      "autor": "pendiente",
+      "constancia": null,
+      "hasta": null,
+      "decision": "Ya se veía en la versión original del sitio. Tomás pidió el 28/12/2026 usar esas fotos en esta. El permiso por escrito de quien aparece y de quien la sacó sigue pendiente."
+    }
   },
   {
     "id": "f06",
@@ -487,7 +517,7 @@
     "ancho": 1080,
     "alto": 1441,
     "alt": "Mujer de buzo marrón que se toca el pelo cobrizo con las puntas hacia afuera; lleva rubor suave y labios coral, frente a un espejo iluminado",
-    "foco": { "x": 47, "y": 44 },
+    "foco": { "x": 50, "y": 50 },
     "anchoMaximo": 1080,
     "mostrarHasta": 810,
     "recortes": [
@@ -554,7 +584,13 @@
     "calidad": "Nítida para su tamaño, buen brillo de pelo. Flash directo con fondo oscuro. 1.080 px de ancho: no agrandar.",
     "preguntar": ["¿El brushing es tuyo o de una colega?", "¿Quién es y está de acuerdo?", "¿El espacio es tu estudio?", "¿Hay enlace a la publicación?"],
     "notas": "Misma sesión que f09 (misma ropa y mismo lugar), pero la web las repartía entre dos nombres: caro-2.jpg y flor-2.jpg. Es la mejor foto de pelo: si el brushing es de Jenny, resuelve el servicio de peinado.",
-    "permiso": { "persona": "pendiente", "autor": "pendiente", "constancia": null, "hasta": null }
+    "permiso": {
+      "persona": "pendiente",
+      "autor": "pendiente",
+      "constancia": null,
+      "hasta": null,
+      "decision": "Ya se veía en la versión original del sitio. Tomás pidió el 28/12/2026 usar esas fotos en esta. El permiso por escrito de quien aparece y de quien la sacó sigue pendiente."
+    }
   },
   {
     "id": "f07",
@@ -564,7 +600,7 @@
     "ancho": 1080,
     "alto": 1440,
     "alt": "Mujer de trench beige y cola tirante con un mechón suelto; un espejo de borde curvo refleja su perfil",
-    "foco": { "x": 42, "y": 33 },
+    "foco": { "x": 50, "y": 50 },
     "anchoMaximo": 800,
     "mostrarHasta": 540,
     "recortes": [
@@ -608,7 +644,13 @@
     "calidad": "Composición muy buena, foco blando: el detalle real ronda los 700 px. Flash con sombra dura en la pared.",
     "preguntar": ["¿Quién es y está de acuerdo?", "¿El peinado es tuyo?", "¿Hay original más nítido?", "¿Hay enlace a la publicación?"],
     "notas": "El repositorio también la guardaba como caro-5.jpg. No ampliar la cara: se nota blanda. Funciona entera o con el recorte doble, en tamaño medio.",
-    "permiso": { "persona": "pendiente", "autor": "pendiente", "constancia": null, "hasta": null }
+    "permiso": {
+      "persona": "pendiente",
+      "autor": "pendiente",
+      "constancia": null,
+      "hasta": null,
+      "decision": "Ya se veía en la versión original del sitio. Tomás pidió el 28/12/2026 usar esas fotos en esta. El permiso por escrito de quien aparece y de quien la sacó sigue pendiente."
+    }
   },
   {
     "id": "f08",
@@ -738,7 +780,7 @@
     "ancho": 1440,
     "alto": 1920,
     "alt": "Mujer de pelo castaño oscuro con ondas se delinea el labio; lleva cejas peinadas hacia arriba, delineado en punta y rubor coral",
-    "foco": { "x": 55, "y": 41 },
+    "foco": { "x": 50, "y": 50 },
     "anchoMaximo": 1440,
     "mostrarHasta": 1020,
     "recortes": [
@@ -837,7 +879,13 @@
       "¿Quién peinó? ¿Quién sacó la foto?"
     ],
     "notas": "Los labios se los pinta la retratada: no es Jenny maquillando. En la foto entera se ve el estuche de una marca de cosmética: usar los recortes. El crédito escrito dice maquillaje, no cejas.",
-    "permiso": { "persona": "pendiente", "autor": "pendiente", "constancia": null, "hasta": null }
+    "permiso": {
+      "persona": "pendiente",
+      "autor": "pendiente",
+      "constancia": null,
+      "hasta": null,
+      "decision": "Ya se veía en la versión original del sitio. Tomás pidió el 28/12/2026 usar esas fotos en esta. El permiso por escrito de quien aparece y de quien la sacó sigue pendiente."
+    }
   },
   {
     "id": "f11",

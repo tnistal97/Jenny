@@ -4,8 +4,11 @@ import { createRequire } from 'node:module';
 import datos from '../../contenido/proyectos.json' with { type: 'json' };
 
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-const trabajos = datos.proyectos.filter((p) => p.respaldo !== 'ninguno').map((p) => p.slug);
-const PAGINAS = ['/', '/portfolio/', '/servicios/', '/maquillaje/', '/producciones/', '/sobre-jenny/', '/contacto/', '/privacidad/', `/portfolio/${trabajos[0]}/`, `/portfolio/${trabajos[2]}/`];
+const publicados = datos.proyectos.filter((p) => p.respaldo !== 'ninguno');
+const trabajos = publicados.map((p) => p.slug);
+/** El de una producción, y uno con acercamientos. */
+const SOFI = 'sombra-lila-metalizada', CAMI = 'cejas-hacia-arriba';
+const PAGINAS = ['/', '/portfolio/', '/servicios/', '/maquillaje/', '/producciones/', '/sobre-jenny/', '/contacto/', '/privacidad/', '/portfolio/beauty/', `/portfolio/${SOFI}/`, `/portfolio/${CAMI}/`];
 
 /** WhatsApp no se abre de verdad: se anota a dónde iba y la página queda como la encuentra quien vuelve del chat. */
 async function sinSalir(page: Page) {
@@ -31,7 +34,11 @@ for (const ruta of PAGINAS) {
     const r = await page.goto(ruta);
     expect(r!.status()).toBe(200);
     await expect(page.locator('h1')).toHaveCount(1);
-    await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } scrollTo(0, 0); });
+    await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.6) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 40)); } scrollTo({ top: 0, behavior: 'instant' }); });
+    await page.addStyleTag({ content: '*, ::before, ::after { transition: none !important; animation: none !important }' });
+    expect(await page.locator('[data-aparece]:not([data-visto])').count(), 'algo no apareció').toBe(0);
+    // Lo mismo que exige la revisión del sitio publicado (ops/verificar.mjs): si no, la publicación se da vuelta sola.
+    expect(((await page.locator('meta[name=description]').getAttribute('content')) ?? '').length).toBeGreaterThanOrEqual(50);
     const { ancho, deformadas, canonica, robots, repetidos } = await page.evaluate(() => ({
       ancho: document.documentElement.scrollWidth - innerWidth,
       deformadas: [...document.images].filter((i) => i.complete && i.naturalWidth && getComputedStyle(i).objectFit === 'fill' && i.width > 0 && Math.abs(i.width / i.height - Number(i.getAttribute('width')) / Number(i.getAttribute('height'))) > 0.03).map((i) => i.src),
@@ -52,7 +59,6 @@ for (const ruta of PAGINAS) {
   });
 }
 
-// La letra altísima trae una caja invisible mucho más alta que su tinta, y en cuatro páginas tapaba la cabecera.
 test('nada tapa a un enlace, un botón ni un campo: reciben el puntero en el centro y en las cuatro esquinas', async ({ page }) => {
   test.setTimeout(120_000);
   const anchos = page.viewportSize()!.width < 900 ? [360, 390] : [1024, 1280, 1440, 1920];
@@ -62,8 +68,6 @@ test('nada tapa a un enlace, un botón ni un campo: reciben el puntero en el cen
       await page.goto(ruta);
       await page.evaluate(() => document.fonts.ready);
       const tapados = await page.evaluate(() => {
-        // La barra fija del celular es la única que va por encima, a propósito.
-        document.querySelector<HTMLElement>('[data-barra]')!.style.display = 'none';
         const mal: string[] = [];
         const controles = [...document.querySelectorAll<HTMLElement>('a[href], button, summary, input:not([type=hidden]), textarea, label')].filter((e) => !e.closest('dialog, .saltar, .trampa, .oculto, [aria-hidden=true]') && e.getClientRects().length > 0);
         for (const e of controles) {
@@ -71,7 +75,9 @@ test('nada tapa a un enlace, un botón ni un campo: reciben el puntero en el cen
           const r = e.getClientRects()[0]!;
           if (r.width < 2 || r.height > innerHeight * 0.6) continue;
           const d = Math.min(3, r.height / 4);
-          for (const [x, y] of [[(r.left + r.right) / 2, (r.top + r.bottom) / 2], [r.left + d, r.top + d], [r.right - d, r.top + d], [r.left + d, r.bottom - d], [r.right - d, r.bottom - d]] as const) {
+          // En una píldora o un círculo la esquina no es parte del botón: se prueba donde termina la curva.
+          const c = Math.max(d, Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0, r.height / 2, r.width / 2));
+          for (const [x, y] of [[(r.left + r.right) / 2, (r.top + r.bottom) / 2], [r.left + c, r.top + d], [r.right - c, r.top + d], [r.left + c, r.bottom - d], [r.right - c, r.bottom - d]] as const) {
             if (y < 0 || y > innerHeight || x < 0 || x > innerWidth) continue;
             const t = document.elementFromPoint(x, y);
             // Vale lo que lleva al mismo control: su etiqueta, o la tarjeta entera cuando el enlace la cubre.
@@ -86,14 +92,32 @@ test('nada tapa a un enlace, un botón ni un campo: reciben el puntero en el cen
   }
 });
 
-test('en la primera pantalla de Inicio se leen el oficio y la ciudad, y hay trabajos y contacto a la vista', async ({ page }) => {
+test('Inicio es la primera versión: la portada con su foto y las nueve partes, en su orden', async ({ page }) => {
   await page.goto('/');
-  const alto = page.viewportSize()!.height;
-  for (const [que, donde] of [['trabajos', page.locator('a[href*="/portfolio/"]')], ['contacto', page.locator('a[href*="wa.me"], a[href*="/contacto/"], a[href*="ig.me"]')], ['ciudad', page.getByText(/Buenos Aires/)]] as const) {
-    const cajas = await donde.evaluateAll((es) => es.map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => r.bottom));
-    expect(Math.min(...cajas), que).toBeLessThanOrEqual(alto);
+  await expect(page.locator('h1')).toHaveText('Makeup, Hair & Brows.');
+  const { width, height } = page.viewportSize()!;
+  const foto = (await page.locator('.portada-foto img').boundingBox())!;
+  expect(foto.y, 'la foto asoma en la primera pantalla').toBeLessThan(height - 60);
+  if (width > 900) expect(foto.width).toBeGreaterThan(width * 0.35);
+  await expect(page.locator('.portada').getByRole('link', { name: /Escribime/ })).toBeInViewport();
+  expect(await page.locator('main > section').evaluateAll((es) => es.map((e) => e.querySelector('h1, h2')!.textContent))).toEqual([
+    'Makeup, Hair & Brows.', 'Looks reales, glow real.', 'Filosofía', 'Hola, soy Jenny.Makeup & brow artist.', 'Servicios — índice', 'Creadoras, figuras y clientas que ya pasaron por mi silla.', 'Voces', '@jennyrojas.makeup', 'Hagamos tu mejor look.',
+  ]);
+  expect(await page.locator('#portfolio .pieza h3').allTextContents()).toEqual(['Caro Calvagni', 'Sofi Fernández', 'Cami Mayan', 'China Dominicci', 'Glam luminoso']);
+  // La identidad: fondo crema y Playfair en los títulos. Ni negro de fondo ni rojo.
+  const estilo = await page.evaluate(() => [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('h1')!).fontFamily, document.fonts.check('16px "Playfair Display"')]);
+  expect(estilo[0]).toBe('rgb(247, 242, 236)'); expect(estilo[1]).toContain('Playfair Display'); expect(estilo[2]).toBe(true);
+});
+
+test('el contacto es el de Jenny en todas las páginas', async ({ page }) => {
+  for (const ruta of PAGINAS) {
+    await page.goto(ruta);
+    const chats = await page.locator('a[href*="wa.me/"]').evaluateAll((es) => [...new Set(es.map((e) => new URL((e as HTMLAnchorElement).href).pathname))].filter((x) => x !== '/'));
+    expect(chats, ruta).toEqual([NUMERO]);
+    await expect(page.locator('footer')).toContainText('+54 9 11 5476-1017');
+    expect(await page.locator('a[href^="mailto:"]').evaluateAll((es) => [...new Set(es.map((e) => e.getAttribute('href')))]), ruta).toEqual(['mailto:jennrojas.makeup@gmail.com']);
+    await expect(page.locator('footer a[href="https://www.instagram.com/jennyrojas.makeup/"]').first()).toBeAttached();
   }
-  await expect(page.getByText(/Maquillaje:? (de )?Jenny Rojas/i).first()).toBeVisible();
 });
 
 test('las direcciones viejas siguen llevando a algún lado', async ({ page, request }) => {
@@ -106,11 +130,14 @@ test('las direcciones viejas siguen llevando a algún lado', async ({ page, requ
   }
   await page.goto('/portfolio/#proj-pr-sofi');
   await page.waitForURL('**/portfolio/sombra-lila-metalizada/');
+  await page.goto('/portfolio/#cat-beauty');
+  await page.waitForURL('**/portfolio/beauty/');
+  for (const ancla of ['portfolio', 'sobre-mi', 'servicios', 'testimonios', 'instagram']) { await page.goto('about:blank'); await page.goto(`/#${ancla}`); await expect(page.locator(`#${ancla}`)).toBeInViewport(); }
   for (const ruta of ['/admin/', '/no-existe/', '/portfolio/no-existe/', '/images/portfolio/editorial/editorial-glow.jpg']) expect((await request.get(ruta)).status(), ruta).toBe(404);
 });
 
 test('el visor se abre, avanza con el teclado, se cierra con Atrás y devuelve el foco', async ({ page }) => {
-  await page.goto(`/portfolio/${trabajos[2]}/`);
+  await page.goto(`/portfolio/${CAMI}/`);
   const foto = page.locator('a[data-visor]').first();
   await foto.scrollIntoViewIfNeeded();
   await foto.click();
@@ -121,12 +148,12 @@ test('el visor se abre, avanza con el teclado, se cierra con Atrás y devuelve e
   await expect(visor.locator('.visor-cuenta')).toHaveText(/^2 de \d/);
   await page.goBack();
   await expect(visor).toBeHidden();
-  expect(page.url()).toContain(trabajos[2]);
+  expect(page.url()).toContain(CAMI);
   expect(await page.evaluate(() => (document.activeElement as HTMLElement).dataset.visor !== undefined)).toBe(true);
 });
 
 test('acercar una foto deja la cara a la vista, y desde ahí se llega a los dos bordes', async ({ page }) => {
-  await page.goto(`/portfolio/${trabajos[0]}/`);
+  await page.goto(`/portfolio/${SOFI}/`);
   await page.locator('a[data-visor]').first().click();
   await page.locator('.visor-acercar').click();
   const marco = await page.evaluate(() => {
@@ -143,29 +170,10 @@ test('acercar una foto deja la cara a la vista, y desde ahí se llega a los dos 
 test('al entrar a un trabajo su foto pasa a la ficha: un solo nombre por trabajo en cada página', async ({ page }) => {
   const nombres = () => page.evaluate(() => [...document.querySelectorAll('body *')].map((e) => getComputedStyle(e).getPropertyValue('view-transition-name')).filter((n) => n && n !== 'none'));
   for (const ruta of [...PAGINAS]) { await page.goto(ruta); const n = await nombres(); expect(new Set(n).size, ruta).toBe(n.length); }
-  await page.goto('/portfolio/');
+  await page.goto('/');
   const enLista = await nombres();
   await page.goto(`/portfolio/${trabajos[0]}/`);
   expect(await nombres()).toContain(enLista[0]);
-});
-
-test('en el celular, la barra fija no tapa lo que tiene el foco del teclado', async ({ page }) => {
-  test.skip(page.viewportSize()!.width > 900, 'la acción fija es del celular');
-  for (const ruta of ['/', '/portfolio/', `/portfolio/${trabajos[0]}/`]) {
-    await page.goto(ruta);
-    const tapados: string[] = [];
-    for (let i = 0; i < 45; i++) {
-      await page.keyboard.press('Tab');
-      const malo = await page.evaluate(() => {
-        const e = document.activeElement!, barra = document.querySelector('[data-barra]')!;
-        if (e === document.body || barra.contains(e) || getComputedStyle(barra).visibility === 'hidden') return '';
-        const [a, b] = [e.getBoundingClientRect(), barra.getBoundingClientRect()];
-        return a.height > 0 && a.top >= b.top && a.top < b.bottom ? e.textContent!.trim().slice(0, 40) : '';
-      });
-      if (malo) tapados.push(malo);
-    }
-    expect(tapados, ruta).toEqual([]);
-  }
 });
 
 test('una consulta sin completar nada abre igual el chat de Jenny, con un mensaje que se puede mandar', async ({ page }) => {
@@ -181,18 +189,18 @@ test('una consulta sin completar nada abre igual el chat de Jenny, con un mensaj
 });
 
 test('el pedido marca lo que falta junto a cada campo, no pierde nada y no promete haber llegado', async ({ page }) => {
-  await page.goto(`/producciones/?trabajo=${trabajos[0]}#pedido`);
+  await page.goto(`/producciones/?trabajo=${SOFI}#pedido`);
   const form = page.locator('form.form-pedido');
-  await expect(form.locator('.form-referencia')).toContainText('Lila metalizado');
+  await expect(form.locator('.form-referencia')).toContainText('Sofi Fernández');
   await form.getByLabel('Ubicación').fill('Palermo');
   await form.locator('button[type=submit]').click();
   await expect(form.locator('.form-errores')).toBeFocused();
   await expect(form.locator('.form-errores li')).toHaveCount(5);
   await form.locator('.form-errores a').first().click();
   await expect(form.locator('[name=type]').first()).toBeFocused();
-  await form.getByText('Editorial', { exact: true }).click();
+  await form.locator('label.opcion', { hasText: /^Editorial$/ }).click();
   await form.locator('label.opcion', { hasText: /^Maquillaje$/ }).click();
-  await form.getByText('Todavía no está definida', { exact: true }).click();
+  await form.locator('label.opcion', { hasText: 'Todavía no está definida' }).click();
   await form.getByLabel('¿Más o menos cuándo?').fill('en marzo');
   await form.getByLabel(/^Tu nombre/).fill('Lucía');
   // Un WhatsApp resuelve la falta de email: el error se va aunque se haya completado el otro campo.
@@ -210,7 +218,7 @@ test('el pedido marca lo que falta junto a cada campo, no pierde nada y no prome
   await expect(listo).toBeFocused();
   await expect(listo).toContainText('Falta mandarlo');
   await expect(listo).not.toContainText('Recibimos');
-  const escrito = 'Hola Jenny, soy Lucía. Estoy armando una editorial: más o menos en marzo, en Palermo, maquillaje. Me gustó «Lila metalizado». Mi mail es lucia@example.com. ¿Podés? (web: producciones)';
+  const escrito = 'Hola Jenny, soy Lucía. Estoy armando una editorial: más o menos en marzo, en Palermo, maquillaje. Me gustó «Sofi Fernández». Mi mail es lucia@example.com. ¿Podés? (web: producciones)';
   await expect(listo.locator('blockquote')).toHaveText(escrito);
   expect(texto((await listo.getByRole('link', { name: 'Mandarlo por WhatsApp' }).getAttribute('href'))!)).toBe(escrito);
   // Con el brief entero pegado, lo que falta hacer sigue a la vista: quien no ve el botón cree que ya lo envió.
@@ -225,22 +233,22 @@ test('el pedido marca lo que falta junto a cada campo, no pierde nada y no prome
 
 test('desde cualquier trabajo se le puede escribir a Jenny, y el mensaje ya nombra lo que miraba', async ({ page }) => {
   await sinSalir(page);
-  // El primer trabajo busca producciones: igual lo ve una clienta.
-  await page.goto(`/portfolio/${trabajos[0]}/`);
-  expect(texto((await page.locator('.ficha').getByRole('link', { name: 'Es para mí: escribile por WhatsApp' }).getAttribute('href'))!)).toContain('vi «Lila metalizado» en tu web');
-  await page.goto(`/contacto/?trabajo=${trabajos[0]}`);
+  await page.goto(`/portfolio/${SOFI}/`);
+  expect(texto((await page.locator('.ficha').getByRole('link', { name: 'Quiero un look así' }).getAttribute('href'))!)).toContain('Vi «Sofi Fernández» en tu portfolio');
+  await expect(page.locator('.ficha').getByRole('link', { name: 'Es para una producción' })).toHaveAttribute('href', `/producciones/?trabajo=${SOFI}#pedido`);
+  await page.goto(`/contacto/?trabajo=${SOFI}`);
   const carta = page.locator('form.form-consulta');
-  await expect(carta).toContainText('en la línea de «Lila metalizado»');
+  await expect(carta).toContainText('en la línea de «Sofi Fernández»');
   await carta.locator('[name=zone]').fill('San Isidro, zona norte del Gran Buenos Aires');
   expect(await carta.evaluate((f) => Math.max(...[...f.querySelectorAll('input, button, p')].map((e) => e.getBoundingClientRect().right)) - innerWidth), 'un lugar largo no ensancha la carta').toBeLessThanOrEqual(0);
   await carta.locator('button[type=submit]').click();
-  await expect(page.locator('.form-listo blockquote')).toContainText('en la línea de «Lila metalizado».');
+  await expect(page.locator('.form-listo blockquote')).toContainText('en la línea de «Sofi Fernández».');
   await page.getByRole('button', { name: 'Volver a la consulta' }).click();
   await carta.getByRole('button', { name: 'quitar' }).click();
-  await expect(carta).not.toContainText('Lila metalizado');
+  await expect(carta).not.toContainText('Sofi Fernández');
   // Desde un servicio sin página propia se le escribe directo; la carta también lo entiende, con el casillero ya marcado.
   await page.goto('/servicios/');
-  expect(texto((await page.getByRole('link', { name: 'Consultar por cejas' }).getAttribute('href'))!)).toMatch(/cejas/);
+  expect(texto((await page.getByRole('link', { name: 'Consultar por brows' }).getAttribute('href'))!)).toMatch(/cejas/);
   await page.goto('/contacto/?servicio=cejas');
   await expect(page.locator('form.form-consulta [name=services][value=brows]')).toBeChecked();
 });
@@ -260,43 +268,21 @@ test('el menú del celular se abre, se cierra con Atrás y con Escape, y devuelv
   await expect(menu).toBeHidden();
   await expect(abre).toBeFocused();
   await abre.click();
-  await menu.getByRole('link', { name: 'Producciones' }).click();
-  await page.waitForURL('**/producciones/');
+  await menu.getByRole('link', { name: 'Contacto' }).click();
+  await page.waitForURL('**/contacto/');
 });
 
-test('en el celular siempre hay una manera de escribirle a la vista, y nunca dos', async ({ page }) => {
-  test.skip(page.viewportSize()!.width > 900, 'la acción fija es del celular');
-  for (const ruta of PAGINAS) {
-    await page.goto(ruta);
-    // En cada tramo de la página: o la acción fija, o un contacto propio de la página.
-    const huecos = await page.evaluate(async () => {
-      const barra = document.querySelector<HTMLElement>('[data-barra]')!;
-      const mal: string[] = [];
-      for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight; y += innerHeight / 2) {
-        scrollTo(0, y); await new Promise((r) => setTimeout(r, 90));
-        const fija = getComputedStyle(barra).visibility === 'visible';
-        const propio = [...document.querySelectorAll('[data-contacto], form.form')].some((e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight - 8; });
-        if (fija === propio) mal.push(`${Math.round(y)}: ${fija ? 'dos' : 'ninguna'}`);
-      }
-      return mal;
-    });
-    expect(huecos, ruta).toEqual([]);
-  }
-});
-
-test('los trabajos se miran enteros o por rasgo, cada vista tiene su dirección y Atrás funciona', async ({ page }) => {
+test('el portfolio se recorre por categoría, cada una tiene su dirección y Atrás funciona', async ({ page }) => {
   await page.goto('/portfolio/');
-  await expect(page.locator('#enteros')).toBeVisible();
-  await expect(page.locator('#labios')).toBeHidden();
-  await page.locator('.vistas').getByText('Labios').click();
-  await expect(page.locator('#labios')).toBeVisible();
-  await expect(page.locator('#enteros')).toBeHidden();
-  await expect(page.locator('.vistas [aria-current]')).toHaveText('Labios');
-  expect(await page.locator('#labios .pieza').count()).toBe(trabajos.length);
+  await expect(page.locator('.categoria h2')).toHaveText(['Beauty', 'Editorial', 'Social', 'Hair', 'Brows']);
+  await page.locator('.filtros').getByRole('link', { name: 'Beauty' }).click();
+  await page.waitForURL('**/portfolio/beauty/');
+  await expect(page.locator('.tarjeta h2')).toHaveText(['Glam luminoso', 'Soft glam', 'Nude glow']);
+  await expect(page.locator('.filtros [aria-current]')).toHaveText('Beauty');
+  await page.locator('.tarjeta').first().click();
+  await expect(page.locator('h1')).toHaveText('Glam luminoso');
   await page.goBack();
-  await expect(page.locator('#enteros')).toBeVisible();
-  await page.goto('/portfolio/#ojos');
-  await expect(page.locator('#ojos')).toBeVisible();
+  await expect(page.locator('h1')).toHaveText('Beauty');
 });
 
 test('la consulta es una carta: la fecha cambia la pregunta final y una fecha pasada se avisa', async ({ page }) => {
@@ -326,6 +312,8 @@ test.describe('sin JavaScript', () => {
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('main img').first()).toBeVisible();
     expect(await page.locator('a[href^="/portfolio/"]').count()).toBeGreaterThan(3);
+    // Nada queda escondido esperando un guion que no va a correr.
+    for (const e of await page.locator('[data-aparece]').all()) await expect(e).toHaveCSS('opacity', '1');
     await page.goto(`/portfolio/${trabajos[0]}/`);
     expect(await page.locator('a[data-visor]').first().getAttribute('href')).toMatch(/^\/fotos\/.+\.webp$/);
     // Todas las páginas se alcanzan sin abrir el menú.

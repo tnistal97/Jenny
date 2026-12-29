@@ -36,8 +36,8 @@ export default async function Inicio() {
   }
 
   const servidor = await avisosDelServidor();
-  const { nuevas, bloqueadas, plazo, sinPublicar, faltantes, agenda, resumen } = await leerInicio(duena);
-  const nada = servidor.length === 0 && nuevas.length === 0 && bloqueadas.length === 0 && !plazo && sinPublicar.length === 0 && faltantes.length === 0;
+  const { nuevas, bloqueadas, pedir, plazo, sinPublicar, faltantes, agenda, resumen } = await leerInicio(duena);
+  const nada = servidor.length === 0 && nuevas.length === 0 && bloqueadas.length === 0 && pedir === 0 && !plazo && sinPublicar.length === 0 && faltantes.length === 0;
   const { events } = resumen;
   const contactos: Array<[string, number, string?]> = [
     ['Abrieron WhatsApp', events.whatsapp_click ?? 0, 'Tocaron el botón y se abrió el chat. No sabemos si escribieron.'],
@@ -72,7 +72,7 @@ export default async function Inicio() {
         </section>
       )}
 
-      {(bloqueadas.length > 0 || plazo) && (
+      {(bloqueadas.length > 0 || pedir > 0 || plazo) && (
         <section className="seccion">
           <header><h2>Permisos de fotos</h2></header>
           <ul className="filas">
@@ -80,6 +80,12 @@ export default async function Inicio() {
               <li><Link className="fila" href="/panel/fotos/?ver=faltan"><span className="cuerpo">
                 <b>{bloqueadas.length === 1 ? 'Una foto no se puede mostrar' : `${bloqueadas.length} fotos no se pueden mostrar`}</b>
                 <span>{bloqueadas.length === 1 ? 'Está en un trabajo o en una página, y le falta algo.' : 'Están en un trabajo o en una página, y les falta algo.'}</span>
+              </span></Link></li>
+            )}
+            {pedir > 0 && (
+              <li><Link className="fila" href="/panel/fotos/?ver=pedir"><span className="cuerpo">
+                <b>{pedir === 1 ? 'A una foto le falta el permiso escrito' : `A ${pedir} fotos les falta el permiso escrito`}</b>
+                <span>Se ven en el sitio, como en tu primera web. Pedilo a quien aparece y a quien la sacó, y anotalo.</span>
               </span></Link></li>
             )}
             {plazo && (
