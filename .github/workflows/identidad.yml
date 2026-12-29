@@ -28,6 +28,7 @@ jobs:
         with:
           node-version: 22
       # El registro es público: los datos ajenos salen tapados.
+      - run: node ops/identidad.mjs rutas
       - run: node ops/identidad.mjs sitio
         env:
           IDENTIDAD_OCULTAR: '1'

@@ -47,7 +47,7 @@ if (( simular )); then
   decir "          cambiar el enlace current → reiniciar jennymakeup.service → esperar /api/salud/ → probar https://$JEN_DOMINIO/"
   decir "          → si algo falla, volver a la versión anterior. Quedan guardadas las últimas 5."
   decir "          Todo eso corre allá desprendido de esta conexión, y de a una publicación por vez."
-  decir "[simular] Desde esta PC: comprobar https://$JEN_DOMINIO/ y de nuevo su identidad; si aparece un dato ajeno, volver a la versión anterior"
+  decir "[simular] Desde esta PC: comprobar https://$JEN_DOMINIO/ y de nuevo su identidad y sus rutas; si aparece un dato ajeno, volver a la versión anterior"
   exit 0
 fi
 
@@ -79,6 +79,15 @@ elif (( antes == 3 )); then
   decir "El sitio en línea no muestra el WhatsApp del negocio: cargalo en el panel. Eso no frena la publicación."
 elif (( antes > 1 )); then
   decir "No se pudo revisar el sitio en línea (¿todavía no está publicado?). Se vuelve a revisar después de publicar."
+fi
+# Que el dominio, www y http lleven a este negocio. Es de nginx y del DNS: publicar una versión no lo cambia.
+rutas=0
+revisar_identidad rutas || rutas=$?
+if (( rutas == 1 )) && (( ! corrige )); then
+  echo "No se publica: el dominio no está llevando a este negocio. Revisá nginx y el DNS; publicar otra versión no lo arregla." >&2
+  exit 10
+elif (( rutas > 1 )); then
+  decir "No se pudieron comprobar las rutas del dominio. Se vuelven a probar después de publicar."
 fi
 
 decir "== 1. El servidor"
@@ -158,6 +167,16 @@ elif (( codigo == 3 )); then
   decir "ATENCIÓN: el sitio todavía no muestra el WhatsApp del negocio. Cargalo en el panel (Contacto)."
 elif (( codigo != 0 )); then
   echo "ATENCIÓN: la versión quedó publicada, pero no se pudo revisar la identidad del sitio. Repetí: node ops/identidad.mjs sitio" >&2
+  exit 6
+fi
+codigo=0
+revisar_identidad rutas || codigo=$?
+if (( codigo == 1 )); then
+  # La versión no toca nginx ni el DNS: volver a la anterior no lo arreglaría.
+  echo "CRUCE DE RUTAS: la versión $id quedó publicada, pero el dominio no lleva siempre a este negocio. Revisá nginx y el DNS ya mismo." >&2
+  exit 10
+elif (( codigo != 0 )); then
+  echo "ATENCIÓN: la versión quedó publicada, pero no se pudieron comprobar las rutas. Repetí: node ops/identidad.mjs rutas" >&2
   exit 6
 fi
 decir "Publicación terminada: $id"

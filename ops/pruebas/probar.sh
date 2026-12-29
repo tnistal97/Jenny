@@ -361,6 +361,13 @@ comprobar "y dice cómo volver" contiene "$SALIDA" "o volvé con: bash ops/volve
 printf '2\n0\n' > "$JEN_E/identidad_sitio"
 comprobar "sin sitio en línea todavía, publica y revisa después" sale_con 0 desplegar
 rm "$JEN_E/identidad_sitio"
+echo 1 > "$JEN_E/identidad_rutas"
+comprobar "si el dominio ya no lleva a este negocio, no publica (código 10)" sale_con 10 desplegar
+printf '0\n1\n' > "$JEN_E/identidad_rutas"
+comprobar "si las rutas fallan después de publicar, avisa con 10 y no vuelve atrás" bash -c "sleep 1; bash '$OPS/desplegar.sh' --permitir-cambios --sin-compilar > '$SALIDA' 2>&1; [[ \$? == 10 ]] && grep -q 'CRUCE DE RUTAS' '$SALIDA' && ! grep -q 'se vuelve a ella' '$SALIDA'"
+printf '0\n2\n' > "$JEN_E/identidad_rutas"
+comprobar "si después no se pudieron probar, lo dice (código 6)" sale_con 6 desplegar
+rm "$JEN_E/identidad_rutas"
 
 echo "== Se conservan las últimas 5 versiones"
 for _ in 1 2 3 4 5; do desplegar > /dev/null 2>&1; done
