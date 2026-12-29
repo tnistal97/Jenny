@@ -185,6 +185,23 @@ async function pedir(url) {
 
 const nombreSimple = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
+/** Sitios donde el dato que importa es la cuenta o el número, que ya se revisan arriba, y el vocabulario de los datos estructurados. */
+const CONOCIDOS = ['schema.org', 'wa.me', 'wa.link', 'whatsapp.com', 'instagram.com', 'ig.me', 'facebook.com', 'm.me', 'tiktok.com'];
+/** Dominios de otros a los que la página manda (enlaces, formularios, marcos y datos estructurados) sin estar en `externos`. */
+export function dominiosAjenos(html, identidad) {
+  const permitidos = [identidad.dominio, ...CONOCIDOS, ...(identidad.externos ?? [])];
+  const texto = legible(html);
+  const direcciones = [...texto.matchAll(/<(?:a|area|form|iframe)\b[^>]*?\s(?:href|action|src)=["'](https?:\/\/[^"']+)["']/gi)].map((m) => m[1]);
+  for (const g of texto.matchAll(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) for (const m of g[1].matchAll(/"(https?:\/\/[^"]+)"/gi)) direcciones.push(m[1]);
+  const otros = new Set();
+  for (const d of direcciones) {
+    let host;
+    try { host = new URL(d).hostname; } catch { continue; }
+    if (!permitidos.some((p) => host === p || host.endsWith(`.${p}`))) otros.add(host);
+  }
+  return [...otros];
+}
+
 export async function revisarSitio(base, identidad, { paginas = 300 } = {}) {
   const origen = new URL(base).origin;
   const cruces = [];
@@ -224,6 +241,7 @@ export async function revisarSitio(base, identidad, { paginas = 300 } = {}) {
     if ([404, 410].includes(r.estado) && ruta !== '/') return;
     if (r.estado !== 200) { pendientes.push(`${ruta} devolvió ${r.estado}`); return; }
     for (const a of ajenos(r.texto, identidad, { ejemplos })) cruces.push({ donde: ruta, ...a });
+    for (const host of dominiosAjenos(r.texto, identidad)) if (host !== new URL(origen).hostname) cruces.push({ donde: ruta, tipo: 'Dominio enlazado', valor: host });
     const limpio = legible(r.texto);
     for (const m of limpio.matchAll(TIPOS[0].busca)) contactos.add(telefono(m[1]));
     for (const m of limpio.matchAll(/<link\b[^>]*\brel="canonical"[^>]*>|<meta\b[^>]*\bproperty="og:url"[^>]*>/gi)) {

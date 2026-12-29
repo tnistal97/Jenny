@@ -201,6 +201,16 @@ describe('sitio', () => {
     assert.deepEqual((await revisarSitio(url, UNO)).pendientes, []);
   }));
 
+  test('un enlace o un dato estructurado que manda a otro dominio, salvo los declarados', async () => {
+    const ver = (extra, id = UNO) => con({ '/': propio + extra, '/sitemap.xml': '' }, async (url) => (await revisarSitio(url, id)).cruces.map((c) => c.valor));
+    assert.deepEqual(await ver('<a class="b" href="https://dos.example/contacto">x</a>'), ['dos.example']);
+    assert.deepEqual(await ver('<form action="https://dos.example/enviar"></form>'), ['dos.example']);
+    assert.deepEqual(await ver('<script type="application/ld+json">{"@context":"https:\\/\\/schema.org","url":"https:\\/\\/dos.example"}</script>'), ['dos.example']);
+    assert.deepEqual(await ver('<a href="https://tramites.example/x">x</a><a href="https://www.uno.example/">x</a>', { ...UNO, externos: ['tramites.example'] }), []);
+    // Un dominio que solo termina parecido no es el propio.
+    assert.deepEqual(await ver('<a href="https://otrouno.example/">x</a>'), ['otrouno.example']);
+  });
+
   test('una redirección al WhatsApp propio está bien; al de otro, no', async () => {
     const ir = (numero) => revisar({ '/': `${propio}<a href="/wa">x</a>`, '/wa': { a: `https://wa.me/${numero}` }, '/sitemap.xml': '' });
     assert.deepEqual(await ir('5491130000001'), []);

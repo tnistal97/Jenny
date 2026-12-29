@@ -355,6 +355,9 @@ comprobar "si todavía no hay WhatsApp cargado, publica y avisa" sale_con 0 desp
 comprobar "dice dónde cargarlo" contiene "$SALIDA" "Cargalo en el panel"
 printf '1\n0\n' > "$JEN_E/identidad_sitio"
 comprobar "--corrige-identidad publica la versión que lo arregla" bash -c "sleep 1; bash '$OPS/desplegar.sh' --permitir-cambios --corrige-identidad > '$SALIDA' 2>&1"
+printf '2\n1\n' > "$JEN_E/identidad_sitio"
+comprobar "si antes no se pudo revisar y ahora hay un cruce, sale con 10" sale_con 10 desplegar
+comprobar "y dice cómo volver" contiene "$SALIDA" "o volvé con: bash ops/volver.sh 2"
 printf '2\n0\n' > "$JEN_E/identidad_sitio"
 comprobar "sin sitio en línea todavía, publica y revisa después" sale_con 0 desplegar
 rm "$JEN_E/identidad_sitio"

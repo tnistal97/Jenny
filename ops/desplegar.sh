@@ -145,10 +145,13 @@ revisar_identidad sitio || codigo=$?
 if (( codigo == 1 )) || (( codigo == 3 && antes == 0 )); then
   if (( codigo == 1 )); then echo "CRUCE DE IDENTIDAD: la versión publicada muestra datos que no son de este negocio." >&2
   else echo "La versión publicada dejó de mostrar el WhatsApp del negocio." >&2; fi
-  if (( antes == 0 )); then
-    echo "La anterior estaba bien: se vuelve a ella." >&2
+  # Sin su WhatsApp (3), la anterior igual no mostraba nada ajeno.
+  if (( antes == 0 || antes == 3 )); then
+    echo "La anterior no tenía datos ajenos: se vuelve a ella." >&2
     if ${JEN_VOLVER:-bash "$OPS/volver.sh"} ${previa:+"$previa"}; then echo "El sitio volvió a la versión anterior." >&2
     else echo "URGENTE: no se confirmó la vuelta atrás. Mirá qué versión quedó con «bash ops/estado.sh»; si sigue $id, corré: bash ops/volver.sh $previa" >&2; fi
+  else
+    echo "Quedó en línea $id. La anterior tampoco estaba comprobada, así que no se vuelve sola: corregí el dato en el panel${previa:+, o volvé con: bash ops/volver.sh $previa}." >&2
   fi
   exit 10
 elif (( codigo == 3 )); then

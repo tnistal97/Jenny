@@ -21,6 +21,7 @@
   "tag_manager": [],
   "meta_pixel": [],
   "tiktok_pixel": [],
+  "externos": [],
   "servidor": {
     "puerto": 3300,
     "base": "jennymakeup",
