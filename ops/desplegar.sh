@@ -75,6 +75,8 @@ if (( antes == 1 )) && (( ! corrige )); then
   echo "No se publica: el sitio que está en línea ya muestra datos que no son de este negocio." >&2
   echo "Si están cargados en el panel, corregilos ahí. Si los corrige esta misma versión, repetí con --corrige-identidad." >&2
   exit 10
+elif (( antes == 3 )); then
+  decir "El sitio en línea no muestra el WhatsApp del negocio: cargalo en el panel. Eso no frena la publicación."
 elif (( antes > 1 )); then
   decir "No se pudo revisar el sitio en línea (¿todavía no está publicado?). Se vuelve a revisar después de publicar."
 fi
@@ -136,14 +138,18 @@ fi
 decir "== 6. Identidad del sitio publicado"
 codigo=0
 revisar_identidad sitio || codigo=$?
-if (( codigo == 1 )); then
-  echo "CRUCE DE IDENTIDAD: la versión publicada muestra datos que no son de este negocio." >&2
+# 1: muestra datos ajenos. 3: no aparece el WhatsApp propio; es una falla de la versión solo si antes se veía.
+if (( codigo == 1 )) || (( codigo == 3 && antes == 0 )); then
+  if (( codigo == 1 )); then echo "CRUCE DE IDENTIDAD: la versión publicada muestra datos que no son de este negocio." >&2
+  else echo "La versión publicada dejó de mostrar el WhatsApp del negocio." >&2; fi
   if (( antes == 0 )); then
     echo "La anterior estaba bien: se vuelve a ella." >&2
     if ${JEN_VOLVER:-bash "$OPS/volver.sh"}; then echo "El sitio volvió a la versión anterior." >&2
     else echo "URGENTE: no se pudo volver solo. Corré: bash ops/volver.sh" >&2; fi
   fi
   exit 10
+elif (( codigo == 3 )); then
+  decir "ATENCIÓN: el sitio todavía no muestra el WhatsApp del negocio. Cargalo en el panel (Contacto)."
 elif (( codigo != 0 )); then
   echo "ATENCIÓN: la versión quedó publicada, pero no se pudo revisar la identidad del sitio. Repetí: node ops/identidad.mjs sitio" >&2
   exit 6

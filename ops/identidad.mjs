@@ -222,8 +222,9 @@ export async function revisarSitio(base, identidad, { paginas = 60 } = {}) {
     }
   });
   // Un sitio sin ningún WhatsApp propio tampoco está bien: el botón es la vía de contacto.
-  if (!identidad.whatsapp.some((n) => contactos.has(telefono(n)))) cruces.push({ donde: origen, tipo: 'WhatsApp', valor: 'no aparece el número autorizado en ninguna página' });
-  return { cruces, paginas: vistas.size, guiones: guiones.size };
+  // No es un cruce (código 3): una instalación nueva todavía no lo tiene cargado en el panel.
+  const falta = !identidad.whatsapp.some((n) => contactos.has(telefono(n)));
+  return { cruces, falta, paginas: vistas.size, guiones: guiones.size };
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -247,7 +248,7 @@ export function repetidos(identidades) {
 }
 
 // ---------------------------------------------------------------------------------------------------------
-async function principal(argumentos) {
+export async function principal(argumentos) {
   const aqui = dirname(fileURLToPath(import.meta.url));
   const sueltos = [];
   let archivo = join(aqui, 'identidad.json');
@@ -261,6 +262,7 @@ async function principal(argumentos) {
   if (!Number.isInteger(paginas) || paginas < 1) throw new Error('--paginas tiene que ser un número entero');
   const [orden, ...resto] = sueltos;
   let cruces;
+  let falta = false;
   let resumen;
   if (orden === 'comparar') {
     if (resto.length < 2) throw new Error('comparar necesita al menos dos archivos');
@@ -280,10 +282,11 @@ async function principal(argumentos) {
       resumen = 'dominio, base, puerto y medición son los de este negocio';
     } else if (orden === 'sitio') {
       const r = await revisarSitio(resto[0] ?? `https://${identidad.dominio}`, identidad, { paginas });
-      cruces = r.cruces;
+      ({ cruces, falta } = r);
       resumen = `${r.paginas} páginas y ${r.guiones} archivos de código, solo datos propios`;
     } else throw new Error('decí qué revisar: codigo, sitio, entorno o comparar');
   }
+  if (!cruces.length && falta) { console.error('FALTA  el WhatsApp autorizado no aparece en ninguna página: cargalo en el panel.'); return 3; }
   if (!cruces.length) { console.log(`BIEN  ${resumen}`); return 0; }
   for (const c of cruces) console.error(`CRUCE  ${c.tipo}: ${c.valor} — en ${c.donde}`);
   console.error(`\n${cruces.length} dato(s) que no son de este negocio. No publiques hasta corregirlos.`);

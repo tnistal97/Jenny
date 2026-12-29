@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { ajenos, CAMPOS, leerEntorno, leerIdentidad, repetidos, revisarCodigo, revisarEntorno, revisarSitio, telefono } from '../identidad.mjs';
+import { ajenos, CAMPOS, leerEntorno, leerIdentidad, principal, repetidos, revisarCodigo, revisarEntorno, revisarSitio, telefono } from '../identidad.mjs';
 
 const GUION = join(dirname(fileURLToPath(import.meta.url)), '..', 'identidad.mjs');
 const vacia = Object.fromEntries(CAMPOS.map((c) => [c, []]));
@@ -121,6 +121,7 @@ describe('entorno', () => {
 });
 
 describe('sitio', () => {
+  const enArchivo = () => { const a = join(temporal, 'sitio.json'); writeFileSync(a, JSON.stringify(UNO)); return a; };
   const propio = '<title>Negocio Uno</title><link rel="canonical" href="https://uno.example/"><a href="https://wa.me/5491130000001">x</a>';
   async function con(paginas, tarea) {
     const pedidas = [];
@@ -141,7 +142,7 @@ describe('sitio', () => {
     '/sitemap.xml': '<loc>https://uno.example/servicios</loc>',
   }, async (url, pedidas) => {
     const r = await revisarSitio(url, UNO);
-    assert.deepEqual(r, { cruces: [], paginas: 3, guiones: 1 });
+    assert.deepEqual(r, { cruces: [], falta: false, paginas: 3, guiones: 1 });
     assert.ok(!pedidas.some((p) => p.startsWith('/panel')));
   }));
 
@@ -151,10 +152,15 @@ describe('sitio', () => {
   });
 
   test('el dominio que muestra otro negocio, una redirección a otro dominio y una canónica ajena', async () => {
-    assert.deepEqual((await revisar({ '/': '<title>Negocio Dos</title>', '/sitemap.xml': '' })).map((c) => c.tipo), ['Negocio', 'WhatsApp']);
+    assert.deepEqual((await revisar({ '/': '<title>Negocio Dos</title>', '/sitemap.xml': '' })).map((c) => c.tipo), ['Negocio']);
     assert.deepEqual((await revisar({ '/': `${propio}<a href="/x">x</a>`, '/x': { a: 'https://dos.example/x' }, '/sitemap.xml': '' })).map((c) => c.valor), ['dos.example']);
     assert.deepEqual((await revisar({ '/': propio.replace('uno.example/', 'dos.example/'), '/sitemap.xml': '' })).map((c) => c.tipo), ['Dirección canónica']);
   });
+
+  test('sin ningún WhatsApp propio avisa que falta, aparte de los cruces', () => con({ '/': '<title>Negocio Uno</title>', '/sitemap.xml': '' }, async (url) => {
+    assert.deepEqual(await revisarSitio(url, UNO), { cruces: [], falta: true, paginas: 1, guiones: 0 });
+    assert.equal(await principal(['sitio', url, '--identidad', enArchivo()]), 3);
+  }));
 
   test('una página que no responde no se da por buena', () => assert.rejects(revisar({ '/': `${propio}<a href="/rota">x</a>`, '/sitemap.xml': '' }), /rota devolvió 404/));
 });

@@ -346,6 +346,12 @@ comprobar "sigue la misma versión" test "$(actual)" = "$vigente"
 printf '0\n1\n' > "$JEN_E/identidad_sitio"
 comprobar "si el cruce lo trae la versión nueva, sale con 10" sale_con 10 desplegar
 comprobar "y vuelve sola a la anterior" test "$(actual)" = "$vigente"
+printf '0\n3\n' > "$JEN_E/identidad_sitio"
+comprobar "si la versión nueva deja de mostrar el WhatsApp, sale con 10" sale_con 10 desplegar
+comprobar "y también vuelve a la anterior" test "$(actual)" = "$vigente"
+echo 3 > "$JEN_E/identidad_sitio"
+comprobar "si todavía no hay WhatsApp cargado, publica y avisa" sale_con 0 desplegar
+comprobar "dice dónde cargarlo" contiene "$SALIDA" "Cargalo en el panel"
 printf '1\n0\n' > "$JEN_E/identidad_sitio"
 comprobar "--corrige-identidad publica la versión que lo arregla" bash -c "sleep 1; bash '$OPS/desplegar.sh' --permitir-cambios --corrige-identidad > '$SALIDA' 2>&1"
 printf '2\n0\n' > "$JEN_E/identidad_sitio"
