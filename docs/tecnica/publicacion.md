@@ -37,9 +37,9 @@ El mismo día, mandarle a Search Console `https://jennymakeup.com/sitemap.xml`.
 
 ## La dirección vieja
 
-`portafoliojenny.netlify.app` tiene el sitio anterior, con un WhatsApp que no existe. Con este repositorio, Netlify ya no compila nada: publica solo una redirección a jennymakeup.com ([`netlify.toml`](../../netlify.toml)). Eso pasa la próxima vez que Netlify publique `main`.
+`portafoliojenny.netlify.app` redirige a la misma página de jennymakeup.com desde el 28/12/2026. Netlify ya no compila nada: publica solo esa redirección ([`netlify.toml`](../../netlify.toml)).
 
-- Si Netlify no publica solo: en el sitio → «Deploys», arrastrar la carpeta `ops/direccion-vieja`.
+- Si alguna vez deja de redirigir: en el sitio → «Deploys», arrastrar la carpeta `ops/direccion-vieja`.
 - **No borrar ni renombrar ese sitio** por un año: el nombre quedaría libre para otra persona.
 - Si en Netlify existe la variable `NEXT_PUBLIC_JENNIFER_ADMIN_PASS`, borrarla. Era la contraseña del panel viejo y estuvo a la vista: si se usa en otra cuenta, cambiarla ahí.
 
