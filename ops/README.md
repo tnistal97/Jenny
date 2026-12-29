@@ -26,6 +26,7 @@ Eso compila en la PC, sube el paquete, hace una copia de seguridad, cambia la ve
 |---|---|
 | Ver qué versión está publicada, si responde, las copias, la memoria y los otros sitios | `npm run estado` |
 | Volver a la versión anterior | `npm run volver` |
+| Comprobar que el sitio muestre solo los datos de este negocio | `node ops/identidad.mjs sitio` |
 | Revisar el sitio publicado de punta a punta: páginas, enlaces, certificado, cabeceras | `npm run verificar` |
 | Ver qué haría, sin hacer nada | `npm run publicar -- --simular` |
 | Bajar la última copia de seguridad a la PC | `powershell -ExecutionPolicy Bypass -File ops\local\descargar-backup.ps1` |
@@ -191,3 +192,22 @@ Sin `--simular`, apaga y quita el servicio, las tareas y el sitio de nginx, y **
 | La instalación entera en una máquina descartable de GitHub: instala, publica, corta la conexión, rompe una versión, restaura una copia tramposa, renueva el certificado y desinstala, con otro sitio al lado que no puede fallar ni una vez | «Ensayo del servidor», en Actions. Corre solo cuando cambia algo que va al servidor |
 
 Antes de cambiar algo en `ops/`, que el ensayo dé en verde.
+
+## Control de identidad
+
+`ops/identidad.json` es la lista de los datos propios: dominio, WhatsApp, correo, Instagram y medición. `ops/identidad.mjs`
+busca esos tipos de datos en el código y en el sitio; el que no esté en la lista frena:
+
+- la comprobación de cada cambio en GitHub;
+- la publicación, antes de empezar (código 10);
+- la publicación, al terminar: si el dato lo trajo la versión nueva, vuelve sola a la anterior.
+
+Además, cada seis horas GitHub recorre el sitio publicado (`.github/workflows/identidad.yml`) y avisa por correo si aparece
+un dato ajeno, aunque se haya cargado desde el panel. GitHub apaga las tareas programadas de un repositorio público que
+pasa 60 días sin cambios: se vuelven a prender desde la pestaña Actions.
+
+Si cambia un dato de contacto o de medición de verdad, se cambia en el panel y en `ops/identidad.json`. El panel guarda en
+`audit_log` (acción `ajuste.guardar`) quién lo cambió, cuándo, qué había y qué quedó. Si la corrección de un dato ajeno
+viene en el código, se publica con `bash ops/desplegar.sh --corrige-identidad`.
+
+Las cuentas nombradas como crédito de una foto van en `creditos`.

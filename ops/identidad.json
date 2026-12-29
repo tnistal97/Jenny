@@ -1,0 +1,50 @@
+{
+  "negocio": "Jenny Rojas",
+  "dominio": "jennymakeup.com",
+  "whatsapp": [
+    "5491154761017"
+  ],
+  "telefonos": [
+    "5491154761017"
+  ],
+  "correos": [
+    "jennrojas.makeup@gmail.com"
+  ],
+  "instagram": [
+    "jennyrojas.makeup"
+  ],
+  "facebook": [],
+  "tiktok": [],
+  "google_analytics": [],
+  "google_ads": [],
+  "tag_manager": [],
+  "meta_pixel": [],
+  "tiktok_pixel": [],
+  "servidor": {
+    "puerto": 3300,
+    "base": "jennymakeup",
+    "usuario": "jennymakeup",
+    "carpeta": "/var/www/jennymakeup"
+  },
+  "codigo": {
+    "raiz": "..",
+    "carpetas": [
+      "src",
+      "contenido",
+      "public"
+    ],
+    "ejemplos": [
+      "1122334455",
+      "G-XXXXXXXXXX",
+      "AW-123456789"
+    ]
+  },
+  "creditos": [
+    "sofifernandez",
+    "chinadominicci",
+    "celerobledo.hs",
+    "carocalvagni",
+    "mauromaxdebrito",
+    "camimayan"
+  ]
+}

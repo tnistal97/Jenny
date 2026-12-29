@@ -1,0 +1,30 @@
+# Cada seis horas, recorre el sitio publicado y comprueba que muestre solo los datos de este negocio
+# (ops/identidad.json). Cubre lo que se cambia desde el panel, sin publicar. Si aparece uno ajeno, la corrida falla
+# y GitHub avisa por correo. Solo lee páginas públicas: no usa secretos, no envía formularios ni ejecuta la medición.
+name: Identidad del sitio
+
+on:
+  schedule:
+    - cron: '37 2,8,14,20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: identidad-del-sitio
+  cancel-in-progress: true
+
+jobs:
+  sitio:
+    name: Sitio publicado
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node ops/identidad.mjs sitio

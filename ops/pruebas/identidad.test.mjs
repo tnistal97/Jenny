@@ -1,0 +1,171 @@
+// Pruebas del control de identidad (ops/identidad.mjs), con negocios inventados y un sitio de mentira local.
+//   node --test ops/pruebas/identidad.test.mjs
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { after, describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { ajenos, CAMPOS, leerEntorno, leerIdentidad, repetidos, revisarCodigo, revisarEntorno, revisarSitio, telefono } from '../identidad.mjs';
+
+const GUION = join(dirname(fileURLToPath(import.meta.url)), '..', 'identidad.mjs');
+const vacia = Object.fromEntries(CAMPOS.map((c) => [c, []]));
+const UNO = {
+  ...vacia, negocio: 'Negocio Uno', dominio: 'uno.example', whatsapp: ['5491130000001'], telefonos: ['541130000001'], correos: ['hola@uno.example'],
+  instagram: ['negocio.uno'], google_analytics: ['G-UNOUNO0001'], google_ads: ['AW-1000000001'], meta_pixel: ['100000000000001'],
+  servidor: { puerto: 4001, base: 'uno', carpeta: '/srv/uno', claves: { direccion: 'URL', base: 'DB', puerto: 'PORT', medicion: { GA: 'google_analytics' } } },
+};
+const AJENO = '5491130000002';
+const valores = (texto, extra) => ajenos(texto, UNO, extra).map((a) => `${a.tipo}: ${a.valor}`);
+const temporal = mkdtempSync(join(tmpdir(), 'identidad-'));
+after(() => rmSync(temporal, { recursive: true, force: true }));
+
+describe('ajenos', () => {
+  test('los datos propios pasan, escritos de cualquier forma', () => {
+    assert.deepEqual(valores(`<a href="https://wa.me/5491130000001?text=Hola">+54 9 11 3000-0001</a><a href="tel:+541130000001">(011) 3000-0001</a>
+      <a href="mailto:Hola@Uno.example">x</a><a href="https://www.instagram.com/Negocio.Uno/">x</a> gtag('config','G-UNOUNO0001'); 'AW-1000000001/abc' fbq('init', '100000000000001')`), []);
+  });
+
+  for (const [que, texto, esperado] of [
+    ['wa.me', `https://wa.me/${AJENO}?text=hola`, `WhatsApp: ${AJENO}`],
+    ['wa.me con +', `https://wa.me/+${AJENO}`, `WhatsApp: ${AJENO}`],
+    ['api.whatsapp.com', `https://api.whatsapp.com/send?phone=${AJENO}&text=x`, `WhatsApp: ${AJENO}`],
+    ['el teléfono después de otro parámetro, con &amp;', `https://api.whatsapp.com/send/?text=x&amp;phone=${AJENO}`, `WhatsApp: ${AJENO}`],
+    ['whatsapp://', `whatsapp://send?phone=${AJENO}`, `WhatsApp: ${AJENO}`],
+    ['barras escapadas en JavaScript', `"https:\\/\\/wa.me\\/${AJENO}"`, `WhatsApp: ${AJENO}`],
+    ['barras \\u002F', `"https:\\u002F\\u002Fwa.me\\u002F${AJENO}"`, `WhatsApp: ${AJENO}`],
+    ['tel:', 'href="tel:+541130000002"', 'Teléfono: +541130000002'],
+    ['un número escrito a la vista', 'Llamanos al 11 3000-0002.', 'Teléfono escrito: 11 3000-0002'],
+    ['un correo', 'mailto:hola@dos.example?subject=x', 'Correo: hola@dos.example'],
+    ['un Instagram', 'https://instagram.com/negocio.dos', 'Instagram: negocio.dos'],
+    ['un Facebook', 'https://www.facebook.com/negociodos', 'Facebook: negociodos'],
+    ['un TikTok', 'https://www.tiktok.com/@negocio.dos', 'TikTok: negocio.dos'],
+    ['otra propiedad de Analytics', "gtag('config','G-DOSDOS0002')", 'Google Analytics: G-DOSDOS0002'],
+    ['otra cuenta de Google Ads', "'AW-2000000002/xyz'", 'Google Ads: AW-2000000002'],
+    ['otro contenedor', 'gtm.js?id=GTM-ABC1234', 'Tag Manager: GTM-ABC1234'],
+    ['otro píxel de Meta', "fbq('init','200000000000002')", 'Píxel de Meta: 200000000000002'],
+    ['otro píxel de TikTok', "ttq.load('CDOSDOSDOSDOS00002')", 'Píxel de TikTok: CDOSDOSDOSDOS00002'],
+  ]) test(`detecta ${que}`, () => assert.deepEqual(valores(texto), [esperado]));
+
+  test('no confunde identificadores, publicaciones ni direcciones de servicio', () => {
+    assert.deepEqual(valores(`9276c4af-1344-4c11-9115-9338e1cb7c4a https://www.instagram.com/p/ABC123/ https://www.facebook.com/tr?ev=PageView
+      https://connect.facebook.net/es_LA/fbevents.js https://graph.facebook.com/v20.0/me precio 11.3000 img-11-3000-0002.jpg`), []);
+  });
+
+  test('un crédito declarado pasa como Instagram y solo como Instagram', () => {
+    const con = { ...UNO, creditos: ['colega', AJENO] };
+    assert.deepEqual(ajenos('https://instagram.com/colega', con), []);
+    assert.equal(ajenos(`https://wa.me/${AJENO}`, con).length, 1);
+  });
+
+  test('telefono: iguala con y sin +54, 9 y 0', () => {
+    for (const t of ['5491130000001', '+54 11 3000-0001', '011 3000 0001', '1130000001']) assert.equal(telefono(t), '1130000001');
+    assert.notEqual(telefono('5491130000001'), telefono(AJENO));
+  });
+});
+
+describe('identidad.json', () => {
+  test('la de este proyecto es válida y su código no tiene datos ajenos', () => {
+    const archivo = join(dirname(GUION), 'identidad.json');
+    const id = leerIdentidad(archivo);
+    const { cruces, revisados } = revisarCodigo(join(dirname(archivo), id.codigo.raiz), id);
+    assert.deepEqual(cruces, []);
+    assert.ok(revisados > 50);
+  });
+
+  test('una incompleta no da «todo bien»', () => {
+    const archivo = join(temporal, 'mala.json');
+    writeFileSync(archivo, JSON.stringify({ ...UNO, whatsapp: [], google_ads: undefined }));
+    assert.throws(() => leerIdentidad(archivo), /google_ads.*whatsapp/);
+  });
+
+  test('comparar: dos negocios no comparten teléfono, puerto ni base', () => {
+    const dos = { ...vacia, negocio: 'Negocio Dos', dominio: 'dos.example', whatsapp: ['5491130000001'], telefonos: [], servidor: { puerto: 4001, base: 'dos' } };
+    assert.deepEqual(repetidos([UNO, dos]).map((c) => c.tipo), ['teléfono', 'puerto']);
+    assert.deepEqual(repetidos([UNO, { ...dos, whatsapp: [AJENO], servidor: { puerto: 4002, base: 'dos' } }]), []);
+  });
+});
+
+describe('código', () => {
+  test('revisa contenido y saltea pruebas; sin archivos no da «todo bien»', () => {
+    mkdirSync(join(temporal, 'src', 'tests'), { recursive: true });
+    writeFileSync(join(temporal, 'src', 'a.ts'), `const x = 'https://wa.me/${AJENO}'`);
+    writeFileSync(join(temporal, 'src', 'a.test.ts'), `const x = 'https://wa.me/${AJENO}'`);
+    writeFileSync(join(temporal, 'src', 'tests', 'b.ts'), `const x = 'https://wa.me/${AJENO}'`);
+    const r = revisarCodigo(temporal, { ...UNO, codigo: { carpetas: ['src'] } });
+    assert.deepEqual(r.cruces, [{ donde: 'src/a.ts', tipo: 'WhatsApp', valor: AJENO }]);
+    mkdirSync(join(temporal, 'vacia'), { recursive: true });
+    assert.throws(() => revisarCodigo(temporal, { ...UNO, codigo: { carpetas: ['vacia'] } }), /ningún archivo/);
+  });
+});
+
+describe('entorno', () => {
+  const revisar = (texto) => revisarEntorno(leerEntorno(texto), UNO);
+  test('el propio pasa', () => {
+    assert.deepEqual(revisar('# x\nURL="https://uno.example"\nexport DB=postgresql://u:clave@localhost:5432/uno?schema=public\nPORT=4001\nGA=G-UNOUNO0001\n'), []);
+    assert.deepEqual(revisar("URL='https://uno.example'\nDB=postgresql://u:clave@localhost/uno\nGA="), []);
+  });
+  test('dominio, base, puerto o medición de otro: los cuatro, sin mostrar la clave', () => {
+    const r = revisar('URL=https://dos.example\nDB=postgresql://u:MUYSECRETA@localhost:5432/dos\nPORT=4002\nGA=G-DOSDOS0002');
+    assert.deepEqual(r.map((c) => c.donde), ['URL', 'DB', 'PORT', 'GA']);
+    assert.ok(!JSON.stringify(r).includes('MUYSECRETA'));
+  });
+  test('sin dirección o sin base no da «todo bien»', () => assert.deepEqual(revisar('').map((c) => c.donde), ['URL', 'DB']));
+});
+
+describe('sitio', () => {
+  const propio = '<title>Negocio Uno</title><link rel="canonical" href="https://uno.example/"><a href="https://wa.me/5491130000001">x</a>';
+  async function con(paginas, tarea) {
+    const pedidas = [];
+    const servidor = createServer((q, r) => {
+      pedidas.push(q.url);
+      const p = paginas[q.url];
+      if (p?.a) { r.writeHead(301, { location: p.a }); r.end(); return; }
+      r.writeHead(p === undefined ? 404 : 200, { 'content-type': 'text/html' });
+      r.end(p ?? '');
+    });
+    await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
+    try { return await tarea(`http://127.0.0.1:${servidor.address().port}`, pedidas); } finally { servidor.closeAllConnections(); servidor.close(); }
+  }
+  const revisar = (paginas) => con(paginas, async (url) => (await revisarSitio(url, UNO)).cruces);
+
+  test('un sitio propio pasa: sigue el mapa y los enlaces, y no entra al panel', () => con({
+    '/': `${propio}<a href="/contacto">c</a><a href="/panel/x">p</a><script src="/a.js"></script>`, '/contacto': propio, '/servicios': propio, '/a.js': '1',
+    '/sitemap.xml': '<loc>https://uno.example/servicios</loc>',
+  }, async (url, pedidas) => {
+    const r = await revisarSitio(url, UNO);
+    assert.deepEqual(r, { cruces: [], paginas: 3, guiones: 1 });
+    assert.ok(!pedidas.some((p) => p.startsWith('/panel')));
+  }));
+
+  test('encuentra un WhatsApp ajeno en una página interna y otro en el JavaScript', async () => {
+    const cruces = await revisar({ '/': `${propio}<a href="/contacto">c</a><script src="/a.js"></script>`, '/contacto': `<a href="https://wa.me/${AJENO}">x</a>`, '/a.js': `x="https://wa.me/${AJENO}"`, '/sitemap.xml': '' });
+    assert.deepEqual(cruces.map((c) => c.donde), ['/contacto', '/a.js']);
+  });
+
+  test('el dominio que muestra otro negocio, una redirección a otro dominio y una canónica ajena', async () => {
+    assert.deepEqual((await revisar({ '/': '<title>Negocio Dos</title>', '/sitemap.xml': '' })).map((c) => c.tipo), ['Negocio', 'WhatsApp']);
+    assert.deepEqual((await revisar({ '/': `${propio}<a href="/x">x</a>`, '/x': { a: 'https://dos.example/x' }, '/sitemap.xml': '' })).map((c) => c.valor), ['dos.example']);
+    assert.deepEqual((await revisar({ '/': propio.replace('uno.example/', 'dos.example/'), '/sitemap.xml': '' })).map((c) => c.tipo), ['Dirección canónica']);
+  });
+
+  test('una página que no responde no se da por buena', () => assert.rejects(revisar({ '/': `${propio}<a href="/rota">x</a>`, '/sitemap.xml': '' }), /rota devolvió 404/));
+});
+
+describe('códigos de salida', () => {
+  const correr = (...a) => new Promise((ok) => execFile(process.execPath, [GUION, ...a], (e, salida, errores) => ok({ codigo: e?.code ?? 0, texto: salida + errores })));
+  const archivo = join(temporal, 'uno.json');
+  writeFileSync(archivo, JSON.stringify(UNO));
+  test('0 propio, 1 cruce, 2 no se pudo', async () => {
+    writeFileSync(join(temporal, 'bien.env'), 'URL=https://uno.example\nDB=postgresql://u:c@localhost/uno');
+    writeFileSync(join(temporal, 'mal.env'), 'URL=https://dos.example\nDB=postgresql://u:c@localhost/uno');
+    const [bien, mal, falta, uso, caido] = await Promise.all([
+      correr('entorno', join(temporal, 'bien.env'), '--identidad', archivo), correr('entorno', join(temporal, 'mal.env'), '--identidad', archivo),
+      correr('entorno', join(temporal, 'no-existe.env'), '--identidad', archivo), correr('--identidad', archivo), correr('sitio', 'http://127.0.0.1:1', '--identidad', archivo),
+    ]);
+    assert.deepEqual([bien.codigo, mal.codigo, falta.codigo, uso.codigo, caido.codigo], [0, 1, 2, 2, 2]);
+    assert.match(mal.texto, /CRUCE {2}Entorno: no es https:\/\/uno\.example — en URL/);
+  });
+});

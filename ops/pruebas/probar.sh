@@ -241,7 +241,7 @@ echo "== Despliegue"
 raiz_nueva despliegue
 preparar_instalado
 APP="$JEN_RAIZ/var/www/jennymakeup"
-export JEN_SSH=ssh JEN_SCP=scp JEN_CURL=curl JEN_ESPERA_SALUD=4 JEN_EMPAQUETAR=empaquetar JEN_PAQUETES="$BASE_TMP/paquetes"
+export JEN_SSH=ssh JEN_SCP=scp JEN_CURL=curl JEN_ESPERA_SALUD=4 JEN_EMPAQUETAR=empaquetar JEN_PAQUETES="$BASE_TMP/paquetes" JEN_IDENTIDAD=identidad
 actual() { basename "$(readlink "$APP/current")"; }
 desplegar() { sleep 1; bash "$OPS/desplegar.sh" --permitir-cambios; }
 
@@ -329,6 +329,28 @@ comprobar "se detiene" sale_con 1 desplegar
 comprobar "dice qué falta" contiene "$SALIDA" "falta correr ops/instalar.sh en el servidor"
 export JEN_RAIZ="$BASE_TMP/despliegue" JEN_E="$BASE_TMP/despliegue.estado"
 SALIDA="$BASE_TMP/despliegue.salida"
+
+echo "== Despliegue: identidad del negocio"
+vigente=$(actual)
+: > "$JEN_E/llamadas.log"
+echo 1 > "$JEN_E/identidad_codigo"
+comprobar "con un dato ajeno en el código no publica (código 10)" sale_con 10 desplegar
+comprobar "ni se conecta al servidor" no_contiene "$JEN_E/llamadas.log" "ssh"
+echo 2 > "$JEN_E/identidad_codigo"
+comprobar "si no se pudo comprobar el código, tampoco" sale_con 10 desplegar
+rm "$JEN_E/identidad_codigo"
+echo 1 > "$JEN_E/identidad_sitio"
+comprobar "con un dato ajeno ya en línea no publica (código 10)" sale_con 10 desplegar
+comprobar "manda a corregirlo en el panel" contiene "$SALIDA" "corregilos ahí"
+comprobar "sigue la misma versión" test "$(actual)" = "$vigente"
+printf '0\n1\n' > "$JEN_E/identidad_sitio"
+comprobar "si el cruce lo trae la versión nueva, sale con 10" sale_con 10 desplegar
+comprobar "y vuelve sola a la anterior" test "$(actual)" = "$vigente"
+printf '1\n0\n' > "$JEN_E/identidad_sitio"
+comprobar "--corrige-identidad publica la versión que lo arregla" bash -c "sleep 1; bash '$OPS/desplegar.sh' --permitir-cambios --corrige-identidad > '$SALIDA' 2>&1"
+printf '2\n0\n' > "$JEN_E/identidad_sitio"
+comprobar "sin sitio en línea todavía, publica y revisa después" sale_con 0 desplegar
+rm "$JEN_E/identidad_sitio"
 
 echo "== Se conservan las últimas 5 versiones"
 for _ in 1 2 3 4 5; do desplegar > /dev/null 2>&1; done
