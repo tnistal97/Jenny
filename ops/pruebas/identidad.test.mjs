@@ -247,6 +247,10 @@ describe('rutas', () => {
   test('un certificado de otro nombre es un cruce', async () => {
     const r = await revisar({ 'https://uno.example': () => { throw Object.assign(new Error('x'), { code: 'ERR_TLS_CERT_ALTNAME_INVALID' }); } });
     assert.deepEqual(r.cruces.map((c) => c.valor), ['el certificado es de otro nombre']);
+    // Una sola vez entre varias: un reintento que sale bien no lo tapa.
+    let vez = 0;
+    const suelto = await revisar({ 'https://uno.example': () => { vez += 1; if (vez === 1) throw Object.assign(new Error('x'), { code: 'ERR_TLS_CERT_ALTNAME_INVALID' }); return portada; } }, 5);
+    assert.deepEqual(suelto.cruces.map((c) => c.valor), ['el certificado es de otro nombre']);
   });
   test('un nombre desconocido que muestra un sitio es un cruce; un 404 no', async () => {
     assert.equal((await revisar({ 'https://nombre-desconocido.invalid': portada })).cruces.length, 1);

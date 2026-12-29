@@ -311,7 +311,11 @@ export async function revisarRutas(identidad, { veces = 5, pedir: hacer = pedirR
   const cruces = new Map();
   const pendientes = new Set();
   const cruce = (donde, valor) => cruces.set(`${donde}|${valor}`, { donde, tipo: 'Ruta', valor });
-  const intentar = async (opciones) => { try { return await hacer(opciones); } catch { await espera(500); return hacer(opciones); } };
+  const deOtroNombre = (error) => error.code === 'ERR_TLS_CERT_ALTNAME_INVALID';
+  // Se reintenta un corte suelto, nunca un certificado ajeno: que el segundo intento salga bien no borra lo que se vio.
+  const intentar = async (opciones) => {
+    try { return await hacer(opciones); } catch (error) { if (deOtroNombre(error)) throw error; await espera(500); return hacer(opciones); }
+  };
   const { dominio } = identidad;
   for (let vuelta = 0; vuelta < veces; vuelta += 1) {
     for (const [seguro, nombre] of [[true, dominio], [true, `www.${dominio}`], [false, dominio], [false, `www.${dominio}`]]) {
@@ -319,7 +323,7 @@ export async function revisarRutas(identidad, { veces = 5, pedir: hacer = pedirR
       let r;
       try { r = await intentar({ seguro, nombre }); } catch (error) {
         // Un certificado de otro nombre es lo que se ve cuando el servidor contesta con el sitio equivocado.
-        if (error.code === 'ERR_TLS_CERT_ALTNAME_INVALID') cruce(donde, 'el certificado es de otro nombre');
+        if (deOtroNombre(error)) cruce(donde, 'el certificado es de otro nombre');
         else pendientes.add(`${donde} no respondió (${error.code ?? error.message})`);
         continue;
       }
