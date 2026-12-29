@@ -202,6 +202,10 @@ busca esos tipos de datos en el código y en el sitio; el que no esté en la lis
 - la publicación, antes de empezar (código 10);
 - la publicación, al terminar: si el dato lo trajo la versión nueva, vuelve sola a la anterior.
 
+`node ops/identidad.mjs rutas` comprueba, con cinco vueltas de conexiones nuevas, que el dominio, `www` y `http` lleven a este
+sitio y que un nombre desconocido no muestre nada. Corre antes de publicar (si falla, no se publica), después (avisa; no vuelve
+atrás, porque nginx y el DNS no cambian con la versión) y cada seis horas.
+
 Además, cada seis horas GitHub recorre el sitio publicado (`.github/workflows/identidad.yml`) y avisa por correo si aparece
 un dato ajeno, aunque se haya cargado desde el panel. GitHub apaga las tareas programadas de un repositorio público que
 pasa 60 días sin cambios: se vuelven a prender desde la pestaña Actions.

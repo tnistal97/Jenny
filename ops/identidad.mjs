@@ -6,6 +6,7 @@
 //
 //   node identidad.mjs codigo                      busca datos ajenos en el código y el contenido del proyecto
 //   node identidad.mjs sitio [url]                 recorre el sitio publicado (por defecto, https://<dominio>)
+//   node identidad.mjs rutas                       que el dominio, www y http lleven a este negocio, varias veces seguidas
 //   node identidad.mjs entorno <archivo.env>       dominio, puerto, base y medición del archivo de entorno (sin mostrar valores)
 //   node identidad.mjs comparar a.json b.json …    que dos negocios no declaren el mismo dato (al sumar uno nuevo)
 //
@@ -15,6 +16,8 @@
 // conexión) · 3 sin cruces, pero falta el WhatsApp propio. Con IDENTIDAD_OCULTAR=1 los datos ajenos salen tapados: para
 // los registros públicos.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { request as pedirHttp } from 'node:http';
+import { request as pedirHttps } from 'node:https';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -283,6 +286,62 @@ export async function revisarSitio(base, identidad, { paginas = 300 } = {}) {
 }
 
 // ---------------------------------------------------------------------------------------------------------
+// Rutas: que cada nombre lleve a este negocio y que un nombre desconocido no muestre a ninguno
+/** Un pedido con conexión nueva, sin seguir redirecciones. `nombre`: el que viaja en el certificado (SNI) y en Host. */
+export function pedirRuta({ seguro, nombre, conectar = nombre, puerto = seguro ? 443 : 80, comprobarCertificado = true }) {
+  return new Promise((ok, mal) => {
+    const pedido = (seguro ? pedirHttps : pedirHttp)({
+      host: conectar, port: puerto, path: '/', agent: false, headers: { host: nombre, 'user-agent': 'control-de-identidad', connection: 'close' },
+      ...(seguro ? { servername: nombre, rejectUnauthorized: comprobarCertificado } : {}),
+    }, (r) => {
+      const partes = [];
+      r.on('data', (d) => partes.push(d));
+      r.on('error', mal);
+      r.on('end', () => ok({ estado: r.statusCode, destino: r.headers.location ?? null, texto: Buffer.concat(partes).toString('utf8') }));
+    });
+    pedido.setTimeout(15_000, () => pedido.destroy(new Error('sin respuesta en 15 s')));
+    pedido.on('error', mal);
+    pedido.end();
+  });
+}
+
+const DESCONOCIDO = 'nombre-desconocido.invalid';
+/** Varias vueltas con conexiones nuevas: una falla que aparece de a ratos no se ve en un solo pedido. */
+export async function revisarRutas(identidad, { veces = 5, pedir: hacer = pedirRuta } = {}) {
+  const cruces = new Map();
+  const pendientes = new Set();
+  const cruce = (donde, valor) => cruces.set(`${donde}|${valor}`, { donde, tipo: 'Ruta', valor });
+  const intentar = async (opciones) => { try { return await hacer(opciones); } catch { await espera(500); return hacer(opciones); } };
+  const { dominio } = identidad;
+  for (let vuelta = 0; vuelta < veces; vuelta += 1) {
+    for (const [seguro, nombre] of [[true, dominio], [true, `www.${dominio}`], [false, dominio], [false, `www.${dominio}`]]) {
+      const donde = `${seguro ? 'https' : 'http'}://${nombre}/`;
+      let r;
+      try { r = await intentar({ seguro, nombre }); } catch (error) {
+        // Un certificado de otro nombre es lo que se ve cuando el servidor contesta con el sitio equivocado.
+        if (error.code === 'ERR_TLS_CERT_ALTNAME_INVALID') cruce(donde, 'el certificado es de otro nombre');
+        else pendientes.add(`${donde} no respondió (${error.code ?? error.message})`);
+        continue;
+      }
+      if (r.estado === 429 || r.estado >= 500) { pendientes.add(`${donde} devolvió ${r.estado}`); continue; }
+      if (r.estado >= 300 && r.estado < 400) {
+        const destino = URL.canParse(r.destino ?? '', donde) ? new URL(r.destino, donde) : null;
+        if (destino?.protocol !== 'https:' || destino.hostname !== dominio) cruce(donde, `manda a ${destino ? destino.origin : 'ningún lado'}`);
+        else if (seguro && nombre === dominio) cruce(donde, 'la portada se redirige');
+      } else if (!nombreSimple(legible(r.texto)).includes(nombreSimple(identidad.negocio))) cruce(donde, `no muestra «${identidad.negocio}»`);
+      else if (nombre !== dominio || !seguro) cruce(donde, `no redirige a https://${dominio}/`);
+    }
+    for (const seguro of [true, false]) {
+      // Lo esperado es que el servidor corte: el error es la respuesta correcta. Que haya conexión lo prueban los de arriba.
+      let r = null;
+      try { r = await hacer({ seguro, nombre: DESCONOCIDO, conectar: dominio, comprobarCertificado: false }); } catch { /* cortó */ }
+      if (r && r.estado < 400) cruce(`${seguro ? 'https' : 'http'} con un nombre desconocido`, 'el servidor muestra un sitio en vez de cortar');
+    }
+  }
+  return { cruces: [...cruces.values()], pendientes: [...pendientes] };
+}
+
+// ---------------------------------------------------------------------------------------------------------
 /** Datos que dos negocios declaran a la vez. Para sumar uno nuevo sin que comparta nada por descuido. */
 export function repetidos(identidades) {
   const dueños = new Map();
@@ -340,7 +399,10 @@ export async function principal(argumentos) {
       const r = await revisarSitio(resto[0] ?? `https://${identidad.dominio}`, identidad, { paginas });
       ({ cruces, falta, pendientes } = r);
       resumen = `${r.paginas} páginas y ${r.guiones} archivos de código, solo datos propios`;
-    } else throw new Error('decí qué revisar: codigo, sitio, entorno o comparar');
+    } else if (orden === 'rutas') {
+      ({ cruces, pendientes } = await revisarRutas(identidad));
+      resumen = `el dominio, www y http llevan a ${identidad.negocio}; un nombre desconocido no muestra nada`;
+    } else throw new Error('decí qué revisar: codigo, sitio, rutas, entorno o comparar');
   }
   for (const p of pendientes) console.error(`SIN REVISAR  ${p}`);
   if (!cruces.length && pendientes.length) { console.error('No se pudo comprobar todo. Lo que sí se revisó no tiene datos ajenos.'); return 2; }

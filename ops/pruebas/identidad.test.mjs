@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { ajenos, CAMPOS, leerEntorno, leerIdentidad, principal, repetidos, revisarCodigo, revisarEntorno, revisarSitio, telefono } from '../identidad.mjs';
+import { ajenos, CAMPOS, leerEntorno, leerIdentidad, pedirRuta, principal, repetidos, revisarCodigo, revisarEntorno, revisarRutas, revisarSitio, telefono } from '../identidad.mjs';
 
 const GUION = join(dirname(fileURLToPath(import.meta.url)), '..', 'identidad.mjs');
 const vacia = Object.fromEntries(CAMPOS.map((c) => [c, []]));
@@ -215,6 +215,56 @@ describe('sitio', () => {
     const ir = (numero) => revisar({ '/': `${propio}<a href="/wa">x</a>`, '/wa': { a: `https://wa.me/${numero}` }, '/sitemap.xml': '' });
     assert.deepEqual(await ir('5491130000001'), []);
     assert.deepEqual((await ir(AJENO)).map((c) => c.valor), [AJENO]);
+  });
+});
+
+describe('rutas', () => {
+  const portada = { estado: 200, destino: null, texto: '<h1>Negocio Uno</h1>' };
+  const salto = (destino) => ({ estado: 301, destino, texto: '' });
+  const cortado = () => { throw Object.assign(new Error('corte'), { code: 'ECONNRESET' }); };
+  /** Contesta como el servidor bien configurado, salvo lo que se cambie en `otra` (por esquema y nombre). */
+  const red = (otra = {}) => {
+    let pedidos = 0;
+    return async ({ seguro, nombre }) => {
+      pedidos += 1;
+      const clave = `${seguro ? 'https' : 'http'}://${nombre}`;
+      const r = otra[clave] ?? (nombre === 'nombre-desconocido.invalid' ? cortado : clave === 'https://uno.example' ? portada : salto('https://uno.example/'));
+      return typeof r === 'function' ? r(pedidos) : r;
+    };
+  };
+  const revisar = (otra, veces = 1) => revisarRutas(UNO, { veces, pedir: red(otra) });
+
+  test('todo en su lugar pasa', async () => assert.deepEqual(await revisar({}, 3), { cruces: [], pendientes: [] }));
+  test('el dominio que muestra otro negocio, aunque sea una sola vez de varias', async () => {
+    let vez = 0;
+    const r = await revisar({ 'https://uno.example': () => { vez += 1; return vez === 4 ? { ...portada, texto: '<h1>Negocio Dos</h1>' } : portada; } }, 5);
+    assert.deepEqual(r.cruces, [{ donde: 'https://uno.example/', tipo: 'Ruta', valor: 'no muestra «Negocio Uno»' }]);
+  });
+  test('www que manda a otro dominio, o que no redirige', async () => {
+    assert.deepEqual((await revisar({ 'https://www.uno.example': salto('https://dos.example/') })).cruces.map((c) => c.valor), ['manda a https://dos.example']);
+    assert.deepEqual((await revisar({ 'http://www.uno.example': portada })).cruces.map((c) => c.valor), ['no redirige a https://uno.example/']);
+  });
+  test('un certificado de otro nombre es un cruce', async () => {
+    const r = await revisar({ 'https://uno.example': () => { throw Object.assign(new Error('x'), { code: 'ERR_TLS_CERT_ALTNAME_INVALID' }); } });
+    assert.deepEqual(r.cruces.map((c) => c.valor), ['el certificado es de otro nombre']);
+  });
+  test('un nombre desconocido que muestra un sitio es un cruce; un 404 no', async () => {
+    assert.equal((await revisar({ 'https://nombre-desconocido.invalid': portada })).cruces.length, 1);
+    assert.equal((await revisar({ 'http://nombre-desconocido.invalid': { estado: 404, destino: null, texto: '' } })).cruces.length, 0);
+  });
+  test('si no responde o da error no dice «todo bien», y un corte suelto se reintenta', async () => {
+    assert.deepEqual((await revisar({ 'http://uno.example': cortado })).pendientes, ['http://uno.example/ no respondió (ECONNRESET)']);
+    assert.deepEqual((await revisar({ 'https://uno.example': { ...portada, estado: 502 } })).pendientes, ['https://uno.example/ devolvió 502']);
+    let vez = 0;
+    assert.deepEqual(await revisar({ 'https://uno.example': () => { vez += 1; return vez === 1 ? cortado() : portada; } }), { cruces: [], pendientes: [] });
+  });
+  test('pedirRuta manda el nombre pedido en Host y no sigue redirecciones', async () => {
+    const servidor = createServer((q, r) => { r.writeHead(301, { location: `https://${q.headers.host}/` }); r.end(); });
+    await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
+    try {
+      const r = await pedirRuta({ seguro: false, nombre: 'uno.example', conectar: '127.0.0.1', puerto: servidor.address().port });
+      assert.deepEqual(r, { estado: 301, destino: 'https://uno.example/', texto: '' });
+    } finally { servidor.closeAllConnections(); servidor.close(); }
   });
 });
 
