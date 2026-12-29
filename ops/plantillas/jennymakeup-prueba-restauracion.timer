@@ -1,0 +1,9 @@
+[Unit]
+Description=Jenny Rojas Makeup: prueba semanal de restauración (domingos)
+
+[Timer]
+OnCalendar=Sun *-*-* 05:57:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

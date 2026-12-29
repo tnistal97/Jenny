@@ -1,5 +1,5 @@
-// Dónde viven los archivos de las fotos que se suben desde el panel. Dos lugares posibles, con las mismas
-// operaciones: Netlify Blobs cuando corre en Netlify, y una carpeta en un servidor propio o en desarrollo.
+// Dónde viven los archivos de las fotos que se suben desde el panel: una carpeta fuera de la aplicación (UPLOADS_DIR), que
+// sigue ahí cuando se publica una versión nueva.
 //
 //   publicas/…   variantes que se sirven por /media. El nombre incluye una huella y una carpeta al azar:
 //                no cambia nunca de contenido y no se puede adivinar.
@@ -7,7 +7,6 @@
 import 'server-only';
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
-import { isProduction, onNetlify } from '@/server/env';
 
 export interface FileStore {
   read(file: string): Promise<Uint8Array<ArrayBuffer> | null>;
@@ -25,7 +24,7 @@ function comprobar(file: string) {
 export const isPublicFile = (file: string) => NOMBRE.test(file) && file.startsWith('publicas/');
 
 // `turbopackIgnore`: la carpeta se conoce recién al correr. Sin esa marca, la compilación no puede saber qué
-// archivos se leen y le suma el repositorio entero a cada función.
+// archivos se leen y le suma el repositorio entero al paquete.
 function carpeta(): FileStore {
   const raiz = resolve(/*turbopackIgnore: true*/ process.env.UPLOADS_DIR ?? '.uploads');
   const ruta = (file: string) => {
@@ -51,25 +50,7 @@ function carpeta(): FileStore {
   };
 }
 
-function blobs(): FileStore {
-  // Se importa recién acá: fuera de Netlify no hace falta. Producción y vistas previas comparten la cuenta de
-  // Blobs: con otro nombre, una prueba no puede tocar las fotos reales.
-  const name = isProduction() || process.env.NETLIFY_AUTH_TOKEN ? 'fotos' : 'fotos-pruebas';
-  // Desde una computadora (copias de seguridad) hacen falta el sitio y un permiso; dentro de Netlify, no.
-  const { NETLIFY_SITE_ID: siteID, NETLIFY_AUTH_TOKEN: token } = process.env;
-  const store = import('@netlify/blobs').then(({ getStore }) => getStore({ name, consistency: 'strong', ...(siteID && token ? { siteID, token } : {}) }));
-  return {
-    async read(file) {
-      const data = (await (await store).get(comprobar(file), { type: 'arrayBuffer' })) as ArrayBuffer | null;
-      return data ? new Uint8Array(data) : null;
-    },
-    async write(file, data) { await (await store).set(comprobar(file), new Uint8Array(data).buffer as ArrayBuffer); },
-    async remove(files) { const s = await store; await Promise.all(files.map((f) => s.delete(comprobar(f)))); },
-    async list(prefix) { return (await (await store).list({ prefix: `${prefix}/` })).blobs.map((b) => b.key); },
-  };
-}
-
 let almacen: FileStore | undefined;
-export const fileStore = () => (almacen ??= onNetlify() || process.env.NETLIFY_AUTH_TOKEN ? blobs() : carpeta());
+export const fileStore = () => (almacen ??= carpeta());
 /** Para las pruebas: volver a leer UPLOADS_DIR. */
 export const resetFileStore = () => { almacen = undefined; };

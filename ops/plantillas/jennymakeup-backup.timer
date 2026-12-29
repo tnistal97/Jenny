@@ -1,0 +1,10 @@
+# 05:27 UTC, las 02:27 de Buenos Aires: de madrugada y a una hora que no usan las otras tareas del servidor.
+[Unit]
+Description=Jenny Rojas Makeup: copia de seguridad diaria
+
+[Timer]
+OnCalendar=*-*-* 05:27:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

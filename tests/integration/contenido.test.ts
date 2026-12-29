@@ -9,6 +9,8 @@ import { eq, sql } from 'drizzle-orm';
 const avisos = vi.hoisted(() => ({ purgas: [] as Array<[string, unknown]> }));
 vi.mock('next/cache', () => ({ revalidateTag: (tag: string, perfil: unknown) => { avisos.purgas.push([tag, perfil]); }, unstable_cache: (f: () => unknown) => f }));
 vi.mock('next/headers', () => ({ draftMode: async () => ({ isEnabled: false }), cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
+// La regla general, sin la decisión de seguir mostrando lo que ya se veía (esa se prueba en fotos-originales.test.ts). Una de las fotos nunca se publicó.
+vi.mock('@/content/semilla', async (original) => { const m = await original<typeof import('@/content/semilla')>(); return { ...m, seedPermission: (id: string) => ({ ...m.seedPermission(id), decision: null, ...(id === 'f06' ? { antes: false } : {}) }) }; });
 
 const carpeta = mkdtempSync(join(tmpdir(), 'jenny-fotos-'));
 process.env.UPLOADS_DIR = carpeta;
@@ -95,7 +97,7 @@ describe('fotos', () => {
     const r = bien(await F.retirePhoto(actor, f.id, 'Lo pidió la persona'));
     expect(r.documents).toEqual(['para-retirar']);
     expect(r.urls.length).toBeGreaterThan(2);
-    expect(avisos.purgas).toEqual([['sitio', { expire: 0 }], [`foto-${f.id}`, { expire: 0 }]]);
+    expect(avisos.purgas).toEqual([['sitio', { expire: 0 }]]);
     expect((await getSite()).projects.map((p) => p.key)).not.toContain('para-retirar');
     expect(await fileStore().read(archivo)).toBeNull();
     expect(await F.photoOfFile(archivo)).toBeNull();
@@ -113,8 +115,8 @@ describe('fotos', () => {
     expect((await F.getPhoto(f.id))!.blockers).toEqual([]);
     avisos.purgas.length = 0;
     bien(await F.updatePhotos(actor, [f.id], { subjectPermission: 'rechazada' }));
-    // Sale de las páginas y su dirección deja de estar en la red.
-    expect(avisos.purgas).toEqual([[`foto-${f.id}`, { expire: 0 }], ['sitio', { expire: 0 }]]);
+    // Sale de las páginas en el momento: la próxima visita ya no la ve.
+    expect(avisos.purgas).toEqual([['sitio', { expire: 0 }]]);
     expect((await F.getPhoto(f.id))!.blockers).toEqual(['rechazada']);
   });
   it('un acercamiento se suma y se quita sin tocar la foto entera', async () => {
@@ -180,7 +182,7 @@ describe('carga inicial', () => {
     expect(await importDocuments(actor)).toMatchObject({ ok: false, code: 'hecha' });
     await getDb().delete(documents);
     const r = bien(await importDocuments(actor));
-    // La del pincel nunca se mostró en el sitio anterior: su trabajo espera los permisos.
+    // Una que nunca se mostró en el sitio anterior: su trabajo espera los permisos.
     expect(r.drafts).toEqual([{ key: 'proyecto/labio-coral-a-pincel', missing: 'A la foto 1 le falta el permiso de quien aparece, y el permiso de quien la sacó.' }]);
     const s = await getSite();
     expect(s.source).toBe('base');
@@ -188,37 +190,33 @@ describe('carga inicial', () => {
     expect(s.projects[0]!.cover.photo.views.completa!.files[0]!.webp).toMatch(/^\/media\//);
     // La portada elegida se muestra por un plazo: hasta tener los dos permisos no va al lado del nombre.
     expect(s.pages.inicio.photos.portada).toBeNull();
-    expect(s.pages.inicio.fields.titulo).toContain('Buenos Aires');
+    expect(s.pages.inicio.fields.titulo).toBe('Makeup, Hair');
     const portada = async () => { const d = (await D.getDocument('pagina', 'inicio'))!; return { id: d.id, draft: d.draft, estado: [d.draft.photos.portada?.photoId, d.published?.photos.portada?.photoId, d.pendingChanges] }; };
     const inicio = await portada();
-    expect(inicio.estado).toEqual([seedUuid('f03'), seedUuid('f03'), false]);
+    expect(inicio.estado).toEqual([seedUuid('f01'), seedUuid('f01'), false]);
     // Con una que no se puede mostrar, la página sale con sus textos y sin ella. El borrador la conserva para cuando llegue el permiso.
-    bien(await D.saveDraft(actor, inicio.id, 'pagina', { ...inicio.draft, photos: { portada: { photoId: seedUuid('f09'), view: 'completa' } } }));
+    bien(await D.saveDraft(actor, inicio.id, 'pagina', { ...inicio.draft, photos: { ...inicio.draft.photos, portada: { photoId: seedUuid('f06'), view: 'completa' } } }));
     bien(await D.publishDocuments(actor, [inicio.id]));
-    expect((await portada()).estado).toEqual([seedUuid('f09'), undefined, false]);
+    expect((await portada()).estado).toEqual([seedUuid('f06'), undefined, false]);
     // Esperar un permiso no es un cambio sin publicar. Cuando el permiso llega, sí: el panel ofrece publicarla.
-    const permiso = (valor: 'autorizada' | 'pendiente', permissionNote: string) => F.updatePhotos(actor, [seedUuid('f09')], { subjectPermission: valor, authorPermission: valor, permissionNote });
+    const permiso = (valor: 'autorizada' | 'pendiente', permissionNote: string) => F.updatePhotos(actor, [seedUuid('f06')], { subjectPermission: valor, authorPermission: valor, permissionNote });
     bien(await permiso('autorizada', 'Las dos personas, por escrito'));
     expect((await D.getDocument('pagina', 'inicio'))!.pendingChanges).toBe(true);
     bien(await permiso('pendiente', ''));
     // Las notas esperan que Jenny las lea.
     expect(s.projects.every((p) => p.notes.length === 0 && !p.indexable)).toBe(true);
     expect(s.pages.privacidad.fields.texto).toContain('puede pedir en cualquier momento que se retire');
-    expect(s.categories).toEqual([]);
-    expect(s.services.map((x) => x.path)).toEqual(['/maquillaje/', null, null]);
-    expect(JSON.stringify(s)).not.toMatch(/mauromaxdebrito|celerobledo|Calvagni|Mayan|Dominicci/i);
+    expect(s.categories.map((c) => c.key)).toEqual(['beauty', 'editorial', 'social', 'hair', 'brows']);
+    expect(s.services.map((x) => x.path)).toEqual(['/maquillaje/', null, null, null, null, null]);
     expect((await importPhoto(actor, 'f03', '2020-01-01')).ok).toBe(false);
-    // Cambiar una dirección no rompe a quien la nombra: ni los trabajos parecidos ni los enlaces en los textos.
+    // Cambiar una dirección no rompe a quien la nombra: los trabajos parecidos lo siguen encontrando.
     const cejas = (await D.getDocument('proyecto', 'cejas-hacia-arriba'))!;
     const nombran = async (clave: string) => (await D.listDocuments('proyecto')).filter((d) => d.draft.related.some((x) => x.key === clave)).length;
-    const [cuantos, enlaces] = [await nombran('cejas-hacia-arriba'), JSON.stringify((await D.listDocuments('pagina')).map((d) => d.draft)).split('](cejas-hacia-arriba)').length - 1];
-    expect(cuantos + enlaces).toBeGreaterThan(1);
+    const cuantos = await nombran('cejas-hacia-arriba');
+    expect(cuantos).toBeGreaterThan(1);
     bien(await D.renameKey(actor, cejas.id, 'Cejas peinadas'));
     expect(await nombran('cejas-hacia-arriba')).toBe(0);
     expect(await nombran('cejas-peinadas')).toBe(cuantos);
-    const textos = JSON.stringify((await D.listDocuments('pagina')).map((d) => [d.draft, d.published]));
-    expect(textos).not.toContain('](cejas-hacia-arriba)');
-    expect(textos.split('](cejas-peinadas)').length - 1).toBeGreaterThanOrEqual(enlaces);
     expect((await D.listDocuments('pagina')).every((d) => !d.pendingChanges)).toBe(true);
     // Mover la cara rehace la imagen para compartir, con otra dirección, y borra la anterior.
     const compartir = async () => (await getDb().select().from(photos).where(eq(photos.id, seedUuid('f03'))))[0]!.shareFile!;

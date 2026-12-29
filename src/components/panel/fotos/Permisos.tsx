@@ -75,9 +75,11 @@ export function Permisos({ de, fotos, enCamino = 0, alGuardar, alEstado }: Props
   const alDia = guardado.estado === 'al_dia' || guardado.estado === 'guardado';
   const distintas = alDia && enCamino === 0 ? fotos.flatMap((f, i) => (iguales(permisoDe(f), v) ? [] : [i + 1])) : [];
 
-  const plazo = fotos.flatMap((f) => (f.provisionalUntil && !tienePermiso(f) && !f.blockers.includes('vencida') ? [f.provisionalUntil] : [])).sort()[0];
+  const plazo = fotos.flatMap((f) => (f.provisionalUntil && !f.ownerDecision && !tienePermiso(f) && !f.blockers.includes('vencida') ? [f.provisionalUntil] : [])).sort()[0];
+  const decididas = fotos.filter((f) => f.ownerDecision && f.blockers.length === 0 && !tienePermiso(f)).length;
   return (
     <div className="grupo">
+      {decididas > 0 && <p className="nota">{fotos.length === 1 ? 'Ya se ve en el sitio, como en tu primera web, pero falta' : 'Ya se ven en el sitio, como en tu primera web, pero falta'} el permiso escrito. Pedilo y anotalo acá. Un «no» la saca en el momento y para siempre.</p>}
       {plazo && <p className="nota">{fotos.length === 1 ? 'Se ve' : 'Se ven'} por un plazo, hasta el {diaCompleto(plazo)}. Después {fotos.length === 1 ? 'desaparece sola' : 'desaparecen solas'} del sitio, salvo que cargues los dos permisos.</p>}
       {distintas.length > 0 && (
         <div className="nota">

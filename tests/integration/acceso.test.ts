@@ -1,6 +1,6 @@
 // Equipo Consultas y acceso: ingreso, sesiones, invitaciones, personas y segundo factor, contra la base.
 import { desc, eq } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getDb } from '@/db/client';
 import { adminInvites, adminSessions, adminUsers, auditLog } from '@/db/schema';
 import { authenticate, completeSecondFactor, createSession, findSession } from '@/server/auth';
@@ -24,6 +24,9 @@ async function persona(nombre: string) {
   return { id: invitada.data.userId, email, actor: { userId: invitada.data.userId, name: nombre } };
 }
 const entrar = async (email: string, password = CLAVE, mark?: string, now?: Date) => authenticate({ email, password }, cabeceras(), mark, now);
+/** Los intentos se cuentan por cuartos de hora de reloj: si la prueba cruzara de uno al otro, la cuenta empezaría de nuevo. */
+const aMitadDelCuarto = () => { const cuarto = 900_000; vi.useFakeTimers({ toFake: ['Date'], now: Math.floor(Date.now() / cuarto) * cuarto + cuarto / 2 }); };
+afterEach(() => { vi.useRealTimers(); });
 const ultimasAcciones = async (cuantas: number) => (await getDb().select().from(auditLog).orderBy(desc(auditLog.id)).limit(cuantas)).map((a) => a.action);
 
 describe('ingreso', () => {
@@ -66,6 +69,7 @@ describe('ingreso', () => {
   });
 
   it('frena los intentos por cuenta, pero no deja afuera al celular que ya había entrado', async () => {
+    aMitadDelCuarto();
     const p = await persona('Ficticia Tres');
     const primera = await entrar(p.email);
     if (!primera.ok) throw new Error('no entró');
@@ -86,6 +90,7 @@ describe('ingreso', () => {
   });
 
   it('frena los intentos desde una misma conexión', async () => {
+    aMitadDelCuarto();
     const h = new Headers({ 'x-real-ip': '203.0.113.77' });
     for (let i = 0; i < 20; i += 1) await authenticate({ email: `persona${i}@example.com`, password: 'x' }, h);
     expect(await authenticate({ email: 'otra@example.com', password: 'x' }, h)).toMatchObject({ ok: false, code: 'demasiados_intentos' });

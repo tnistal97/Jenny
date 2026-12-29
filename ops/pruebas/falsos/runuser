@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# runuser -u <usuario> -- comando…
+usuario=$2; shift 3
+FALSO_USUARIO=$usuario exec "$@"

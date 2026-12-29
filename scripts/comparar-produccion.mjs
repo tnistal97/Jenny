@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// HISTÓRICO: es del sitio anterior, el de Netlify. Para revisar el publicado hoy: npm run verificar
+//
 // Compara el sitio publicado con la compilación local del repositorio y escribe un informe en Markdown.
 //
 //   node scripts/comparar-produccion.mjs <dirección publicada> <carpeta compilada> [opciones]

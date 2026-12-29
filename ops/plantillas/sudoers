@@ -1,0 +1,17 @@
+# Jenny Rojas Makeup: lo único que puede hacer sin contraseña la cuenta que publica este sitio (la de la última
+# línea). Comandos exactos, sin comodines. Lo instala ops/instalar.sh después de validarlo con visudo.
+# Las cuentas de los otros sitios del servidor no figuran: sobre este no pueden nada.
+Cmnd_Alias JENNYMAKEUP = \
+    @SYSTEMCTL@ restart jennymakeup.service, \
+    @SYSTEMCTL@ start jennymakeup.service, \
+    @SYSTEMCTL@ stop jennymakeup.service, \
+    @SYSTEMCTL@ reset-failed jennymakeup.service, \
+    @SYSTEMCTL@ start jennymakeup-backup.service, \
+    @SYSTEMCTL@ start jennymakeup-diaria.service, \
+    @JOURNALCTL@ -u jennymakeup.service -n 200 --no-pager, \
+    @JOURNALCTL@ -u jennymakeup-backup.service -n 60 --no-pager, \
+    @JOURNALCTL@ -u jennymakeup-salud.service -n 60 --no-pager, \
+    @JOURNALCTL@ -u jennymakeup-diaria.service -n 60 --no-pager, \
+    @JOURNALCTL@ -u jennymakeup-prueba-restauracion.service -n 60 --no-pager, \
+    @LIB@/exportar-backup.sh
+@DEPLOY@ ALL=(root) NOPASSWD: JENNYMAKEUP

@@ -1,6 +1,7 @@
 // Metadatos y datos estructurados. Regla: se declara solo lo que la página muestra, y lo que falta no sale
 // vacío: no sale. Nunca lleva calificaciones, reseñas, precios de relleno ni el nombre de quien posa.
 import type { Metadata } from 'next';
+import { phoneText } from '@/domain/pedidos';
 import { isPosing, plainRole, type Site, type SitePhoto, type SiteProject, type SiteService } from '@/domain/sitio';
 
 export const SITE_NAME = 'Jenny Rojas Makeup';
@@ -33,9 +34,11 @@ const redes = (site: Site) => [
   site.settings.contacto.tiktok && `https://www.tiktok.com/@${site.settings.contacto.tiktok}`,
   ...site.settings.contacto.links.map((l) => l.url),
 ].filter((v): v is string => !!v);
+/** Su WhatsApp y su mail, si el sitio los muestra: están escritos en Contacto y al pie de cada página. */
+const contacto = ({ settings: { contacto: c } }: Site): Nodo => ({ ...(c.whatsapp ? { telephone: phoneText(c.whatsapp) } : {}), ...(c.email && c.emailVisible ? { email: c.email } : {}) });
 const persona = (site: Site, origin: string): Nodo => ({
   ...jenny(origin), jobTitle: 'Makeup, hair & brow artist', // Mientras su página le pide a Google no aparecer, su dirección es Inicio.
-  url: `${origin}${site.pages['sobre-jenny'].seo.index ? '/sobre-jenny/' : '/'}`, knowsAbout: ['Maquillaje', 'Peinado', 'Cejas'], ...(redes(site).length ? { sameAs: redes(site) } : {}),
+  url: `${origin}${site.pages['sobre-jenny'].seo.index ? '/sobre-jenny/' : '/'}`, knowsAbout: ['Maquillaje', 'Peinado', 'Cejas'], ...contacto(site), ...(redes(site).length ? { sameAs: redes(site) } : {}),
 });
 const grafo = (...nodos: Nodo[]): Nodo => ({ '@context': 'https://schema.org', '@graph': nodos });
 export const breadcrumbs = (origin: string, items: Array<[string, string]>): Nodo => ({
@@ -48,7 +51,7 @@ export function homeLd(site: Site, origin: string): Nodo {
     { '@type': 'WebSite', '@id': `${origin}/#sitio`, url: `${origin}/`, name: SITE_NAME, alternateName: 'Jenny Rojas', inLanguage: 'es-AR' },
     persona(site, origin),
     // Un negocio local tiene una dirección física publicada. Si no, es una persona que presta servicios.
-    ...(address ? [{ '@type': 'BeautySalon', '@id': `${origin}/#estudio`, name: SITE_NAME, url: `${origin}/`, founder: jenny(origin), address: { '@type': 'PostalAddress', streetAddress: address, addressLocality: city || 'Buenos Aires', addressCountry: 'AR' } }] : []),
+    ...(address ? [{ '@type': 'BeautySalon', '@id': `${origin}/#estudio`, name: SITE_NAME, url: `${origin}/`, founder: jenny(origin), ...contacto(site), address: { '@type': 'PostalAddress', streetAddress: address, addressLocality: city || 'Buenos Aires', addressCountry: 'AR' } }] : []),
   );
 }
 export const serviceLd = (s: SiteService, site: Site, origin: string): Nodo => grafo(

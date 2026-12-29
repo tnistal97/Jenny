@@ -2,21 +2,15 @@
 import type { PanelPhoto } from '@/server/fotos/gestion';
 import type { PhotoBlocker } from '@/server/fotos/permisos';
 import { enumerar } from '@/domain/mensajes';
-import { type SitePhoto, UNMARKED_FACE } from '@/domain/sitio';
 import { diaCercano } from './palabras';
 
 /** La foto como viaja al navegador: con la fecha como texto. */
 export type Foto = Omit<PanelPhoto, 'createdAt'>;
 export const sinFecha = ({ createdAt: _, ...f }: PanelPhoto): Foto => f;
 
-/** La cara: su centro, de 0 a 100, y qué parte del ancho de la foto ocupa. Sin ancho, nadie la marcó todavía. */
+/** El punto que nunca queda afuera, de 0 a 100. Sin ancho, nadie lo marcó todavía. */
 export interface MarcaDeCara { focalX: number; focalY: number; faceWidth: number | null }
 export const marcaDe = (f: Pick<Foto, 'focal' | 'faceWidth'>): MarcaDeCara => ({ focalX: f.focal.x, focalY: f.focal.y, faceWidth: f.faceWidth });
-/** La foto como la recibe el sitio, para mostrar en el panel cómo la va a recortar. */
-export const comoSitio = (f: Foto, m: MarcaDeCara): SitePhoto => ({
-  id: f.id, focal: { x: m.focalX, y: m.focalY }, face: { x: m.focalX / 100, y: m.focalY / 100, width: m.faceWidth ?? UNMARKED_FACE }, share: null,
-  views: Object.fromEntries(f.views.map((v) => [v.id, { name: v.name, alt: v.alt, width: v.width, height: v.height, color: f.color, crop: v.crop, sharp: v.sharp, files: [] }])),
-});
 
 const FALTA: Record<Exclude<PhotoBlocker, 'rechazada' | 'retirada' | 'vencida'>, string> = {
   archivo: 'terminar de prepararla', descripcion: 'la descripción', persona: 'el permiso de quien aparece', autor: 'el permiso de quien la sacó',
@@ -28,7 +22,7 @@ export const tienePermiso = (f: Pick<Foto, 'subjectPermission' | 'authorPermissi
 export function estadoDeFoto(f: Foto): string {
   if (f.retired) return 'Retirada';
   if (f.blockers.includes('rechazada')) return 'Dijeron que no';
-  if (f.blockers.length === 0) return tienePermiso(f) ? 'Se puede mostrar' : `Se ve hasta ${f.provisionalUntil ? `el ${diaCercano(f.provisionalUntil)}` : 'que se venza'}`;
+  if (f.blockers.length === 0) return tienePermiso(f) ? 'Se puede mostrar' : f.ownerDecision ? 'Se ve por decisión del sitio: falta el permiso escrito' : `Se ve hasta ${f.provisionalUntil ? `el ${diaCercano(f.provisionalUntil)}` : 'que se venza'}`;
   const faltan = f.blockers.flatMap((b) => (b in FALTA ? [FALTA[b as keyof typeof FALTA]] : []));
   return `${f.blockers.includes('vencida') ? 'Se venció el plazo. ' : ''}Falta ${enumerar(faltan)}`;
 }
@@ -36,7 +30,7 @@ export function estadoDeFoto(f: Foto): string {
 export function estadoCorto(f: Foto): string {
   if (f.retired) return 'Retirada';
   if (f.blockers.includes('rechazada')) return 'Dijeron que no';
-  if (f.blockers.length === 0) return tienePermiso(f) ? 'Con permiso' : f.provisionalUntil ? `Hasta el ${diaCercano(f.provisionalUntil)}` : 'Por un plazo';
+  if (f.blockers.length === 0) return tienePermiso(f) ? 'Con permiso' : f.ownerDecision ? 'Falta el permiso escrito' : f.provisionalUntil ? `Hasta el ${diaCercano(f.provisionalUntil)}` : 'Por un plazo';
   if (f.blockers.includes('vencida')) return 'Plazo vencido';
   if (f.blockers.includes('persona') || f.blockers.includes('autor')) return 'Falta permiso';
   return f.blockers.includes('archivo') ? 'Sin preparar' : 'Falta descripción';
@@ -60,7 +54,7 @@ export function faltaEnFotos(fotos: readonly Foto[], /** Ya marcó que dijeron q
   return out;
 }
 
-/** No frena la publicación: sin la marca, el sitio recorta con más aire. */
+/** No frena la publicación: sin la marca, el sitio recorta al medio. */
 export function faltaMarcar(fotos: ReadonlyArray<Foto | undefined>): string | null {
   const n = fotos.flatMap((f, i) => (f && f.views.length > 0 && f.faceWidth === null ? [String(i + 1)] : []));
   if (n.length === 0) return null;

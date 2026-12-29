@@ -18,6 +18,7 @@ const ingresar = await import('@/app/api/panel/ingresar/route');
 const parte = await import('@/app/api/panel/fotos/parte/route');
 const descarga = await import('@/app/api/panel/descarga/route');
 const media = await import('@/app/media/[...archivo]/route');
+const salud = await import('@/app/api/salud/route');
 const { getDb } = await import('@/db/client');
 const U = await import('@/server/usuarios');
 
@@ -50,13 +51,23 @@ const hacer = async (nombre: string, datos: unknown, cabeceras?: Record<string, 
 beforeAll(async () => { await persona('duena@example.com', 'duena'); await persona('soporte@example.com', 'soporte'); });
 beforeEach(() => { ip += 1; next.jar.clear(); next.despues.length = 0; });
 
+describe('GET /api/salud/', () => {
+  it('dice si el contenido ya se maneja desde el panel: con eso se decide si la próxima versión lleva fotos', async () => {
+    const leer = async () => { const r = await salud.GET(); return { status: r.status, ...(await r.json()) as object }; };
+    expect(await leer()).toEqual({ status: 200, ok: true, base: 'responde', contenido: 'repositorio' });
+    await getDb().execute(sql`insert into documents (kind, key, draft) values ('pagina', 'prueba-de-salud', '{}')`);
+    expect(await leer()).toMatchObject({ contenido: 'panel' });
+    await getDb().execute(sql`delete from documents where key = 'prueba-de-salud'`);
+  });
+});
+
 describe('POST /api/consultas/', () => {
   const pedido = { kind: 'produccion', type: 'campana', services: ['makeup'], dateTbd: true, name: 'Lucía Ficticia', email: 'lucia@example.com', startedAt: Date.now() - 60_000 };
   it('guarda, devuelve el código y el mensaje, y avisa después de responder', async () => {
     const r = await consultas.POST(pedir('/api/consultas/', pedido));
     expect(r.status).toBe(200);
     expect(r.headers.get('cache-control')).toContain('no-store');
-    expect(await r.json()).toMatchObject({ ok: true, ref: expect.stringMatching(/^[A-Z0-9]{6}$/), message: expect.stringContaining('una campaña'), whatsappUrl: null });
+    expect(await r.json()).toMatchObject({ ok: true, ref: expect.stringMatching(/^[A-Z0-9]{6}$/), measure: true, message: expect.stringContaining('una campaña'), whatsappUrl: expect.stringMatching(/^https:\/\/wa\.me\/5491154761017\?text=/) });
     expect(next.despues).toHaveLength(1);
   });
   it('rechaza lo que no viene del sitio, lo ilegible, lo enorme y lo incompleto', async () => {

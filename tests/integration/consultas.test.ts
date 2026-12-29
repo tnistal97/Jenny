@@ -9,8 +9,8 @@ const { getDb } = await import('@/db/client');
 const { adminUsers, inquiries, inquiryEvents, siteEvents } = await import('@/db/schema');
 const C = await import('@/server/consultas');
 const A = await import('@/server/agenda');
-const { recordEvent, contactSummary, siteEventSchema } = await import('@/server/eventos');
-const { exportInquiries } = await import('@/server/respaldo');
+const { recordEvent, contactSummary, deleteOldEvents, siteEventSchema } = await import('@/server/eventos');
+const { exportConversions, exportInquiries } = await import('@/server/respaldo');
 const { saveSettings } = await import('@/server/ajustes');
 const { parseInquiry } = await import('@/domain/consultas');
 const { addDays, today } = await import('@/lib/fechas');
@@ -39,11 +39,12 @@ describe('entrada desde el sitio', () => {
     const [a, b, c] = await Promise.all([1, 2, 3].map(() => C.createInquiry(p, { ipHash: 'b' })));
     expect(new Set([a!.ref, b!.ref, c!.ref]).size).toBe(1);
     expect([a, b, c].filter((x) => x!.notice)).toHaveLength(1);
+    expect([a, b, c].filter((x) => x!.measure)).toHaveLength(1);
     expect((await C.createInquiry(p, { ipHash: 'otra' })).ref).not.toBe(a!.ref);
   });
   it('lo sospechoso se guarda aparte y no avisa; rescatarlo lo devuelve a las nuevas', async () => {
     const antes = (await C.listInquiries()).counts;
-    for (const trampa of [{ website: 'http://spam' }, { startedAt: null }, { startedAt: Date.now() }]) expect((await C.createInquiry(pedido({ name: `Robot ${JSON.stringify(trampa).slice(0, 14)}`, ...trampa }), { ipHash: 'c' })).notice).toBeNull();
+    for (const trampa of [{ website: 'http://spam' }, { startedAt: null }, { startedAt: Date.now() }]) expect((await C.createInquiry(pedido({ name: `Robot ${JSON.stringify(trampa).slice(0, 14)}`, ...trampa }), { ipHash: 'c' }))).toMatchObject({ notice: null, measure: false });
     const despues = (await C.listInquiries({ view: 'sospechosas' }));
     expect(despues.counts).toMatchObject({ abiertas: antes.abiertas, sospechosas: antes.sospechosas + 3 });
     bien(await C.resolveSuspicious(actor, despues.items[0]!.id, true));
@@ -104,6 +105,43 @@ describe('panel', () => {
     expect(r.events.whatsapp_click).toBe(2);
     expect(r.byPath.map((p) => p.path).sort()).toEqual(['/cejas/', '/contacto/']);
     expect(r.inquiries).toBeGreaterThan(4);
+  });
+});
+
+describe('lo que se le cuenta a Google Ads', () => {
+  const GCLID = 'Cj0KCQiA-ejemplo_ficticio.123';
+  const toque = (extra: object) => recordEvent(siteEventSchema.parse({ type: 'whatsapp_click', path: '/contacto/', attribution: { gclid: GCLID, utmCampaign: 'eventos' }, ...extra }), 'ads');
+  const eventos = async () => (await getDb().select().from(siteEvents)).filter((e) => e.campaign === 'eventos');
+  it('el clic del anuncio se guarda solo si después se lo puede unir a una consulta, y se borra a los noventa días', async () => {
+    await toque({});
+    await toque({ code: 'M4QF7K' });
+    await toque({ code: 'M4QF7L', attribution: { gclid: '<script>', utmCampaign: 'eventos' } });
+    expect((await eventos()).map((e) => e.adClick)).toEqual([null, { gclid: GCLID }, null]);
+    await deleteOldEvents(new Date(Date.now() + 89 * 86_400_000));
+    expect((await eventos()).filter((e) => e.adClick)).toHaveLength(1);
+    await deleteOldEvents(new Date(Date.now() + 91 * 86_400_000));
+    expect((await eventos()).filter((e) => e.adClick)).toHaveLength(0);
+    expect(await eventos()).toHaveLength(3);
+  });
+  it('una consulta que avanza sale en la planilla, con fecha e importe y sin nada de la persona', async () => {
+    await toque({ code: 'N4QF7K' });
+    const { id } = bien(await C.createManualInquiry(actor, { contactName: 'Persona Reservada', contactPhone: '11 7777-8888', pasted: 'Hola Jenny (web: contacto · N4QF7K)' }));
+    expect((await C.getInquiry(id))!.inquiry).toMatchObject({ source: 'google_ads', attribution: { gclid: GCLID, utmCampaign: 'eventos' } });
+    const suyas = async () => (await exportConversions()).split('\r\n').filter((l) => l.includes('N4QF7K'));
+    expect(await suyas()).toEqual([]);
+    bien(await C.updateInquiry(actor, id, { quoteAmount: '90000' }));
+    bien(await C.changeStatus(actor, id, 'presupuestada'));
+    expect(await suyas()).toEqual([expect.stringMatching(/^Cj0KCQiA-ejemplo_ficticio\.123,Jenny - Consulta calificada,\d{4}-\d\d-\d\d \d\d:\d\d:\d\d,,,N4QF7K$/)]);
+    bien(await C.changeStatus(actor, id, 'confirmada'));
+    expect((await suyas())[1]).toMatch(/,Jenny - Reserva confirmada,\d{4}-\d\d-\d\d \d\d:\d\d:\d\d,90000(\.00)?,ARS,N4QF7K$/);
+    // Una reserva que se cae deja de contar; el presupuesto que se pasó, no.
+    bien(await C.changeStatus(actor, id, 'descartada'));
+    expect(await suyas()).toHaveLength(1);
+    const todo = await exportConversions();
+    expect(todo.split('\r\n').slice(0, 2)).toEqual(['Parameters:TimeZone=America/Argentina/Buenos_Aires', 'Google Click ID,Conversion Name,Conversion Time,Conversion Value,Conversion Currency,Order ID']);
+    expect(todo).not.toMatch(/Persona|77778888|@/);
+    // Google no acepta avisos de más de noventa días.
+    expect(await exportConversions(new Date(Date.now() + 91 * 86_400_000))).not.toContain('N4QF7K');
   });
 });
 

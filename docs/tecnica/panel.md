@@ -1,6 +1,6 @@
 # Tu panel, en una página
 
-Para Jenny. Se usa desde el teléfono: entrás en `tu-sitio/panel/`, y la primera vez conviene agregarlo a la pantalla de inicio (en Safari: Compartir → «Agregar a inicio»). Queda como una aplicación más.
+Para Jenny. Se usa desde el teléfono: entrás en **jennymakeup.com/panel/**, y la primera vez conviene agregarlo a la pantalla de inicio (en Safari: Compartir → «Agregar a inicio»). Queda como una aplicación más.
 
 ## La primera vez
 
@@ -8,15 +8,15 @@ Para Jenny. Se usa desde el teléfono: entrás en `tu-sitio/panel/`, y la primer
 2. Elegí una contraseña de doce letras o más. Una frase larga es más fácil de recordar que una palabra rara.
 3. Activá el código de seis cifras: el iPhone lo guarda solo en «Contraseñas». Lo va a pedir cada vez que entres en un equipo nuevo.
 4. Guardá los códigos de recuperación en un papel o en un lugar que no sea el teléfono.
-5. Hacé la **carga inicial**: pasa al panel las fotos y los textos ya preparados. Lleva unos minutos y se hace una sola vez.
+5. Hacé la **carga inicial**: pasa al panel las fotos y los textos ya preparados. Lleva unos minutos y se hace una sola vez. Las fotos de tu primera web se siguen viendo; en cada una vas a leer «Falta el permiso escrito» hasta que lo anotes.
 
 ## Publicar un trabajo
 
 1. Tocá el **«+»**, el botón del medio, y elegí las fotos. Mientras suben, completá lo demás.
-   En cada foto, **marcá la cara**: tocá la nariz y agrandá el círculo hasta las mejillas. El sitio recorta a su alrededor, y ahí mismo ves cómo queda.
+   En cada foto, **tocá la cara**. El sitio recorta a su alrededor, y ahí mismo ves cómo queda.
 2. **¿Qué hiciste vos?** Marcá maquillaje, peinado o cejas. De ahí sale tu crédito: si el pelo lo hizo otra persona, no lo marques.
 3. **¿Qué hay que mirar primero?** Los ojos, la piel o los labios. Con eso el sitio elige qué mostrar de cerca.
-4. Poné un **título** que cuente lo que se ve, sin nombres: «Lila metalizado».
+4. Poné un **título** que cuente lo que se ve, o el nombre de quien maquillaste, si está de acuerdo.
 5. **¿Quién más trabajó?** Un nombre se muestra recién cuando confirmás que está bien.
 6. **Permisos.** Son dos: el de quien aparece y el de quien sacó la foto. «Pedir permiso por WhatsApp» te arma el mensaje para mandar. Anotá quién dijo que sí, por dónde y cuándo: hasta que no lo anotes, el permiso no se guarda.
 7. Tocá **«Ver cómo queda»** y después **«Publicar»**.

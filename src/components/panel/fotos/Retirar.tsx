@@ -69,7 +69,7 @@ export function Retirar({ foto, lugares, alCerrar }: { foto: Foto; lugares: Luga
       <Texto rotulo="Motivo (opcional)" valor={motivo} letras={200} alCambiar={setMotivo} placeholder="Me lo pidió por WhatsApp" enterKeyHint="done" />
       <Falla falla={falla} />
       <Boton grave entero className="lleno" ocupado={ocupado} mientras="Retirando…" onClick={() => void retirar()}>Retirar ya</Boton>
-      <p className="chico suave">El original queda guardado acá, sin que nadie lo vea, por si hay que volver atrás.{!tienePermiso(foto) && ' Para volver a mostrarla van a hacer falta los dos permisos: el plazo no vuelve.'}</p>
+      <p className="chico suave">El original queda guardado acá, sin que nadie lo vea, por si hay que volver atrás.{!tienePermiso(foto) && ' Para volver a mostrarla van a hacer falta los dos permisos.'}</p>
     </Hoja>
   );
 }

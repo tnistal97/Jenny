@@ -21,8 +21,10 @@ async function insistir<T>(pedido: () => Promise<Result<T>>): Promise<Result<T>>
   }
 }
 
-export function CargaInicial({ hoy, maximo, fotos }: { hoy: string; maximo: number; fotos: Foto[] }) {
-  const [plazo, setPlazo] = useState<string | null>(null);
+/** `decididas`: el dueño del sitio ya decidió seguir mostrando estas fotos. Entonces no hay nada que elegir. */
+export function CargaInicial({ hoy, maximo, decididas, fotos }: { hoy: string; maximo: number; decididas: boolean; fotos: Foto[] }) {
+  // Lo seguro viene elegido: mostrar una foto sin permiso es una decisión que alguien tiene que tomar a propósito.
+  const [plazo, setPlazo] = useState<string>('no');
   const [otro, setOtro] = useState('');
   const [paso, setPaso] = useState<Paso>('elegir');
   const [listas, setListas] = useState(() => new Set(fotos.filter((f) => f.lista).map((f) => f.id)));
@@ -32,10 +34,10 @@ export function CargaInicial({ hoy, maximo, fotos }: { hoy: string; maximo: numb
   const [resultado, setResultado] = useState<{ published: number; drafts: Array<{ key: string; missing: string }> } | null>(null);
 
   const ultimo = addDays(hoy, maximo);
-  const hasta = plazo === 'otro' ? otro : plazo;
+  const hasta = plazo === 'no' ? null : plazo === 'otro' ? otro : plazo;
 
   async function pasar() {
-    if (!hasta || hasta < hoy || hasta > ultimo) { setProblema(hasta ? `Tiene que ser entre hoy y el ${diaCompleto(ultimo)}.` : 'Elegí hasta qué día se pueden mostrar.'); return; }
+    if (hasta !== null && (hasta < hoy || hasta > ultimo)) { setProblema(hasta ? `Tiene que ser entre hoy y el ${diaCompleto(ultimo)}.` : 'Elegí hasta qué día se pueden mostrar.'); return; }
     setProblema(undefined);
     setFalla(null);
     setPaso('pasando');
@@ -67,7 +69,7 @@ export function CargaInicial({ hoy, maximo, fotos }: { hoy: string; maximo: numb
             <ul className="filas">{resultado.drafts.map((d) => { const [tipo = '', clave = ''] = d.key.split('/'); return <li key={d.key} className="fila"><span className="cuerpo"><b>{NOMBRE[tipo] ?? tipo}: {clave.replaceAll('-', ' ')}</b><span>{d.missing}</span></span></li>; })}</ul>
           </>
         )}
-        <p className="parrafo">Lo que sigue es pedir los permisos: tenés hasta el {hasta && diaCompleto(hasta)}.</p>
+        <p className="parrafo">Lo que sigue es pedir los permisos{decididas ? ': las fotos se ven igual, y en «Fotos» anotás los de cada una.' : hasta ? `: tenés hasta el ${diaCompleto(hasta)}.` : '. En «Fotos» anotás los de cada una, y ahí se puede publicar su trabajo.'}</p>
         <Boton principal entero onClick={() => cargar('/panel/')}>Ir al inicio</Boton>
       </section>
     );
@@ -76,23 +78,30 @@ export function CargaInicial({ hoy, maximo, fotos }: { hoy: string; maximo: numb
   const pasando = paso === 'pasando';
   return (
     <>
-      <section className="seccion">
+      {decididas ? (
+        <section className="seccion"><header>
+          <h2>Las fotos se siguen viendo</h2>
+          <p className="parrafo">Son las que ya estaban en tu web y van a quedar como están. Todavía falta el permiso por escrito de quien aparece y de quien las sacó: conviene pedirlos.</p>
+          <p className="parrafo suave">Si alguien pide que se baje una, en «Fotos» la retirás en el momento.</p>
+        </header></section>
+      ) : <section className="seccion">
         <header>
-          <h2>¿Hasta qué día se pueden mostrar?</h2>
-          <p className="parrafo">Estas fotos ya estaban en tu web, pero no hay constancia de que la persona que aparece y quien la fotografió estén de acuerdo. Elegí un plazo para pedirles permiso.</p>
-          <p className="parrafo suave">Son {maximo} días como máximo porque es un plazo, no un permiso. Cuando se cumple, la foto que no lo tenga desaparece sola del sitio. En la portada no entra ninguna hasta tener los dos permisos.</p>
+          <h2>¿Qué hacemos con las fotos sin permiso?</h2>
+          <p className="parrafo">Para mostrar una foto hacen falta dos permisos por escrito: el de la persona que aparece y el de quien la fotografió. Las que todavía no los tengan pasan igual al panel y no se ven en el sitio.</p>
+          <p className="parrafo suave">Las que ya estaban en tu web anterior se pueden mostrar por un tiempo mientras los pedís. Son {maximo} días como máximo porque es un plazo, no un permiso: cuando se cumple, la foto que no los tenga desaparece sola. En la portada no entra ninguna hasta tener los dos.</p>
         </header>
         <fieldset disabled={pasando || listas.size > 0 && paso === 'cortada'} className="grupo">
-          <Opciones rotulo="Plazo" valor={plazo} alCambiar={(v) => { setPlazo(v); setProblema(undefined); }} problema={plazo === 'otro' ? undefined : problema}
+          <Opciones rotulo="Mientras tanto" valor={plazo} alCambiar={(v) => { setPlazo(v); setProblema(undefined); }} problema={plazo === 'otro' ? undefined : problema}
             opciones={[
-              [addDays(hoy, 7), 'Una semana', `Hasta el ${diaCompleto(addDays(hoy, 7))}`],
-              [addDays(hoy, 14), 'Dos semanas', `Hasta el ${diaCompleto(addDays(hoy, 14))}`],
-              [ultimo, `${maximo} días`, `Hasta el ${diaCompleto(ultimo)}: es el máximo`],
-              ['otro', 'Otro día'],
+              ['no', 'No mostrar ninguna', 'Es lo recomendado: cada una aparece cuando anotás sus dos permisos'],
+              [addDays(hoy, 7), 'Mostrarlas una semana', `Hasta el ${diaCompleto(addDays(hoy, 7))}`],
+              [addDays(hoy, 14), 'Mostrarlas dos semanas', `Hasta el ${diaCompleto(addDays(hoy, 14))}`],
+              [ultimo, `Mostrarlas ${maximo} días`, `Hasta el ${diaCompleto(ultimo)}: es el máximo`],
+              ['otro', 'Mostrarlas hasta otro día'],
             ]} />
           {plazo === 'otro' && <Texto rotulo="Hasta el día" type="date" min={hoy} max={ultimo} valor={otro} alCambiar={(v) => { setOtro(v); setProblema(undefined); }} problema={problema} />}
         </fieldset>
-      </section>
+      </section>}
 
       <section className="seccion">
         <header className="extremos"><h2>{plural(fotos.length, 'foto', 'fotos')}</h2><span className="chico suave cifra" role="status">{paso !== 'elegir' && `${listas.size} de ${fotos.length}`}</span></header>

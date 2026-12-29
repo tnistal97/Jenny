@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import datos from '@contenido/proyectos.json';
-import { seedDocuments, seedPhotos, seedSite } from '@/content/semilla';
-import { accionDeTrabajo, cartel, entradas, menuCompleto } from '@/components/sitio/navegacion';
-import { colaboraciones } from '@/components/sitio/Colaboraciones';
+import textos from '@contenido/textos.json';
+import { seedDocuments, seedPermission, seedPhotos, seedSite } from '@/content/semilla';
+import { accionDeTrabajo, conCursiva, enDos, MENU, renglones, rutaDeServicio } from '@/components/sitio/navegacion';
 import { CONTENT, photoIdsIn, whatsappSchema } from '@/domain/contenido';
-import { buildSite, disclaimerOf, FILTER_MIN_PROJECTS, type ImageView, type SourceDocument, wordFrom } from '@/domain/sitio';
+import { canShowPhoto } from '@/domain/estados';
+import { buildSite, disclaimerOf, type ImageView, pageInGoogle, wordFrom } from '@/domain/sitio';
 
 const previa = seedSite();
 const publico = seedSite('publico');
@@ -34,7 +35,7 @@ describe('contenido semilla', () => {
   it('todas las fotos que nombra existen, y las que no se pueden usar no están en ningún lado', () => {
     const existentes = new Set(seedPhotos().map((f) => f.id));
     for (const d of seedDocuments()) for (const id of photoIdsIn(d.data)) expect(existentes.has(id), `${d.kind}/${d.key} pide ${id}`).toBe(true);
-    for (const id of ['f01', 'f08', 'f11', 'f12']) expect(existentes.has(id), id).toBe(false);
+    for (const id of ['f08', 'f09', 'f11', 'f12']) expect(existentes.has(id), id).toBe(false);
   });
   it('ningún archivo firma un peinado ajeno, y los encuadres con condición no se generan', () => {
     expect(salida).not.toMatch(/-(pelo|ondas)-\d/);
@@ -42,28 +43,50 @@ describe('contenido semilla', () => {
   });
 });
 
+describe('por dónde se le escribe', () => {
+  it('son los datos que confirmó el dueño, y ninguno de relleno', () => {
+    expect(publico.settings.contacto).toMatchObject({ whatsapp: '5491154761017', email: 'jennrojas.makeup@gmail.com', emailVisible: true, instagram: 'jennyrojas.makeup', tiktok: null });
+    expect(JSON.stringify(textos)).not.toMatch(/0000000|@example|@ejemplo/);
+  });
+});
+
+describe('la primera versión, recuperada', () => {
+  it('trae sus textos, sus trabajos y sus seis servicios', () => {
+    const { inicio } = publico.pages;
+    expect([inicio.fields.titulo, inicio.fields.tituloCursiva]).toEqual(['Makeup, Hair', '& Brows.']);
+    expect(publico.projects.map((p) => p.title)).toEqual(['Caro Calvagni', 'Sofi Fernández', 'Cami Mayan', 'China Dominicci', 'Glam luminoso', 'Soft glam', 'Nude glow']);
+    expect(publico.services.map((s) => s.name)).toEqual(['Makeup', 'Hair styling', 'Brows', 'Eventos', 'Producciones', 'Contenido para redes']);
+    expect(renglones(inicio.fields.clientas)).toHaveLength(8);
+    expect(renglones(inicio.fields.voces).map((v) => enDos(v)[0])).toEqual(['@barbymencia', '@sammrld', '@celerobledo.hs', '@atriomaria']);
+    expect(conCursiva(inicio.fields.filosofia!).filter((t) => t.cursiva).map((t) => t.texto)).toEqual(['firma.']);
+    expect(MENU.map((m) => m.nombre)).toEqual(['Inicio', 'Trabajos', 'Sobre mí', 'Servicios', 'Portfolio', 'Instagram', 'Contacto']);
+  });
+  it('no vuelve lo que era inventado: ni puntaje, ni cantidad de reseñas, ni preguntas de la plantilla', () => {
+    expect(JSON.stringify([textos, datos])).not.toMatch(/ratingValue|"5[.,]0"|reseñas|con una seña|2 a 6 meses|Jennifer/);
+  });
+  it('a Google se le ofrece la página de trabajos solo si hay alguno', () => {
+    expect([pageInGoogle(publico, 'portfolio'), pageInGoogle({ ...publico, projects: [] }, 'portfolio')]).toEqual([true, false]);
+  });
+});
+
 describe('lo que ve el público', () => {
-  it('hoy, sin ningún permiso por escrito, no muestra ninguna foto', () => {
-    expect(publico.projects).toEqual([]);
-    expect(publico.pages.inicio.photos.portada).toBeNull();
+  it('las fotos que ya se veían siguen, por una decisión anotada que no se confunde con un permiso', () => {
     expect(publico.preview).toBe(false);
+    expect(publico.pages.inicio.photos.portada?.photo.id).toBe('f01');
+    expect(publico.projects).toHaveLength(7);
+    for (const f of seedPhotos()) {
+      const p = seedPermission(f.id);
+      expect(p, f.id).toMatchObject({ antes: true, persona: 'pendiente', autor: 'pendiente', constancia: null });
+      expect(p.decision, f.id).toContain('sigue pendiente');
+    }
   });
-  it('una vista previa en internet no estrena ninguna foto: solo las que ya se veían en el sitio anterior', () => {
-    const ids = new Set([...photoIdsIn(JSON.parse(JSON.stringify(enlace)))]);
-    const todas = JSON.stringify(enlace);
-    expect(todas).not.toContain('"f09"');
-    expect(todas).toContain('"f05"');
-    expect(ids.has('f09')).toBe(false);
-    expect(enlace.preview).toBe(true);
-    // Un trabajo con una foto que falta espera entero: su texto habla de las dos.
-    expect(enlace.projects).toHaveLength(6);
-    expect(enlace.projects.map((p) => p.key)).not.toContain('labio-coral-a-pincel');
-    // La de portada ya se veía en el sitio anterior: en una vista previa está, marcada como todas.
-    expect(enlace.pages.inicio.photos.portada?.photo).toMatchObject({ id: 'f03', blocked: true });
+  it('un «no» le gana a la decisión, y retirarla también', () => {
+    const p = { subject: 'pendiente' as const, author: 'pendiente' as const, provisionalUntil: null, ownerDecision: 'Ya se veía', retired: false };
+    expect(canShowPhoto(p, '2027-01-01')).toBe(true);
+    for (const no of [{ subject: 'rechazada' as const }, { author: 'rechazada' as const }, { retired: true }, { ownerDecision: null }]) expect(canShowPhoto({ ...p, ...no }, '2027-01-01'), JSON.stringify(no)).toBe(false);
   });
-  it('la vista previa muestra todo y avisa qué no se puede publicar', () => {
-    expect(previa.preview).toBe(true);
-    expect(previa.projects.every((p) => p.cover.photo.blocked && p.notes.length > 0)).toBe(true);
+  it('la que nunca se publicó y la que no se puede usar no están en ninguna versión', () => {
+    for (const s of [previa, enlace, publico]) expect(JSON.stringify(s)).not.toMatch(/"f0[89]"|encaje-negro|editorial-glow/);
   });
   it('de prestado, una foto va al portfolio y no a la portada', () => {
     const fotos = new Map(seedPhotos().map((f) => [f.id, { ...f, provisional: true }]));
@@ -73,13 +96,11 @@ describe('lo que ve el público', () => {
     expect(s.pages.producciones.photos.foto).not.toBeNull();
     expect(s.projects.every((p) => p.notes.length === 0)).toBe(true);
   });
-  it('ningún nombre ni cuenta sin verificar', () => {
-    const nombres = datos.proyectos.flatMap((p) => p.creditos).filter((c) => !c.verificado && c.nombre !== 'Jenny Rojas').flatMap((c) => [c.nombre, c.cuenta?.replace('@', '')]).filter((v): v is string => !!v);
-    expect(nombres.length).toBeGreaterThan(4);
-    for (const n of nombres) expect(salida, n).not.toContain(n);
-  });
-  it('ni las preguntas pendientes ni el enlace que nombra a la persona', () => {
-    expect(salida).not.toContain('instagram.com/p/');
+  it('los créditos son los de la primera versión, y lo que falta saber no sale', () => {
+    const de = (k: string) => publico.projects.find((p) => p.key === k)!.credits.map((c) => `${c.role}: ${c.account ?? c.name}`);
+    expect(de('piel-satinada')).toEqual(['Peinado: celerobledo.hs', 'En la foto: carocalvagni']);
+    expect(de('sombra-lila-metalizada')).toEqual(['Peinado: mauromaxdebrito', 'En la foto: sofifernandez']);
+    expect(de('labio-rosa-ladrillo')).toEqual([]);
     for (const p of datos.proyectos) for (const t of p.pendientes) expect(salida).not.toContain(t);
   });
   it('un trabajo no aparece en Google hasta que Jenny cuenta algo', () => {
@@ -87,22 +108,12 @@ describe('lo que ve el público', () => {
   });
 });
 
-describe('filtros y servicios', () => {
-  const copias = (n: number): SourceDocument[] => {
-    const docs = seedDocuments();
-    const trabajos = docs.filter((d) => d.kind === 'proyecto');
-    return [...docs, ...Array.from({ length: n }, (_, i) => ({ ...trabajos[i % trabajos.length]!, id: `extra-${i}`, key: `extra-${i}` }))];
-  };
-  const fotos = new Map(seedPhotos().map((f) => [f.id, f]));
-  it('los filtros aparecen recién cuando ayudan', () => {
-    expect(previa.categories).toEqual([]);
-    expect(buildSite('semilla', copias(FILTER_MIN_PROJECTS - 8), fotos).categories).toEqual([]);
-    const s = buildSite('semilla', copias(23), fotos);
-    expect(s.projects).toHaveLength(30);
-    expect(s.categories.map((c) => c.path)).toEqual(expect.arrayContaining(['/portfolio/ojos-y-cejas/', '/portfolio/piel/', '/portfolio/labios/']));
+describe('categorías y servicios', () => {
+  it('están las cinco de la primera versión, cada una con su página; una sin trabajos no aparece', () => {
+    expect(publico.categories.map((c) => [c.name, c.path, c.projects.length])).toEqual([['Beauty', '/portfolio/beauty/', 3], ['Editorial', '/portfolio/editorial/', 1], ['Social', '/portfolio/social/', 1], ['Hair', '/portfolio/hair/', 1], ['Brows', '/portfolio/brows/', 1]]);
   });
-  it('un servicio tiene página propia cuando hay trabajos que lo respaldan', () => {
-    expect(Object.fromEntries(previa.services.map((s) => [s.key, s.path]))).toEqual({ maquillaje: '/maquillaje/', peinado: null, cejas: null });
+  it('un servicio tiene página propia cuando hay trabajos que lo respaldan; los demás llevan a su lugar en la lista', () => {
+    expect(Object.fromEntries(previa.services.map((s) => [s.key, rutaDeServicio(s)]))).toEqual({ maquillaje: '/maquillaje/', peinado: '/servicios/#peinado', cejas: '/servicios/#cejas', eventos: '/servicios/#eventos', producciones: '/producciones/', contenido: '/servicios/#contenido' });
   });
 });
 
@@ -130,7 +141,7 @@ describe('puntos sobre las fotos', () => {
 
 describe('la palabra del cartel', () => {
   it('es la que eligió Jenny; si no eligió, sale del título y nunca falta', () => {
-    expect(previa.projects.map((p) => p.word)).toEqual(['Lila', 'Cejas', 'Coral', 'Piel', 'Cacao', 'Ladrillo', 'Línea']);
+    expect(previa.projects.every((p) => p.word)).toBe(true);
     expect(['Piel de ventana', 'El rosa', 'Delineado gráfico en dos tonos', 'Contrarreloj y sin espejo', '¿?', ''].map(wordFrom)).toEqual(['Piel', 'rosa', 'Delineado', 'espejo', 'Nuevo', 'Nuevo']);
     // Una larga va entera y la fila la achica: «Extraordinar» no quiere decir nada.
     expect(['Extraordinariamente', 'Extraordinariamente luminosidad', 'Contrarrevolucionario encantadora'].map(wordFrom)).toEqual(['Extraordinariamente', 'luminosidad', 'encantadora']);
@@ -139,45 +150,21 @@ describe('la palabra del cartel', () => {
 
 describe('quién peinó', () => {
   it('dice el nombre apenas el crédito está verificado; antes, que fue otra persona', () => {
-    const t = previa.projects.find((p) => p.disclaimer)!;
+    const t = { ...previa.projects[0]!, credits: [], disclaimer: 'El peinado es de otra persona del equipo.' };
     expect(disclaimerOf(t)).toBe(t.disclaimer);
     expect(disclaimerOf({ ...t, credits: [{ role: 'Peinado', name: 'Nombre Verificado', account: null }] })).toBe('Peinado: Nombre Verificado.');
     expect(disclaimerOf({ credits: [{ role: 'Peinado', name: 'Nombre Verificado', account: null }], disclaimer: null })).toBeNull();
   });
 });
 
-describe('con quiénes trabajó', () => {
-  const con = (creditos: Array<{ role: string; name: string }>) => [{ ...previa.projects[0]!, credits: creditos.map((c) => ({ ...c, account: null })) }];
-  it('sale de los créditos verificados, no nombra a quien posa y no aparece con menos de tres', () => {
-    expect(colaboraciones(previa.projects)).toEqual([]);
-    expect(colaboraciones(con([{ role: 'Fotografía', name: 'Uno' }, { role: 'Peinado', name: 'Dos' }, { role: 'En la foto', name: 'Quien posa' }]))).toEqual([]);
-    const g = colaboraciones(con([{ role: 'Fotografía', name: 'Uno' }, { role: 'Peinado', name: 'Dos' }, { role: 'Marca', name: 'Tres' }, { role: 'En la foto', name: 'Quien posa' }]));
-    expect(g.map((x) => x.rubro)).toEqual(['Marcas y medios', 'Fotografía y video', 'Peinado']);
-    expect(JSON.stringify(g)).not.toContain('Quien posa');
-  });
-});
-
 describe('lo que ofrece cada ficha', () => {
-  it('una clienta consulta; para una producción, el pedido sale con ese trabajo como referencia', () => {
+  it('siempre se le puede escribir con ese trabajo nombrado; para una producción, además, está el pedido', () => {
     const t = { ...previa.projects[0]!, audience: 'clienta' as const };
-    const con = { ...previa, settings: { ...previa.settings, contacto: { ...previa.settings.contacto, whatsapp: '5491122334455' } } };
-    expect(accionDeTrabajo(con, t).accion).toMatchObject({ wa: true, texto: 'Escribile por WhatsApp' });
-    expect(decodeURIComponent(accionDeTrabajo(con, t).accion.href)).toContain(`vi «${t.title}» en tu web`);
-    expect(accionDeTrabajo(previa, t)).toMatchObject({ accion: { href: `/contacto/?trabajo=${t.key}` }, otra: null });
-    // El trabajo que busca una producción también lo mira una clienta: siempre puede escribir, con ese trabajo nombrado.
-    const p = accionDeTrabajo(con, { ...t, audience: 'produccion' });
-    expect(p.accion).toEqual({ href: `/producciones/?trabajo=${t.key}#pedido`, texto: 'Pedí presupuesto', wa: false });
-    for (const a of [p.otra!, p.directo]) { expect(a.wa).toBe(true); expect(decodeURIComponent(a.href)).toContain(`vi «${t.title}» en tu web`); }
-  });
-  it('un servicio entra al menú completo solo si tiene página y se quiso mostrar', () => {
-    expect(menuCompleto(previa).map((m) => m.nombre)).toEqual(['Trabajos', 'Servicios', 'Maquillaje', 'Producciones', 'Sobre Jenny', 'Contacto']);
-    expect(menuCompleto({ ...previa, services: previa.services.map((s) => ({ ...s, inMenu: true })) }).map((m) => m.nombre)).toHaveLength(6);
-    // Peinado y cejas no tienen página propia todavía: el menú dice dónde están.
-    expect(entradas(previa).find((e) => e.href === '/servicios/')!.nexo).toEqual(['peinado', 'y cejas']);
-  });
-  it('su página no va en el menú corto hasta que haya algo suyo para contar', () => {
-    const conPagina = (c: object) => ({ ...previa, pages: { ...previa.pages, 'sobre-jenny': { ...previa.pages['sobre-jenny'], ...c } } });
-    expect(cartel(previa).jenny).toBeNull();
-    expect(cartel(conPagina({ fields: { ...previa.pages['sobre-jenny'].fields, manera: 'Empiezo por la piel.' } })).jenny).toMatchObject({ palabra: 'Jenny' });
+    const con = accionDeTrabajo(previa, t);
+    expect(con).toMatchObject({ accion: { wa: true, texto: 'Escribime' }, pedido: null });
+    expect(decodeURIComponent(con.accion.href)).toContain(`wa.me/5491154761017?text=¡Hola Jenny! Vi «${t.title}» en tu portfolio`);
+    expect(accionDeTrabajo(previa, { ...t, audience: 'produccion' }).pedido).toBe(`/producciones/?trabajo=${t.key}#pedido`);
+    const sin = { ...previa, settings: { ...previa.settings, contacto: { ...previa.settings.contacto, whatsapp: null } } };
+    expect(accionDeTrabajo(sin, t).accion).toMatchObject({ wa: false, href: `/contacto/?trabajo=${t.key}` });
   });
 });

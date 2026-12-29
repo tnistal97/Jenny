@@ -210,6 +210,8 @@ export const photos = pgTable(
     permissionNote: text('permission_note'),
     /** Ya estaba publicada en el sitio anterior: plazo para conseguir la constancia. */
     provisionalUntil: date('provisional_until', { mode: 'string' }),
+    /** Se veía en la primera versión y se sigue mostrando por decisión de quien es dueño: por qué y cuándo. No reemplaza al permiso. */
+    ownerDecision: text('owner_decision'),
     /** También permitieron usarla en anuncios: es otro permiso. */
     adsAllowed: boolean('ads_allowed').notNull().default(false),
     showsMinor: boolean('shows_minor').notNull().default(false),
@@ -245,6 +247,9 @@ export interface Attribution {
   /** Cuándo entró por primera vez, en ISO. */
   firstSeenAt?: string;
 }
+
+/** Lo que trae un anuncio de Google para reconocer su propio clic. */
+export type AdClick = Pick<Attribution, 'gclid' | 'gbraid' | 'wbraid'>;
 
 /** Lo propio de un pedido de producción. */
 export interface ProductionBrief {
@@ -365,6 +370,8 @@ export const siteEvents = pgTable(
     campaign: text('campaign'),
     /** Código que viaja en el mensaje: permite saber qué campaña trajo una consulta que llegó por WhatsApp. */
     code: text('code'),
+    /** Si vino de un anuncio de Google, el código de ese clic. Pasa a la consulta cuando Jenny la carga; acá se borra a los 90 días. */
+    adClick: jsonb('ad_click').$type<AdClick>(),
     createdAt: createdAt(),
   },
   (t) => [index('site_events_tipo').on(t.type, t.createdAt), index('site_events_codigo').on(t.code)],

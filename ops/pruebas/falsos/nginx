@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# nginx -t falla si nuestro sitio está activo y contiene lo que diga $JEN_E/nginx_rechaza.
+echo "nginx $*" >> "$JEN_E/llamadas.log"
+sitio="$JEN_RAIZ/etc/nginx/sites-enabled/jennymakeup.com"
+if [[ -e $JEN_E/nginx_rechaza && -e $sitio ]] && grep -q "$(cat "$JEN_E/nginx_rechaza")" "$sitio"; then
+  echo "nginx: [emerg] configuración de mentira rechazada" >&2; exit 1
+fi
+echo "nginx: configuration file /etc/nginx/nginx.conf test is successful" >&2

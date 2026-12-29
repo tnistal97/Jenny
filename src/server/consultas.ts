@@ -56,7 +56,7 @@ export interface InquiryNotice { id: string; kind: InquiryKind; eventDate: strin
  * corresponde avisarle a Jenny.
  */
 /** `demasiadas`: entraron muchas en poco tiempo. Se guarda, pero va con las sospechosas y no hace sonar el teléfono. */
-export async function createInquiry(input: InquiryInput, ctx: { ipHash: string; now?: Date; demasiadas?: boolean }): Promise<{ ref: string; notice: InquiryNotice | null }> {
+export async function createInquiry(input: InquiryInput, ctx: { ipHash: string; now?: Date; demasiadas?: boolean }): Promise<{ ref: string; measure: boolean; notice: InquiryNotice | null }> {
   const now = ctx.now ?? new Date();
   const sospechosa = ctx.demasiadas || esSospechosa(input, now);
   const attribution = cleanAttribution(input.attribution);
@@ -70,7 +70,7 @@ export async function createInquiry(input: InquiryInput, ctx: { ipHash: string; 
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${huella}))`);
     const [repetida] = await tx.select({ key: rateLimits.key }).from(rateLimits)
       .where(and(like(rateLimits.key, `dup:${huella}:%`), gt(rateLimits.windowStart, new Date(now.getTime() - MINUTOS_REPETICION * 60_000))));
-    if (repetida) return { ref: repetida.key.split(':')[2]!, notice: null };
+    if (repetida) return { ref: repetida.key.split(':')[2]!, measure: false, notice: null };
 
     const ref = await codigoLibre(tx);
     const [fila] = await tx.insert(inquiries).values({
@@ -83,7 +83,7 @@ export async function createInquiry(input: InquiryInput, ctx: { ipHash: string; 
     }).returning({ id: inquiries.id });
     await tx.insert(inquiryEvents).values({ inquiryId: fila!.id, toStatus: 'nueva', createdAt: now });
     await tx.insert(rateLimits).values({ key: `dup:${huella}:${ref}`, windowStart: now });
-    return { ref, notice: sospechosa ? null : { id: fila!.id, kind: input.kind, eventDate: input.date } };
+    return { ref, measure: !sospechosa, notice: sospechosa ? null : { id: fila!.id, kind: input.kind, eventDate: input.date } };
   });
 }
 
@@ -220,7 +220,7 @@ export async function createManualInquiry(actor: Actor, input: unknown): Promise
     const [fila] = await tx.insert(inquiries).values({
       ...campos, contactPhone: normalizePhone(campos.contactPhone) ?? campos.contactPhone, contactInstagram: campos.contactInstagram ? readContact(campos.contactInstagram).instagram : null,
       ref: codigo ?? await codigoLibre(tx), kind: production ? 'produccion' : 'manual', status: 'contactada', message: campos.message ?? pasted ?? null, brief: { services }, page: visita?.path ?? null,
-      source: visita?.source ?? campos.source ?? (campos.contactInstagram ? 'instagram' : 'directo'), attribution: visita?.campaign ? { utmCampaign: visita.campaign } : {}, receivedAt: new Date(),
+      source: visita?.source ?? campos.source ?? (campos.contactInstagram ? 'instagram' : 'directo'), attribution: { ...(visita?.campaign ? { utmCampaign: visita.campaign } : {}), ...visita?.adClick }, receivedAt: new Date(),
     }).returning({ id: inquiries.id });
     await tx.insert(inquiryEvents).values({ inquiryId: fila!.id, actorId: actor.userId, toStatus: 'contactada', note: 'Cargada a mano' });
     await audit({ actor, action: 'consulta.cargar', entity: 'inquiry', entityId: fila!.id }, tx);

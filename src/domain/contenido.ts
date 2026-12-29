@@ -6,7 +6,6 @@
 // - publishProblems() dice, en palabras de Jenny, qué falta para poder publicarlo.
 import { z } from 'zod';
 import { formatDay, formatMonth, today } from '@/lib/fechas';
-import { nombrados, sinEnlaces } from '@/lib/oraciones';
 import { DAY_PARTS } from './agenda';
 import { CRAFTS, type DocumentKind, TRAITS } from './estados';
 import { PAGES, type PageKey } from './paginas';
@@ -214,6 +213,7 @@ export const SETTINGS = {
     ga4Id: z.string().regex(/^(G-[A-Z0-9]{6,14})?$/, 'Formato: G-XXXXXXXXXX').nullable().default(null).transform((v) => v || null),
     googleAdsId: z.string().regex(/^(AW-\d{6,14})?$/, 'Formato: AW-123456789').nullable().default(null).transform((v) => v || null),
     googleAdsLeadLabel: z.string().regex(/^[\w-]{0,40}$/).nullable().default(null).transform((v) => v || null),
+    googleAdsWhatsappLabel: z.string().regex(/^[\w-]{0,40}$/).nullable().default(null).transform((v) => v || null),
     searchConsole: z.string().regex(/^[\w-]{0,80}$/).nullable().default(null).transform((v) => v || null),
   }),
   sitio: z.object({
@@ -257,12 +257,12 @@ export const pathOf = (kind: DocumentKind, key: string): string | null => (CONTE
 
 /** Todas las fotos que nombra un documento, sin importar dónde. */
 /**
- * Un documento nombra a otro por su dirección: los trabajos parecidos, el tipo de un trabajo y los enlaces `[texto](clave)`.
+ * Un documento nombra a otro por su dirección: los trabajos parecidos y el tipo de un trabajo.
  * Cuando esa dirección cambia, todo lo que la nombraba tiene que seguir llevando al mismo lugar.
  */
 export function retarget<T>(data: T, kind: DocumentKind, from: string, to: string): T {
   const cambiar = (v: unknown, campo = ''): unknown => {
-    if (typeof v === 'string') return kind === 'categoria' && campo === 'category' && v === from ? to : kind === 'proyecto' ? v.replaceAll(`](${from})`, `](${to})`) : v;
+    if (typeof v === 'string') return kind === 'categoria' && campo === 'category' && v === from ? to : v;
     if (Array.isArray(v)) return v.map((x) => (kind === 'proyecto' && campo === 'related' && (x as { key?: string })?.key === from ? { ...(x as object), key: to } : cambiar(x)));
     return v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cambiar(x, k)])) : v;
   };
@@ -323,13 +323,6 @@ export function publishProblems<K extends DocumentKind>(kind: K, data: ContentOf
   }
   return [];
 }
-
-/** Lo que quedó a medio borrar de un enlace se leería tal cual en el sitio; y si nombra un trabajo que ya no está, la oración desaparece sin avisar. */
-export const linkProblems = (key: PageKey, page: Page, existe: (clave: string) => boolean): string[] => PAGES[key].fields.filter((f) => f.links).flatMap((f) => {
-  const t = page.fields[f.id] ?? '';
-  if (/[[\]]/.test(sinEnlaces(t))) return [`En «${f.label}» quedó un corchete suelto: borralo, o volvé a unir esas palabras con el trabajo.`];
-  return nombrados(t).every(existe) ? [] : [`«${f.label}» nombra un trabajo que ya no está: sacá ese enlace o unilo con otro.`];
-});
 
 /** Los campos obligatorios de una página fija que quedaron vacíos. */
 export const missingPageFields = (key: PageKey, page: Page): string[] =>

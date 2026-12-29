@@ -5,11 +5,10 @@
 //   data-visor="serie"       foto que se abre a pantalla completa
 //   data-wa                  enlace a WhatsApp: se le suma el código que permite saber de qué página vino
 //   data-abre / data-cierra  el menú, un <dialog>. Escape, Atrás y el botón lo cierran
-//   data-barra               acción fija: aparece cuando no hay ningún [data-contacto] a la vista
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { newCode, withCode } from '@/domain/mensajes';
-import { ANCLAS_DE_INICIO, trabajoDeAncla } from '@/lib/anclas';
+import { ANCLAS_DE_INICIO, categoriaDeAncla, trabajoDeAncla } from '@/lib/anclas';
 import { captureAttribution } from '@/lib/atribucion';
 import { medir, midiendo } from '@/lib/medir';
 import { iniciarVisor } from './visor';
@@ -36,7 +35,6 @@ export function Comportamiento() {
 
   // Una sola vez: escucha todo el documento, así que sirve para cualquier página.
   useEffect(() => {
-    document.documentElement.classList.add('js');
     if (midiendo()) captureAttribution();
     const alTocar = (e: MouseEvent) => {
       const t = e.target as HTMLElement;
@@ -70,30 +68,15 @@ export function Comportamiento() {
     return () => { document.removeEventListener('click', alTocar); document.removeEventListener('keydown', alTeclear); };
   }, []);
 
-  // En cada página: el visor y la acción fija.
+  // En cada página: el visor y las anclas del sitio anterior.
   useEffect(() => {
     const antes = ruta === '/' ? ANCLAS_DE_INICIO[location.hash] : undefined;
     if (antes) location.replace(antes);
-    const viejo = ruta === '/portfolio/' ? trabajoDeAncla(location.hash) : undefined;
-    if (viejo && document.querySelector(`a[href="/portfolio/${viejo}/"]`)) location.replace(`/portfolio/${viejo}/`);
+    const viejo = ruta === '/portfolio/' ? (trabajoDeAncla(location.hash) ?? categoriaDeAncla(location.hash)) : undefined;
+    if (viejo && document.querySelector(`a[href="/portfolio/${viejo}/"], [data-trabajos~="${viejo}"]`)) location.replace(`/portfolio/${viejo}/`);
     const cerrarVisor = iniciarVisor();
     for (const a of document.querySelectorAll('[data-abre]')) { a.setAttribute('role', 'button'); a.setAttribute('aria-haspopup', 'dialog'); }
-    const barra = document.querySelector<HTMLElement>('[data-barra]');
-    const aLaVista = new Set<Element>();
-    const mirar = barra && new IntersectionObserver((entradas) => {
-      for (const x of entradas) if (x.isIntersecting) aLaVista.add(x.target); else aLaVista.delete(x.target);
-      barra.classList.toggle('visible', aLaVista.size === 0);
-    }, { rootMargin: '0px 0px -8px 0px' });
-    const contactos = document.querySelectorAll('[data-contacto], form.form');
-    // Donde no hay ninguno, como en Portfolio, la acción está siempre.
-    barra?.classList.toggle('visible', contactos.length === 0);
-    contactos.forEach((c) => mirar?.observe(c));
-    // Las vistas del portfolio las cambia el ancla, sin JavaScript. Esto solo se lo cuenta a los lectores de pantalla.
-    const vistas = [...document.querySelectorAll<HTMLAnchorElement>('.vistas a[href^="#"]')];
-    const contar = () => { const elegida = vistas.find((a) => a.hash === location.hash) ?? vistas[0]; for (const a of vistas) if (a === elegida) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); };
-    contar();
-    addEventListener('hashchange', contar);
-    return () => { cerrarVisor(); mirar?.disconnect(); removeEventListener('hashchange', contar); };
+    return cerrarVisor;
   }, [ruta]);
 
   return null;

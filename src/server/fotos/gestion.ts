@@ -5,7 +5,6 @@
 import 'server-only';
 import { randomBytes } from 'node:crypto';
 import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
-import { revalidateTag } from 'next/cache';
 import { z } from 'zod';
 import { seedUuid } from '@/content/identidad';
 import { seedPermission, seedPhotos } from '@/content/semilla';
@@ -18,7 +17,9 @@ import { audit, type Actor } from '../auditoria';
 import { mediaUrl, refreshSite, sharpOf } from '../sitio';
 import { fileStore } from './almacen';
 import { type PhotoBlocker, photoBlockers } from './permisos';
-import { buildMaster, type Crop, MAX_PART_BYTES, MAX_UPLOAD_BYTES, renderShare, renderThumbnail, renderView } from './procesar';
+import type { Crop } from './procesar';
+import { buildMaster, renderShare, renderThumbnail, renderView } from './taller';
+import { MAX_PART_BYTES, MAX_UPLOAD_BYTES } from './topes';
 
 export type PhotoRow = typeof photos.$inferSelect;
 const NO_ESTA = fail('no_encontrada', 'Esa foto ya no existe.');
@@ -80,11 +81,6 @@ export async function removeUnfinishedUploads(): Promise<number> {
   return viejas.length;
 }
 
-/** La red de Netlify deja de tener los archivos de esas fotos. Fuera de un pedido no hay caché que avisar. */
-function purge(ids: readonly string[]) {
-  for (const id of ids) try { revalidateTag(photoTag(id), { expire: 0 }); } catch { /* una prueba o un comando */ }
-}
-
 // ───────────────────────── vistas ─────────────────────────
 
 const fraccion = z.number().min(0).max(1);
@@ -138,7 +134,6 @@ export async function renderPhotoView(actor: Actor, photoId: string, input: unkn
   });
   if (!res) { await store.remove([...archivosDe([nueva]), ...(v.id === 'completa' && shareFile ? [shareFile] : [])]); return fail('retirada', 'Esa foto está retirada.'); }
   await store.remove(res.sobran);
-  if (res.sobran.length) purge([photoId]);
   await audit({ actor, action: 'foto.preparar', entity: 'photo', entityId: photoId, detail: { vista: v.id } });
   refreshSite('publish');
   return ok({ views: res.views });
@@ -150,7 +145,6 @@ export async function removeView(actor: Actor, photoId: string, viewId: string):
   if (!foto) return NO_ESTA;
   await getDb().update(photos).set({ views: foto.views.filter((v) => v.id !== viewId) }).where(eq(photos.id, photoId));
   await fileStore().remove(archivosDe(foto.views.filter((v) => v.id === viewId)));
-  purge([photoId]);
   await audit({ actor, action: 'foto.quitar_detalle', entity: 'photo', entityId: photoId, detail: { vista: viewId } });
   refreshSite('publish');
   return ok(undefined);
@@ -179,7 +173,9 @@ export async function updatePhotos(actor: Actor, ids: string[], input: unknown):
     if (filas.length !== new Set(ids).size) return NO_ESTA;
     const perdieron: string[] = [], movidas: string[] = [];
     for (const f of filas) {
-      const n = { ...f, ...c };
+      // Un «no», o que aparezca una menor, terminan con la decisión de seguir mostrándola: no vuelve aunque después se marque «pendiente».
+      const termina = f.ownerDecision !== null && [c.subjectPermission, c.authorPermission].includes('rechazada') || (c.showsMinor ?? f.showsMinor);
+      const n = { ...f, ...c, ownerDecision: termina ? null : f.ownerDecision };
       const constancia = n.subjectPermission === 'autorizada' || n.authorPermission === 'autorizada';
       if (constancia && !n.permissionNote) return fail('validacion', 'Anotá quién dijo que sí, por dónde y cuándo.', { permissionNote: 'Anotá quién dijo que sí, por dónde y cuándo.' });
       // La base también la exige mientras corre el plazo: sin este aviso, borrar la nota terminaba en un error.
@@ -188,7 +184,7 @@ export async function updatePhotos(actor: Actor, ids: string[], input: unknown):
       const antes = photoBlockers(f).length === 0;
       if (antes && photoBlockers(n).length > 0) perdieron.push(f.id);
       if (f.focalX !== n.focalX || f.focalY !== n.focalY) movidas.push(f.id);
-      await tx.update(photos).set({ ...c, ...(c.alt !== undefined ? { views: f.views.map((v) => (v.id === 'completa' ? { ...v, alt: c.alt ?? '' } : v)) } : {}) }).where(eq(photos.id, f.id));
+      await tx.update(photos).set({ ...c, ownerDecision: n.ownerDecision, ...(c.alt !== undefined ? { views: f.views.map((v) => (v.id === 'completa' ? { ...v, alt: c.alt ?? '' } : v)) } : {}) }).where(eq(photos.id, f.id));
       await audit({ actor, action: c.subjectPermission || c.authorPermission ? 'foto.permiso' : 'foto.editar', entity: 'photo', entityId: f.id, detail: { campos: Object.keys(c), ...(c.subjectPermission ? { aparece: c.subjectPermission } : {}), ...(c.authorPermission ? { autor: c.authorPermission } : {}) } }, tx);
     }
     return ok({ perdieron, movidas });
@@ -196,7 +192,6 @@ export async function updatePhotos(actor: Actor, ids: string[], input: unknown):
   if (!r.ok) return r;
   for (const id of r.data.movidas) await redoShare(id).catch((e: Error) => console.error('[fotos] no se rehízo la imagen para compartir:', e.message));
   // Un «no» saca la foto de las páginas y también su dirección: la que ya no se puede mostrar da 404 (ver /media).
-  purge(r.data.perdieron);
   refreshSite(r.data.perdieron.length ? 'withdraw' : 'publish');
   return ok(undefined);
 }
@@ -216,7 +211,6 @@ async function redoShare(id: string) {
   await store.write(nueva, await renderShare(base, { x: f.focalX, y: f.focalY }, f.views.find((v) => v.id === 'completa')?.crop));
   const [puesta] = await db.update(photos).set({ shareFile: nueva }).where(and(eq(photos.id, id), eq(photos.shareFile, f.shareFile), isNull(photos.retiredAt))).returning({ id: photos.id });
   await store.remove([puesta ? f.shareFile : nueva]);
-  purge([id]);
 }
 
 /**
@@ -232,7 +226,6 @@ export async function retirePhoto(actor: Actor, id: string, reason: string): Pro
   refreshSite('withdraw');
   const archivos = [...archivosDe(antes.views), ...(antes.shareFile ? [antes.shareFile] : [])];
   await fileStore().remove(archivos);
-  purge([id]);
   await audit({ actor, action: 'foto.retirar', entity: 'photo', entityId: id, detail: { motivo: reason.trim().slice(0, 200) } });
   const usos = await db.select({ key: documents.key }).from(documentPhotos).innerJoin(documents, eq(documents.id, documentPhotos.documentId)).where(and(eq(documentPhotos.photoId, id), eq(documentPhotos.side, 'published')));
   return ok({ urls: archivos.map(mediaUrl), old: oldAddresses(id), documents: usos.map((u) => u.key) });
@@ -248,7 +241,7 @@ const oldAddresses = (id: string) => (staticPhotosOnline() ? seedPhotos().filter
 
 /** Vuelve a habilitar una foto retirada. Hay que prepararla de nuevo (renderPhotoView) y revisar sus permisos. */
 export async function restorePhoto(actor: Actor, id: string): Promise<Result> {
-  const [foto] = await getDb().update(photos).set({ retiredAt: null, provisionalUntil: null }).where(and(eq(photos.id, id), sql`${photos.retiredAt} is not null`)).returning({ id: photos.id });
+  const [foto] = await getDb().update(photos).set({ retiredAt: null, provisionalUntil: null, ownerDecision: null }).where(and(eq(photos.id, id), sql`${photos.retiredAt} is not null`)).returning({ id: photos.id });
   if (!foto) return NO_ESTA;
   await audit({ actor, action: 'foto.recuperar', entity: 'photo', entityId: id });
   return ok(undefined);
@@ -263,15 +256,11 @@ export async function deletePhoto(actor: Actor, id: string): Promise<Result> {
   const [foto] = await db.delete(photos).where(eq(photos.id, id)).returning();
   if (!foto) return NO_ESTA;
   await fileStore().remove([...archivosDe(foto.views), ...(foto.shareFile ? [foto.shareFile] : []), ...(foto.masterFile ? [foto.masterFile] : [])]);
-  purge([id]);
   await audit({ actor, action: 'foto.borrar', entity: 'photo', entityId: id });
   return ok(undefined);
 }
 
 // ───────────────────────── leer ─────────────────────────
-
-/** Etiqueta con la que la red de Netlify guarda los archivos de una foto. */
-export const photoTag = (id: string) => `foto-${id}`;
 
 export interface PanelPhoto {
   id: string; alt: string | null; width: number | null; height: number | null; focal: { x: number; y: number };
@@ -280,7 +269,7 @@ export interface PanelPhoto {
   /** Miniatura y vistas, listas para dibujar. */
   thumb: string | null; color: string;
   views: Array<{ id: string; name: string; alt: string; width: number; height: number; crop: Crop | null; sharp: number; src: string; /** El tamaño más chico, para las tiras de encuadres. */ mini: string }>;
-  subjectPermission: PhotoRow['subjectPermission']; authorPermission: PhotoRow['authorPermission']; permissionNote: string | null; provisionalUntil: string | null;
+  subjectPermission: PhotoRow['subjectPermission']; authorPermission: PhotoRow['authorPermission']; permissionNote: string | null; provisionalUntil: string | null; ownerDecision: string | null;
   adsAllowed: boolean; showsMinor: boolean; sourceUrl: string | null; retired: boolean; createdAt: Date;
   /** Se guarda el original: una retirada se puede reconocer y volver a preparar. */
   original: boolean;
@@ -293,7 +282,7 @@ function paraPanel(f: PhotoRow, usos: PanelPhoto['usedIn'], hoy: string): PanelP
   return {
     id: f.id, alt: f.alt, width: f.width, height: f.height, focal: { x: f.focalX, y: f.focalY }, faceWidth: f.faceWidth, thumb: entera ? mediaUrl(entera.files[0]!.webp) : null, color: entera?.color ?? '#d8d8d4',
     views: f.views.map((v) => ({ id: v.id, name: v.name, alt: v.alt, width: v.width, height: v.height, crop: v.crop, sharp: sharpOf(v), src: mediaUrl((v.files.find((x) => x.width >= 800) ?? v.files.at(-1)!).webp), mini: mediaUrl(v.files[0]!.webp) })),
-    subjectPermission: f.subjectPermission, authorPermission: f.authorPermission, permissionNote: f.permissionNote, provisionalUntil: f.provisionalUntil,
+    subjectPermission: f.subjectPermission, authorPermission: f.authorPermission, permissionNote: f.permissionNote, provisionalUntil: f.provisionalUntil, ownerDecision: f.ownerDecision,
     adsAllowed: f.adsAllowed, showsMinor: f.showsMinor, sourceUrl: f.sourceUrl, retired: f.retiredAt !== null, createdAt: f.createdAt, original: f.masterFile !== null, blockers: photoBlockers(f, hoy), usedIn: usos,
   };
 }
@@ -332,9 +321,7 @@ export async function photoOfFile(file: string): Promise<{ id: string; showable:
   return fila ?? null;
 }
 
-/** Las que se mostraban por un plazo que ya venció. La limpieza diaria las saca también de la red. */
-export async function purgeExpired(): Promise<number> {
-  const vencidas = await getDb().select({ id: photos.id }).from(photos).where(and(isNull(photos.retiredAt), sql`${photos.provisionalUntil} between ${addDays(today(), -8)} and ${addDays(today(), -1)}`));
-  purge(vencidas.map((f) => f.id));
-  return vencidas.length;
+/** Las que se mostraban por un plazo que venció en la última semana: queda anotado en el registro. Dejan de verse solas, porque la regla mira la fecha. */
+export async function countExpired(): Promise<number> {
+  return (await getDb().select({ id: photos.id }).from(photos).where(and(isNull(photos.retiredAt), sql`${photos.provisionalUntil} between ${addDays(today(), -8)} and ${addDays(today(), -1)}`))).length;
 }

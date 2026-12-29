@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Git Bash no puede crear enlaces simbólicos sin permisos: una carpeta se enlaza con una unión de Windows
+# y un archivo se copia. Alcanza para probar la lógica de `current` y de sites-enabled.
+[[ $1 == -sfn ]] || exec /usr/bin/ln "$@"
+destino=$2 nombre=$3
+if [[ -z ${WINDIR:-} ]]; then
+  # En Linux los enlaces son de verdad; uno absoluto se lleva adentro de la raíz de prueba.
+  case $destino in /*) destino=${JEN_RAIZ}$destino ;; esac
+  exec /usr/bin/ln -sfn "$destino" "$nombre"
+fi
+case $destino in /*) real=${JEN_RAIZ}$destino ;; *) real=$(dirname "$nombre")/$destino ;; esac
+[[ -e $nombre || -L $nombre ]] && { cmd //c rmdir "$(cygpath -w "$nombre")" > /dev/null 2>&1 || rm -rf "$nombre"; }
+if [[ -d $real ]]; then cmd //c mklink //J "$(cygpath -w "$nombre")" "$(cygpath -w "$real")" > /dev/null
+else cp "$real" "$nombre"; fi

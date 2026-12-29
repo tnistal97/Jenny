@@ -9,7 +9,6 @@ out/
 .uploads/
 .uploads-e2e/
 respaldos/
-.netlify/
 .playwright/
 test-results/
 playwright-report/

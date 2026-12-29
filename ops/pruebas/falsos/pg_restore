@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+echo "pg_restore $*" >> "$JEN_E/llamadas.log"
+if [[ $1 == --list ]]; then grep -q PGDMP "$2"; exit; fi
+grep -q PGDMP

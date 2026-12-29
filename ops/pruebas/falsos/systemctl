@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Estado de mentira en $JEN_E: servicio (active|inactive|failed), arranque_falla (lista de versiones que no arrancan),
+# arranques (cuántos van desde el último reset-failed: como systemd, al sexto se niega).
+echo "systemctl $*" >> "$JEN_E/llamadas.log"
+actual() { basename "$(readlink "$JEN_RAIZ/var/www/jennymakeup/current" 2>/dev/null)" 2>/dev/null; }
+case $1 in
+  is-active)
+    case $2 in
+      jennymakeup.service) e=$(cat "$JEN_E/servicio" 2>/dev/null || echo inactive); echo "$e"; [[ $e == active ]] ;;
+      *) echo active ;;
+    esac ;;
+  is-enabled) echo enabled ;;
+  restart | start)
+    case $2 in
+      jennymakeup.service)
+        echo >> "$JEN_E/arranques"
+        if (( $(wc -l < "$JEN_E/arranques") > 5 )); then
+          echo "jennymakeup.service: Start request repeated too quickly." >&2
+          echo failed > "$JEN_E/servicio"; exit 1
+        fi
+        if [[ ! -e $JEN_RAIZ/var/www/jennymakeup/current/server.js ]]; then echo inactive > "$JEN_E/servicio"
+        elif grep -qxF "$(actual)" "$JEN_E/arranque_falla" 2>/dev/null; then echo failed > "$JEN_E/servicio"
+        else echo active > "$JEN_E/servicio"; fi ;;
+      jennymakeup-backup.service) [[ ! -e $JEN_E/backup_falla ]] ;;
+    esac ;;
+  stop | disable) [[ " $* " != *" jennymakeup.service "* ]] || echo inactive > "$JEN_E/servicio" ;;
+  reset-failed) rm -f "$JEN_E/arranques" ;;
+  *) exit 0 ;;
+esac

@@ -1,6 +1,6 @@
 // POST /api/tareas/diaria/ · lo que tiene que pasar una vez por día aunque nadie entre al panel: vencer los plazos de las
-// fotos, borrar los datos que cumplieron su tiempo y renovar las páginas. En Netlify la llama
-// netlify/functions/tarea-diaria.mts apenas pasa la medianoche; en un servidor propio, cron.
+// fotos, borrar los datos que cumplieron su tiempo y renovar las páginas. La llama ops/servidor/tarea.mjs, dentro del servidor,
+// apenas pasa la medianoche.
 import { panelReady } from '@/server/env';
 import { runMaintenance } from '@/server/mantenimiento';
 import { isTaskKey, privateJson } from '@/server/peticion';

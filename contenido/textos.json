@@ -1,15 +1,22 @@
 {
-  "version": 1,
-  "actualizado": "2026-12-27",
+  "version": 2,
+  "actualizado": "2026-12-28",
   "reglas": [
-    "Textos propuestos por el equipo. Jenny tiene que leerlos antes de publicar.",
-    "Nadie habla en su nombre: van en tercera persona hasta tener sus palabras (un audio de dos minutos alcanza).",
-    "Describen lo que se ve en las fotos. No afirman precios, plazos, métodos, experiencia ni zonas que ella no haya confirmado.",
-    "Las propuestas y el sitio usan estos mismos textos: se pueden elegir y ordenar, no reescribir."
+    "Los textos de Inicio, Servicios y Trabajos son los de la versión original, la que aprobó Tomás. Hablan en primera persona, como ella.",
+    "No se suman clientas, trabajos, comentarios, precios ni plazos que no estuvieran ahí.",
+    "El WhatsApp, el mail, el Instagram y el dominio los confirmó Tomás el 28/12/2026. No se cargan datos de prueba acá: este archivo es el sitio publicado."
   ],
   "ajustes": {
-    "contacto": { "whatsapp": null, "email": null, "emailVisible": false, "instagram": "jennyrojas.makeup", "tiktok": null, "links": [], "responseTime": null },
-    "zona": { "city": "Buenos Aires", "neighborhood": null, "mode": null, "address": null },
+    "contacto": {
+      "whatsapp": "5491154761017",
+      "email": "jennrojas.makeup@gmail.com",
+      "emailVisible": true,
+      "instagram": "jennyrojas.makeup",
+      "tiktok": null,
+      "links": [],
+      "responseTime": null
+    },
+    "zona": { "city": "Buenos Aires", "neighborhood": "Las Cañitas, Palermo", "mode": null, "address": null },
     "modulos": { "agenda": false, "calendarioPublico": false, "testimonios": false, "instagram": false },
     "medicion": {},
     "calendario": {},
@@ -18,37 +25,37 @@
   "servicios": [
     {
       "key": "maquillaje",
-      "name": "Maquillaje",
+      "name": "Makeup",
       "craft": "makeup",
       "heading": "Maquillaje en Buenos Aires",
-      "lead": "Maquillaje para un evento, una sesión de fotos o una grabación.",
+      "lead": "Mi especialidad: looks dewy con piel luminosa y glow real. Naturales o glam, siempre a tu medida y pensados para que duren impecables.",
       "blocks": [
-        { "title": "Una referencia ayuda", "text": "Si tenés una foto, mandala. También podés elegir un trabajo de este sitio: el mensaje ya lo nombra." },
+        { "title": "Una referencia ayuda", "text": "Si tenés una foto de algo que te guste, mandámela por el chat junto con la fecha." },
         {
           "title": "Cómo consultar",
-          "text": "Contale a Jenny para qué día es, a qué hora tenés que estar lista y en qué barrio. Es lo primero que necesita para responderte."
+          "text": "Contame para qué día es, a qué hora tenés que estar lista y en qué barrio. Es lo primero que necesito para responderte."
         }
       ],
       "priceText": "Depende de lo que necesites, de la fecha y del lugar.",
-      "photo": { "photoId": "f04", "view": "horizontal" },
-      "whatsapp": "Hola Jenny, quiero maquillarme para un evento y encontré tu web. ¿Cómo trabajás y cuánto sale? (web: maquillaje)",
+      "photo": { "photoId": "f04", "view": "completa" },
+      "whatsapp": "Hola Jenny! Vi tu web y quería consultar por maquillaje. ¿Tenés disponibilidad? (web: maquillaje)",
       "inMenu": true,
       "seo": {
         "title": "Maquillaje profesional en Buenos Aires | Jenny Rojas",
-        "description": "Maquillaje para eventos, sesiones de fotos y grabaciones. Mirá trabajos reales de cerca y contale a Jenny qué necesitás y para qué día.",
+        "description": "Maquillaje para eventos, sesiones de fotos y grabaciones en Buenos Aires. Contale a Jenny Rojas por WhatsApp qué necesitás y para qué día.",
         "index": true
       }
     },
     {
       "key": "peinado",
-      "name": "Peinado",
+      "name": "Hair styling",
       "craft": "hair",
       "heading": "Peinado en Buenos Aires",
-      "lead": "Contale qué peinado buscás, para qué día y si va junto con el maquillaje.",
+      "lead": "Peinado para completar el look: ondas, recogidos y acabados prolijos. Makeup + hair coordinados en un solo lugar.",
       "blocks": [],
       "priceText": "Depende del peinado, de la fecha y del lugar.",
-      "photo": null,
-      "whatsapp": "Hola Jenny, te consulto por un peinado. ¿Lo hacés solo o va junto con el maquillaje? (web: peinado)",
+      "photo": { "photoId": "f02", "view": "completa" },
+      "whatsapp": "Hola Jenny! Vi tu web y quería consultar por un peinado. ¿Tenés disponibilidad? (web: peinado)",
       "inMenu": false,
       "seo": {
         "title": "Peinado en Buenos Aires | Jenny Rojas",
@@ -58,48 +65,101 @@
     },
     {
       "key": "cejas",
-      "name": "Cejas",
+      "name": "Brows",
       "craft": "brows",
       "heading": "Cejas en Buenos Aires",
-      "lead": "Cejas peinadas y definidas, como parte del maquillaje. Si buscás diseño o laminado, preguntale.",
+      "lead": "Diseño y maquillaje de cejas que enmarcan la mirada y equilibran el rostro. Una de las cosas que más me piden.",
       "blocks": [],
       "priceText": "Depende de lo que haya que hacer.",
-      "photo": { "photoId": "f10", "view": "ojos-cejas" },
-      "whatsapp": "Hola Jenny, te consulto por mis cejas. ¿Qué hacés y cómo se pide un turno? (web: cejas)",
+      "photo": { "photoId": "f10", "view": "completa" },
+      "whatsapp": "Hola Jenny! Vi tu web y quería consultar por mis cejas. ¿Tenés disponibilidad? (web: cejas)",
       "inMenu": false,
       "seo": {
         "title": "Cejas en Buenos Aires | Jenny Rojas",
-        "description": "Cejas peinadas y definidas como parte del maquillaje. Mirá primeros planos reales y consultale a Jenny Rojas por las tuyas.",
+        "description": "Cejas peinadas y definidas, como parte del maquillaje. Consultale a Jenny Rojas por WhatsApp por las tuyas, en Buenos Aires.",
         "index": false
       }
+    },
+    {
+      "key": "eventos",
+      "name": "Eventos",
+      "craft": null,
+      "heading": "Maquillaje para eventos",
+      "lead": "Cumpleaños, fiestas, cenas y noches especiales. Un look favorecedor y de larga duración para que disfrutes sin retoques.",
+      "blocks": [],
+      "priceText": "Depende de lo que necesites, de la fecha y del lugar.",
+      "photo": { "photoId": "f05", "view": "completa" },
+      "whatsapp": "Hola Jenny! Vi tu web y quería consultar por un maquillaje para un evento. ¿Tenés disponibilidad? (web: eventos)",
+      "inMenu": false,
+      "seo": { "title": "", "description": "", "index": false }
+    },
+    {
+      "key": "producciones",
+      "name": "Producciones",
+      "craft": null,
+      "heading": "Maquillaje para producciones",
+      "lead": "Editorial, campañas y beauty shots. Trabajo en equipo con fotógrafos y peinadores para lograr el concepto exacto de cada producción.",
+      "blocks": [],
+      "priceText": "Depende de la cantidad de personas, la duración y el lugar.",
+      "photo": { "photoId": "f03", "view": "completa" },
+      "whatsapp": "Hola Jenny! Vi tu web y estoy armando una producción. ¿Tenés disponibilidad? (web: producciones)",
+      "inMenu": false,
+      "seo": { "title": "", "description": "", "index": false }
+    },
+    {
+      "key": "contenido",
+      "name": "Contenido para redes",
+      "craft": null,
+      "heading": "Maquillaje para contenido",
+      "lead": "Makeup para creadoras de contenido y figuras: looks que se ven increíbles en cámara, fotos y reels.",
+      "blocks": [],
+      "priceText": "Depende de lo que necesites, de la fecha y del lugar.",
+      "photo": { "photoId": "f07", "view": "completa" },
+      "whatsapp": "Hola Jenny! Vi tu web y quería consultar por un maquillaje para contenido. ¿Tenés disponibilidad? (web: contenido)",
+      "inMenu": false,
+      "seo": { "title": "", "description": "", "index": false }
     }
   ],
   "paginas": {
     "inicio": {
       "fields": {
-        "titulo": "Makeup, hair & brow artist en Buenos Aires",
-        "presentacion": "Jenny Rojas es makeup, hair & brow artist y trabaja en Buenos Aires, para producciones, para creadoras de contenido y para clientas particulares.",
-        "trabajosTitulo": "Trabajos",
-        "filosofiaTitulo": "Para mirar de cerca",
-        "filosofia": "[Un lila metalizado](sombra-lila-metalizada) que rodea el ojo. [Cejas peinadas](cejas-hacia-arriba) hasta separar cada pelo. [Un coral](labio-coral-a-pincel) puesto a pincel. Cada trabajo se puede ver entero o por partes.",
-        "produccionesTitulo": "Para una producción",
+        "antetitulo": "Jenny Rojas · Makeup · Hair · Brows",
+        "titulo": "Makeup, Hair",
+        "tituloCursiva": "& Brows.",
+        "presentacion": "Soy Jenny Rojas. Diseño looks dewy, con glow y piel real, pensados para verse impecables en persona y frente a cámara. Makeup, hair y cejas, en Las Cañitas.",
+        "trabajosTitulo": "Looks reales, glow real.",
+        "filosofia": "El glow es mi *firma.* Maquillo para que te veas —y te sientas— vos misma, en tu mejor versión.",
+        "clientasTitulo": "Creadoras, figuras y clientas que ya pasaron por mi silla.",
+        "clientas": "Flor Sosa\nCaro Calvagni\nSofi Gonet\nCami Mayan\nJuli Poggio\nFlor Jazmín\nChina Dominicci\nMarti Benza",
+        "clientasPie": "Trabajo para cámara y vida real · eventos · producciones · contenido",
+        "voces": "@barbymencia: ¡Increíble, Jenny! Sos la reina. Ese talento. 🔥👏\n@sammrld: Sos talentosa, amorosa, increíble. Tu trabajo es magia. 💝\n@celerobledo.hs: Amo trabajar con ustedes. ❤️\n@atriomaria: Jenny, te amo. Sos una genia. 😍",
+        "cierreEtiqueta": "Turnos disponibles",
+        "cierreTitulo": "Hagamos",
+        "cierreCursiva": "tu mejor look.",
         "producciones": "Fotografía, moda, video y contenido para redes. Pedí presupuesto con la fecha, el lugar y la cantidad de personas.",
-        "cierreTitulo": "Escribile a Jenny",
-        "cierre": "Con el día, el barrio y una foto de referencia, si tenés."
+        "produccionesTitulo": "Para una producción",
+        "consultaTitulo": "Contame qué necesitás.",
+        "consulta": "Evento, producción o un look para vos. Te respondo personalmente."
       },
-      "photos": { "portada": {"photoId": "f03", "view": "completa"} },
+      "photos": {
+        "portada": { "photoId": "f01", "view": "completa" },
+        "mosaico1": { "photoId": "f02", "view": "completa" },
+        "mosaico2": { "photoId": "f03", "view": "completa" },
+        "mosaico3": { "photoId": "f04", "view": "completa" },
+        "mosaico4": { "photoId": "f05", "view": "completa" },
+        "mosaico5": { "photoId": "f06", "view": "completa" },
+        "mosaico6": { "photoId": "f07", "view": "completa" }
+      },
       "seo": {
-        "title": "Jenny Rojas Makeup | Maquilladora en Buenos Aires",
-        "description": "Maquillaje para eventos, producciones y contenido en Buenos Aires. Mirá los trabajos de Jenny Rojas de cerca y consultale por WhatsApp.",
+        "title": "Jenny Rojas | Makeup, Hair & Brow Artist en Buenos Aires",
+        "description": "Jenny Rojas, makeup, hair & brow artist en Las Cañitas, Palermo. Looks dewy con glow real para eventos, producciones y contenido. Turnos por WhatsApp.",
         "index": true
       }
     },
     "portfolio": {
       "fields": {
-        "titulo": "Trabajos de maquillaje",
-        "bajada": "Mirá cada trabajo entero, o solo los ojos, la piel o los labios.",
-        "comparadorTitulo": "A la misma distancia",
-        "comparador": "El mismo rasgo, a la misma escala, en trabajos distintos."
+        "titulo": "Looks reales, glow real.",
+        "bajada": "Una selección de mi trabajo en beauty, editorial y eventos. Piel dewy, cejas prolijas y resultados pensados para verse impecables en cámara y en persona."
       },
       "photos": {},
       "seo": {
@@ -109,7 +169,7 @@
       }
     },
     "servicios": {
-      "fields": { "titulo": "Servicios", "bajada": "Maquillaje, peinado y cejas, para una fecha tuya o para una producción." },
+      "fields": { "titulo": "Servicios", "bajada": "Makeup, hair y cejas para una fecha tuya, para una producción o para contenido. Cada look se cotiza a medida." },
       "photos": {},
       "seo": {
         "title": "Maquillaje, peinado y cejas en Buenos Aires | Jenny Rojas",
@@ -119,15 +179,15 @@
     },
     "producciones": {
       "fields": {
-        "titulo": "Maquillaje para producciones",
-        "bajada": "Fotografía, moda, video y contenido para redes, en Buenos Aires.",
+        "titulo": "Producciones",
+        "bajada": "Editorial, campañas y beauty shots. Trabajo en equipo con fotógrafos y peinadores para lograr el concepto exacto de cada producción.",
         "como": "Para armar un presupuesto hacen falta la fecha, el lugar, cuántas personas se preparan y cuánto dura la jornada. Si ya sabés los looks y la hora de citación, sumalos en la información adicional.\n\nSi algo todavía no está definido, mandalo igual.",
         "presupuestoTitulo": "Cómo se presupuesta",
         "presupuesto": "Depende de la cantidad de personas, la duración y el lugar.",
         "pedidoTitulo": "Pedí presupuesto",
         "pedido": "Cinco datos obligatorios. Si ya tenés el brief, pegalo al final."
       },
-      "photos": { "foto": {"photoId": "f03", "view": "panoramica"} },
+      "photos": { "foto": { "photoId": "f03", "view": "completa" } },
       "seo": {
         "title": "Maquilladora para producciones en Buenos Aires | Jenny Rojas",
         "description": "Maquillaje para fotografía, moda, video y contenido para redes. Mandá fecha, locación y cantidad de personas, y pedí presupuesto.",
@@ -136,20 +196,21 @@
     },
     "sobre-jenny": {
       "fields": {
-        "titulo": "Jenny Rojas",
-        "texto": "Jenny Rojas es makeup, hair & brow artist y trabaja en Buenos Aires, para producciones, para creadoras de contenido y para clientas particulares.\n\nEn cada trabajo, los créditos dicen qué hizo Jenny y, cuando se sabe, quién peinó y quién sacó la foto.",
-        "maneraTitulo": "",
-        "manera": ""
+        "titulo": "Hola, soy Jenny.",
+        "tituloCursiva": "Makeup & brow artist.",
+        "texto": "Soy Jenny Rojas, makeup, hair & brow artist con base en Las Cañitas, Palermo. Vivo del maquillaje porque amo lo que pasa cuando una clienta se mira al espejo y se siente ella misma, en su mejor versión.\n\nMi sello es el look dewy: piel con glow, fresca y luminosa, cejas prolijas que enmarcan la mirada y un acabado que se ve increíble en persona y en cámara. Nada recargado, todo a tu medida.\n\nTrabajo con creadoras de contenido, figuras y clientas de todos los días, en eventos, producciones editoriales y contenido para redes. Cuando hace falta, armo equipo con peinadores y fotógrafos para que el resultado sea de otro nivel.",
+        "puntos": "Estilo dewy: piel con glow real\nMakeup + Hair + Brows en un solo lugar\nLooks pensados para cámara y vida real\nExperiencia con producciones y figuras\nAtención cercana en Las Cañitas, Palermo",
+        "datos": "Dewy: glow skin\n3-en-1: makeup · hair · brows\nCABA: Las Cañitas, Palermo\nEditorial: producciones & figuras"
       },
-      "photos": { "foto": null, "fotoTrabajo": null },
+      "photos": { "foto": { "photoId": "f01", "view": "completa" }, "fotoTrabajo": null },
       "seo": {
         "title": "Quién es Jenny Rojas, maquilladora en Buenos Aires",
-        "description": "Jenny Rojas es makeup, hair & brow artist en Buenos Aires. Mirá sus trabajos y escribile para tu fecha o tu producción.",
-        "index": false
+        "description": "Jenny Rojas es makeup, hair & brow artist en Buenos Aires. Escribile por WhatsApp para tu fecha o para tu producción.",
+        "index": true
       }
     },
     "contacto": {
-      "fields": { "titulo": "Consultas y producciones", "bajada": "Para maquillaje, peinado o cejas, escribile directo. Para una producción, mandá el pedido con los datos." },
+      "fields": { "titulo": "Contame qué necesitás.", "bajada": "Evento, producción o un look para vos. Te respondo personalmente con disponibilidad y presupuesto." },
       "photos": {},
       "seo": {
         "title": "Contacto | Jenny Rojas Makeup, Buenos Aires",
@@ -169,7 +230,7 @@
     "privacidad": {
       "fields": {
         "titulo": "Privacidad",
-        "texto": "Quién usa tus datos. Jenny Rojas, makeup, hair & brow artist de Buenos Aires.\n\nFotos. Quien aparece en una foto de este sitio, o quien la sacó, puede pedir en cualquier momento que se retire."
+        "texto": "Quién usa tus datos. Jenny Rojas (Jenny Rojas Makeup), makeup, hair & brow artist de Buenos Aires.\n\nFotos. Quien aparece en una foto de este sitio, o quien la sacó, puede pedir en cualquier momento que se retire."
       },
       "photos": {},
       "seo": {
@@ -183,14 +244,14 @@
     {
       "scope": "general",
       "question": "¿Cómo consulto por una fecha?",
-      "answer": "Escribile a Jenny con el día, la hora a la que tenés que estar lista y el barrio. Hasta que ella te diga que sí, la fecha sigue libre."
+      "answer": "Escribime con el día, la hora a la que tenés que estar lista y el barrio. La fecha queda reservada recién cuando te confirmo."
     },
     {
       "scope": "general",
       "question": "¿Cuánto sale?",
-      "answer": "Depende de qué necesitás, de la fecha y del lugar. Es lo primero que Jenny necesita saber para responderte."
+      "answer": "Depende de qué necesitás, de la fecha y del lugar. Contame esos tres datos y te paso el presupuesto."
     },
-    { "scope": "general", "question": "¿Puedo mandar una referencia?", "answer": "Sí. También podés elegir un trabajo de este sitio: el mensaje ya lo nombra." },
+    { "scope": "general", "question": "¿Puedo mandar una referencia?", "answer": "Sí. Mandámela por WhatsApp, junto con la fecha y el lugar." },
     {
       "scope": "producciones",
       "question": "¿Qué mando si es para una producción?",
@@ -198,8 +259,8 @@
     }
   ],
   "mensajes": {
-    "general": "Hola Jenny, estuve viendo tus trabajos en la web y quiero consultarte por un maquillaje. ¿Qué necesitás saber? (web: {pagina})",
-    "proyecto": "Hola Jenny, vi «{titulo}» en tu web y me gustaría un maquillaje en esa línea. ¿Qué necesitás saber? (web: {clave})",
+    "general": "Hola Jenny! Vi tu web y quería consultar por un turno. ¿Tenés disponibilidad? (web: {pagina})",
+    "proyecto": "¡Hola Jenny! Vi «{titulo}» en tu portfolio y quería consultar por un maquillaje similar. ¿Tenés disponibilidad? (web: {clave})",
     "produccion": "Hola Jenny, estoy armando una producción para esta semana y necesito maquillaje. ¿Tenés algún día libre? Te paso fecha, lugar y cantidad de personas. (web: producciones)"
   }
 }

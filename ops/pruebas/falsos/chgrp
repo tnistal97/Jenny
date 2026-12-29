@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+echo "$(basename "$0") $*" >> "$JEN_E/llamadas.log"
+[[ $(basename "$0") == visudo && -e $JEN_E/visudo_falla ]] && exit 1
+exit 0

@@ -12,7 +12,7 @@ test('retirar son dos toques, y comprueba que ninguna dirección abra', async ({
   await page.goto(`/panel/fotos/${f!.id}/`);
   await page.getByRole('button', { name: 'Retirar ya' }).click();
   const hoja = page.getByRole('dialog');
-  await expect(hoja).toContainText('Sale ahora mismo de «Rosa ladrillo»');
+  for (const donde of ['Sale ahora mismo de ', 'la página «Inicio»', '«Hair styling»', '«Glam luminoso»']) await expect(hoja).toContainText(donde);
   // Si se corta justo antes de comprobar, no afirma lo que no sabe.
   await page.route('**/media/**', (ruta) => ruta.abort('internetdisconnected'));
   await hoja.getByRole('button', { name: 'Retirar ya' }).click();
@@ -28,8 +28,8 @@ test('retirar son dos toques, y comprueba que ninguna dirección abra', async ({
 
   // El trabajo que la usaba lo dice, y Inicio también.
   await page.goto('/panel/trabajos/');
-  await expect(page.getByRole('link', { name: /Rosa ladrillo/ })).toContainText('No se ve en el sitio');
-  await page.getByRole('link', { name: /Rosa ladrillo/ }).click();
+  await expect(page.getByRole('link', { name: /Glam luminoso/ })).toContainText('No se ve en el sitio');
+  await page.getByRole('link', { name: /Glam luminoso/ }).click();
   await expect(page.getByText('Publicado, pero no se ve en el sitio')).toBeVisible();
   await page.getByRole('button', { name: 'Ver qué falta' }).click();
   await expect(page.getByRole('dialog', { name: 'Para que se vea falta' })).toContainText('Retiraste la foto 1: sacala de este trabajo o recuperala en Fotos.');
@@ -71,10 +71,10 @@ test('una foto retirada vuelve solo si ella lo decide', async ({ page, request, 
 test('un permiso necesita su constancia; un «no» la saca en el momento', async ({ page }) => {
   const [f] = await sql<{ id: string }>("select p.id from photos p join document_photos d on d.photo_id = p.id join documents x on x.id = d.document_id where x.key = 'labio-cacao-de-noche' and d.side = 'published'");
   await page.goto(`/panel/fotos/${f!.id}/`);
-  await expect(page.getByText(/Se ve por un plazo, hasta el/)).toBeVisible();
+  await expect(page.getByText(/Ya se ve en el sitio, como en tu primera web, pero falta el permiso escrito/)).toBeVisible();
   const aparece = page.getByRole('group', { name: 'Quien aparece' });
   await aparece.getByText('Dijo que sí').click();
-  // La nota de la carga inicial dice que falta el permiso: no sirve de constancia.
+  // La decisión de mostrarla no sirve de constancia.
   const nota = page.getByLabel(/^Quién dijo que sí/);
   await expect(nota).toHaveValue('');
   await expect(page.getByText('Anotá quién dijo que sí, por dónde y cuándo.')).toBeVisible();
@@ -85,11 +85,13 @@ test('un permiso necesita su constancia; un «no» la saca en el momento', async
   await page.getByRole('group', { name: 'Quien sacó la foto' }).getByText('Dijo que no').click();
   await expect.poll(async () => (await sql<{ n: number }>('select count(*)::int as n from publishable_photos where id = $1', [f!.id]))[0]!.n, { timeout: 1_900 }).toBe(0);
   await page.getByRole('group', { name: 'Quien sacó la foto' }).getByText('Falta preguntarle').click();
-  await expect.poll(async () => (await sql<{ n: number }>('select count(*)::int as n from publishable_photos where id = $1', [f!.id]))[0]!.n).toBe(1);
+  // Después de un «no», volver atrás no alcanza: hace falta el permiso.
+  await expect.poll(async () => (await sql('select author_permission, owner_decision from photos where id = $1', [f!.id]))[0]).toEqual({ author_permission: 'pendiente', owner_decision: null });
+  expect((await sql<{ n: number }>('select count(*)::int as n from publishable_photos where id = $1', [f!.id]))[0]!.n).toBe(0);
 });
 
 test('pedir permiso arma el mensaje y lo abre en WhatsApp', async ({ page }) => {
-  await page.goto('/panel/fotos/?ver=plazo');
+  await page.goto('/panel/fotos/?ver=pedir');
   await page.locator('.muro a').first().click();
   await page.getByRole('button', { name: 'Pedir permiso por WhatsApp' }).click();
   const hoja = page.getByRole('dialog');
@@ -119,13 +121,10 @@ test('la cara, tocando la foto, y un acercamiento arrastrando', async ({ page })
   const p = await marca();
   expect(Math.abs(p.x - 25)).toBeLessThanOrEqual(1);
   expect(Math.abs(p.y - 50)).toBeLessThanOrEqual(1);
-  // El tamaño se guarda sin mover el centro, y los cuatro recortes de abajo se acercan con él.
-  const cerca = page.locator('.muestra img').nth(1);
-  const antesDeAchicar = (await cerca.boundingBox())!.width;
-  await page.getByLabel('Tamaño del círculo').fill('15');
-  await expect.poll(async () => (await marca()).w).toBeCloseTo(0.15, 2);
-  expect(await marca()).toMatchObject({ x: p.x, y: p.y });
-  expect((await cerca.boundingBox())!.width).toBeGreaterThan(antesDeAchicar);
+  // Queda marcada, y los tres recortes de abajo la siguen.
+  expect(p.w).not.toBeNull();
+  await expect(page.locator('.muestra img')).toHaveCount(3);
+  for (const i of await page.locator('.muestra img').all()) await expect(i).toHaveCSS('object-position', `${p.x}% ${p.y}%`);
   // La caja donde se toca tiene la forma exacta de la foto: si no, el dedo marca un lugar y se guarda otro.
   await page.setViewportSize({ width: 390, height: 500 });
   const [baja, natural] = [(await foto.boundingBox())!, await foto.locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth / i.naturalHeight)];

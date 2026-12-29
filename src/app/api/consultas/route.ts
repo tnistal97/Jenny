@@ -48,12 +48,12 @@ export async function POST(request: Request) {
     const { count } = await hit('consultas:todas', 60, 3_600);
     if (count > 600) return rechazar(429, 'demasiados_intentos', 'En este momento no podemos recibir pedidos por acá. Escribile por Instagram o por WhatsApp.');
     // Sin JavaScript no hay cómo saber cuándo se abrió la página: eso no la vuelve sospechosa. La trampa, sí.
-    const { ref, notice } = await createInquiry(simple ? { ...pedido, startedAt: 1 } : pedido, { ipHash, demasiadas: count > 60 });
+    const { ref, measure, notice } = await createInquiry(simple ? { ...pedido, startedAt: 1 } : pedido, { ipHash, demasiadas: count > 60 });
     if (notice) after(() => sendPush(inquiryPush(notice)));
     const message = pedido.kind === 'produccion' ? productionMessage({ ...pedido, services: pedido.services.map((s) => PRODUCTION_SERVICE_LABEL[s]) }, ref) : '';
     const url = whatsapp && message ? whatsappUrl(whatsapp, message) : null;
     if (simple) return simplePage(200, 'Recibimos tu pedido.', [`Es el ${ref}. Hasta que Jenny te diga que sí, la fecha sigue libre.`], url ? [['Avisarle también por WhatsApp', url]] : [], volver);
-    return privateJson({ ok: true, ref, message, whatsappUrl: url } satisfies InquiryResponse);
+    return privateJson({ ok: true, ref, measure, message, whatsappUrl: url } satisfies InquiryResponse);
   } catch (error) {
     // Nunca el mensaje completo: cuando la base rechaza algo, trae los datos que se intentaban guardar.
     console.error('[consultas] no se pudo guardar:', (error as { cause?: { code?: string } }).cause?.code ?? (error as Error).name);

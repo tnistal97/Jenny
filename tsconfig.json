@@ -36,7 +36,6 @@
     "next-env.d.ts",
     "src",
     "scripts",
-    "netlify",
     "tests",
     "*.ts",
     ".next/types/**/*.ts",
@@ -44,7 +43,9 @@
     ".next-dev/types/**/*.ts",
     ".next-dev/dev/types/**/*.ts",
     ".next-panel/types/**/*.ts",
-    ".next-panel/dev/types/**/*.ts"
+    ".next-panel/dev/types/**/*.ts",
+    ".next-servidor/types/**/*.ts",
+    ".next-servidor/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

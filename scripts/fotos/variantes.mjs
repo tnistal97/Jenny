@@ -49,7 +49,9 @@ const catalogo = JSON.parse(await leer('contenido/fotos/catalogo.json'));
 const { proyectos: todos, matriz, fotos: fichas } = JSON.parse(await leer('contenido/proyectos.json'));
 // Sin nadie que diga que el trabajo es de Jenny, no se publica ni se generan sus archivos. El original sigue guardado.
 const proyectos = todos.filter((p) => p.respaldo !== 'ninguno');
-const fotos = catalogo.filter((f) => f.autorizacion !== 'no-usar' && proyectos.some((p) => p.fotos.some((x) => x.id.toLowerCase() === f.id)));
+// También las que elige una página, como la portada, aunque no sean de ningún trabajo.
+const enPaginas = new Set(Object.values(JSON.parse(await leer('contenido/textos.json')).paginas).flatMap((p) => Object.values(p.photos)).filter(Boolean).map((f) => f.photoId));
+const fotos = catalogo.filter((f) => f.autorizacion !== 'no-usar' && (enPaginas.has(f.id) || proyectos.some((p) => p.fotos.some((x) => x.id.toLowerCase() === f.id))));
 await mkdir(salida, { recursive: true });
 /** Deja `destino` con exactamente esos archivos de `origen`. */
 async function espejar(origen, destino, nombres) {
@@ -104,6 +106,7 @@ async function enTandas(tareas, limite) {
 /** Dirección con sentido para Google Imágenes: el trabajo, la firma y el encuadre. Solo firma lo que se le acredita. */
 const nombreDe = (id) => {
   const p = proyectos.find((x) => x.fotos.some((f) => f.id.toLowerCase() === id));
+  if (!p) return `jenny-rojas-makeup-${id}`;
   const n = p.fotos.findIndex((f) => f.id.toLowerCase() === id) + 1;
   return `${p.slug}-${p.oficios.includes('makeup') ? 'maquillaje-jenny-rojas-' : ''}${n}`;
 };
@@ -179,15 +182,15 @@ if (cache) await espejar(salida, cache, archivos);
 let publicadas = '';
 if (publicar) {
   // En producción, una foto sin permiso no llega a tener dirección. Cuando el contenido vive en la base, ninguna.
-  const produccion = process.env.CONTEXT ? process.env.CONTEXT === 'production' : process.env.APP_ENV === 'produccion';
+  const produccion = process.env.APP_ENV === 'produccion';
   const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
   // Un «no» vale en todos lados. El plazo provisorio, solo para lo que ya se veía en el sitio anterior y nunca en el sitio
   // publicado sin panel: nadie lo haría cumplir.
   const dijoQueNo = ({ permiso: p }) => p?.persona === 'rechazada' || p?.autor === 'rechazada';
   const permitida = ({ permiso: p, autorizacion }) => !!p
-    && ((['autorizada', 'no_aparece'].includes(p.persona) && ['autorizada', 'propia'].includes(p.autor)) || (!produccion && autorizacion === 'publicada-antes' && (p.hasta ?? '') >= hoy));
-  // Una vista previa en internet la abre cualquiera que tenga la dirección: ahí no se estrena ninguna foto.
-  const enInternet = !!process.env.NETLIFY;
+    && ((!!p.decision && autorizacion === 'publicada-antes') || (['autorizada', 'no_aparece'].includes(p.persona) && ['autorizada', 'propia'].includes(p.autor)) || (!produccion && autorizacion === 'publicada-antes' && (p.hasta ?? '') >= hoy));
+  // Una copia de prueba en internet la abre cualquiera que tenga la dirección: ahí no se estrena ninguna foto.
+  const enInternet = process.env.APP_ENV === 'prueba';
   const van = process.env.CONTENIDO === 'base' ? [] : fotos.filter((f) => !dijoQueNo(f)).filter((f) => permitida(f) || (!produccion && (!enInternet || f.autorizacion === 'publicada-antes')));
   const nombres = van.flatMap((f) => [indice[f.id].compartir, ...Object.values(indice[f.id].vistas).flatMap((v) => v.tamanos.flatMap((t) => Object.values(t.archivos)))]);
   await espejar(salida, publicar, [...new Set(nombres)]);

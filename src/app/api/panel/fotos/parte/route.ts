@@ -1,9 +1,9 @@
-// PUT /api/panel/fotos/parte/?foto=<uuid>&n=0 · una parte de una foto (hasta 3 MB). La foto entera de un
-// iPhone no entra en un pedido de Netlify.
+// PUT /api/panel/fotos/parte/?foto=<uuid>&n=0 · una parte de una foto (hasta 3 MB). Si se corta la
+// señal, se repite esa parte y no la foto entera.
 import { fail } from '@/domain/resultado';
 import { requireAdminApi } from '@/server/auth';
 import { storePart } from '@/server/fotos/gestion';
-import { MAX_PART_BYTES } from '@/server/fotos/procesar';
+import { MAX_PART_BYTES } from '@/server/fotos/topes';
 import { privateJson, readBody } from '@/server/peticion';
 
 export async function PUT(request: Request) {

@@ -1,23 +1,19 @@
-// La página de un servicio: /maquillaje/. En papel, porque es la de quien consulta. Existe solo si hay trabajos publicados que
-// lo respaldan; si no, el servicio vive en /servicios/ y esta dirección lleva ahí.
+// La página de un servicio: /maquillaje/. Existe solo si hay trabajos publicados que lo respaldan; si no, el servicio vive en
+// /servicios/ y esta dirección lleva ahí.
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { Fragment } from 'react';
+import { BotonEscribir, BotonLinea } from '@/components/sitio/Boton';
 import { ConsultaForm } from '@/components/sitio/ConsultaForm';
-import { PieDeFoto } from '@/components/sitio/Creditos';
-import { Cuadro } from '@/components/sitio/Cuadro';
-import { Titulo } from '@/components/sitio/Letra';
 import { Marco } from '@/components/sitio/Marco';
-import { Matriz } from '@/components/sitio/Matriz';
 import { escribirle, parrafos } from '@/components/sitio/navegacion';
+import { Retrato } from '@/components/sitio/Retrato';
+import { Tarjeta } from '@/components/sitio/Trabajos';
 import { priceLine } from '@/domain/contenido';
-import { cara } from '@/lib/encuadre';
 import { serviceLd } from '@/lib/seo';
 import { siteUrl } from '@/server/env';
 import { getPublishedSite, getSite } from '@/server/sitio';
-import { destino, enPapel, Ld, metadatos, noEsta } from '../comun';
+import { destino, Ld, metadatos, noEsta } from '../comun';
 
-export const viewport = enPapel;
 interface Props { params: Promise<{ servicio: string }> }
 export const generateStaticParams = async () => (await getPublishedSite()).services.filter((s) => s.path).map((s) => ({ servicio: s.key }));
 
@@ -32,37 +28,25 @@ export default async function PaginaServicio({ params }: Props) {
   const s = site.services.find((x) => x.key === servicio);
   if (!s) return noEsta(`/${servicio}/`);
   if (!s.path) redirect(`/servicios/#${s.key}`);
-  const accion = escribirle(site, s.whatsapp, { servicio: s.key });
-  // Lo que no tiene página propia vive en /servicios/: quien entró buscando cejas lo encuentra acá.
-  const desde = priceLine(s);
-  const otros = site.services.filter((x) => x.key !== s.key);
+  const accion = escribirle(site, s.whatsapp, { servicio: s.key }), desde = priceLine(s);
   const propios = site.projects.filter((p) => s.projects.includes(p.key));
-  // Sin una foto elegida, la del primero de sus trabajos: esta página tiene que mostrar piel.
+  // Sin una foto elegida, la del primero de sus trabajos.
   const foto = s.photo?.photo ?? propios[0]?.cover.photo;
-  const deQuien = foto && site.projects.find((p) => p.photos.some((f) => f.photo.id === foto.id));
-  const { comparadorTitulo = '', comparador = '' } = site.pages.portfolio.fields;
+  const { consultaTitulo, consulta } = site.pages.inicio.fields;
   return (
-    <Marco site={site} ruta={s.path} escribir={accion} fondo="papel">
-      <div className={foto ? 'servicio' : 'servicio sin-foto'}>
-        <Titulo texto={s.heading} />
-        {foto && (
-          <figure className="servicio-foto">
-            <div className="servicio-marco"><Cuadro ancho={cara(foto, 0.95, 760, 3)} celular={cara(foto, 0.95, 420, 2.4)} vw={56} prioridad /></div>
-            {deQuien && <figcaption><PieDeFoto t={deQuien} /></figcaption>}
-          </figure>
-        )}
-        <div className="servicio-texto">
-          <p className="lead">{s.lead}</p>
-          <p data-contacto=""><a className="boton alta" href={accion.href} {...(accion.wa ? { 'data-wa': '' } : {})}>{accion.texto}</a></p>
-          {otros.length > 0 && <p className="servicio-otros">¿Buscás {otros.map((x, i) => <Fragment key={x.key}>{i > 0 && (i === otros.length - 1 ? ' o ' : ', ')}<a className="enlace" href={x.path ?? `/servicios/#${x.key}`}>{x.name.toLowerCase()}</a></Fragment>)}?</p>}
-          <dl className="datos">
+    <Marco site={site} ruta={s.path} escribir={accion}>
+      <div className={foto ? 'ancho dupla' : 'ancho dupla sin-foto'}>
+        <div>
+          <header className="cima"><p className="etiqueta">{s.name}</p><h1>{s.heading || s.name}</h1><p className="bajada">{s.lead}</p><p className="botones"><BotonEscribir accion={accion} /><BotonLinea href="/servicios/">Todos los servicios</BotonLinea></p></header>
+          <dl className="detalles">
             {s.blocks.map((b) => <div key={b.title}><dt>{b.title}</dt><dd>{parrafos(b.text).map((p) => <p key={p}>{p}</p>)}</dd></div>)}
             {(desde || s.priceText) && <div><dt>Cuánto sale</dt><dd>{desde && <p><strong>{desde}</strong></p>}{s.priceText && <p>{s.priceText}</p>}</dd></div>}
           </dl>
         </div>
+        {foto && <Retrato className="dupla-foto" foto={foto} sizes="(min-width: 64rem) 560px, 92vw" prioridad />}
       </div>
-      <Matriz titulo={comparadorTitulo || 'A la misma distancia'} bajada={comparador} trabajos={propios} />
-      <ConsultaForm {...destino(site)} pagina={s.key} servicio={s.craft ?? undefined} titulo={site.pages.inicio.fields.cierreTitulo || 'Escribile a Jenny'} bajada={site.pages.inicio.fields.cierre} />
+      {propios.length > 0 && <section className="seccion crema" aria-labelledby="trabajos"><div className="ancho"><h2 className="etiqueta" id="trabajos">Trabajos</h2><div className="tarjetas">{propios.slice(0, 6).map((t) => <Tarjeta key={t.key} t={t} nivel="h3" />)}</div></div></section>}
+      <div className="consulta"><ConsultaForm {...destino(site)} pagina={s.key} servicio={s.craft ?? undefined} titulo={consultaTitulo || 'Contame qué necesitás.'} bajada={consulta} /></div>
       <Ld nodo={serviceLd(s, site, siteUrl())} />
     </Marco>
   );

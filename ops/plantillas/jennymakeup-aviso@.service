@@ -1,0 +1,16 @@
+# La arranca systemd (OnFailure=) cuando una tarea de Jenny Rojas Makeup no termina bien, sea cual sea el motivo:
+# deja el aviso en @DATOS@/estado para que el panel se lo muestre a Jenny.
+[Unit]
+Description=Jenny Rojas Makeup: aviso de que falló %i
+
+[Service]
+Type=oneshot
+User=@USUARIO@
+Group=@USUARIO@
+ExecStart=@LIB@/anotar-estado.sh --falla-de %i
+SyslogIdentifier=jennymakeup-aviso
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=@DATOS@/estado

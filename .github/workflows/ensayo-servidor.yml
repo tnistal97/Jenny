@@ -1,0 +1,86 @@
+# Ensayo completo de la instalación en una máquina virtual descartable parecida al servidor: systemd, PostgreSQL 16, nginx, certbot
+# y un sitio vecino de mentira, para comprobar que no lo toca. Corre solo cuando cambia algo que va al servidor. No usa secretos
+# ni se conecta al servidor de verdad.
+name: Ensayo del servidor
+
+on:
+  pull_request:
+    paths:
+      - 'ops/**'
+      - 'scripts/**'
+      - 'drizzle/**'
+      - 'next.config.ts'
+      - 'package-lock.json'
+      - 'src/server/**'
+      - 'playwright.ensayo.config.ts'
+      - 'tests/e2e/ensayo.spec.ts'
+      - '.github/workflows/ensayo-servidor.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ensayo-servidor-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  # De verdad se publica desde una PC con Windows: el ensayo publica un paquete armado igual.
+  paquete:
+    name: Paquete armado en Windows
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      # Fuera de la carpeta del proyecto: adentro contaría como un cambio sin confirmar, y así no se publica.
+      - run: node scripts/empaquetar.mjs --salida "$env:RUNNER_TEMP/paquete"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: paquete-windows
+          path: |
+            ${{ runner.temp }}/paquete/*.tar.gz
+            ${{ runner.temp }}/paquete/ultimo.txt
+          if-no-files-found: error
+          retention-days: 1
+
+  ensayo:
+    name: Instalar, publicar, romper y restaurar
+    needs: paquete
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      # A veces GitHub entrega una máquina con un programa suyo en el puerto 443, y ahí nginx no puede arrancar.
+      - name: Los puertos 80 y 443 están libres
+        run: |
+          for _ in {1..12}; do
+            ocupado=$(sudo ss -Hltnp '( sport = :443 or sport = :80 )')
+            [[ -n $ocupado ]] || exit 0
+            sleep 10
+          done
+          echo "$ocupado"
+          echo "::error::Esta máquina de GitHub tiene ocupado el puerto 80 o el 443 con un programa que no es nuestro. No es una falla del sitio: hay que volver a correr este trabajo."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: paquete-windows
+          path: ${{ runner.temp }}/paquete-windows
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Paquete
+        run: node scripts/empaquetar.mjs
+      - name: Ensayo
+        env:
+          JEN_MAQUINA_DESCARTABLE: si
+          JEN_PAQUETE_WINDOWS: ${{ runner.temp }}/paquete-windows
+        run: bash ops/pruebas/ensayo-servidor.sh

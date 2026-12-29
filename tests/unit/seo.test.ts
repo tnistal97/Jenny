@@ -36,9 +36,16 @@ describe('datos estructurados', () => {
   it('no declara puntajes, precios, dirección ni zona que nadie confirmó', () => {
     const s = site.services.find((x) => x.path)!;
     const j = ldJson(homeLd(site, ORIGEN)) + ldJson(serviceLd(s, site, ORIGEN)) + site.projects.map((p) => ldJson(projectLd(p, ORIGEN))).join('');
-    for (const no of ['Rating', 'Review', 'priceRange', 'PostalAddress', 'BeautySalon', 'areaServed', 'telephone', 'ImageObject']) expect(j, no).not.toContain(no);
+    for (const no of ['Rating', 'Review', 'priceRange', 'PostalAddress', 'BeautySalon', 'areaServed', 'ImageObject']) expect(j, no).not.toContain(no);
     const con = { ...site, settings: { ...site.settings, zona: { ...site.settings.zona, neighborhood: 'Palermo', mode: 'A domicilio' } } };
     expect(ldJson(serviceLd(s, con, ORIGEN))).toContain('"areaServed":"Palermo, Buenos Aires"');
+  });
+  it('el WhatsApp y el mail son los que el sitio muestra; si no los muestra, no van', () => {
+    const j = ldJson(homeLd(site, ORIGEN));
+    expect(j).toContain('"telephone":"+54 9 11 5476-1017"');
+    expect(j).toContain('"email":"jennrojas.makeup@gmail.com"');
+    const sin = { ...site, settings: { ...site.settings, contacto: { ...site.settings.contacto, whatsapp: null, emailVisible: false } } };
+    expect(ldJson(homeLd(sin, ORIGEN))).not.toMatch(/telephone|"email"/);
   });
   it('un texto no puede cerrar la etiqueta', () => { expect(ldJson({ a: '</script><script>alert(1)</script>' })).not.toContain('</script>'); });
 });

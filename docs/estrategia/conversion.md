@@ -8,7 +8,7 @@ Optimización de conversiones · 27/12/2026 · Versión vigente, con [las decisi
 2. Poner el número no alcanza. En un celular lento el botón tarda 6,6 segundos en verse, después hay ocho pantallas sin contacto, y «Producciones» es una palabra sin página.
 3. **El punto de partida es el trabajo, no la fecha.** Cada trabajo sabe si su botón consulta o pide presupuesto; nadie declara quién es al entrar.
 4. La clienta abre WhatsApp con el mensaje escrito. La producción manda un pedido.
-5. **El sitio dice «recibimos» solo si alguien recibió:** la base o los formularios de Netlify. Si no hay ninguno, arma el mensaje y lo manda la persona.
+5. **El sitio dice «recibimos» solo si la base lo guardó.** Sin base, arma el mensaje y lo manda la persona.
 6. La consulta no tiene campos obligatorios. El pedido trae los ocho datos que pidió Tomás, con cinco respuestas obligatorias, y acepta un brief pegado.
 7. Inicio y Portfolio invitan a mirar. El resto invita a consultar, con una sola acción por pantalla.
 8. Ningún texto compromete a Jenny: ni precio, ni plazo, ni método.
@@ -137,16 +137,15 @@ Tres grupos en una sola página, con opciones para tocar en lugar de listas desp
 | Destino del pedido | Cuándo | Qué se guarda | Botón y ayuda | Al terminar |
 |---|---|---|---|---|
 | **Base** | Con el panel prendido | Todo el pedido, el origen y el trabajo de referencia. A Jenny le llega un aviso sin datos personales | «Enviar pedido» · «Le llega a Jenny. Usa estos datos solo para responderte.» | **Recibimos tu pedido.** Es el K7QF4M. Jenny te responde a nombre@ejemplo.com. Hasta que ella te diga que sí, la fecha sigue libre. (Resumen) · «Avisarle también por WhatsApp» |
-| **Formularios de Netlify** | Sin base, y solo si un pedido de prueba llegó | El pedido, en Netlify, que avisa por mail | Los mismos | Lo mismo, sin número de pedido |
-| **Mensaje armado** | Sin ninguno de los dos | Nada | «Armar el pedido» · «Se arma el mensaje con todos los datos y lo mandás vos.» | **Tu pedido está escrito. Falta mandarlo.** (El mensaje entero) · «Mandarlo por WhatsApp» · «Copiar el mensaje». Nunca dice «recibimos» |
+| **Mensaje armado** | Sin base | Nada | «Armar el pedido» · «Se arma el mensaje con todos los datos y lo mandás vos.» | **Tu pedido está escrito. Falta mandarlo.** (El mensaje entero) · «Mandarlo por WhatsApp» · «Copiar el mensaje». Nunca dice «recibimos» |
 
 - **Con número cargado, la consulta de clienta es un mensaje:** el sitio no guarda nada de lo que escribió. Con base, anota que alguien abrió el chat, desde qué página, el origen y el código. Al volver ve **«Falta un paso: enviarlo.** El mensaje quedó escrito en el chat con Jenny. Si no se abrió, probá de nuevo o copialo.»
 - **Si falla un envío:** «No pudimos enviarlo. Lo que escribiste sigue acá: probá de nuevo o mandalo por WhatsApp.»
 
 ### 5.4 Si no hay número cargado
 - **Uno de relleno vale lo mismo que ninguno:** se acepta `549` más diez cifras. Sin número no aparece ningún botón de WhatsApp, ni apagado.
-- **Con base o Netlify,** la consulta suma dos obligatorios, el nombre y «¿Por dónde te responde Jenny?» (WhatsApp, email o Instagram), el botón dice «Dejar mi consulta» y termina en «Recibimos tu consulta.».
-- **Sin ninguno,** «Armar mi mensaje» lo deja listo para copiar y abre su Instagram, porque Meta [no documenta](https://developers.facebook.com/documentation/business-messaging/instagram-messaging/features/ig-me-links) ningún texto prearmado para esos enlaces. Y sin número, base ni Netlify, el sitio no se publica: la compilación se corta sola.
+- **Con base,** la consulta suma dos obligatorios, el nombre y «¿Por dónde te responde Jenny?» (WhatsApp, email o Instagram), el botón dice «Dejar mi consulta» y termina en «Recibimos tu consulta.».
+- **Sin base,** «Armar mi mensaje» lo deja listo para copiar y abre su Instagram, porque Meta [no documenta](https://developers.facebook.com/documentation/business-messaging/instagram-messaging/features/ig-me-links) ningún texto prearmado para esos enlaces. Y sin número ni base, el sitio no se publica: la compilación se corta sola.
 - **En las cuatro propuestas,** el botón abre una hoja «Así le llega a Jenny» con el mensaje. Ningún enlace a un número falso.
 
 ## 6 · Confianza sin inventar
@@ -203,7 +202,7 @@ En el proyecto de Ana, las cinco terminaron entre 90 y 92,5 (`anamakeup/docs/ent
 
 ## 10 · Qué se mide y qué prueba haría primero
 
-Cuatro estados que no se mezclan: **WhatsApp abierto** (un toque, no una consulta), **mensaje recibido** (lo sabe Jenny), **pedido recibido** (lo confirma la base o Netlify) y **trabajo confirmado** (lo marca Jenny). No se cuentan visitas, así que no hay porcentajes por visita.
+Cuatro estados que no se mezclan: **WhatsApp abierto** (un toque, no una consulta), **mensaje recibido** (lo sabe Jenny), **pedido recibido** (lo confirma la base) y **trabajo confirmado** (lo marca Jenny). No se cuentan visitas, así que no hay porcentajes por visita.
 
 - **Sin base** el sitio no mide nada: Jenny cuenta por semana los mensajes que traen «(web: …)» y de qué página vienen.
 - **Con base** se anotan los contactos que alguien abre y los pedidos, con página y origen, sin datos personales ni terceros. Se miran dos relaciones: mensajes recibidos sobre WhatsApp abiertos, y presupuestos sobre mensajes recibidos.
@@ -220,9 +219,9 @@ La 4 y la 5 son indicios, no estadística: con este volumen se cambia una cosa p
 
 ## Lo que discuto
 
-1. **El arreglo urgente vale más que el rediseño, y todavía no está en línea.** Está en `main` y se puede [publicar a mano](../tecnica/publicacion.md#cómo-quedó-main): los botones pasan a su Instagram hasta tener el número. Cada día de espera es otro día sin consultas.
+1. **El arreglo urgente valía más que el rediseño.** Desde el 28/12/2026 el sitio nuevo está en línea con el WhatsApp de verdad; la [dirección vieja](../tecnica/publicacion.md#la-dirección-vieja) tiene que redirigir cuanto antes.
 2. **«Ver trabajos» primero quedó sin prueba.** Lo sostengo por criterio, no por datos. Si un día se cuentan visitas, es lo primero que mediría.
-3. **Producciones no debería salir con el mensaje armado.** Sirve de red, pero el pedido se pierde si la persona no lo manda. Antes de publicarla activaría los formularios de Netlify. Y de los siete trabajos, uno solo está marcado para producciones: es el hueco más urgente del portfolio.
+3. **Producciones no debería salir con el mensaje armado.** Sirve de red, pero el pedido se pierde si la persona no lo manda. Con la base prendida se guarda siempre. Y de los siete trabajos, uno solo está marcado para producciones: es el hueco más urgente del portfolio.
 4. **«Contacto optimizado» no es una estética.** Si queda solo en la dirección D, D gana por el formulario: va igual en las cuatro.
 5. **Con Competencia, «dos entradas desde la portada».** Dos entradas, sí; antes de ver un trabajo, no. Lo primero que las dos necesitan saber es lo mismo: si es buena. Cambio si la prueba 3 falla.
 6. **El calendario, ni apagado.** Vacío resta, y lleno cuenta la vida de Jenny.

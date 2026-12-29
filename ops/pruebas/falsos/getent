@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# getent passwd <usuario>: existen deploy, www-data, postgres y los que haya creado useradd.
+[[ $1 == passwd ]] || exit 2
+case $2 in
+  deploy) echo "deploy:x:1000:1000::/home/deploy:/bin/bash" ;;
+  www-data | postgres | root) echo "$2:x:1000:1000::/:/bin/sh" ;;
+  *) grep -qx "$2" "$JEN_E/usuarios" 2>/dev/null && echo "$2:x:999:999::/home/$2:/usr/sbin/nologin" ;;
+esac

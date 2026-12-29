@@ -8,7 +8,7 @@ import { today } from '@/lib/fechas';
 import { audit } from './auditoria';
 import { anonymizeOld } from './consultas';
 import { deleteOldEvents } from './eventos';
-import { purgeExpired, removeUnfinishedUploads } from './fotos/gestion';
+import { countExpired, removeUnfinishedUploads } from './fotos/gestion';
 import { hit } from './limites';
 
 export async function runMaintenance(now = new Date()) {
@@ -21,7 +21,7 @@ export async function runMaintenance(now = new Date()) {
   const eventos = await deleteOldEvents(now);
   // El registro de acciones se conserva un año.
   await db.delete(auditLog).where(lt(auditLog.createdAt, new Date(now.getTime() - 366 * 86_400_000)));
-  const [subidasSinTerminar, fotosVencidas] = [await removeUnfinishedUploads(), await purgeExpired()];
+  const [subidasSinTerminar, fotosVencidas] = [await removeUnfinishedUploads(), await countExpired()];
   const resumen = { consultasAnonimizadas: anonimizadas, sesiones, eventos, subidasSinTerminar, fotosVencidas };
   if (Object.values(resumen).some((n) => n > 0)) await audit({ actor: null, action: 'mantenimiento', detail: resumen });
   return resumen;

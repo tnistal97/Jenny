@@ -5,7 +5,7 @@
 // pendientes y los permisos se descartan en este paso, no en la pantalla.
 import type { Category, Faq, Page, PhotoRef, Post, Project, Service, Settings, Testimonial } from './contenido';
 import { parseSettings, projectSchema, serviceSchema, categorySchema, faqSchema, pageSchema, postSchema, testimonialSchema } from './contenido';
-import { type Craft, type DocumentKind, TRAIT_LABEL, type Trait, TRAITS } from './estados';
+import type { Craft, DocumentKind, Trait } from './estados';
 import { PAGE_KEYS, type PageKey } from './paginas';
 
 // ───────────────────────── imágenes ─────────────────────────
@@ -49,6 +49,8 @@ const PELO = /pelo|peina|hair/i;
 export const hairBy = (t: Pick<SiteProject, 'credits'>): string | null => t.credits.find((c) => PELO.test(c.role))?.name ?? null;
 /** La aclaración es sobre el peinado y ya está verificado quién peinó: el nombre dice más. Si habla de otra cosa, vale como la escribió Jenny. */
 export const hairIsCredited = (t: Pick<SiteProject, 'credits' | 'disclaimer'>): boolean => hairBy(t) !== null && PELO.test(t.disclaimer ?? '');
+/** Lo que hizo Jenny, en el orden en que se lee. Lo de otra persona se dice en los créditos. */
+export const notasDe = (t: Pick<SiteProject, 'notes'>) => t.notes.filter((n) => !n.other && n.text);
 /** Lo que se aclara junto a la foto: con nombre apenas se puede; si no, que lo hizo otra persona. */
 export const disclaimerOf = (t: Pick<SiteProject, 'credits' | 'disclaimer'>): string | null => (hairIsCredited(t) ? `Peinado: ${hairBy(t)}.` : t.disclaimer);
 export interface SiteCredit { role: string; name: string; account: string | null }
@@ -99,7 +101,7 @@ export interface Site {
   settings: Settings;
   pages: Record<PageKey, SitePage>;
   projects: SiteProject[];
-  /** Los filtros del portfolio: primero por rasgo y después por tipo. Vacío mientras no haya trabajos suficientes. */
+  /** Las categorías del portfolio que tienen algún trabajo, en el orden de Jenny. */
   categories: SiteCategory[];
   services: SiteService[];
   faqs: Array<Faq & { id: string }>;
@@ -107,14 +109,11 @@ export interface Site {
   posts: Array<{ id: string; url: string; format: Post['format']; caption: string; date: string | null; image: SiteImage }>;
 }
 
-/**
- * Un filtro tiene que ayudar a encontrar, no mostrar un hueco: aparece con doce trabajos y dos categorías de
- * cuatro. Con menos, los rasgos llevan a la comparación de la misma página.
- */
-export const FILTER_MIN_PROJECTS = 12;
-export const FILTER_MIN_PER_CATEGORY = 4;
 /** Trabajos propios que necesita un servicio para tener su página. */
 export const MIN_PER_SERVICE = 3;
+
+/** Una página fija se le ofrece a Google si está marcada. Trabajos, además, recién cuando hay alguno para mirar: vacía no le sirve a nadie. */
+export const pageInGoogle = (site: Pick<Site, 'pages' | 'projects'>, key: PageKey): boolean => site.pages[key].seo.index && (key !== 'portfolio' || site.projects.length > 0);
 
 export interface SourceDocument { id: string; kind: DocumentKind; key: string; data: unknown }
 
@@ -125,9 +124,6 @@ export function wordFrom(title: string): string {
   // Una palabra larga va entera y la fila la achica: cortada no dice nada.
   return palabras.find((p) => p.length <= 9) ?? palabras.find((p) => p.length <= 12) ?? palabras[0] ?? 'Nuevo';
 }
-
-/** La dirección de cada rasgo: /portfolio/ojos-y-cejas/. */
-export const TRAIT_KEY: Record<Trait, string> = { ojos: 'ojos-y-cejas', piel: 'piel', labios: 'labios' };
 
 /**
  * Arma el sitio. `photos` trae solo lo que se puede mostrar (o todo, marcado, en la vista previa): una foto
@@ -170,10 +166,6 @@ export function buildSite(source: Site['source'], documents: readonly SourceDocu
   const publicados = new Set(projects.map((p) => p.key));
   for (const p of projects) p.related = p.related.filter((r) => publicados.has(r.key) && r.key !== p.key);
 
-  // «Beauty» es el tipo por defecto: solo sirve de filtro cuando hay otro tipo con trabajos suficientes.
-  const tipos = [...categorias].map(([key, c]) => ({ key, name: c.name, description: c.description, projects: projects.filter((p) => p.category?.key === key).map((p) => p.key) }))
-    .filter((c, _, todas) => c.key !== 'beauty' || todas.some((o) => o.key !== 'beauty' && o.projects.length >= FILTER_MIN_PER_CATEGORY));
-
   const paginas = new Map(de('pagina', pageSchema).map((p) => [p.key, p.data]));
   const vacia = pageSchema.parse({});
   const pages = Object.fromEntries(PAGE_KEYS.map((key) => {
@@ -183,14 +175,12 @@ export function buildSite(source: Site['source'], documents: readonly SourceDocu
     return [key, { fields: p.fields, seo: p.seo, photos: Object.fromEntries(Object.entries(p.photos).map(([id, ref]) => [id, enPortada(id, imagen(ref))])) }];
   })) as Record<PageKey, SitePage>;
 
-  const categories = [
-    ...TRAITS.map((t) => ({ key: TRAIT_KEY[t], name: TRAIT_LABEL[t], description: '', projects: projects.filter((p) => p.traits.includes(t)).map((p) => p.key) })),
-    ...tipos,
-  ].filter((c) => c.projects.length >= FILTER_MIN_PER_CATEGORY).map((c) => ({ ...c, path: `/portfolio/${c.key}/` }));
+  const categories = [...categorias].map(([key, c]) => ({ key, name: c.name, description: c.description, path: `/portfolio/${key}/`, projects: projects.filter((p) => p.category?.key === key).map((p) => p.key) }))
+    .filter((c) => c.projects.length > 0);
 
   return {
     source, preview, settings, pages, projects,
-    categories: projects.length >= FILTER_MIN_PROJECTS && categories.length >= 2 ? categories : [],
+    categories,
     services: de('servicio', serviceSchema).map(({ key, data: s }) => {
       const propios = (s.projects.length ? s.projects : projects.filter((p) => s.craft && p.crafts.includes(s.craft)).map((p) => p.key)).filter((k) => publicados.has(k));
       return { ...s, key, path: propios.length >= MIN_PER_SERVICE ? `/${key}/` : null, photo: imagen(s.photo), projects: propios };

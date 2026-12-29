@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Red de mentira. Estado en $JEN_E: salud_falla (versiones que no responden; * = todas), vecino_caido, contenido (de dónde
+# sale lo que muestra el sitio), nginx_viejo (nginx sigue contestando con la configuración anterior: la que no tiene
+# nuestro sitio).
+formato="" falla=0 url="" callar=0
+while (( $# )); do
+  case $1 in -w) formato=$2; shift ;; -o) callar=1; shift ;; --max-time | --resolve) shift ;; -*f*) falla=1 ;; http*) url=$1 ;; esac
+  shift
+done
+actual=$(basename "$(readlink "$JEN_RAIZ/var/www/jennymakeup/current" 2>/dev/null)" 2>/dev/null)
+sana() { [[ $(cat "$JEN_E/servicio" 2>/dev/null) == active ]] && ! grep -qxF -e "$actual" -e '*' "$JEN_E/salud_falla" 2>/dev/null; }
+sitio="$JEN_RAIZ/etc/nginx/sites-enabled/jennymakeup.com"
+codigo=000 salto="" cuerpo=""
+case $url in
+  *vecino.example*) if [[ -e $JEN_E/vecino_caido ]]; then codigo=502; else codigo=200; fi ;;
+  http://127.0.0.1:3300/*)
+    if sana; then codigo=200; cuerpo="{\"ok\":true,\"base\":\"responde\",\"contenido\":\"$(cat "$JEN_E/contenido" 2>/dev/null || echo repositorio)\"}"; else codigo=000; fi ;;
+  */.well-known/acme-challenge/*)
+    archivo="$JEN_RAIZ/var/www/letsencrypt/.well-known/acme-challenge/${url##*/}"
+    if [[ -e $sitio && -e $archivo ]]; then codigo=200; cuerpo=$(cat "$archivo"); else codigo=404; fi ;;
+  http://jennymakeup.com/* | http://www.jennymakeup.com/* | https://www.jennymakeup.com/*)
+    if [[ ! -e $sitio || -e $JEN_E/nginx_viejo ]]; then codigo=000
+    elif grep -q 'listen 443' "$sitio"; then codigo=301; salto="https://jennymakeup.com/${url#*//*/}"
+    else codigo=503; fi ;;
+  https://jennymakeup.com/*)
+    if [[ ! -e $sitio ]]; then codigo=000; elif [[ -e $JEN_E/https_falla ]]; then codigo=500; elif sana; then codigo=200; else codigo=503; fi ;;
+esac
+if [[ -n $formato ]]; then
+  formato=${formato//'%{http_code}'/$codigo}; printf '%s' "${formato//'%{redirect_url}'/$salto}"
+elif (( ! callar )); then
+  printf '%s' "$cuerpo"
+fi
+[[ $codigo == 000 ]] && exit 7
+(( falla && codigo >= 400 )) && exit 22
+exit 0

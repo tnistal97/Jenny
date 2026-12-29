@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# ssh de mentira: corre el comando acá mismo (la «máquina remota» es la raíz de prueba).
+echo "ssh $*" >> "$JEN_E/llamadas.log"
+[[ -e $JEN_E/ssh_falla ]] && exit 255
+exec bash -c "${!#}"

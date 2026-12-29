@@ -1,14 +1,9 @@
-// Dos lecturas de lo mismo. La lenta: cada trabajo en su fila. La rápida: un rasgo de cerca por trabajo, todos los ojos
-// juntos, todas las bocas juntas. Cambian con un ancla, así que cada una tiene su dirección, Atrás funciona y no hace falta
-// JavaScript. Cuando hay trabajos suficientes, un rasgo pasa a tener su propia página (ver FILTER_MIN_* en domain/sitio.ts).
+// El portfolio por categorías, como en la versión original. Cada categoría y cada trabajo tienen su página.
 import type { Metadata } from 'next';
-import { Titulo } from '@/components/sitio/Letra';
+import { BotonEscribir } from '@/components/sitio/Boton';
 import { Marco } from '@/components/sitio/Marco';
 import { escribirle, mensajeGeneral } from '@/components/sitio/navegacion';
-import { Enteros } from '@/components/sitio/Obra';
-import { Rasgo, Vistas } from '@/components/sitio/Vistas';
-import { TRAITS } from '@/domain/estados';
-import { TRAIT_KEY } from '@/domain/sitio';
+import { Categoria, Categorias, Tarjeta } from '@/components/sitio/Trabajos';
 import { getSite } from '@/server/sitio';
 import { metadatosDePagina } from '../comun';
 
@@ -18,22 +13,15 @@ export default async function Portfolio() {
   const site = await getSite();
   const { fields } = site.pages.portfolio;
   const escribir = escribirle(site, mensajeGeneral('portfolio'));
-  const conPagina = new Set(site.categories.map((c) => c.key));
+  const porCategoria = site.categories.length > 1;
   return (
     <Marco site={site} ruta="/portfolio/" escribir={escribir}>
-      <header className="cima">
-        <Titulo texto={fields.titulo || 'Trabajos'} />
-        {fields.bajada && site.projects.length > 0 && <p className="bajada">{fields.bajada}</p>}
-        {site.projects.length > 1 && <Vistas site={site} />}
-      </header>
-      {site.projects.length === 0 && (
-        <div className="pronto" data-contacto="">
-          <p className="lead">Pronto, los primeros trabajos. Mientras tanto, contale a Jenny qué necesitás.</p>
-          <p><a className="boton alta" href={escribir.href} {...(escribir.wa ? { 'data-wa': '' } : {})}>{escribir.texto}</a></p>
-        </div>
-      )}
-      <section id="enteros" className="vista" aria-label="Enteros"><Enteros trabajos={site.projects} /></section>
-      {site.projects.length > 1 && TRAITS.filter((r) => !conPagina.has(TRAIT_KEY[r])).map((r) => <Rasgo key={r} site={site} rasgo={r} />)}
+      <div className="ancho" data-trabajos={site.projects.map((t) => t.key).join(' ')}>
+        <header className="cima cima-linea"><h1>{fields.titulo || 'Portfolio'}</h1>{fields.bajada && site.projects.length > 0 && <p className="bajada">{fields.bajada}</p>}</header>
+        {site.projects.length === 0 && <div className="cima"><p className="bajada">Pronto, los primeros trabajos. Mientras tanto, contame qué necesitás.</p><p className="botones"><BotonEscribir accion={escribir} /></p></div>}
+        {porCategoria && <Categorias site={site} />}
+        <div className="tarjetas tarjetas-solas">{porCategoria ? site.categories.map((c, i) => <Categoria key={c.key} site={site} c={c} prioridad={i === 0} />) : site.projects.map((t) => <Tarjeta key={t.key} t={t} />)}</div>
+      </div>
     </Marco>
   );
 }

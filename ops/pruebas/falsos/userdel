@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+echo "userdel $*" >> "$JEN_E/llamadas.log"; sed -i "/^${!#}\$/d" "$JEN_E/usuarios"
+[[ $1 == --remove ]] && rm -rf "$JEN_RAIZ/home/${!#}"
+exit 0

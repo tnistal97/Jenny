@@ -17,19 +17,18 @@ export function env() {
   return cache;
 }
 
-// En una función de Netlify no hay garantía de que existan CONTEXT, URL o NETLIFY: next.config.ts las fija al
-// compilar en estas tres, que llegan siempre.
-const PLATAFORMA = process.env.PLATAFORMA ?? '';
+// next.config.ts las deja fijas al compilar.
 const DESPLIEGUE = process.env.DESPLIEGUE ?? '';
 const DIRECCION = process.env.DIRECCION ?? '';
 /** Si había base al compilar. Fuera de una compilación (pruebas, comandos) no se sabe, y vale. */
 const COMPILADO_CON_BASE = process.env.COMPILADO_CON_BASE ?? 'si';
 
-export const onNetlify = () => PLATAFORMA === 'netlify';
-/** Solo el despliegue que ven las clientas. Una vista previa nunca se indexa. */
+/** Solo la copia que ven las clientas. Una de prueba nunca se indexa. */
 export const isProduction = () => DESPLIEGUE === 'produccion';
+/** Una copia de prueba en internet (APP_ENV=prueba): la abre cualquiera que tenga la dirección. */
+const isPreview = () => DESPLIEGUE === 'prueba';
 /** Hasta dónde llega lo que se muestra sin base de datos (ver content/semilla.ts). */
-export const alcance = () => (isProduction() ? 'publico' as const : onNetlify() ? 'enlace' as const : 'todo' as const);
+export const alcance = () => (isProduction() ? 'publico' as const : isPreview() ? 'enlace' as const : 'todo' as const);
 
 /**
  * Hay base de datos configurada. Sin ella, el sitio se arma con el contenido del repositorio.
@@ -38,11 +37,11 @@ export const alcance = () => (isProduction() ? 'publico' as const : onNetlify() 
  *
  * Dos casos en los que se la ignora aunque esté configurada:
  * - el sitio se compiló sin ella: las páginas quedaron fijas y «Retirar ya» diría que sacó una foto que se sigue viendo;
- * - una vista previa de Netlify, que abre cualquiera con el enlace: no puede leer ni escribir la base de verdad.
+ * - una copia de prueba en internet, que abre cualquiera con el enlace: no puede leer ni escribir la base de verdad.
  */
 export function hasDatabase(): boolean {
-  const vistaPrevia = onNetlify() && !isProduction() && process.env.BASE_EN_VISTA_PREVIA !== 'si';
-  if (process.env.DATABASE_URL && COMPILADO_CON_BASE && !vistaPrevia) return true;
+  const ajena = isPreview() && process.env.BASE_EN_VISTA_PREVIA !== 'si';
+  if (process.env.DATABASE_URL && COMPILADO_CON_BASE && !ajena) return true;
   if (process.env.CONTENIDO === 'base') throw new Error('CONTENIDO=base y falta DATABASE_URL: no se publica con el contenido semilla.');
   return false;
 }
