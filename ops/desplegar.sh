@@ -116,7 +116,10 @@ decir "== 3. Subida a $JEN_SERVIDOR"
 
 decir "== 4. Publicación ($id)"
 codigo=0
-versiones_desprendido publicar "$destino" "$huella" "$id" $sin_backup || codigo=$?
+registro=$(mktemp); trap 'rm -f "$registro"' EXIT
+versiones_desprendido publicar "$destino" "$huella" "$id" $sin_backup | tee "$registro" || codigo=$?
+# La que estaba publicada, por su nombre: «la anterior» cambia si la vuelta atrás corre dos veces.
+previa=$(sed -n 's/^.*(antes: \([0-9][A-Za-z0-9-]*\)).*$/\1/p' "$registro" | head -n 1)
 if (( codigo == 8 )); then exit 8; fi
 if (( codigo != 0 )); then
   echo "La publicación no se completó (código $codigo). Leé el mensaje de arriba." >&2
@@ -144,8 +147,8 @@ if (( codigo == 1 )) || (( codigo == 3 && antes == 0 )); then
   else echo "La versión publicada dejó de mostrar el WhatsApp del negocio." >&2; fi
   if (( antes == 0 )); then
     echo "La anterior estaba bien: se vuelve a ella." >&2
-    if ${JEN_VOLVER:-bash "$OPS/volver.sh"}; then echo "El sitio volvió a la versión anterior." >&2
-    else echo "URGENTE: no se pudo volver solo. Corré: bash ops/volver.sh" >&2; fi
+    if ${JEN_VOLVER:-bash "$OPS/volver.sh"} ${previa:+"$previa"}; then echo "El sitio volvió a la versión anterior." >&2
+    else echo "URGENTE: no se confirmó la vuelta atrás. Mirá qué versión quedó con «bash ops/estado.sh»; si sigue $id, corré: bash ops/volver.sh $previa" >&2; fi
   fi
   exit 10
 elif (( codigo == 3 )); then

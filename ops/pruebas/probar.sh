@@ -346,6 +346,7 @@ comprobar "sigue la misma versión" test "$(actual)" = "$vigente"
 printf '0\n1\n' > "$JEN_E/identidad_sitio"
 comprobar "si el cruce lo trae la versión nueva, sale con 10" sale_con 10 desplegar
 comprobar "y vuelve sola a la anterior" test "$(actual)" = "$vigente"
+comprobar "pedida por su nombre" contiene "$SALIDA" "$vigente"
 printf '0\n3\n' > "$JEN_E/identidad_sitio"
 comprobar "si la versión nueva deja de mostrar el WhatsApp, sale con 10" sale_con 10 desplegar
 comprobar "y también vuelve a la anterior" test "$(actual)" = "$vigente"

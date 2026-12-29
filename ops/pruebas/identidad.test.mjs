@@ -36,6 +36,21 @@ describe('ajenos', () => {
     ['whatsapp://', `whatsapp://send?phone=${AJENO}`, `WhatsApp: ${AJENO}`],
     ['barras escapadas en JavaScript', `"https:\\/\\/wa.me\\/${AJENO}"`, `WhatsApp: ${AJENO}`],
     ['barras \\u002F', `"https:\\u002F\\u002Fwa.me\\u002F${AJENO}"`, `WhatsApp: ${AJENO}`],
+    ['wa.me con guiones', 'https://wa.me/54-9-11-3000-0002', 'WhatsApp: 54-9-11-3000-0002'],
+    ['wa.me con espacios', 'https://wa.me/%2054%209%2011%203000%200002?text=x', 'WhatsApp: 54%209%2011%203000%200002'],
+    ['un enlace corto de WhatsApp', 'https://wa.link/abc123', 'Enlace de WhatsApp: wa.link/abc123'],
+    ['un enlace de WhatsApp Business', 'https://wa.me/message/ABCDEF123', 'Enlace de WhatsApp: wa.me/message/ABCDEF123'],
+    ['un grupo de WhatsApp', 'https://chat.whatsapp.com/AbCdEf', 'Enlace de WhatsApp: chat.whatsapp.com/AbCdEf'],
+    ['tel: con espacios', 'href="tel:+54%2011%203000%200002"', 'Teléfono: +54%2011%203000%200002'],
+    ['un número todo junto', 'Llamanos al 1130000002', 'Teléfono escrito: 1130000002'],
+    ['un número con puntos', 'al 11.3000.0002.', 'Teléfono escrito: 11.3000.0002'],
+    ['un número con el 54 entre paréntesis', '(54 11) 3000-0002', 'Teléfono escrito: (54 11) 3000-0002'],
+    ['un número partido por React', '+54 9 11<!-- --> 3000-0002', 'Teléfono escrito: +54 9 11 3000-0002'],
+    ['un número con espacio que no corta', '11&nbsp;3000-0002', 'Teléfono escrito: 11 3000-0002'],
+    ['un chat de Instagram', 'https://ig.me/m/negocio.dos', 'Instagram: negocio.dos'],
+    ['un chat de Messenger', 'https://m.me/negociodos', 'Facebook: negociodos'],
+    ['un píxel de Meta en una constante', 'const PIXEL_ID="200000000000002"', 'Píxel de Meta: 200000000000002'],
+    ['un píxel de TikTok en una constante', '{pixelId:"CDOSDOSDOSDOS0000200"}', 'Píxel de TikTok: CDOSDOSDOSDOS0000200'],
     ['tel:', 'href="tel:+541130000002"', 'Teléfono: +541130000002'],
     ['un número escrito a la vista', 'Llamanos al 11 3000-0002.', 'Teléfono escrito: 11 3000-0002'],
     ['un celular suelto en un archivo de contenido', `"whatsapp": "${AJENO}"`, `Celular: ${AJENO}`],
@@ -55,7 +70,7 @@ describe('ajenos', () => {
 
   test('no confunde identificadores, publicaciones ni direcciones de servicio', () => {
     assert.deepEqual(valores(`9276c4af-1344-4c11-9115-9338e1cb7c4a https://www.instagram.com/p/ABC123/ https://www.facebook.com/tr?ev=PageView
-      https://connect.facebook.net/es_LA/fbevents.js https://graph.facebook.com/v20.0/me precio 11.3000 img-11-3000-0002.jpg`), []);
+      https://connect.facebook.net/es_LA/fbevents.js https://graph.facebook.com/v20.0/me precio 11.3000 img-11-3000-0002.jpg del 11 2026-2027 id=1130000002 111300000021`), []);
   });
 
   test('un crédito declarado pasa como Instagram y solo como Instagram', () => {
@@ -117,6 +132,7 @@ describe('entorno', () => {
     assert.ok(!JSON.stringify(r).includes('MUYSECRETA'));
   });
   test('una identidad que no dice qué claves mirar no da «todo bien»', () => assert.throws(() => revisarEntorno(new Map(), { ...UNO, servidor: { puerto: 4001 } }), /qué claves/));
+  test('una clave repetida con dos valores no pasa', () => assert.deepEqual(revisar('URL=https://uno.example\nDB=postgresql://u:c@localhost/uno\nGA=G-DOSDOS0002\nGA=G-UNOUNO0001').map((c) => c.donde), ['GA']));
   test('sin dirección o sin base no da «todo bien»', () => assert.deepEqual(revisar('').map((c) => c.donde), ['URL', 'DB']));
 });
 
@@ -128,6 +144,7 @@ describe('sitio', () => {
     const servidor = createServer((q, r) => {
       pedidas.push(q.url);
       const p = paginas[q.url];
+      if (p?.error) { r.writeHead(p.error); r.end(); return; }
       if (p?.a) { r.writeHead(301, { location: p.a }); r.end(); return; }
       r.writeHead(p === undefined ? 404 : 200, { 'content-type': 'text/html' });
       r.end(p ?? '');
@@ -142,7 +159,7 @@ describe('sitio', () => {
     '/sitemap.xml': '<loc>https://uno.example/servicios</loc>',
   }, async (url, pedidas) => {
     const r = await revisarSitio(url, UNO);
-    assert.deepEqual(r, { cruces: [], falta: false, paginas: 3, guiones: 1 });
+    assert.deepEqual(r, { cruces: [], falta: false, pendientes: [], paginas: 3, guiones: 1 });
     assert.ok(!pedidas.some((p) => p.startsWith('/panel')));
   }));
 
@@ -158,11 +175,37 @@ describe('sitio', () => {
   });
 
   test('sin ningún WhatsApp propio avisa que falta, aparte de los cruces', () => con({ '/': '<title>Negocio Uno</title>', '/sitemap.xml': '' }, async (url) => {
-    assert.deepEqual(await revisarSitio(url, UNO), { cruces: [], falta: true, paginas: 1, guiones: 0 });
+    assert.deepEqual(await revisarSitio(url, UNO), { cruces: [], falta: true, pendientes: [], paginas: 1, guiones: 0 });
     assert.equal(await principal(['sitio', url, '--identidad', enArchivo()]), 3);
   }));
 
-  test('una página que no responde no se da por buena', () => assert.rejects(revisar({ '/': `${propio}<a href="/rota">x</a>`, '/sitemap.xml': '' }), /rota devolvió 404/));
+  test('un error en una página no tapa un cruce ni deja decir «todo bien»', async () => {
+    const con500 = { '/': `${propio}<a href="/rota">x</a><a href="/z">x</a>`, '/rota': { error: 500 }, '/z': propio, '/sitemap.xml': '' };
+    await con(con500, async (url) => {
+      const r = await revisarSitio(url, UNO);
+      assert.deepEqual([r.cruces, r.pendientes], [[], ['/rota devolvió 500']]);
+      assert.equal(await principal(['sitio', url, '--identidad', enArchivo()]), 2);
+    });
+    await con({ ...con500, '/z': `https://wa.me/${AJENO}` }, async (url) => assert.equal(await principal(['sitio', url, '--identidad', enArchivo()]), 1));
+  });
+
+  test('una página que ya no está no molesta; la portada y el mapa tienen que estar', async () => {
+    const pendientes = (paginas) => con(paginas, async (url) => (await revisarSitio(url, UNO)).pendientes);
+    assert.deepEqual(await pendientes({ '/': `${propio}<a href="/vieja">x</a>`, '/sitemap.xml': '' }), []);
+    assert.deepEqual(await pendientes({ '/': propio }), ['/sitemap.xml devolvió 404']);
+    assert.deepEqual(await pendientes({ '/sitemap.xml': '' }), ['/ devolvió 404']);
+  });
+
+  test('si quedan páginas afuera del tope, lo dice', () => con({ '/': `${propio}<a href="/a">x</a><a href="/b">x</a>`, '/a': propio, '/b': propio, '/sitemap.xml': '' }, async (url) => {
+    assert.match((await revisarSitio(url, UNO, { paginas: 2 })).pendientes.join(), /más de 2 páginas/);
+    assert.deepEqual((await revisarSitio(url, UNO)).pendientes, []);
+  }));
+
+  test('una redirección al WhatsApp propio está bien; al de otro, no', async () => {
+    const ir = (numero) => revisar({ '/': `${propio}<a href="/wa">x</a>`, '/wa': { a: `https://wa.me/${numero}` }, '/sitemap.xml': '' });
+    assert.deepEqual(await ir('5491130000001'), []);
+    assert.deepEqual((await ir(AJENO)).map((c) => c.valor), [AJENO]);
+  });
 });
 
 describe('códigos de salida', () => {
@@ -177,6 +220,12 @@ describe('códigos de salida', () => {
       correr('entorno', join(temporal, 'no-existe.env'), '--identidad', archivo), correr('--identidad', archivo), correr('sitio', 'http://127.0.0.1:1', '--identidad', archivo),
     ]);
     assert.deepEqual([bien.codigo, mal.codigo, falta.codigo, uso.codigo, caido.codigo], [0, 1, 2, 2, 2]);
+    const conAjeno = join(temporal, 'ajeno'); mkdirSync(conAjeno, { recursive: true }); writeFileSync(join(conAjeno, 'a.ts'), `https://wa.me/${AJENO}`);
+    const otra = join(temporal, 'otra.json'); writeFileSync(otra, JSON.stringify({ ...UNO, codigo: { raiz: '.', carpetas: ['ajeno'] } }));
+    process.env.IDENTIDAD_OCULTAR = '1';
+    const tapado = await correr('codigo', '--identidad', otra);
+    delete process.env.IDENTIDAD_OCULTAR;
+    assert.ok(tapado.codigo === 1 && !tapado.texto.includes(AJENO));
     assert.match(mal.texto, /CRUCE {2}Entorno: no es https:\/\/uno\.example — en URL/);
   });
 });
