@@ -59,18 +59,18 @@ fi
 
 # Control de identidad (ops/identidad.mjs): el sitio muestra solo los datos de este negocio, los de ops/identidad.json.
 # Las pruebas lo reemplazan con JEN_IDENTIDAD.
-identidad() { ${JEN_IDENTIDAD:-node "$OPS/identidad.mjs"} "$@"; }
+revisar_identidad() { ${JEN_IDENTIDAD:-node "$OPS/identidad.mjs"} "$@"; }
 
 decir "== Identidad del negocio"
 codigo=0
-identidad codigo || codigo=$?
+revisar_identidad codigo || codigo=$?
 if (( codigo != 0 )); then
   echo "No se publica: el código tiene datos que no son de este negocio, o no se pudo comprobar." >&2
   exit 10
 fi
 # Lo que se ve hoy, con los datos cargados en el panel. Si ya está mal, publicar otra versión no lo arregla.
 antes=0
-identidad sitio || antes=$?
+revisar_identidad sitio || antes=$?
 if (( antes == 1 )) && (( ! corrige )); then
   echo "No se publica: el sitio que está en línea ya muestra datos que no son de este negocio." >&2
   echo "Si están cargados en el panel, corregilos ahí. Si los corrige esta misma versión, repetí con --corrige-identidad." >&2
@@ -135,7 +135,7 @@ fi
 
 decir "== 6. Identidad del sitio publicado"
 codigo=0
-identidad sitio || codigo=$?
+revisar_identidad sitio || codigo=$?
 if (( codigo == 1 )); then
   echo "CRUCE DE IDENTIDAD: la versión publicada muestra datos que no son de este negocio." >&2
   if (( antes == 0 )); then

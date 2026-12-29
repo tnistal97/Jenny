@@ -38,6 +38,10 @@ describe('ajenos', () => {
     ['barras \\u002F', `"https:\\u002F\\u002Fwa.me\\u002F${AJENO}"`, `WhatsApp: ${AJENO}`],
     ['tel:', 'href="tel:+541130000002"', 'Teléfono: +541130000002'],
     ['un número escrito a la vista', 'Llamanos al 11 3000-0002.', 'Teléfono escrito: 11 3000-0002'],
+    ['un celular suelto en un archivo de contenido', `"whatsapp": "${AJENO}"`, `Celular: ${AJENO}`],
+    ['un celular en los datos escapados de la página', `\\"whatsapp\\":\\"${AJENO}\\"`, `Celular: ${AJENO}`],
+    ['un correo suelto', '"email": "hola@dos.example"', 'Correo: hola@dos.example'],
+    ['un usuario de Instagram suelto', '"instagram": "@negocio.dos"', 'Instagram: negocio.dos'],
     ['un correo', 'mailto:hola@dos.example?subject=x', 'Correo: hola@dos.example'],
     ['un Instagram', 'https://instagram.com/negocio.dos', 'Instagram: negocio.dos'],
     ['un Facebook', 'https://www.facebook.com/negociodos', 'Facebook: negociodos'],
@@ -112,6 +116,7 @@ describe('entorno', () => {
     assert.deepEqual(r.map((c) => c.donde), ['URL', 'DB', 'PORT', 'GA']);
     assert.ok(!JSON.stringify(r).includes('MUYSECRETA'));
   });
+  test('una identidad que no dice qué claves mirar no da «todo bien»', () => assert.throws(() => revisarEntorno(new Map(), { ...UNO, servidor: { puerto: 4001 } }), /qué claves/));
   test('sin dirección o sin base no da «todo bien»', () => assert.deepEqual(revisar('').map((c) => c.donde), ['URL', 'DB']));
 });
 

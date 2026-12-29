@@ -24,7 +24,11 @@
     "puerto": 3300,
     "base": "jennymakeup",
     "usuario": "jennymakeup",
-    "carpeta": "/var/www/jennymakeup"
+    "carpeta": "/var/www/jennymakeup",
+    "claves": {
+      "direccion": "SITE_URL",
+      "base": "DATABASE_URL"
+    }
   },
   "codigo": {
     "raiz": "..",
@@ -36,7 +40,8 @@
     "ejemplos": [
       "1122334455",
       "G-XXXXXXXXXX",
-      "AW-123456789"
+      "AW-123456789",
+      "directo"
     ]
   },
   "creditos": [

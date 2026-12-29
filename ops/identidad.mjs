@@ -29,6 +29,10 @@ const TIPOS = [
   { campo: 'whatsapp', nombre: 'WhatsApp', igual: telefono, busca: /(?:wa\.me\/|whatsapp\.com\/send\/?\?(?:[^"'\s<>]{0,300}?&)?phone=|whatsapp:\/\/send\/?\?(?:[^"'\s<>]{0,300}?&)?phone=)(?:\+|%2B)?(\d{8,15})/gi },
   { campo: 'telefonos', nombre: 'Teléfono', igual: telefono, busca: /\btel:(\+?[\d().\s-]{8,22}\d)/gi },
   { campo: 'telefonos', nombre: 'Teléfono escrito', igual: telefono, busca: /(?<![\w.,/-])((?:\+?54[\s-]?(?:9[\s-]?)?)?(?:\(0?11\)|0?11)[\s-]?\d{4}[\s-]\d{4})(?![\w-])/g },
+  // Sueltos, como quedan en un archivo de contenido o en los datos de la página: "whatsapp": "549…", "instagram": "usuario".
+  { campo: 'telefonos', nombre: 'Celular', igual: telefono, busca: /(?<![\w.,/+=-])\+?(549\d{10})(?![\w.-])/g },
+  { campo: 'correos', nombre: 'Correo', igual: minusculas, busca: /\b(?:e?mail|correo|supportEmail)\\?["']?\s*:\s*\\?["']([^"'\s<>\\]+@[^"'\s<>\\]+\.[a-z]{2,})\\?["']/gi },
+  { campo: 'instagram', nombre: 'Instagram', igual: minusculas, busca: /["']instagram\\?["']\s*:\s*\\?["']@?([a-z0-9._]{2,30})\\?["']/gi },
   { campo: 'correos', nombre: 'Correo', igual: minusculas, busca: /\bmailto:([^"'?\s<>\\]+@[^"'?\s<>\\]+)/gi },
   { campo: 'instagram', nombre: 'Instagram', igual: minusculas, busca: /instagram\.com\/(?!(?:p|reel|reels|explore|accounts|stories|tv|sharer|developer|legal|about)\b)([a-z0-9._]{2,30})/gi },
   { campo: 'facebook', nombre: 'Facebook', igual: minusculas, busca: /(?<![\w.])(?:www\.|m\.)?facebook\.com\/(?!(?:tr|sharer|share|dialog|plugins|policy|privacy|legal|business|help|settings|ads)\b|v\d)([a-z0-9._-]{3,60})/gi },
@@ -124,17 +128,15 @@ export function leerEntorno(texto) {
 export function revisarEntorno(valores, identidad) {
   const s = identidad.servidor ?? {};
   const claves = s.claves ?? {};
+  // Sin saber qué claves mirar no hay nada comprobado: no puede salir «BIEN».
+  if (!claves.direccion || !claves.base) throw new Error('identidad.json no dice qué claves del entorno revisar (servidor.claves.direccion y .base)');
   const cruces = [];
   const mal = (clave, que) => cruces.push({ donde: clave, tipo: 'Entorno', valor: que });
   const url = (clave) => { try { return new URL(valores.get(clave)); } catch { return null; } };
-  if (claves.direccion) {
-    const u = url(claves.direccion);
-    if (u?.protocol !== 'https:' || u.hostname !== identidad.dominio) mal(claves.direccion, `no es https://${identidad.dominio}`);
-  }
-  if (claves.base) {
-    const u = url(claves.base);
-    if (!u || decodeURIComponent(u.pathname.slice(1)) !== s.base) mal(claves.base, `no apunta a la base ${s.base}`);
-  }
+  const direccion = url(claves.direccion);
+  if (direccion?.protocol !== 'https:' || direccion.hostname !== identidad.dominio) mal(claves.direccion, `no es https://${identidad.dominio}`);
+  const base = url(claves.base);
+  if (!base || decodeURIComponent(base.pathname.slice(1)) !== s.base) mal(claves.base, `no apunta a la base ${s.base}`);
   // El puerto puede faltar: la aplicación usa el suyo.
   if (claves.puerto && valores.get(claves.puerto) && valores.get(claves.puerto) !== String(s.puerto)) mal(claves.puerto, `no es ${s.puerto}`);
   for (const [clave, campo] of Object.entries(claves.medicion ?? {})) {
